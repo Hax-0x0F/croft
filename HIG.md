@@ -350,7 +350,7 @@ The library does these by itself:
 | 1.4.13 Content on hover or focus | a tip stays while the pointer is over it, and Escape closes it |
 | 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing |
 | 2.4.1, 2.4.2 Navigation | "Skip to content", "Skip the list" before a long list, the tab title |
-| 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, and a removed pill or bar passes the focus on |
+| 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, a removed pill or bar passes the focus on, and Tab out of the list under the bell closes it and leaves the focus on the bell |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
 | 2.5.7 Dragging | a zoomed map also has arrows |
 | 2.5.8 Target size | at least 24 px, on a touch screen buttons, fields and menu items are 44 px. A day in a calendar is narrower than that |

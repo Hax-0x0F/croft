@@ -77,6 +77,17 @@ function useFollow(close: () => void) {
   return [left, (href: string) => { left.current = new URL(href, location.href).href !== location.href; close() }] as const
 }
 
+/** Tab past an end of a list of the corner closes it, and the library under it would send the focus on to whatever
+ *  follows the button, in a panel without help to the start of the page. The focus goes back to the button. */
+function useTabBack(button: RefObject<HTMLButtonElement | null>) {
+  const tabbed = useRef(false)
+  return {
+    onKeyDown: (e: { key: string }) => { tabbed.current = e.key === 'Tab' },
+    // After the library has moved the focus on. A list that closes for another reason keeps its own way back.
+    closed: (reason: string) => { if (tabbed.current && reason === 'focus-out') setTimeout(() => button.current?.focus()); tabbed.current = false },
+  }
+}
+
 /** The turning mark beside the bell, there only while something runs, and the list it opens. */
 function Working({ work, corner, bell, main }: {
   work: readonly Work[]; corner: RefObject<HTMLElement | null>; bell: RefObject<HTMLButtonElement | null>; main: RefObject<HTMLElement | null>
@@ -85,6 +96,7 @@ function Working({ work, corner, bell, main }: {
   const [open, setOpen] = useState(false)
   const [left, follow] = useFollow(() => setOpen(false))
   const mark = useRef<HTMLButtonElement>(null)
+  const tab = useTabBack(mark)
   const popup = useRef<HTMLDivElement>(null)
   // The last work takes its mark and its list away. The focus then goes to the bell, where the result comes. A panel
   // without notices has no bell left, so there it goes to the content.
@@ -95,13 +107,13 @@ function Working({ work, corner, bell, main }: {
   // "Stop" can leave the list while it stays open. The focus stays in the list.
   useLayoutEffect(() => { if (open && document.activeElement === document.body) popup.current?.focus() })
   return (
-    <Popover.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }}>
+    <Popover.Root open={open} onOpenChange={(next, details) => { left.current = false; if (!next) tab.closed(details.reason); setOpen(next) }}>
       <Named name={t.running}>
         <Popover.Trigger ref={mark} className="croft-icon" aria-label={`${t.running}: ${work.length}`}><LoaderCircle className="croft-turning croft-mark" size={20} aria-hidden /></Popover.Trigger>
       </Named>
       <Popover.Portal>
         <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={6} collisionPadding={8}>
-          <Popover.Popup ref={popup} className="croft-popup croft-notices croft-work" finalFocus={() => !left.current}>
+          <Popover.Popup ref={popup} className="croft-popup croft-notices croft-work" onKeyDown={tab.onKeyDown} finalFocus={() => !left.current}>
             <Popover.Title>{t.running}</Popover.Title>
             <ul role="list">{work.map((w) => <Running key={w.id} work={w} follow={follow} />)}</ul>
           </Popover.Popup>
@@ -120,8 +132,9 @@ function Bells({ notices, corner, bell }: { notices: readonly Notice[]; corner: 
   useNoticed(badge, String(waiting), false)
   const [open, setOpen] = useState(false)
   const [left, follow] = useFollow(() => setOpen(false))
+  const tab = useTabBack(bell)
   return (
-    <Popover.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }}>
+    <Popover.Root open={open} onOpenChange={(next, details) => { left.current = false; if (!next) tab.closed(details.reason); setOpen(next) }}>
       <Named name={t.notices}>
         <Popover.Trigger ref={bell} className="croft-icon" aria-label={`${t.notices}: ${waiting}`}>
           <Bell size={20} aria-hidden />
@@ -131,7 +144,7 @@ function Bells({ notices, corner, bell }: { notices: readonly Notice[]; corner: 
       <Popover.Portal>
         {/* In line with the end of the corner, not of the bell: a strip of the page's main button would show beside it. */}
         <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={6} collisionPadding={8}>
-          <Popover.Popup className="croft-popup croft-notices" finalFocus={() => !left.current}>
+          <Popover.Popup className="croft-popup croft-notices" onKeyDown={tab.onKeyDown} finalFocus={() => !left.current}>
             <Popover.Title>{t.notices}</Popover.Title>
             {sorted.length === 0 ? <p>{t.nothing}</p> : (
               // Safari drops the list from what VoiceOver says when the list has no bullets, unless the role is given.
