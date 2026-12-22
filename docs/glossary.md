@@ -119,6 +119,14 @@ For example (examples in code blocks are not rules):
 - **Is:** one chosen value of a filter, shown after the filters with its own remove button.
 - **Is not:** a label, which says the state of one thing and cannot be pressed.
 
+### Address
+
+- **Status:** in use
+- **PL:** `Adres`
+- **Is:** the address of a page in the browser, which also holds the view of a list: filters, order, search and the
+  open entry.
+- **Is not:** the network address of a device.
+
 ### Bar
 
 - **Status:** in use

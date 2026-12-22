@@ -1,5 +1,6 @@
 import './croft.css'
 
+export { AddressProvider, hashAddress, searchAddress, useAddress, useOpenEntry, type Address } from './address'
 export { Actions, Button } from './button'
 export { Chart, type ChartPoint } from './chart'
 export { Comments, type Comment } from './comments'

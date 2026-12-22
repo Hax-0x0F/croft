@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
-import { useContext, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
+import { useParam } from './address'
 import { Segmented, Select } from './controls'
 import { LangContext, useTexts } from './texts'
 
@@ -8,18 +9,31 @@ export type Sort = { by: string; down?: boolean }
 export type SortValue = string | number
 type Sortable<T> = { header: string; sort?: (row: T) => SortValue }
 
-/** Puts rows in the order a person chose. Spread the result into the grid, and use its `rows` wherever the app needs
- *  the order on screen, such as for the next entry. Rows with equal values keep the order they came in, so pass them
- *  in the order that comes second. */
-export function useSorted<T, R extends readonly T[] | undefined = readonly T[]>(rows: R & (readonly T[] | undefined), columns: readonly Sortable<T>[], initial: Sort) {
+/** How a column is named in the address: its header, in small letters. */
+const slug = (header: string) => header.toLowerCase().replaceAll(' ', '-')
+
+/** Puts rows in the order a person chose. Spread the result into the grid or the table, and use its `rows` wherever the
+ *  app needs the order on screen, such as for the next entry. Rows with equal values keep the order they came in, so
+ *  pass them in the order that comes second. With `address`, the order is kept there under that name. */
+export function useSorted<T, R extends readonly T[] | undefined = readonly T[]>(rows: R & (readonly T[] | undefined), columns: readonly Sortable<T>[], initial: Sort, { address }: { address?: string } = {}) {
   const lang = useContext(LangContext)
-  const [sort, onSort] = useState(initial)
+  const [own, setOwn] = useState(initial)
+  const [held, hold] = useParam(address)
+  const said = held?.[0]
+  // A column that the list does not have, or cannot sort by, is left out.
+  const named = said === undefined ? undefined : columns.find((c) => c.sort && slug(c.header) === said.replace(/^-/, ''))
+  const sort = !address ? own : named ? { by: named.header, down: said!.startsWith('-') } : initial
+  const onSort = !address ? setOwn : (next: Sort) => hold(next.by === initial.by && !next.down === !initial.down ? undefined : [`${next.down ? '-' : ''}${slug(next.by)}`])
   const value = columns.find((c) => c.header === sort.by)?.sort
-  const { compare } = new Intl.Collator(lang, { numeric: true })
-  const sorted = value && rows?.toSorted((a, b) => {
-    const [x, y] = [value(a), value(b)]
-    return (typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))) * (sort.down ? -1 : 1)
-  })
+  // Thousands of rows: each value is read once, and the order is kept until the rows or the column change.
+  const sorted = useMemo(() => {
+    if (!value || !rows) return undefined
+    const { compare } = new Intl.Collator(lang, { numeric: true })
+    const turn = sort.down ? -1 : 1
+    return rows.map((row) => [value(row), row] as const)
+      .sort(([x], [y]) => (typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))) * turn)
+      .map(([, row]) => row)
+  }, [rows, value, sort.down, lang])
   return { rows: (sorted ?? rows) as R, sort, onSort }
 }
 

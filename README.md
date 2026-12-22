@@ -25,6 +25,33 @@ Croft works under a strict Content Security Policy. It needs `script-src 'self'`
 serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. The dev server of Vite adds inline styles
 of its own, so test the policy on a build.
 
+## The address of a list
+
+A list keeps its view in the address when the app gives it a short name: `useFilter({ ..., address: 'who' })`,
+`useDateFilter` the same way, `useSorted(rows, columns, first, { address: 'sort' })`, `useAddress('q', '')` for the
+search and `useOpenEntry('entry')` for the open entry. Without a name the state stays in the component. Never give a
+name to a secret.
+
+The default is the part after `?` (`searchAddress`). An app that routes with the part after `#` wraps itself in
+`<AddressProvider address={hashAddress}>`. An app with a router gives an `Address` of its own, so that the router
+and the library do not write past each other. `router` below stands for yours:
+
+```ts
+const address: Address = {
+  read: () => router.query(),                     // without "?"
+  subscribe: (changed) => router.listen(changed), // returns the way to stop
+  replace: (query) => router.replace(`?${query}`),
+  push: (query) => router.push(`?${query}`),      // adds a step, so that Back closes the open entry
+}
+```
+
+Add `back: (under) => boolean` when the router can tell that `push` added the current step over exactly `under`,
+the query as it was before the entry opened. It then goes back and returns `true`. Without it, the close button of the entry changes the current step, and one press of Back then
+seems to do nothing.
+
+Limits: the order is named by the header of its column, so a link from an app in one language keeps the filters in
+another language but not the order. The scroll position is not in the address.
+
 ## Commands
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,

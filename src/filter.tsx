@@ -1,6 +1,7 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { ChevronDown, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useParam } from './address'
 import { Labelled, OptionList, type Option } from './controls'
 import { DateFilterField, type DateFilter } from './dates'
 import { useTexts } from './texts'
@@ -13,11 +14,25 @@ export type Filter<V extends string = string> = {
   has(value: V): boolean
 }
 /** Holds the values of one filter. `all` is what the field says while nothing is chosen, such as "Every state".
- *  `initial` can come from the address; values that are not among the options are left out. */
-export function useFilter<V extends string>({ label, all, options, initial = [] }: {
+ *  `initial` is what is chosen at first. With `address`, the choice is kept there under that name. Values that are not
+ *  among the options are left out. */
+export function useFilter<V extends string>({ label, all, options, initial = [], address }: {
   label: string; all: string; options: readonly Option<V>[]; initial?: readonly string[]
+  /** A short name in the address, such as "who". */
+  address?: string
 }): Filter<V> {
-  const [values, onChange] = useState<readonly V[]>(() => options.map((o) => o.value).filter((v) => initial.includes(v)))
+  const among = (chosen: readonly string[]) => options.map((o) => o.value).filter((v) => chosen.includes(v))
+  const first = among(initial)
+  const [own, setOwn] = useState<readonly V[]>(first)
+  const [held, hold] = useParam(address)
+  // The same array while neither the address nor the options change, so that an app can keep what it filtered.
+  const key = JSON.stringify([held ?? null, options.map((o) => o.value), initial])
+  // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for everything that `among` reads
+  const said = useMemo(() => among(held ?? initial), [key])
+  const values = address ? said : own
+  // "Nothing" is written only when the first view has something chosen, or it could not be told from that view.
+  const onChange = !address ? setOwn : (next: readonly V[]) =>
+    hold(next.length === first.length && first.every((v) => next.includes(v)) ? undefined : next.length ? next : [''])
   return { label, all, options, values, onChange, has: (value) => values.length === 0 || values.includes(value) }
 }
 

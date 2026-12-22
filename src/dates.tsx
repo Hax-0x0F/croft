@@ -1,6 +1,7 @@
 import { Popover } from '@base-ui/react/popover'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useContext, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useParam } from './address'
 import { FieldFrame, Labelled, TextField, type FieldProps } from './controls'
 import { usePhone } from './screen'
 import { LangContext, useTexts, type Lang } from './texts'
@@ -153,9 +154,27 @@ export function DateField({ value, onChange, today, ready = [], empty, min, max,
 export type Range = { from: Date; to: Date }
 /** A filter by days, both ends included. Make it with `useDateFilter`. */
 export type DateFilter = { label: string; all: string; range: Range | undefined; onChange: (next: Range | undefined) => void; today: Date; has: (d: Date) => boolean }
-/** Holds the days of one filter. `all` is what the field says while nothing is chosen, such as "Any time". */
-export function useDateFilter({ label, all, today, initial }: { label: string; all: string; today: Date; initial?: Range }): DateFilter {
-  const [range, onChange] = useState(initial)
+/** How a range is written in the address: `2026-12-01..2026-12-22`, or one day. */
+const spell = (r: Range) => (same(r.from, r.to) ? write(r.from, 'en') : `${write(r.from, 'en')}..${write(r.to, 'en')}`)
+function unspell(text: string): Range | undefined {
+  const [from, to = from] = text.split('..').map(read)
+  return from && to && from <= to ? { from, to } : undefined
+}
+
+/** Holds the days of one filter. `all` is what the field says while nothing is chosen, such as "Any time". With
+ *  `address`, the days are kept there under that name. Text that is not a range is left out. */
+export function useDateFilter({ label, all, today, initial, address }: { label: string; all: string; today: Date; initial?: Range
+  /** A short name in the address, such as "when". */
+  address?: string
+}): DateFilter {
+  const [own, setOwn] = useState(initial)
+  const [held, hold] = useParam(address)
+  const said = held?.[0]
+  const range = !address ? own : said === undefined ? initial : said === '' ? undefined : (unspell(said) ?? initial)
+  const onChange = !address ? setOwn : (next: Range | undefined) => {
+    const first = next && initial ? spell(next) === spell(initial) : next === initial
+    hold(first ? undefined : [next ? spell(next) : ''])
+  }
   return { label, all, range, onChange, today, has: (d) => !range || (dayOf(d) >= dayOf(range.from) && dayOf(d) <= dayOf(range.to)) }
 }
 
