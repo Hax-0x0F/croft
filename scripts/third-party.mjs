@@ -1,24 +1,20 @@
 // The licences of the code of others, for the two things that get published: the npm package and the demos.
-// `pnpm notices` writes THIRD-PARTY-LICENSES.txt for the package, `pnpm check` compares it.
-// The demos get their file from demoNotices() in each build, from the modules that are in the bundle.
-import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+// Both lists come from the modules that are in the bundle: notices.mjs writes the one of the package, and
+// demoNotices() puts the one of the demos into each build.
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const FILE = 'THIRD-PARTY-LICENSES.txt'
 const DEMO_FILE = 'LICENSES.txt'
 const ALLOWED = ['MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'Apache-2.0']
-// The app brings these, vite.config.ts leaves them out.
-const OUTSIDE = ['react', 'react-dom', 'scheduler']
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 const byName = (a, b) => (a.name < b.name ? -1 : 1)
-const rule = `\n${'-'.repeat(80)}\n`
+export const rule = `\n${'-'.repeat(80)}\n`
 
 // One entry per package, and what is wrong with them.
-function entries(packages) {
+export function entries(packages) {
   const problems = []
   const text = packages.toSorted(byName).map((p) => {
     if (!ALLOWED.includes(p.license)) problems.push(`${p.name}: licence ${p.license} is not on the list in scripts/third-party.mjs`)
@@ -34,7 +30,7 @@ function entries(packages) {
   return { text, problems }
 }
 
-const manifest = (dir) => {
+export const manifest = (dir) => {
   const { name, license } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
   return { name, license, dir }
 }
@@ -47,7 +43,7 @@ function toolDir(name) {
 }
 
 // The folder of the package that a module of the bundle comes from, or undefined for a file of this repo.
-function packageDir(id) {
+export function packageDir(id) {
   if (id.startsWith('\0')) {
     const tool = /^\0(vite|rolldown)\//.exec(id)?.[1]
     if (tool) return toolDir(tool)
@@ -77,17 +73,3 @@ export function demoNotices() {
     }),
   }
 }
-
-function packageNotices(write) {
-  const found = JSON.parse(execFileSync('pnpm', ['licenses', 'list', '--prod', '--json'], { encoding: 'utf8' }))
-  const packages = Object.values(found).flat().filter((p) => !OUTSIDE.includes(p.name)).map((p) => ({ name: p.name, license: p.license, dir: p.paths[0] }))
-  const { text: list, problems } = entries(packages)
-  const text = `Croft contains code of the packages below.\n${list}`
-  if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
-  if (write) writeFileSync(FILE, text)
-  else if (readFileSync(FILE, 'utf8') !== text) { console.error(`${FILE} is out of date: run pnpm notices`); process.exit(1) }
-  console.log(`licences: ${packages.length} packages, all allowed`)
-}
-
-// vite.config.ts imports this file, so the check runs only when node was started with it.
-if (process.argv[1]?.endsWith('third-party.mjs')) packageNotices(process.argv.includes('--write'))

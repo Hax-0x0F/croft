@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 import { createServer } from 'vite'
+import { requireBrowsers } from './browsers.mjs'
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { parts: { type: 'string' } } })
 const names = positionals.length ? positionals : ['chromium']
@@ -15,20 +16,7 @@ const parts = Number(values.parts) || Math.min(8, availableParallelism())
 // How long one part may go without finishing a layout.
 const STALL = 60_000
 
-const missing = []
-for (const name of names) {
-  if (!['chromium', 'firefox', 'webkit'].includes(name)) throw new Error(`Unknown browser: ${name}`)
-  // Only a launch tells which build is needed: headless Chromium is not the one `executablePath` names.
-  try { await (await playwright[name].launch()).close() } catch (e) {
-    if (!e.message.includes("Executable doesn't exist")) throw e
-    missing.push(name)
-  }
-}
-if (missing.length) {
-  console.log(`SCREENS NOT CHECKED: ${missing.join(', ')} of Playwright is not installed.`)
-  console.log(`Install it with: pnpm exec playwright install ${missing.join(' ')}`)
-  process.exit(process.env.CI ? 1 : 77)
-}
+for (const browser of await requireBrowsers(names, 'SCREENS')) await browser.close()
 
 const server = await createServer({
   root: fileURLToPath(new URL('..', import.meta.url)),

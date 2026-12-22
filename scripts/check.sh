@@ -3,7 +3,7 @@
 #   scripts/check.sh          every step
 #   scripts/check.sh --fast   only the steps marked fast: before each commit
 # Prints one line per step and the output of failed and skipped steps only; the full log is in $log.
-# SCREENS names the browser of the screens step: chromium (default), firefox or webkit.
+# SCREENS names the browser of the screens and package steps: chromium (default), firefox or webkit.
 # Pin tool versions here and nowhere else.
 set -eu
 cd "$(dirname "$0")/.."
@@ -66,6 +66,7 @@ step "Types" fast pnpm -s typecheck
 step "Lint" fast pnpm -s lint
 step "Contrast and apps" fast pnpm -s check
 step "Build library" full pnpm -s build
+step "Package in an app, ${SCREENS:-chromium}" full node scripts/check-package.mjs "${SCREENS:-chromium}"
 step "Build demos" full pnpm -s build:demo
 step "Screens in ${SCREENS:-chromium}" full node scripts/check-a11y.mjs "${SCREENS:-chromium}"
 

@@ -17,6 +17,10 @@ const brand = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' }) // throw
 
 Until it is published, add it by path: `pnpm add link:../croft` (run `pnpm build` here first).
 
+The app brings `react` and `react-dom` 19. `@base-ui/react` and `lucide-react` are dependencies of croft, so they are
+installed with it. `dist/` holds only the code of Croft, and the app needs no patch or setting to bundle it.
+`scripts/check.sh` checks this: it packs croft, puts the files into a small app, builds it and opens it in a browser.
+
 Croft works under a strict Content Security Policy. It needs `script-src 'self'` and `style-src 'self'`, when the app
 serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. The dev server of Vite adds inline styles
 of its own, so test the policy on a build.
@@ -87,5 +91,5 @@ the full reports. The picture questions in `docs/questions/` open from disk.
 
 ## Licence
 
-[MIT](LICENSE). The built library also contains code of other packages:
+[MIT](LICENSE). The built library contains no code of other packages. `pnpm notices` writes what `dist/` holds into
 [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

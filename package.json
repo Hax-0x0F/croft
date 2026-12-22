@@ -25,9 +25,10 @@
     "build:demo": "vite build --mode demo",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src demo scripts",
-    "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs && node scripts/check-app.mjs demo && node scripts/third-party.mjs",
+    "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs && node scripts/check-app.mjs demo && node scripts/notices.mjs",
     "check:screens": "node scripts/check-a11y.mjs",
-    "notices": "node scripts/third-party.mjs --write"
+    "check:package": "vite build && tsc -p tsconfig.lib.json && node scripts/check-package.mjs",
+    "notices": "node scripts/notices.mjs --write"
   },
   "peerDependencies": {
     "react": "^19.0.0",
