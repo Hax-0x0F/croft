@@ -267,6 +267,11 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 | A few values of a thing on screen | the right column, while the page or list stays in view | `EditPane` | person |
 | A new thing, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
 
+**"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
+what somebody else changed in the others. A field that the person did not touch follows the saved value while the
+fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
+(types for what `onSave` gets with `edit`, person for using `edit`)
+
 ## Motion
 
 - **Motion says something:** it answers a click or shows what changed. Nothing slides in only to look

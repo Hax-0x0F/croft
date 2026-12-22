@@ -52,6 +52,13 @@ seems to do nothing.
 Limits: the order is named by the header of its column, so a link from an app in one language keeps the filters in
 another language but not the order. The scroll position is not in the address.
 
+## Saving a few fields
+
+`const edit = useEdit(thing)` keeps the fields of an `EditPane`: show `edit.draft`, call `edit.set`, and pass
+`edit`. `onSave` then gets only what the person changed. Send that, not the whole thing. Give the component a `key`
+for each thing. A field that the person emptied is there as `undefined`, which JSON leaves out, so send `null` for
+it.
+
 ## Commands
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,

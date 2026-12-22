@@ -84,17 +84,51 @@ export function Form({ submit, cancelHref, cancelLabel, changed, onSubmit, child
   )
 }
 
+/** The fields of one thing while a person changes them. `draft` is what the fields show: the saved thing with the
+ *  person's changes over it, so a field they did not touch follows what somebody else saves meanwhile. `changes` holds
+ *  only what the person changed. */
+export type Edit<T> = { draft: T; changes: Partial<T>; changed: boolean; set: (change: Partial<T>) => void }
+const unchanged = (a: unknown, b: unknown): boolean =>
+  Object.is(a, b)
+  || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime())
+  || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => unchanged(x, b[i])))
+/** For `EditPane`. `saved` is the thing as it is now. Give the component a `key` for each thing, so that the changes of
+ *  one do not pass to the next. */
+export function useEdit<T extends object>(saved: T): Edit<T> {
+  // Each field the person touched, with what it held when they first did.
+  const [touched, setTouched] = useState<Readonly<Record<string, { was: unknown; now: unknown }>>>({})
+  const changes = Object.fromEntries(Object.entries(touched).map(([key, field]) => [key, field.now])) as Partial<T>
+  const set = (change: Partial<T>) => setTouched((before) => {
+    const next = { ...before }
+    for (const [key, now] of Object.entries(change)) {
+      const was = key in next ? next[key].was : saved[key as keyof T]
+      // Back to what it was: nothing to send, and the field follows the saved value again.
+      if (unchanged(now, was)) delete next[key]
+      else next[key] = { was, now }
+    }
+    return next
+  })
+  return { draft: { ...saved, ...changes }, changes, changed: Object.keys(touched).length > 0, set }
+}
+
 /** Changes a few values of the thing on screen, in the right column, while the page or the list stays in view. Show it
  *  while the person edits, also when a filter or a search hides the thing in the list: the library cannot keep what
  *  the app stops drawing. A new thing, or an edit that needs more room than a column, gets a page with a `Form`. */
-export function EditPane({ title, changed, busy, onSave, onClose, children }: {
+export function EditPane<T extends object>({ title, busy, onClose, children, ...kept }: {
   title: string
-  /** Something differs from what is saved. */
-  changed: boolean
   /** Sent, and not answered yet. */
   busy?: boolean
-  onSave: () => void; onClose: () => void; children: ReactNode
-}) {
+  onClose: () => void; children: ReactNode
+} & (
+  /** Fields kept by `useEdit`. "Save" then gives only what the person changed, so that it does not undo what somebody
+   *  else changed in the other fields. */
+  | { edit: Edit<T>; onSave: (changes: Partial<T>) => void; changed?: never }
+  | {
+    /** Something differs from what is saved. */
+    changed: boolean; onSave: () => void; edit?: never }
+)) {
+  const changed = kept.edit ? kept.edit.changed : kept.changed
+  const save = () => (kept.edit ? kept.onSave(kept.edit.changes) : kept.onSave())
   const t = useTexts()
   const frame = useContext(Frame)
   const giveWay = useContext(GiveWay)
@@ -138,7 +172,7 @@ export function EditPane({ title, changed, busy, onSave, onClose, children }: {
         </footer>
       }
     >
-      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) onSave(); toFirstError(form) }}>{children}</form>
+      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) save(); toFirstError(form) }}>{children}</form>
       {dialog}
     </SidePanel>, frame,
   )

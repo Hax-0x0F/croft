@@ -10,7 +10,7 @@ export {
 } from './content'
 export { Checkbox, CheckboxField, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
 export { DateField, useDateFilter, type DateFilter, type Range } from './dates'
-export { EditPane, Form, type Save } from './edit'
+export { EditPane, Form, useEdit, type Edit, type Save } from './edit'
 export { useFilter, type Filter } from './filter'
 export { MapArea, MapCanvas, MapDevice, MapDock, MapLink, MapNode, MapScreen, MapTrail, MapWall, type Point } from './map'
 export { ConfirmButton, Menu, NoteButton, type MenuItem } from './overlays'

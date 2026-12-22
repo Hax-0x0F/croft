@@ -10,6 +10,7 @@ const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
 const save = { changes: 1, onSave: () => {}, onDiscard: () => {} }
 const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
+const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {} }
 
 export const broken = [
   // @ts-expect-error no className
@@ -68,6 +69,10 @@ export const broken = [
   <Form submit="A" cancelHref="#" onSubmit={() => {}}>A</Form>,
   // @ts-expect-error the same for fields in the right column
   <EditPane title="A" onSave={() => {}} onClose={() => {}}>A</EditPane>,
+  // @ts-expect-error fields kept by useEdit give only what changed, so a save cannot ask for the whole thing
+  <EditPane title="A" edit={fields} onSave={(all: { a: string; b: string }) => all} onClose={() => {}}>A</EditPane>,
+  // @ts-expect-error the fields say themselves whether something changed
+  <EditPane title="A" edit={fields} changed onSave={() => {}} onClose={() => {}}>A</EditPane>,
   // @ts-expect-error the app says whether what happened was good or bad
   <Timeline items={[{ text: 'A', when: 'A' }]} />,
   // @ts-expect-error an app does not write why signing in failed: it could reveal who has an account
