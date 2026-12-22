@@ -48,6 +48,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Density of a queue | loose: rows of 42 px, so 16 alerts on a 1280 x 800 laptop |
 | Sorting | arrows on every column that sorts, the current one in the accent |
 | Several values in a filter | a pill for each under the filters, each with its own close button |
+| Comments | the field is open under them at once, without a button that opens it. It starts with one line, grows with the text and then scrolls |
 | Actions on selected rows | a bar at the bottom centre, over the list, which does not move |
 
 After seeing real screens, the owner moved the account from the top right corner to the bottom of the sidebar. This
@@ -63,6 +64,10 @@ sidebar.
 
 On the finished start screen the owner found the chart strange and the row of numbers uneven. Each number now has a box
 of its own, in line with the columns below, with thin bars and with every chart on the right.
+
+On the first real screens with comments the owner found a button that opens a dialog strange, so the field is always
+open. In the column beside the map a value now stands at the end of the line of its choice, not in a line of its own,
+because half of the column was empty.
 
 ## Consequences
 

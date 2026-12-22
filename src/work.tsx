@@ -1,7 +1,7 @@
-import { Search, SearchX, X } from 'lucide-react'
+import { ChevronLeft, Search, SearchX, X } from 'lucide-react'
 import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { ActionButton } from './button'
-import { BoneRows, Empty } from './content'
+import { BoneRows, Empty, Tile } from './content'
 import { Filters, type Filter } from './filter'
 import { useNoticed, useSettlingRows } from './motion'
 import { GiveWay, useScreen } from './screen'
@@ -18,10 +18,11 @@ const useNarrow = () => useSyncExternalStore(
 
 /** Internal: the top of a queue and of a map. The title shares its row with the corner of the panel. What works on
  *  the list or the map has a row of its own below. */
-export function BenchHead({ title, count, inert, children }: { title: string; count?: string; inert?: boolean; children?: ReactNode }) {
+export function BenchHead({ title, count, back, inert, children }: { title: string; count?: string; back?: { href: string; label: string }; inert?: boolean; children?: ReactNode }) {
   const heading = useScreen(title)
   return (
     <header className="croft-bench-head" inert={inert}>
+      {back && <a className="croft-back" href={back.href}><ChevronLeft size={18} aria-hidden />{back.label}</a>}
       <h1 ref={heading} tabIndex={-1}>{title}{count && <small>{count}</small>}</h1>
       {children && <div className="croft-bench-tools">{children}</div>}
     </header>
@@ -47,8 +48,11 @@ function SelectionBar({ count, onClear, actions }: Selection) {
 
 /** The work-queue screen: a list that keeps its place and the details of one entry.
  *  `beside` shows both; `over` covers the list, as every narrow window does. */
-export function Workbench({ title, count, tools, filters, notice, selection, detail, detailMode = 'beside', children }: {
-  title: string; count?: string; tools?: ReactNode
+export function Workbench({ title, count, back, tools, filters, notice, selection, detail, detailMode = 'beside', children }: {
+  title: string; count?: string
+  /** For a list that belongs to something, such as the files of one backup. */
+  back?: { href: string; label: string }
+  tools?: ReactNode
   /** Filters that take several values, after the tools. Each chosen value gets a pill. */
   filters?: readonly Filter[]
   notice?: ReactNode
@@ -75,11 +79,11 @@ export function Workbench({ title, count, tools, filters, notice, selection, det
   useEffect(() => {
     if (!shown) return
     const el = list.current
-    return () => { setTimeout(() => { if (document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
+    return () => { setTimeout(() => { if (!pane.current && document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
   }, [shown])
   return (
     <div className="croft-bench" ref={bench} data-over={over || undefined} data-detail={!!detail || undefined}>
-      <BenchHead title={title} count={count} inert={covered}>{(tools || filters) && <>{tools}{filters && <Filters filters={filters} />}</>}</BenchHead>
+      <BenchHead title={title} count={count} back={back} inert={covered}>{(tools || filters) && <>{tools}{filters && <Filters filters={filters} />}</>}</BenchHead>
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
       <div className="croft-bench-body">
         {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
@@ -113,8 +117,10 @@ export type GridColumn<T> = { header: string; cell: (row: T) => ReactNode; numer
   sort?: (row: T) => SortValue }
 /** Rows for people who work in them. No column limit: each column must help to decide.
  *  Arrow keys move between rows, Enter opens. The first column names the row. */
-export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected, onSelect, focus, checked, onCheck, sort, onSort, empty }: {
+export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, empty }: {
   label: string; columns: readonly GridColumn<T>[]; rows: readonly T[] | undefined; rowKey: (row: T) => string
+  /** For a list that mixes kinds, such as folders and files. */
+  rowIcon?: (row: T) => ReactNode
   selected?: string; onSelect: (row: T) => void
   /** Pass a new object to move the keyboard focus to a row. */
   focus?: { key: string }
@@ -164,14 +170,16 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected
       ))}</tr></thead>
       <tbody ref={body} onKeyDown={move}>
         {!rows && <BoneRows columns={columns.length + (checked ? 1 : 0)} rows={12} />}
-        {rows?.map((row) => {
+        {rows?.map((row, y) => {
           const key = rowKey(row)
+          // Not the key: a space in it would split the reference below in two.
+          const name = `${id}-${y}`
           return (
             <tr key={key} data-selected={key === selected || undefined} onClick={() => pick(row)}>
-              {checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={`${id}-${key}`} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>}
+              {checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>}
               {columns.map((c, i) => (
                 <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
-                  {i === 0 ? <button type="button" id={`${id}-${key}`} data-key={key} aria-current={key === selected || undefined}>{c.cell(row)}</button> : c.cell(row)}
+                  {i === 0 ? <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{c.cell(row)}</span> : c.cell(row)}</button> : c.cell(row)}
                 </td>
               ))}
             </tr>

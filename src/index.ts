@@ -1,11 +1,13 @@
 import './croft.css'
 
 export { Actions, Button } from './button'
+export { Chart, type ChartPoint } from './chart'
+export { Comments, type Comment } from './comments'
 export type { Highlight, Highlights, Share, Trend } from './charts'
 export {
   Code, DataTable, Empty, Facts, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState,
 } from './content'
-export { Checkbox, Form, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
+export { Checkbox, CheckboxField, Form, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
 export { useFilter, type Filter } from './filter'
 export { MapArea, MapCanvas, MapDevice, MapDock, MapLink, MapNode, MapScreen, MapTrail, MapWall, type Point } from './map'
 export { ConfirmButton, Menu, NoteButton, type MenuItem } from './overlays'

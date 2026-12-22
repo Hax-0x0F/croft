@@ -138,17 +138,17 @@ Codes: CS Cloudscape, PF PatternFly, CA Carbon, AT Atlassian, PR Primer, GL Paja
 | First run | missing | planned. `Empty action` covers one list | 8: CS PF CA AT PR GL HE FL |
 | Help | covered | `Shell help` | 5: CS PF CA GL EL |
 | What happened, and who did it | partial | lists of facts exist, no history of one thing | 4: CS PR EL AN |
-| Comments | missing | planned | 2: AT EL |
+| Comments | partial | `Comments`: a list and an open field. No way to correct or remove one, issue 46 | 2: AT EL |
 | Choosing and moving columns | out of scope | each column must help a decision, so the app chooses | 3: CS PF EL |
 | Order by dragging | out of scope | no panel needs it yet. WCAG 2.5.7 asks for buttons as well | 5: CS PF PR GL EL |
 | News about features, surveys | out of scope | they serve the maker, not the person at work | 6: CS PF AT PR GL HE |
 | Chat and AI answers | out of scope | open it when two panels have it | 7: CS PF CA AT PR GL FL |
 | **Components** | | **Enough for the demos. Forms are the thinnest part.** | |
-| Fields of a form | partial | no radio group, long text, number with a unit, or mark for optional | 12: CS PF CA AT PR GL EL AN SG HE GO FL |
+| Fields of a form | partial | `TextField long` and `CheckboxField` exist. No radio group with notes, number with a unit, or mark for optional | 12: CS PF CA AT PR GL EL AN SG HE GO FL |
 | Sorting | partial | `DataGrid sort`. `DataTable` has none: issue 12 | not counted |
 | Dates and ranges | missing | planned, issue 15 | 8: CS PF CA AT GL EL AN GO |
 | A time that repeats | missing | no field for "every Monday at 22:00" | none found |
-| Charts with axes | missing | planned, issue 16. `Highlights` has small ones | 8: CS PF CA PR GL EL AN HE |
+| Charts with axes | partial | `Chart`, one series over time or in comparison, issue 16. No rule on when to use one, look not chosen yet | 8: CS PF CA PR GL EL AN HE |
 | Files | missing | planned | 8: CS PF CA EL AN HE GO FL |
 | Copying a value | missing | `Code` can be selected, not copied with a press | 6: CS PF CA PR EL HE |
 | Secret values | missing | `TextField type="password"` only | 6: PF GL EL AN HE GO |

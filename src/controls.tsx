@@ -1,11 +1,12 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { Field } from '@base-ui/react/field'
+import { Fieldset } from '@base-ui/react/fieldset'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { Check, ChevronDown } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { ActionButton } from './button'
 import { useTexts } from './texts'
 
@@ -74,26 +75,50 @@ function FieldFrame({ label, hint, error, children }: FieldProps & { children: R
     </Field.Root>
   )
 }
-export function TextField({ value, onChange, type = 'text', placeholder, ...frame }: FieldProps & {
-  value: string; onChange: (value: string) => void; type?: 'text' | 'password' | 'email' | 'url' | 'number'; placeholder?: string
-}) {
+export function TextField({ value, onChange, type = 'text', long, placeholder, ...frame }: FieldProps & {
+  value: string; onChange: (value: string) => void; placeholder?: string
+} & (
+  | { type?: 'text' | 'password' | 'email' | 'url' | 'number'; long?: never }
+  /** Several lines, for a description. The field grows with the text. */
+  | { long: true; type?: never }
+)) {
   return (
     <FieldFrame {...frame}>
-      <Field.Control className="croft-input" type={type} value={value} placeholder={placeholder} onValueChange={(v) => onChange(v)} />
+      <Field.Control className="croft-input" {...(long ? { render: <textarea rows={4} /> } : { type })} value={value} placeholder={placeholder} onValueChange={(v) => onChange(v)} />
     </FieldFrame>
   )
 }
 export function SelectField<V extends string>({ value, onChange, options, ...frame }: FieldProps & { value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   return <FieldFrame {...frame}><SelectBox value={value} onChange={onChange} options={options} /></FieldFrame>
 }
-export function Checkbox({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: (on: boolean) => void }) {
+/** `note` explains and takes a line of its own. `value` is a short fact about the choice, at the end of the same line. */
+export function Checkbox({ label, note, value, checked, onChange }: { label: string; note?: string; value?: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className="croft-check">
       <BaseCheckbox.Root className="croft-box" checked={checked} onCheckedChange={(on) => onChange(on)}>
         <BaseCheckbox.Indicator><Check size={16} strokeWidth={3} aria-hidden /></BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
-      <span>{label}</span>{note && <small>{note}</small>}
+      <span>{label}</span>{value && <span className="croft-check-value">{value}</span>}{note && <small>{note}</small>}
     </label>
+  )
+}
+
+/** Several answers to one question in a form, such as days or rooms. For one yes or no, use Checkbox. */
+export function CheckboxField<V extends string>({ label, hint, error, values, onChange, options }: FieldProps & {
+  values: readonly V[]; onChange: (values: readonly V[]) => void; options: readonly Option<V>[]
+}) {
+  const id = useId()
+  const note = error ?? hint
+  return (
+    <Fieldset.Root className="croft-field croft-choices" data-refused={!!error || undefined} aria-describedby={note && id}>
+      <Fieldset.Legend className="croft-label">{label}</Fieldset.Legend>
+      <div>
+        {options.map((o) => <Checkbox key={o.value} label={o.label} checked={values.includes(o.value)}
+          // In the order of the options, not of the presses.
+          onChange={(on) => onChange(options.map((x) => x.value).filter((v) => (v === o.value ? on : values.includes(v))))} />)}
+      </div>
+      {note && <div id={id} className={error ? 'croft-error' : 'croft-hint'}>{note}</div>}
+    </Fieldset.Root>
   )
 }
 
@@ -104,7 +129,7 @@ export function Form({ submit, cancelHref, cancelLabel, onSubmit, children }: {
   const t = useTexts()
   const form = useRef<HTMLFormElement>(null)
   // After a refused submit the focus goes to the first field with an error (WCAG 3.3.1).
-  const submitted = () => { onSubmit(); requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()) }
+  const submitted = () => { onSubmit(); requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-refused] [role="checkbox"]')?.focus()) }
   return (
     <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); submitted() }}>
       {children}

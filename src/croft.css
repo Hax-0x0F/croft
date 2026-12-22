@@ -82,6 +82,8 @@
   }
   .croft-page > .croft-table { border-collapse: separate; border-spacing: 0; padding-bottom: var(--s-1); }
   .croft-section .croft-notice { margin-bottom: 0; }
+  /* A text from a long field keeps its lines. */
+  .croft-section > div > p { white-space: pre-line; }
 
   /* ---- rows */
   .croft-rows { margin: calc(-1 * var(--s-3)) 0; }
@@ -224,6 +226,30 @@
   .croft-trend p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-s); }
   .croft-notice p { flex: 1; }
 
+  /* ---- chart with an axis: one series, so one colour and no legend */
+  .croft-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .croft-chart > p { color: var(--ink-2); font-size: var(--t-s); }
+  .croft-chart > p b { color: var(--ink); }
+  /* The axis is as wide as its longest number, and the names under the bars take the room below. */
+  .croft-standing { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); height: 210px; padding: 8px 0 26px; font-size: var(--t-s); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .croft-axis { position: relative; display: grid; }
+  .croft-axis span { grid-area: 1 / 1; place-self: end; position: relative; height: 0; line-height: 0; white-space: nowrap; }
+  .croft-axis { height: 100%; }
+  .croft-plot { position: relative; display: flex; }
+  .croft-plot hr { position: absolute; inset-inline: 0; margin: 0; border: 0; border-top: 1px solid var(--line); }
+  .croft-plot > div:not(.croft-limit) { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .croft-plot i { width: min(60%, 24px); border-radius: 4px 4px 0 0; background: var(--accent); transform-origin: bottom; transition: transform 420ms var(--ease) calc(var(--i) * 14ms); @starting-style { transform: scaleY(0); } }
+  .croft-plot > [data-on] i { background: var(--ink); }
+  .croft-plot > div:not(.croft-limit) > span { position: absolute; top: calc(100% + 6px); white-space: nowrap; }
+  .croft-limit { position: absolute; inset-inline: 0; border-top: 2px dashed var(--ink-2); pointer-events: none; }
+  /* Its name stands above the line, where no bar reaches. */
+  .croft-standing:has(.croft-limit) { padding-top: 26px; }
+  .croft-limit span { position: absolute; right: 0; bottom: 4px; color: var(--ink); }
+  .croft-lying { display: grid; gap: var(--s-3); }
+  .croft-lying > div { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-4); }
+  .croft-lying span + span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .croft-lying i { grid-column: 1 / -1; height: 12px; border-radius: 0 4px 4px 0; background: var(--accent); }
+
   /* ---- meter */
   .croft-meter { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-4); }
   .croft-meter-value { color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -286,8 +312,22 @@
   button.croft-input { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--s-3); cursor: pointer; text-align: left; }
   :is(.croft-row, .croft-actions) .croft-input { width: auto; }
 
-  .croft-check { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); align-items: start; cursor: pointer; }
-  .croft-check small { grid-column: 2; font-size: var(--t-s); color: var(--ink-2); }
+  .croft-comments { display: grid; gap: var(--s-3); }
+  .croft-comments ul { display: grid; gap: var(--s-4); list-style: none; }
+  .croft-comments strong { font-weight: 600; }
+  .croft-comments small { margin-left: var(--s-1); font-size: var(--t-s); color: var(--ink-2); }
+  .croft-comments p { white-space: pre-line; overflow-wrap: anywhere; }
+  .croft-comments .croft-button { justify-self: start; }
+  textarea.croft-input { min-height: 96px; padding-block: var(--s-2); line-height: 1.45; resize: vertical; field-sizing: content; }
+  /* One line at first, as high as a button. It grows with the text, and from the limit on the text scrolls in it. */
+  .croft-comments textarea.croft-input { min-height: var(--control); max-height: min(40dvh, 320px); padding-block: calc((var(--control) - 2px - 1.45em) / 2); resize: none; overscroll-behavior: contain; }
+  .croft-choices { margin: 0; padding: 0; border: 0; }
+  .croft-choices > div:not([id]) { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); padding-top: var(--s-1); }
+  .croft-choices[data-refused] .croft-box { border-color: var(--bad); }
+
+  .croft-check { display: grid; grid-template-columns: auto 1fr auto; gap: 0 var(--s-3); align-items: start; cursor: pointer; }
+  .croft-check-value { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .croft-check small { grid-column: 2 / -1; font-size: var(--t-s); color: var(--ink-2); }
   .croft-box { width: 20px; height: 20px; margin-top: 1px; padding: 0; border: 1px solid var(--edge); border-radius: 5px; background: var(--sheet); color: var(--accent-ink); display: grid; place-items: center; }
   .croft-box[data-checked] { background: var(--accent); border-color: var(--accent); }
 
@@ -349,6 +389,9 @@
   .croft-bench-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
   .croft-bench-list { grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); padding-bottom: calc(var(--bar, 0px) + var(--toast, 0px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
   .croft-bench-head h1 { font-size: 1.5rem; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
+  /* A way back stands above the title, as on a page, and shares its row with the corner. */
+  .croft-bench-head > .croft-back { min-height: 24px; margin: var(--s-3) 0 0 var(--s-1); }
+  .croft-bench-head > .croft-back + h1 { min-height: 48px; }
   .croft-bench-head small { margin-left: var(--s-2); font-size: var(--t-m); font-weight: 400; color: var(--ink-2); }
   .croft-bench-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
   .croft-filters { display: contents; }
@@ -400,6 +443,9 @@
   .croft-grid [data-end] { text-align: right; }
   .croft-grid [data-fill] { width: 100%; min-width: 180px; }
   .croft-grid td[data-fill] { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .croft-grid td[data-fill] button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .croft-grid .croft-named { display: inline; }
+  .croft-grid .croft-tile { margin-right: var(--s-3); vertical-align: middle; }
   .croft-grid input { width: 16px; height: 16px; margin: 0; display: block; accent-color: var(--accent); }
   .croft-tick { display: grid; place-items: center; height: 41px; cursor: pointer; }
   .croft-grid td { height: 42px; }
@@ -517,12 +563,14 @@
     .croft-notice { flex-wrap: wrap; }
     .croft-notice p { flex-basis: calc(100% - 40px); }
     .croft-row:has([data-control] > .croft-segments) { flex-wrap: wrap; }
-    .croft-row-value .croft-status { white-space: normal; }
+    /* A label can take two lines, but never breaks inside a word. */
+    .croft-row-value .croft-status { white-space: normal; overflow-wrap: normal; }
     .croft-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .croft-table tr { display: grid; gap: 2px; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
     .croft-table td, .croft-table td:last-child { display: flex; justify-content: space-between; gap: var(--s-4); padding: 0; border: 0; text-align: right; }
     .croft-table td:first-child { justify-content: flex-start; }
-    .croft-table td:not(:first-child)::before { content: attr(data-label); color: var(--ink-2); }
+    .croft-table td:not(:first-child)::before { content: attr(data-label); color: var(--ink-2); font: 400 var(--t-m) / 1.45 var(--font); }
+    .croft-table tbody tr:first-child { padding-top: 0; border-top: 0; }
   }
 
   /* ---- phone: navigation at the bottom, within thumb reach */
