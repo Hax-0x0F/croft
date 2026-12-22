@@ -1,16 +1,16 @@
 import { Check, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
-  Button, Comments, DataGrid, Facts, Pane, SearchField, Section, Segmented, Toast, useFilter, useSorted, Workbench, type GridColumn,
+  Button, Comments, DataGrid, Facts, Pane, Section, Segmented, Toast, useFilter, useSorted, Workbench, type GridColumn,
 } from '../../src'
 import { NOW, when } from '../shared'
 import { INCOMING, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
-import { ADD, due } from './screens'
+import { ADD, due, EditTask } from './screens'
 
 const COLUMNS: readonly GridColumn<Task>[] = [
   { header: 'Zadanie', cell: (t) => t.title, fill: true, sort: (t) => t.title }, { header: 'Projekt', cell: (t) => t.project, yields: true, sort: (t) => t.project },
-  { header: 'Osoba', cell: (t) => t.who, sort: (t) => t.who }, { header: 'Stan', cell: (t) => STATES[t.state], yields: true, sort: (t) => STATES[t.state] },
-  { header: 'Termin', cell: due, sort: (t) => t.due?.getTime() ?? Number.MAX_SAFE_INTEGER },
+  { header: 'Osoba', cell: (t) => t.who, sort: (t) => t.who }, { header: 'Stan', cell: (t) => STATES[t.state], phone: 'hide', yields: true, sort: (t) => STATES[t.state] },
+  { header: 'Termin', cell: due, phone: 'end', sort: (t) => t.due?.getTime() ?? Number.MAX_SAFE_INTEGER },
 ]
 const OPEN: readonly State[] = ['todo', 'doing', 'waiting']
 const names = (all: readonly string[]) => all.map((x) => ({ value: x, label: x }))
@@ -20,6 +20,7 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
   const [query, setQuery] = useState('')
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
   const [openId, setOpenId] = useState(start)
+  const [editing, setEditing] = useState(false)
   const [focus, setFocus] = useState<{ key: string }>()
   const [said, setSaid] = useState<{ text: string; before: readonly Task[] }>()
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({})
@@ -59,15 +60,8 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
     <>
       <Workbench
         title="Zadania" count={String(rows.length)} filters={shown === 'open' ? [who, project, state] : [who, project]}
-        tools={
-          <>
-            <Button {...ADD} />
-            <SearchField label="Szukaj zadań" value={query} onChange={setQuery} />
-            <Segmented label="Które" value={shown} onChange={setShown} options={[{ value: 'open', label: 'Otwarte' }, { value: 'done', label: 'Zrobione' }]} />
-            {/* Always there, so the first new task does not push the filters aside. */}
-            <Button label={`Pokaż nowe: ${fresh.length}`} disabled={fresh.length === 0} onPress={() => setTasks([...tasks, ...fresh])} />
-          </>
-        }
+        add={ADD} search={{ label: 'Szukaj zadań', value: query, onChange: setQuery }} fresh={{ count: fresh.length, onShow: () => setTasks([...tasks, ...fresh]) }}
+        tools={<Segmented label="Które" value={shown} onChange={setShown} options={[{ value: 'open', label: 'Otwarte' }, { value: 'done', label: 'Zrobione' }]} />}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
           <>
             {shown === 'open' ? <Button label="Zakończ" onPress={() => many('Zrobione zadania', { state: 'done', ended: NOW })} /> : <Button label="Otwórz ponownie" onPress={() => many('Otwarte ponownie', { state: 'todo', ended: undefined })} />}
@@ -79,7 +73,7 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
             title={open.title} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
             actions={[
               isOpen(open) ? { label: 'Zakończ', icon: <Check size={18} aria-hidden />, onPress: () => leave(open, 'Zadanie zrobione', { state: 'done', ended: NOW }) } : { label: 'Otwórz ponownie', onPress: () => leave(open, 'Zadanie otwarte ponownie', { state: 'todo', ended: undefined }) },
-              { label: 'Zmień', icon: <Pencil size={18} aria-hidden />, href: `#/tasks/${open.id}/edit` },
+              { label: 'Zmień', icon: <Pencil size={18} aria-hidden />, onPress: () => setEditing(true) },
               { label: 'Usuń', danger: true, onPress: () => leave(open, 'Zadanie usunięte') },
             ]}
           >
@@ -96,9 +90,10 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
           </Pane>
         )}
       >
-        <DataGrid label="Zadania" {...sorted} columns={COLUMNS} rowKey={(t) => t.id} selected={open?.id} onSelect={(t) => setOpenId(t.id)} focus={focus} checked={checked} onCheck={setChecked}
+        <DataGrid label="Zadania" {...sorted} columns={COLUMNS} rowKey={(t) => t.id} selected={open?.id} onSelect={(t) => { setOpenId(t.id); if (t.id !== openId) setEditing(false) }} focus={focus} checked={checked} onCheck={setChecked}
           empty={tasks.some((t) => isOpen(t) === (shown === 'open')) ? 'Żadne zadanie nie pasuje do filtrów.' : 'Nie ma tu żadnych zadań.'} />
       </Workbench>
+      {editing && open && <EditTask key={open.id} task={open} onSave={(t) => { setTasks(tasks.map((x) => (x.id === t.id ? { ...t, ended: t.state === 'done' ? t.ended ?? NOW : undefined } : x))); setEditing(false) }} onClose={() => setEditing(false)} />}
       {said && <Toast onClose={() => setSaid(undefined)} action={{ label: 'Cofnij', onPress: () => { setTasks(said.before); setSaid(undefined) } }}>{said.text}</Toast>}
     </>
   )

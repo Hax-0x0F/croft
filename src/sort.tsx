@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import { useContext, useState } from 'react'
+import { Segmented, Select } from './controls'
 import { LangContext, useTexts } from './texts'
 
 /** The order of a list. `by` is the header of a column. */
@@ -32,5 +33,18 @@ export function SortButton<T>({ column, rows, sort, onSort }: { column: Sortable
     <button type="button" title={down ? t.sortDown : t.sortUp} disabled={!rows} onClick={() => onSort({ by: column.header, down })}>
       {column.header}<Arrow size={14} strokeWidth={current ? 2.4 : 2} aria-hidden />
     </button>
+  )
+}
+
+/** Internal: the same order for a phone, whose list has no headers to press. It stands in the sheet of filters. */
+export function SortFields<T>({ columns, rows, sort, onSort }: { columns: readonly Sortable<T>[]; rows: readonly T[] | undefined; sort: Sort; onSort: (next: Sort) => void }) {
+  const t = useTexts()
+  const by = columns.filter((c) => c.sort)
+  const first = (header: string) => !!rows?.length && typeof by.find((c) => c.header === header)?.sort?.(rows[0]) === 'number'
+  return (
+    <>
+      <Select label={t.order} value={sort.by} onChange={(header) => onSort({ by: header, down: first(header) })} options={by.map((c) => ({ value: c.header, label: c.header }))} />
+      <Segmented label={t.direction} value={sort.down ? 'down' : 'up'} onChange={(way) => onSort({ by: sort.by, down: way === 'down' })} options={[{ value: 'up', label: t.ascending }, { value: 'down', label: t.descending }]} />
+    </>
   )
 }

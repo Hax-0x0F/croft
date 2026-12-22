@@ -7,7 +7,7 @@ import { useTexts } from './texts'
 import type { Action } from './types'
 
 /** Tells the shell how much room something at the bottom takes, so that nothing else there covers it. */
-export function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' | '--toast' | '--foot') {
+export function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' | '--toast' | '--foot' | '--lost') {
   useLayoutEffect(() => {
     const el = ref.current!
     const shell = el.closest<HTMLElement>('.croft-shell')
@@ -31,13 +31,15 @@ export function useColumn(ref: RefObject<HTMLElement | null>, column: 'details' 
 
 /** Internal: the one right column, for details, for a map and for help. White, from the top of the window to its
  *  bottom and right edge. Its title and its actions stay in view while the body scrolls. */
-export function SidePanel({ title, heading, status, back, end, foot, open, onKeyDown, children }: {
+export function SidePanel({ title, heading, status, back, end, foot, open, editing, onKeyDown, children }: {
   title: string; heading?: RefObject<HTMLHeadingElement | null>; status?: ReactNode; back?: { label: string; onPress: () => void }
   /** The button in its top right corner. */
-  end?: ReactNode; foot?: ReactNode; open?: boolean; onKeyDown?: (e: React.KeyboardEvent) => void; children: ReactNode
+  end?: ReactNode; foot?: ReactNode; open?: boolean
+  /** Fields, which lie over the details of the same thing and under help. */
+  editing?: boolean; onKeyDown?: (e: React.KeyboardEvent) => void; children: ReactNode
 }) {
   return (
-    <aside className="croft-panel" data-open={open || undefined} aria-label={title} onKeyDown={onKeyDown}>
+    <aside className="croft-panel" data-editing={editing || undefined} data-open={open || undefined} aria-label={title} onKeyDown={onKeyDown}>
       <header className="croft-panel-head">
         <div>
           {back && <button type="button" className="croft-back" onClick={back.onPress}><ChevronLeft size={18} aria-hidden />{back.label}</button>}

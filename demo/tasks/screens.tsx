@@ -1,7 +1,7 @@
 import { CircleCheck, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Form, Page, Row, Rows, Section, SelectField, Status, TextField, type Highlights } from '../../src'
-import { at, day, daysTo, plural, weekday } from '../shared'
+import { DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, Status, TextField, type Highlights } from '../../src'
+import { at, changesIn, daysTo, NOW, plural, weekday } from '../shared'
 import { byDue, dueText, DUES, isLate, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
 
 export const due = (t: Task) => (isLate(t) ? <Status tone="warn">{dueText(t)}</Status> : dueText(t))
@@ -42,24 +42,38 @@ export function Mine({ tasks }: { tasks: readonly Task[] }) {
 
 const EMPTY: Task = { id: '', title: '', project: PROJECTS[0], who: ME, due: at(0), state: 'todo', text: '', comments: [] }
 const names = (all: readonly string[]) => all.map((x) => ({ value: x, label: x }))
-export function TaskForm({ task, onSave }: { task?: Task; onSave: (t: Task) => void }) {
-  const [draft, setDraft] = useState(task ?? EMPTY)
-  const [sent, setSent] = useState(false)
-  const set = (change: Partial<Task>) => setDraft((d) => ({ ...d, ...change }))
-  const back = task ? { href: `#/tasks/${task.id}`, label: task.title } : { href: '#/tasks', label: 'Zadania' }
-  const now = draft.due ? String(daysTo(draft.due)) : 'none'
-  const dues = [...(task?.due && !DUES.some((d) => d.value === String(daysTo(task.due!))) ? [{ value: String(daysTo(task.due)), label: day(task.due) }] : []), ...DUES, { value: 'none', label: 'Bez terminu' }]
+function Fields({ draft, set, sent, state }: { draft: Task; set: (change: Partial<Task>) => void; sent: boolean; state?: boolean }) {
   return (
-    <Page title={task ? 'Zmień zadanie' : 'Nowe zadanie'} back={back}>
-      <Form submit={task ? 'Zapisz' : 'Dodaj zadanie'} cancelHref={back.href} onSubmit={() => { setSent(true); if (draft.title.trim()) onSave({ ...draft, title: draft.title.trim() }) }}>
-        <TextField label="Nazwa" value={draft.title} onChange={(title) => set({ title })} error={sent && !draft.title.trim() ? 'Wpisz, co jest do zrobienia.' : undefined} />
-        <TextField label="Opis" long value={draft.text} onChange={(text) => set({ text })} />
-        <SelectField label="Osoba" value={draft.who} onChange={(who) => set({ who })} options={names(PEOPLE)} />
-        <SelectField label="Termin" value={now} onChange={(v) => set({ due: v === 'none' ? undefined : at(Number(v)) })} options={dues} />
-        <SelectField label="Projekt" value={draft.project} onChange={(project) => set({ project })} options={names(PROJECTS)} />
-        {task && <SelectField label="Stan" value={draft.state} onChange={(state) => set({ state })} options={(Object.keys(STATES) as State[]).map((value) => ({ value, label: STATES[value] }))} />}
-      </Form>
+    <>
+      <TextField label="Nazwa" value={draft.title} onChange={(title) => set({ title })} error={sent && !draft.title.trim() ? 'Wpisz, co jest do zrobienia.' : undefined} />
+      <TextField label="Opis" long value={draft.text} onChange={(text) => set({ text })} />
+      <SelectField label="Osoba" value={draft.who} onChange={(who) => set({ who })} options={names(PEOPLE)} />
+      <DateField label="Termin" value={draft.due} onChange={(due) => set({ due })} today={NOW} ready={DUES} empty="Bez terminu" />
+      <SelectField label="Projekt" value={draft.project} onChange={(project) => set({ project })} options={names(PROJECTS)} />
+      {state && <SelectField label="Stan" value={draft.state} onChange={(next) => set({ state: next })} options={(Object.keys(STATES) as State[]).map((value) => ({ value, label: STATES[value] }))} />}
+    </>
+  )
+}
+function useDraft(start: Task, save: (t: Task) => void) {
+  const [draft, setDraft] = useState(start)
+  const [sent, setSent] = useState(false)
+  return {
+    changed: changesIn(draft, start) > 0,
+    fields: { draft, sent, set: (change: Partial<Task>) => setDraft((d) => ({ ...d, ...change })) },
+    submit: () => { setSent(true); if (draft.title.trim()) save({ ...draft, title: draft.title.trim() }) },
+  }
+}
+export function NewTask({ onSave }: { onSave: (t: Task) => void }) {
+  const { changed, fields, submit } = useDraft(EMPTY, onSave)
+  return (
+    <Page title="Nowe zadanie" back={{ href: '#/tasks', label: 'Zadania' }}>
+      <Form submit="Dodaj zadanie" cancelHref="#/tasks" changed={changed} onSubmit={submit}><Fields {...fields} /></Form>
     </Page>
   )
+}
+/** In the right column, so that the list stays in view. */
+export function EditTask({ task, onSave, onClose }: { task: Task; onSave: (t: Task) => void; onClose: () => void }) {
+  const { changed, fields, submit } = useDraft(task, onSave)
+  return <EditPane title="Zmień zadanie" changed={changed} onSave={submit} onClose={onClose}><Fields {...fields} state /></EditPane>
 }
 export const ADD = { label: 'Dodaj zadanie', icon: <Plus size={18} aria-hidden />, href: '#/tasks/new' }

@@ -1,6 +1,6 @@
 import { CircleCheck, Flame, UserCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, SearchField, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type GridColumn } from '../../src'
+import { Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type GridColumn } from '../../src'
 import { CLIENTS, clientName, plural, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
 
 export const severity = (a: Alert) => <Status tone={SEVERITY[a.severity].tone}>{SEVERITY[a.severity].label}</Status>
@@ -55,12 +55,8 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
     <>
       <Workbench
         title="Alerty" count={String(rows.length)}
-        tools={
-          <>
-            <SearchField label="Szukaj: tytuł, host, IP" value={query} onChange={setQuery} />
-            <Select label="Stan" value={state} onChange={setState} options={[{ value: 'open', label: 'Otwarte' }, { value: 'new', label: 'Nowe' }, { value: 'progress', label: 'W toku' }, { value: 'closed', label: 'Zamknięte' }]} />
-          </>
-        }
+        search={{ label: 'Szukaj: tytuł, host, IP', value: query, onChange: setQuery }}
+        tools={<Select label="Stan" value={state} onChange={setState} options={[{ value: 'open', label: 'Otwarte' }, { value: 'new', label: 'Nowe' }, { value: 'progress', label: 'W toku' }, { value: 'closed', label: 'Zamknięte' }]} />}
         filters={[level, client]}
         selection={{ count: picked.length, onClear: () => setChecked(new Set()), actions: (
           <>

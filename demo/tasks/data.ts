@@ -1,5 +1,5 @@
 // Made-up tasks of a small team.
-import { at, day, daysTo, upper, weekday } from '../shared'
+import { at, day, daysTo, upper } from '../shared'
 
 export type State = 'todo' | 'doing' | 'waiting' | 'done'
 export const STATES: Record<State, string> = { todo: 'Do zrobienia', doing: 'W trakcie', waiting: 'Czeka', done: 'Zrobione' }
@@ -48,5 +48,5 @@ export function dueText(t: Task) {
   const n = daysTo(t.due)
   return isLate(t) && n < -1 ? `${-n} dni temu` : upper(day(t.due))
 }
-/** Until croft has a date field, a form offers the usual days. */
-export const DUES = [0, 1, 2, 3, 6, 7, 14].map((n) => ({ value: String(n), label: n < 2 ? upper(day(at(n))) : `${weekday(at(n))}, ${day(at(n))}` }))
+/** The usual answers in the field for a due date. */
+export const DUES = [{ label: 'Dziś', date: at(0) }, { label: 'Jutro', date: at(1) }, { label: 'Za tydzień', date: at(7) }, { label: 'Bez terminu', date: undefined }]

@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { ActionButton } from './button'
 import { HighlightRow, type Highlights } from './charts'
+import { SaveBar, type Save } from './edit'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
 import { useTexts } from './texts'
@@ -33,11 +34,15 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
   return <span ref={ref} className="croft-status" data-tone={tone} data-form={form}>{(tone === 'busy' || form === 'sentence') && <Glyph tone={tone} />}{children}</span>
 }
 
-type PageProps = { back?: { href: string; label: string }; action?: Action; children: ReactNode
+type PageProps = { back?: { href: string; label: string }; children: ReactNode
   /** What matters most here, one to three numbers, over the full width above the groups. */
   highlights?: Highlights
   /** Groups of less weight. They stand to the right of the others in a wide window and below them in a narrow one. */
   aside?: ReactNode } & (
+  | { action?: Action; save?: never }
+  /** A page of settings: its changes wait and are saved together, from a bar at the bottom. That is its main button. */
+  | { save: Save; action?: never }
+) & (
   /** `status`: the one thing that is wrong with the subject of the page. */
   | { title: string; status?: { tone: Tone; text: string }; state?: never }
   /** An overview opens with a sentence about what matters most now, instead of a title. `tone` draws a mark beside it.
@@ -46,7 +51,7 @@ type PageProps = { back?: { href: string; label: string }; action?: Action; chil
 )
 /** One screen. `action` is the only primary button a screen can have. The width follows from the content: two columns
  *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. */
-export function Page({ title, status, state, back, action, highlights, aside, children }: PageProps) {
+export function Page({ title, status, state, back, action, save, highlights, aside, children }: PageProps) {
   const heading = useScreen(title ?? state?.title ?? '')
   return (
     <div className="croft-page">
@@ -59,6 +64,7 @@ export function Page({ title, status, state, back, action, highlights, aside, ch
       </header>
       {highlights && <HighlightRow items={highlights} />}
       {aside ? <div className="croft-columns"><div>{children}</div><div>{aside}</div></div> : children}
+      {save && <SaveBar {...save} onLeft={() => heading.current?.focus({ preventScroll: true })} />}
     </div>
   )
 }
@@ -121,6 +127,15 @@ export function Raw({ label, children }: { label: string; children: string }) {
   return <pre className="croft-raw" aria-label={label} tabIndex={0}>{children}</pre>
 }
 
+export type Failure = { text: string; onRetry: () => void
+  /** Trying now. */
+  busy?: boolean }
+/** Something did not load. It never looks like an empty list, which would say that there is nothing. */
+export function Failed({ text, onRetry, busy }: Failure) {
+  const t = useTexts()
+  return <Message tone="bad" action={{ label: t.retry, onPress: onRetry, busy }}>{text}</Message>
+}
+
 /** A message about one group, inside it. Messages about the app go to `Shell notices`. */
 export function Message({ tone, children, action }: { tone: 'warn' | 'bad' | 'off'; children: string; action?: Action }) {
   return (
@@ -168,12 +183,15 @@ export function BoneRows({ columns, rows }: { columns: number; rows: number }) {
 export type Column<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean }
 /** At most five columns; the rest belongs on the row's own page (`rowHref`). `empty` is required.
  *  `rows` undefined means they are still loading. */
-export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, empty }: {
+export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, failed, empty }: {
+  /** The rows could not be read. It stands in place of the table. */
+  failed?: Failure
   label: string; columns: UpTo5<Column<T>>; rows: readonly T[] | undefined; rowKey: (row: T) => string
   rowHref?: (row: T) => string; rowIcon?: (row: T) => ReactNode; empty: EmptyState
 }) {
   const t = useTexts()
   const [waited] = useState(!rows)
+  if (failed) return <Failed {...failed} />
   if (rows?.length === 0) return <Empty {...empty} />
   return (
     <table className="croft-table" data-arrived={(waited && !!rows) || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>

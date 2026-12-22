@@ -2,12 +2,13 @@ import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { Bell, ChevronRight, CircleHelp, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
-import { Glyph } from './content'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { Glyph, Meter } from './content'
 import { useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
-import { AppName, GiveWay, markMoved } from './screen'
-import { SidePanel } from './side'
+import { ActionButton } from './button'
+import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen'
+import { SidePanel, useRoomBelow } from './side'
 import { useTexts } from './texts'
 import type { UpTo5 } from './types'
 
@@ -15,14 +16,24 @@ export type NavItem = { href: string; label: string; icon: ReactNode }
 export type NavGroup = { title: string; items: readonly NavItem[] }
 /** `note` says where and when. `href` leads to the place where it can be fixed. */
 export type Notice = { id: string; tone: 'bad' | 'warn' | 'off'; text: string; note?: string; href?: string }
+/** Work that runs longer than anyone looks at it, such as a copy or an update. When it ends, the app takes it away and
+ *  puts its result into the notices. */
+export type Work = { id: string; label: string
+  /** From 0 to 100. Leave it out when nobody knows. */
+  percent?: number
+  /** How long it still takes, or what it does now. */
+  note?: string
+  /** The page of the thing it works on. */
+  href?: string
+  onStop?: () => void }
+/** `since` is the time of the data on screen, as the app writes a time. */
+export type Lost = { since: string; onRetry: () => void
+  /** Trying now. */
+  busy?: boolean }
 export type HelpItem = { title: string; text: string }
 export type Account = { name: string; role?: string; items: readonly MenuItem[] }
 
 const WEIGHT = { bad: 0, warn: 1, off: 2 }
-const useMedia = (query: string) => useSyncExternalStore(
-  (changed) => { const m = matchMedia(query); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed) },
-  () => matchMedia(query).matches,
-)
 function useStored(key: string, initial: string) {
   const [value, setValue] = useState(() => { try { return localStorage.getItem(key) ?? initial } catch { return initial } })
   return [value, (next: string) => { setValue(next); try { localStorage.setItem(key, next) } catch { /* storage off: this visit only */ } }] as const
@@ -38,8 +49,29 @@ function Named({ name, side = 'bottom', children }: { name: string; side?: 'bott
   )
 }
 
-/** The bell and the list it opens: everything that waits for a person, worst first. */
-function Bells({ notices, corner }: { notices: readonly Notice[]; corner: RefObject<HTMLElement | null> }) {
+/** Says on every screen that the data is old. Croft does not know which buttons need the connection: the app switches
+ *  them off. */
+function LostBar({ since, onRetry, busy }: Lost) {
+  const t = useTexts()
+  const bar = useRef<HTMLDivElement>(null)
+  useRoomBelow(bar, '--lost')
+  return <div className="croft-toast croft-lost" ref={bar}><Glyph tone="warn" /><p>{t.lost} {since}</p><ActionButton action={{ label: t.connect, onPress: onRetry, busy }} /></div>
+}
+
+/** One long work in the list under the bell. */
+function Running({ work: { label, percent, note, href, onStop }, follow }: { work: Work; follow: (href: string) => void }) {
+  const t = useTexts()
+  const name = percent === undefined ? <span>{label}</span> : <Meter label={label} value={percent} max={100} text={`${Math.floor(percent)} %`} limits={false} />
+  return (
+    <li className="croft-running">
+      {href ? <a href={href} onClick={() => follow(href)}>{name}</a> : name}
+      {(note || onStop) && <div><small>{note}</small>{onStop && <button type="button" className="croft-button" aria-label={`${t.stop}: ${label}`} onClick={onStop}>{t.stop}</button>}</div>}
+    </li>
+  )
+}
+
+/** The bell and the list it opens: what runs now, then everything that waits for a person, worst first. */
+function Bells({ notices, work, corner }: { notices: readonly Notice[]; work: readonly Work[]; corner: RefObject<HTMLElement | null> }) {
   const t = useTexts()
   const sorted = notices.toSorted((a, b) => WEIGHT[a.tone] - WEIGHT[b.tone])
   const waiting = sorted.filter((n) => n.tone !== 'off').length
@@ -52,8 +84,9 @@ function Bells({ notices, corner }: { notices: readonly Notice[]; corner: RefObj
   return (
     <Popover.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }}>
       <Named name={t.notices}>
-        <Popover.Trigger className="croft-icon" aria-label={`${t.notices}: ${waiting}`}>
+        <Popover.Trigger className="croft-icon" aria-label={`${t.notices}: ${waiting}${work.length ? `. ${t.running}: ${work.length}` : ''}`}>
           <Bell size={20} aria-hidden />
+          {work.length > 0 && <svg className="croft-orbit" data-open={waiting > 0 || undefined} viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.5" /><circle cx="19" cy="19" r="17.5" /></svg>}
           {waiting > 0 && <span ref={badge} className="croft-badge" data-tone={sorted[0].tone} aria-hidden="true">{waiting}</span>}
         </Popover.Trigger>
       </Named>
@@ -62,9 +95,10 @@ function Bells({ notices, corner }: { notices: readonly Notice[]; corner: RefObj
         <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={6} collisionPadding={8}>
           <Popover.Popup className="croft-popup croft-notices" finalFocus={() => !left.current}>
             <Popover.Title>{t.notices}</Popover.Title>
-            {sorted.length === 0 ? <p>{t.nothing}</p> : (
+            {sorted.length + work.length === 0 ? <p>{t.nothing}</p> : (
               // Safari drops the list from what VoiceOver says when the list has no bullets, unless the role is given.
               <ul role="list">
+                {work.map((w) => <Running key={w.id} work={w} follow={follow} />)}
                 {sorted.map((n) => {
                   const body = <><Glyph tone={n.tone} /><span>{n.text}{n.note && <small>{n.note}</small>}</span>{n.href && <ChevronRight size={18} aria-hidden />}</>
                   return <li key={n.id}>{n.href ? <a href={n.href} data-tone={n.tone} onClick={() => follow(n.href!)}>{body}</a> : <div data-tone={n.tone}>{body}</div>}</li>
@@ -82,11 +116,15 @@ function Bells({ notices, corner }: { notices: readonly Notice[]; corner: RefObj
  *  holds what belongs to the whole app: notices, which open in a list under the bell, and help, which opens in the
  *  right column in the place of the details. The account is at the bottom of the sidebar, and on a phone, which has
  *  none, in the corner. */
-export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', notices, help, account, children }: {
+export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', notices, work = [], lost, help, account, children }: {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */
   sidebar?: 'open' | 'icons'
   notices?: readonly Notice[]
+  /** What runs now for minutes or longer. The bell shows a ring, and its list the progress, on every screen. */
+  work?: readonly Work[]
+  /** Set while the panel has no connection. The app also switches off what cannot be sent. */
+  lost?: Lost
   /** About the screen in view. This is the only place for explanations. */
   help?: readonly HelpItem[]
   account?: Account; children: ReactNode
@@ -97,7 +135,9 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
   const place = useCurrentPlace(menu, current)
   useEffect(() => { addEventListener('hashchange', markMoved); return () => removeEventListener('hashchange', markMoved) }, [])
 
-  const phone = useMedia('(width < 720px)')
+  const phone = usePhone()
+  const [frame, setFrame] = useState<HTMLElement | null>(null)
+  const bell = !!notices || work.length > 0
   const medium = useMedia('(width < 1100px)')
   const [chosen, choose] = useStored(`croft-sidebar:${name}`, sidebar)
   const [openMedium, setOpenMedium] = useState(false)
@@ -125,7 +165,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
       ? <Named key={n.href} name={n.label} side="right"><a {...props} aria-label={n.label}>{n.icon}</a></Named>
       : <a key={n.href} {...props}>{n.icon}{n.label}</a>
   }
-  const buttons = (notices ? 1 : 0) + (help ? 1 : 0) + (account && phone ? 1 : 0)
+  const buttons = (bell ? 1 : 0) + (help ? 1 : 0) + (account && phone ? 1 : 0)
   const alone = phone || icons
   const person = account && (
     <Menu.Trigger className="croft-account" aria-label={alone ? `${initials}, ${t.account}: ${account.name}` : undefined}>
@@ -145,7 +185,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
   return (
     <Tooltip.Provider delay={250}>
       <div
-        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-help={helping || undefined} style={{ '--corner': `calc(${buttons} * (var(--target) + 4px) + 16px)` } as CSSProperties}
+        ref={setFrame} className="croft-shell" data-side={icons ? 'icons' : 'open'} data-help={helping || undefined} style={{ '--corner': `calc(${buttons} * (var(--target) + 4px) + 16px)` } as CSSProperties}
         onClickCapture={(e) => {
           const link = (e.target as Element).closest<HTMLAnchorElement>('a[href]')
           if (!link) return
@@ -170,12 +210,12 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
           </nav>
           {!phone && accountMenu}
         </aside>
-        <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}><GiveWay value={giveWay}>{children}</GiveWay></AppName></main>
+        <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}><GiveWay value={giveWay}><Frame value={frame}>{children}</Frame></GiveWay></AppName></main>
 
         {buttons > 0 && (
           // On a phone help lies over the corner.
           <div className="croft-corner" ref={corner} inert={helping && phone}>
-            {notices && <Bells notices={notices} corner={corner} />}
+            {bell && <Bells notices={notices ?? []} work={work} corner={corner} />}
             {help && (
               <Named name={t.help}>
                 <button type="button" className="croft-icon" ref={opener} aria-label={t.help} aria-expanded={helping} onClick={() => (helping ? close() : setHelping(true))}><CircleHelp size={20} aria-hidden /></button>
@@ -184,6 +224,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
             {phone && accountMenu}
           </div>
         )}
+        <div role="status">{lost && <LostBar {...lost} />}</div>
         {helping && help && (
           <SidePanel
             title={t.help} heading={heading}

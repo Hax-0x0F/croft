@@ -17,6 +17,8 @@ export const WEEK = [
 export const weekday = (d: Date) => WEEK.find((w) => w.value === String(d.getDay()))!.label
 export const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${two(h)}:00` }))
 export const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many)
+/** For a page of settings: how many values differ from the saved ones. */
+export const changesIn = <T extends object>(draft: T, saved: T) => (Object.keys(draft) as (keyof T)[]).filter((k) => draft[k] !== saved[k]).length
 export const upper = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 /** The same numbers for the same seed. */

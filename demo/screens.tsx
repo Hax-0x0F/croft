@@ -1,18 +1,18 @@
 import { CalendarClock, ChartColumn, HardDrive, Laptop, Monitor, Pencil, Plus, RefreshCw, Server, Smartphone, Tablet } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField,
-  type Theme,
+  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
+  type Failure, type Theme,
 } from '../src'
-import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Copy, type Device, type Keep } from './backups'
+import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
 import type { BrandName } from './main'
-import { at, day, daysTo, HOURS, plural, upper, weekday, when } from './shared'
+import { at, changesIn, day, daysTo, HOURS, plural, upper, weekday, when } from './shared'
 
 const ICONS: Record<string, ReactNode> = { laptop: <Laptop />, desktop: <Monitor />, server: <Server />, phone: <Smartphone />, tablet: <Tablet /> }
 const iconOf = (d: Device) => ICONS[d.id] ?? <HardDrive />
 /** What all screens of this demo read. */
-export type Data = { devices: readonly Device[]; copies: readonly Copy[]; running: Readonly<Record<string, number>> }
-const stateLabel = (d: Device, { copies, running }: Data) => { const s = stateOf(d, copies, running); return <Status tone={s.tone}>{s.label}</Status> }
+export type Data = { devices: readonly Device[]; copies: readonly Copy[]; running: Readonly<Record<string, number>>; changes: readonly Change[]; offline: boolean; unread?: Failure }
+const stateLabel = (d: Device, { copies, running }: Pick<Data, 'copies' | 'running'>) => { const s = stateOf(d, copies, running); return <Status tone={s.tone}>{s.label}</Status> }
 const last = (d: Device, copies: readonly Copy[]) => { const x = lastGood(copies, d.id); return x ? upper(when(x)) : 'Nigdy' }
 
 export function Overview(data: Data) {
@@ -68,26 +68,66 @@ export function Devices(data: Data) {
 const BACK = { href: '#/devices', label: 'Urządzenia' }
 export const NoDevice = () => <Page title="Nie ma takiego urządzenia" back={BACK}>{null}</Page>
 
-export function DevicePage({ device, onCopy, onRemove, ...data }: Data & { device: Device; onCopy: () => void; onRemove: () => void }) {
-  const { copies, running } = data
+const KEEPS = (k: Keep) => KEEP.find((x) => x.value === k)!.label
+/** The same fields on the page of a new device and in the column that changes one. */
+function PlanFields({ draft, set }: { draft: Device; set: (change: Partial<Device>) => void }) {
+  const next = nextCopy(draft)
+  return (
+    <>
+      <SelectField label="Rób kopię" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
+      {draft.repeat !== 'off' && <SelectField label="Godzina" hint={next && `Następna kopia: ${when(next)}`} value={draft.hour} onChange={(hour) => set({ hour })} options={HOURS} />}
+      <SelectField label="Przechowuj kopie" value={draft.keep} onChange={(keep) => set({ keep })} options={KEEP} />
+      <Checkbox label="Szyfruj kopie" note="Bez hasła nikt ich nie odczyta, Ty również." checked={draft.encrypt} onChange={(encrypt) => set({ encrypt })} />
+    </>
+  )
+}
+function NameFields({ draft, set, sent }: { draft: Device; set: (change: Partial<Device>) => void; sent: boolean }) {
+  return (
+    <>
+      <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={sent && !draft.name ? 'Wpisz nazwę urządzenia.' : undefined} />
+      <TextField label="Adres" hint="Adres IP lub nazwa w sieci" value={draft.address} onChange={(address) => set({ address })} error={sent && !draft.address ? 'Wpisz adres urządzenia.' : undefined} />
+    </>
+  )
+}
+function DeviceEdit({ device, what, onSave, onClose }: { device: Device; what: 'plan' | 'name'; onSave: (d: Device) => void; onClose: () => void }) {
+  const [draft, setDraft] = useState(device)
+  const [sent, setSent] = useState(false)
+  const set = (change: Partial<Device>) => setDraft((d) => ({ ...d, ...change }))
+  const changed = changesIn(draft, device) > 0
+  const save = () => { setSent(true); if (!draft.name || !draft.address) return; if (changed) onSave(draft); onClose() }
+  return (
+    <EditPane title={what === 'plan' ? 'Zmień plan' : 'Zmień urządzenie'} changed={changed} onSave={save} onClose={onClose}>
+      {what === 'plan' ? <PlanFields draft={draft} set={set} /> : <NameFields draft={draft} set={set} sent={sent} />}
+    </EditPane>
+  )
+}
+
+export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data & { device: Device; onChange: (d: Device, text: string) => void; onCopy: () => void; onRemove: () => void }) {
+  const { copies, running, changes, offline, unread } = data
+  const [editing, setEditing] = useState<'plan' | 'name'>()
   const share = running[device.id]
   const own = copies.filter((c) => c.device === device.id)
   const good = lastGood(copies, device.id)
   const late = isLate(device, copies)
   const next = nextCopy(device)
+  const edit = (what: 'plan' | 'name') => <Button label="Zmień" icon={<Pencil size={16} aria-hidden />} disabled={offline} onPress={() => setEditing(what)} />
   return (
-    <Page title={device.name} back={BACK} action={{ label: share === undefined ? 'Zrób kopię' : 'Kopiowanie…', icon: <RefreshCw size={18} aria-hidden />, onPress: onCopy, busy: share !== undefined }}
+    <Page title={device.name} back={BACK} action={{ label: share === undefined ? 'Zrób kopię' : 'Kopiowanie…', icon: <RefreshCw size={18} aria-hidden />, onPress: onCopy, busy: share !== undefined, disabled: offline }}
       status={late ? { tone: 'warn', text: good ? `Brak świeżej kopii od ${-daysTo(good)} dni` : 'Nie ma jeszcze żadnej kopii' } : undefined}
       aside={
         <>
           <Section title="Plan">
-            <Facts items={[['Kopia', planOf(device)], ['Następna', next ? upper(when(next)) : 'Brak'], ['Przechowuj', KEEP.find((k) => k.value === device.keep)!.label], ['Szyfrowanie', device.encrypt ? 'Tak' : 'Nie']]} />
-            <Button label="Zmień" icon={<Pencil size={16} aria-hidden />} href={`#/devices/${device.id}/edit`} />
+            <Facts items={[['Kopia', planOf(device)], ['Następna', next ? upper(when(next)) : 'Brak'], ['Przechowuj', KEEPS(device.keep)], ['Szyfrowanie', device.encrypt ? 'Tak' : 'Nie']]} />
+            {edit('plan')}
           </Section>
-          <Section title="Połączenie"><Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : late ? '14.12, 21:48' : 'Przed chwilą']]} /></Section>
+          <Section title="Połączenie">
+            <Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
+            {edit('name')}
+          </Section>
+          <Section title="Zmiany"><Timeline items={changes.filter((c) => c.device === device.id).map((c) => ({ text: c.text, who: c.who, when: upper(day(c.at)), tone: 'off' }))} /></Section>
           <Section title="Usuwanie">
             <ConfirmButton
-              label="Usuń urządzenie" danger title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
+              label="Usuń urządzenie" danger disabled={offline} title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
               confirm="Usuń z kopiami" typeToConfirm={{ label: `Wpisz: ${device.name}`, text: device.name }} onConfirm={onRemove}
             />
           </Section>
@@ -97,35 +137,30 @@ export function DevicePage({ device, onCopy, onRemove, ...data }: Data & { devic
       {share !== undefined && <Section title="Trwa kopia"><Meter label="Skopiowane" value={share} max={100} text={`${Math.floor(share)} %`} limits={false} /></Section>}
       <Section title="Ostatnie kopie">
         <DataTable
-          label="Ostatnie kopie" rows={own.slice(0, 6)} rowKey={(c) => c.id} rowHref={(c) => `#/copies/${c.id}`}
+          label="Ostatnie kopie" failed={unread} rows={own.slice(0, 6)} rowKey={(c) => c.id} rowHref={(c) => `#/copies/${c.id}`}
           empty={{ title: 'Nie ma jeszcze żadnej kopii', text: next && `Pierwsza powstanie ${when(next)}.` }}
           columns={[
             { header: 'Kiedy', cell: (c) => upper(when(c.at)) }, { header: 'Stan', cell: (c) => <Status tone={STATES[c.state].tone}>{STATES[c.state].label}</Status> },
             { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : '–'), numeric: true },
           ]}
         />
-        {own.length > 6 && <Button label={`Pokaż wszystkie (${own.length})`} href={`#/copies/${device.id}`} />}
+        {!unread && own.length > 6 && <Button label={`Pokaż wszystkie (${own.length})`} href={`#/copies/${device.id}`} />}
       </Section>
+      {editing && <DeviceEdit key={editing} device={device} what={editing} onSave={(d) => onChange(d, editing === 'plan' ? `Plan: ${planOf(d).toLowerCase()}, ${KEEPS(d.keep).toLowerCase()}` : `Nazwa i adres: ${d.name}, ${d.address}`)} onClose={() => setEditing(undefined)} />}
     </Page>
   )
 }
 
 const FRESH: Device = { id: '', name: '', address: '', size: 0, repeat: 'daily', hour: '22', keep: '90', encrypt: true }
-export function DeviceForm({ device, onSave }: { device?: Device; onSave: (d: Device) => void }) {
-  const [draft, setDraft] = useState(device ?? FRESH)
+export function DeviceForm({ onSave }: { onSave: (d: Device) => void }) {
+  const [draft, setDraft] = useState(FRESH)
   const [sent, setSent] = useState(false)
   const set = (change: Partial<Device>) => setDraft((d) => ({ ...d, ...change }))
-  const next = nextCopy(draft)
-  const back = device ? { href: `#/devices/${device.id}`, label: device.name } : BACK
   return (
-    <Page title={device ? 'Zmień urządzenie' : 'Nowe urządzenie'} back={back}>
-      <Form submit={device ? 'Zapisz' : 'Dodaj urządzenie'} cancelHref={back.href} onSubmit={() => { setSent(true); if (draft.name && draft.address) onSave(draft) }}>
-        <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={sent && !draft.name ? 'Wpisz nazwę urządzenia.' : undefined} />
-        <TextField label="Adres" hint="Adres IP lub nazwa w sieci" value={draft.address} onChange={(address) => set({ address })} error={sent && !draft.address ? 'Wpisz adres urządzenia.' : undefined} />
-        <SelectField label="Rób kopię" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
-        {draft.repeat !== 'off' && <SelectField label="Godzina" hint={next && `Następna kopia: ${when(next)}`} value={draft.hour} onChange={(hour) => set({ hour })} options={HOURS} />}
-        <SelectField label="Przechowuj kopie" value={draft.keep} onChange={(keep) => set({ keep })} options={KEEP} />
-        <Checkbox label="Szyfruj kopie" note="Bez hasła nikt ich nie odczyta, Ty również." checked={draft.encrypt} onChange={(encrypt) => set({ encrypt })} />
+    <Page title="Nowe urządzenie" back={BACK}>
+      <Form submit="Dodaj urządzenie" cancelHref={BACK.href} changed={changesIn(draft, FRESH) > 0} onSubmit={() => { setSent(true); if (draft.name && draft.address) onSave(draft) }}>
+        <NameFields draft={draft} set={set} sent={sent} />
+        <PlanFields draft={draft} set={set} />
       </Form>
     </Page>
   )
@@ -160,29 +195,35 @@ export function Disk({ devices }: Data) {
   )
 }
 
-export function Settings({ theme, setTheme, brand, setBrand }: { theme: Theme; setTheme: (t: Theme) => void; brand: BrandName; setBrand: (b: BrandName) => void }) {
-  const [mail, setMail] = useState(true)
-  const [power, setPower] = useState(false)
-  const [full, setFull] = useState(true)
-  const [keep, setKeep] = useState<Keep>('90')
+export type Settled = { theme: Theme; brand: BrandName; power: boolean; keep: Keep; mail: boolean; full: boolean }
+/** Nothing here is in force before "Zapisz". Only the look shows at once, so that a person can judge it. */
+export function Settings({ saved, onSave, onLook }: { saved: Settled; onSave: (s: Settled) => void; onLook: (s: Settled) => void }) {
+  const [draft, setDraft] = useState(saved)
+  const [busy, setBusy] = useState(false)
+  const set = (change: Partial<Settled>) => { const next = { ...draft, ...change }; setDraft(next); onLook(next) }
+  // Leaving without saving takes the look back too.
+  const last = useRef({ saved, onLook })
+  useEffect(() => { last.current = { saved, onLook } })
+  useEffect(() => () => last.current.onLook(last.current.saved), [])
+  const save = () => { setBusy(true); setTimeout(() => { onSave(draft); setBusy(false) }, 600) }
   return (
-    <Page title="Ustawienia">
+    <Page title="Ustawienia" save={{ changes: changesIn(draft, saved), busy, onSave: save, onDiscard: () => set(saved) }}>
       <Section title="Kopie">
         <Rows>
-          <Row label="Tylko przy ładowaniu" control={<Switch label="Tylko przy ładowaniu" checked={power} onChange={setPower} />} />
-          <Row label="Nowe urządzenia przechowują kopie" control={<Select label="Nowe urządzenia przechowują kopie" value={keep} onChange={setKeep} options={KEEP} />} />
+          <Row label="Tylko przy ładowaniu" control={<Switch label="Tylko przy ładowaniu" checked={draft.power} onChange={(power) => set({ power })} />} />
+          <Row label="Nowe urządzenia przechowują kopie" control={<Select label="Nowe urządzenia przechowują kopie" value={draft.keep} onChange={(keep) => set({ keep })} options={KEEP} />} />
         </Rows>
       </Section>
       <Section title="Powiadomienia">
         <Rows>
-          <Row label="E-mail o zaległej kopii" note="Po 3 dniach bez kopii" control={<Switch label="E-mail o zaległej kopii" checked={mail} onChange={setMail} />} />
-          <Row label="E-mail o pełnym dysku" note="Gdy zostanie mniej niż 10 %" control={<Switch label="E-mail o pełnym dysku" checked={full} onChange={setFull} />} />
+          <Row label="E-mail o zaległej kopii" note="Po 3 dniach bez kopii" control={<Switch label="E-mail o zaległej kopii" checked={draft.mail} onChange={(mail) => set({ mail })} />} />
+          <Row label="E-mail o pełnym dysku" note="Gdy zostanie mniej niż 10 %" control={<Switch label="E-mail o pełnym dysku" checked={draft.full} onChange={(full) => set({ full })} />} />
         </Rows>
       </Section>
       <Section title="Wygląd">
         <Rows>
-          <Row label="Motyw" control={<Segmented label="Motyw" value={theme} onChange={setTheme} options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Jasny' }, { value: 'dark', label: 'Ciemny' }]} />} />
-          <Row label="Marka" control={<Segmented label="Marka" value={brand} onChange={setBrand} options={[{ value: 'marine', label: 'Morska' }, { value: 'plum', label: 'Śliwka' }, { value: 'brick', label: 'Cegła' }]} />} />
+          <Row label="Motyw" control={<Segmented label="Motyw" value={draft.theme} onChange={(theme) => set({ theme })} options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Jasny' }, { value: 'dark', label: 'Ciemny' }]} />} />
+          <Row label="Marka" control={<Segmented label="Marka" value={draft.brand} onChange={(brand) => set({ brand })} options={[{ value: 'marine', label: 'Morska' }, { value: 'plum', label: 'Śliwka' }, { value: 'brick', label: 'Cegła' }]} />} />
         </Rows>
       </Section>
     </Page>

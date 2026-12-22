@@ -1,11 +1,11 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField,
+  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline, type Happened, type Point,
 } from '../../src'
-import { at, day, daysTo, go, HOURS, plural, upper, WEEK, when } from '../shared'
-import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, WORK, type Part, type Plan, type Run } from './data'
-import { ROOMS } from './home'
+import { at, changesIn, day, daysTo, go, HOURS, plural, upper, WEEK, when } from '../shared'
+import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, WORK, type Part, type Plan, type Run, type Settled } from './data'
+import { OUTER, ROOMS, route, WALLS } from './home'
 
 const how = (p: Plan) => `${p.repeat === 'chosen' ? upper(WEEK.filter((d) => p.days.includes(d.value)).map((d) => d.label).join(', ')) : REPEAT.find((r) => r.value === p.repeat)!.label}, ${HOURS[Number(p.hour)].label}`
 
@@ -37,7 +37,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
   }
   return (
     <Page title={plan?.name ?? 'Nowy plan'} back={{ href: '#/plans', label: 'Plany' }}>
-      <Form submit={plan ? 'Zapisz' : 'Dodaj plan'} cancelHref="#/plans" onSubmit={save}>
+      <Form submit={plan ? 'Zapisz' : 'Dodaj plan'} cancelHref="#/plans" changed={changesIn(draft, plan ?? EMPTY) > 0} onSubmit={save}>
         <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={sent && !draft.name.trim() ? 'Wpisz nazwę planu.' : undefined} />
         <SelectField label="Powtarzaj" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
         {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={sent && noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
@@ -111,15 +111,12 @@ export function RunPage({ run, busy, onRepeat }: { run?: Run; busy: boolean; onR
       <Section title="Wynik">
         <Meter label="Posprzątane" value={run.cleaned} max={planned} text={`${metres(run.cleaned)} z ${metres(planned)}`} limits={false} />
       </Section>
-      <Section title="Przebieg"><Facts items={run.log} /></Section>
+      <Section title="Przebieg"><Timeline items={run.log} /></Section>
     </Page>
   )
 }
 
-export function Robot({ parts, battery, onCleaned }: { parts: readonly Part[]; battery: string; onCleaned: (p: Part) => void }) {
-  const [quiet, setQuiet] = useState(true)
-  const [lock, setLock] = useState(false)
-  const [voice, setVoice] = useState<'off' | 'low' | 'high'>('low')
+export function Robot({ parts, care, battery, onCleaned }: { parts: readonly Part[]; care: readonly Happened[]; battery: string; onCleaned: (p: Part) => void }) {
   const [calling, setCalling] = useState(false)
   const worn = parts.find(due)
   return (
@@ -139,13 +136,44 @@ export function Robot({ parts, battery, onCleaned }: { parts: readonly Part[]; b
       <Section title="Części">
         {parts.map((p) => <Meter key={p.id} label={p.name} value={Math.min(p.weeks, p.every)} max={p.every} text={`${p.weeks} z ${p.every} tyg.`} limits={{ warn: 100, bad: 101 }} />)}
       </Section>
-      <Section title="Ustawienia">
+      <Section title="Historia"><Timeline items={care} /></Section>
+    </Page>
+  )
+}
+
+export function Settings({ saved, onSave }: { saved: Settled; onSave: (s: Settled) => void }) {
+  const [draft, setDraft] = useState(saved)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const [tries, setTries] = useState(0)
+  const set = (change: Partial<Settled>) => { setDraft({ ...draft, ...change }); setError(undefined) }
+  // The first try fails, to show that the changes stay.
+  const save = () => {
+    setBusy(true)
+    setTimeout(() => { setBusy(false); setTries(tries + 1); if (tries === 0) setError('Robot nie odpowiedział. Zmiany czekają.'); else { setError(undefined); onSave(draft) } }, 900)
+  }
+  return (
+    <Page title="Ustawienia" save={{ changes: changesIn(draft, saved), busy, error, onSave: save, onDiscard: () => { setDraft(saved); setError(undefined) } }}>
+      <Section title="Robot">
         <Rows>
-          <Row label="Cisza nocna" note="22:00–07:00, plany czekają do rana" control={<Switch label="Cisza nocna" checked={quiet} onChange={setQuiet} />} />
-          <Row label="Blokada przycisków" control={<Switch label="Blokada przycisków" checked={lock} onChange={setLock} />} />
-          <Row label="Głos" control={<Segmented label="Głos" value={voice} onChange={setVoice} options={[{ value: 'off', label: 'Wyłączony' }, { value: 'low', label: 'Cichy' }, { value: 'high', label: 'Głośny' }]} />} />
+          <Row label="Cisza nocna" note="22:00–07:00, plany czekają do rana" control={<Switch label="Cisza nocna" checked={draft.quiet} onChange={(quiet) => set({ quiet })} />} />
+          <Row label="Blokada przycisków" control={<Switch label="Blokada przycisków" checked={draft.lock} onChange={(lock) => set({ lock })} />} />
+          <Row label="Głos" control={<Segmented label="Głos" value={draft.voice} onChange={(voice) => set({ voice })} options={[{ value: 'off', label: 'Wyłączony' }, { value: 'low', label: 'Cichy' }, { value: 'high', label: 'Głośny' }]} />} />
         </Rows>
       </Section>
     </Page>
+  )
+}
+
+/** The flat and the way of the robot, for the sign-in screen. */
+export const FloorPlan = () => {
+  const line = (points: readonly Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('')
+  return (
+    <svg viewBox="-20 -20 1040 760" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <path d={line(route([ROOMS[0], ROOMS[1]]))} strokeWidth="5" opacity="0.35" />
+      {WALLS.map((w, i) => <path key={i} d={line(w)} strokeWidth="10" />)}
+      <path d={`${line(OUTER)}Z`} strokeWidth="16" />
+      <circle cx="600" cy="225" r="26" fill="currentColor" />
+    </svg>
   )
 }

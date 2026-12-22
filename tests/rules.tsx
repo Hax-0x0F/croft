@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell } from '../src'
+import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, EditPane, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Timeline, Workbench } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -7,6 +7,7 @@ const big = { label: 'A', value: '1' }
 const pane = { title: 'A', onClose: () => {}, children: null }
 const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
 const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
+const save = { changes: 1, onSave: () => {}, onDiscard: () => {} }
 const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
 
@@ -51,6 +52,20 @@ export const broken = [
   <MapLink from={[0, 0]} to={[1, 1]} />,
   // @ts-expect-error the app says whether the device works now
   <MapDevice at={[0, 0]} heading={0} label="A" />,
+  // @ts-expect-error a page of settings is saved from its bar, so it has no other main button
+  <Page title="A" save={save} action={{ label: 'A', onPress: () => {} }}>A</Page>,
+  // @ts-expect-error a form says whether something would be lost
+  <Form submit="A" cancelHref="#" onSubmit={() => {}}>A</Form>,
+  // @ts-expect-error the same for fields in the right column
+  <EditPane title="A" onSave={() => {}} onClose={() => {}}>A</EditPane>,
+  // @ts-expect-error the app says whether what happened was good or bad
+  <Timeline items={[{ text: 'A', when: 'A' }]} />,
+  // @ts-expect-error an app does not write why signing in failed: it could reveal who has an account
+  <SignIn name="A" onSubmit={() => {}} problem="No such email" />,
+  // @ts-expect-error on a phone only the icon of this button stays
+  <Workbench title="A" add={{ label: 'A', href: '#' }}>A</Workbench>,
+  // @ts-expect-error something that failed to load can be tried again
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} failed={{ text: 'A' }} />,
   // @ts-expect-error the app says in what language it speaks
   <CroftProvider>A</CroftProvider>,
 ]

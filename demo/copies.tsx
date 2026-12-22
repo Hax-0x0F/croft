@@ -1,29 +1,30 @@
 import { FileText, Folder, FolderOpen, Pin, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Code, ConfirmButton, DataGrid, Facts, More, Page, Pane, Raw, Row, Rows, SearchField, Section, Status, Toast, useFilter, useSorted, Workbench,
-  type GridColumn,
+  Button, Code, ConfirmButton, DataGrid, Facts, More, Page, Pane, Raw, Row, Rows, Section, Status, Timeline, Toast, useDateFilter, useFilter, useSorted, Workbench,
+  type Failure, type GridColumn,
 } from '../src'
 import { find, gb, mb, STATES, type Copy, type Device, type Entry } from './backups'
-import { clock, go, plural, upper, when } from './shared'
+import { clock, go, NOW, plural, upper, when } from './shared'
 
 const state = (c: Copy) => <Status tone={STATES[c.state].tone}>{STATES[c.state].label}</Status>
 const filesOf = (copy: string, path: readonly string[]) => `#/files/${copy}${path.map((p) => `/${encodeURIComponent(p)}`).join('')}`
 
 /** Sorting, filters with several values, the bar for selected rows and the details of one entry. `start` comes from the
  *  address: a device to filter by, or a copy to open. */
-export function Copies({ copies, setCopies, devices, start }: { copies: readonly Copy[]; setCopies: (next: readonly Copy[]) => void; devices: readonly Device[]; start?: string }) {
+export function Copies({ copies, setCopies, devices, start, unread, offline }: { copies: readonly Copy[]; setCopies: (next: readonly Copy[]) => void; devices: readonly Device[]; start?: string; unread?: Failure; offline: boolean }) {
   const nameOf = (id: string) => devices.find((d) => d.id === id)?.name ?? 'Usunięte urządzenie'
   const columns: readonly GridColumn<Copy>[] = [
-    { header: 'Kopia', cell: (c) => c.id, code: true, sort: (c) => c.id }, { header: 'Urządzenie', cell: (c) => nameOf(c.device), fill: true, sort: (c) => nameOf(c.device) },
-    { header: 'Stan', cell: state, sort: (c) => STATES[c.state].rank }, { header: 'Zachowana', cell: (c) => (c.kept ? 'Tak' : ''), yields: true, sort: (c) => Number(c.kept) },
-    { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : '–'), numeric: true, yields: true, sort: (c) => c.size }, { header: 'Kiedy', cell: (c) => upper(when(c.at)), numeric: true, sort: (c) => c.at.getTime() },
+    { header: 'Kopia', cell: (c) => c.id, code: true, phone: 'hide', sort: (c) => c.id }, { header: 'Urządzenie', cell: (c) => nameOf(c.device), fill: true, phone: 'name', sort: (c) => nameOf(c.device) },
+    { header: 'Stan', cell: state, phone: 'end', sort: (c) => STATES[c.state].rank }, { header: 'Zachowana', cell: (c) => (c.kept ? 'Tak' : ''), phone: 'hide', yields: true, sort: (c) => Number(c.kept) },
+    { header: 'Kiedy', cell: (c) => upper(when(c.at)), numeric: true, sort: (c) => c.at.getTime() }, { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : ''), numeric: true, yields: true, sort: (c) => c.size },
   ]
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
   const [undo, setUndo] = useState<{ text: string; before?: readonly Copy[] }>()
   const states = useFilter({ label: 'Stan', all: 'Każdy stan', options: (['failed', 'late', 'done'] as const).map((value) => ({ value, label: STATES[value].label })) })
   const device = useFilter({ label: 'Urządzenie', all: 'Wszystkie urządzenia', options: devices.map((d) => ({ value: d.id, label: d.name })), initial: start ? [start] : [] })
-  const sorted = useSorted(copies.filter((c) => states.has(c.state) && device.has(c.device)), columns, { by: 'Kiedy', down: true })
+  const days = useDateFilter({ label: 'Kiedy', all: 'Cały czas', today: NOW })
+  const sorted = useSorted(copies.filter((c) => states.has(c.state) && device.has(c.device) && days.has(c.at)), columns, { by: 'Kiedy', down: true })
   const picked = new Set(sorted.rows.filter((c) => checked.has(c.id)).map((c) => c.id))
   const [openId, setOpenId] = useState(start)
   const [focus, setFocus] = useState<{ key: string }>()
@@ -42,11 +43,11 @@ export function Copies({ copies, setCopies, devices, start }: { copies: readonly
   return (
     <>
       <Workbench
-        title="Kopie" count={String(sorted.rows.length)} filters={[states, device]}
+        title="Kopie" count={String(sorted.rows.length)} filters={[states, device, days]}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
           <>
-            <Button label="Zachowaj" onPress={() => change('Zachowane kopie', copies.map((c) => (picked.has(c.id) ? { ...c, kept: true } : c)))} />
-            <Button label="Usuń" danger onPress={() => change('Usunięte kopie', copies.filter((c) => !picked.has(c.id)))} />
+            <Button label="Zachowaj" disabled={offline} onPress={() => change('Zachowane kopie', copies.map((c) => (picked.has(c.id) ? { ...c, kept: true } : c)))} />
+            <Button label="Usuń" danger disabled={offline} onPress={() => change('Usunięte kopie', copies.filter((c) => !picked.has(c.id)))} />
           </>
         ) }}
         detail={open && (
@@ -54,23 +55,26 @@ export function Copies({ copies, setCopies, devices, start }: { copies: readonly
             title={nameOf(open.device)} status={state(open)} onClose={() => close(open)}
             actions={[
               { label: 'Pokaż pliki', icon: <FolderOpen size={18} aria-hidden />, ...(failed ? { disabled: true, onPress: () => {} } : { href: filesOf(open.id, []) }) },
-              { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, disabled: failed, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${nameOf(open.device)}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },
-              { label: 'Opisz…', note: { title: `Opis kopii ${open.id}`, field: 'Opis', confirm: 'Zapisz', onConfirm: (note) => changeOne(open, 'Opisana kopia', { note }) } },
-              { label: 'Zachowaj', icon: <Pin size={18} aria-hidden />, disabled: open.kept || failed, onPress: () => changeOne(open, 'Zachowana kopia', { kept: true }) },
-              { label: 'Usuń', danger: true, onPress: () => remove(open) },
+              { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, disabled: failed || offline, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${nameOf(open.device)}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },
+              { label: 'Opisz…', disabled: offline, note: { title: `Opis kopii ${open.id}`, field: 'Opis', confirm: 'Zapisz', onConfirm: (note) => changeOne(open, 'Opisana kopia', { note }) } },
+              { label: 'Zachowaj', icon: <Pin size={18} aria-hidden />, disabled: open.kept || failed || offline, onPress: () => changeOne(open, 'Zachowana kopia', { kept: true }) },
+              { label: 'Usuń', danger: true, disabled: offline, onPress: () => remove(open) },
             ]}
           >
             <Section title="Kopia">
               <Facts items={[['Numer', <Code key="n">{open.id}</Code>], ['Kiedy', upper(when(open.at))], ['Rozmiar', open.size ? gb(open.size) : 'Brak'], ['Zachowana', open.kept ? 'Tak' : 'Nie'], ...(open.note ? [['Opis', open.note] as const] : [])]} />
             </Section>
             <Section title="Przebieg">
-              <Facts items={failed ? [[clock(open.at), 'Start'], [clock(new Date(open.at.getTime() + 60_000)), 'Przerwana: brak połączenia']] : [[clock(open.at), 'Start'], [clock(new Date(open.at.getTime() + open.size * 150_000)), 'Koniec']]} />
+              <Timeline items={[
+                failed ? { text: 'Przerwana: brak połączenia', when: clock(new Date(open.at.getTime() + 60_000)), tone: 'bad' } : { text: 'Gotowa', when: clock(new Date(open.at.getTime() + open.size * 150_000)), tone: 'ok' },
+                { text: 'Rozpoczęta', when: clock(open.at), tone: 'off' },
+              ]} />
               <More label="Dziennik"><Raw label="Dziennik">{`${clock(open.at)}:03 start ${open.id}\n${clock(open.at)}:04 wersja 4.2.1\n${failed ? `${clock(open.at)}:34 błąd: brak połączenia` : 'gotowe'}`}</Raw></More>
             </Section>
           </Pane>
         )}
       >
-        <DataGrid label="Kopie" {...sorted} columns={columns} rowKey={(c) => c.id} selected={open?.id} onSelect={(c) => setOpenId(c.id)} focus={focus} checked={checked} onCheck={setChecked} empty="Żadna kopia nie pasuje do filtrów." />
+        <DataGrid label="Kopie" failed={unread} {...sorted} columns={columns} rowKey={(c) => c.id} selected={open?.id} onSelect={(c) => setOpenId(c.id)} focus={focus} checked={checked} onCheck={setChecked} empty="Żadna kopia nie pasuje do filtrów." />
       </Workbench>
       {undo && <Toast onClose={() => setUndo(undefined)} action={undo.before && { label: 'Cofnij', onPress: () => { if (undo.before) setCopies(undo.before); setUndo(undefined) } }}>{undo.text}</Toast>}
     </>
@@ -82,7 +86,7 @@ const files = (n: number) => `${n} ${plural(n, 'element', 'elementy', 'elementó
 const FILE_COLUMNS: readonly GridColumn<Entry>[] = [
   { header: 'Nazwa', cell: (e) => e.name, fill: true, sort: (e) => e.name },
   { header: 'Zmieniony', cell: (e) => upper(when(e.changed)), numeric: true, yields: true, sort: (e) => e.changed.getTime() },
-  { header: 'Rozmiar', cell: (e) => mb(e.size), numeric: true, sort: (e) => e.size },
+  { header: 'Rozmiar', cell: (e) => mb(e.size), numeric: true, phone: 'end', sort: (e) => e.size },
 ]
 
 /** The files of one copy. A folder opens in the same list, a file in the right column. */
@@ -107,7 +111,7 @@ export function Files({ copy, device, older, path }: { copy: Copy; device: strin
     <>
       <Workbench
         title={path.length ? here.name : `${device}, ${when(copy.at)}`} count={files(here.items.length)} back={back}
-        tools={<SearchField label="Szukaj w folderze" value={query} onChange={setQuery} />}
+        search={{ label: 'Szukaj w folderze', value: query, onChange: setQuery }}
         selection={{ count: picked.length, onClear: () => setChecked(new Set()), actions: (
           <ConfirmButton label="Przywróć…" danger title={`Przywrócić ${files(picked.length)}?`} detail={restore(picked.map((e) => e.name).join(', '))} confirm="Przywróć"
             onConfirm={() => { setSaid(`Przywracanie: ${files(picked.length)}`); setChecked(new Set()) }} />

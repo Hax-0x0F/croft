@@ -1,20 +1,24 @@
-import { ChevronLeft, Search, SearchX, X } from 'lucide-react'
-import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
+import { ChevronLeft, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { createContext, Fragment, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
-import { BoneRows, Empty, Tile } from './content'
-import { Filters, type Filter } from './filter'
+import { BoneRows, Empty, Failed, Tile, type Failure } from './content'
+import { InSheet } from './controls'
+import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
 import { useNoticed, useSettlingRows } from './motion'
-import { GiveWay, useScreen } from './screen'
+import { GiveWay, useMedia, usePhone, useScreen } from './screen'
 import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
-import { SortButton, type Sort, type SortValue } from './sort'
+import { SortButton, SortFields, type Sort, type SortValue } from './sort'
 import { useTexts } from './texts'
 import type { Action } from './types'
 
 const NARROW = '(width < 1160px)'
-const useNarrow = () => useSyncExternalStore(
-  (changed) => { const m = matchMedia(NARROW); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed) },
-  () => matchMedia(NARROW).matches,
-)
+const useNarrow = () => useMedia(NARROW)
+/** The place in the open sheet of filters where the list puts its order. */
+const SortPlace = createContext<HTMLElement | null>(null)
+/** Tells the Workbench that its list can sort. */
+const Sorts = createContext<(yes: boolean) => void>(() => {})
 
 /** Internal: the top of a queue and of a map. The title shares its row with the corner of the panel. What works on
  *  the list or the map has a row of its own below. */
@@ -46,21 +50,67 @@ function SelectionBar({ count, onClear, actions }: Selection) {
   )
 }
 
+type SearchBox = { label: string; value: string; onChange: (value: string) => void }
+type Tools = {
+  /** Finds by text. It stays in view at every width. */
+  search?: SearchBox
+  /** Adds a thing to the list. On a phone only its icon stays, so it needs one. */
+  add?: Action & { icon: ReactNode }
+  /** Other choices about the list, such as open or done. */
+  tools?: ReactNode
+  /** Filters that take several values, and filters by days, after the tools. Each chosen value gets a pill. */
+  filters?: readonly AnyFilter[]
+  /** Entries that came while the person works. They wait, so that the list does not move under the hand. */
+  fresh?: { count: number; onShow: () => void }
+}
+/** On a phone: the search and two buttons in one row. The rest opens from the bottom, over the list. */
+function PhoneTools({ search, add, tools, filters = [], count, sorts, setPlace }: Omit<Tools, 'fresh'> & { count?: string; sorts: boolean; setPlace: (el: HTMLElement | null) => void }) {
+  const t = useTexts()
+  const used = inUse(filters)
+  return (
+    <>
+      {search && <SearchField {...search} />}
+      {(tools || filters.length > 0 || sorts) && (
+        <Dialog.Root>
+          <Dialog.Trigger className="croft-button"><SlidersHorizontal size={16} aria-hidden />{used ? `${t.filter}: ${used}` : t.filter}</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="croft-backdrop" />
+            <Dialog.Popup className="croft-sheet">
+              <header><Dialog.Title>{t.filter}</Dialog.Title><Dialog.Close className="croft-icon" aria-label={t.close}><X size={18} aria-hidden /></Dialog.Close></header>
+              <InSheet value={true}>
+                <div>{tools}<SheetFilters filters={filters} /><div className="croft-order" ref={setPlace} /></div>
+              </InSheet>
+              <footer>
+                <Dialog.Close className="croft-button" data-kind="primary">{count === undefined ? t.show : `${t.show}: ${count}`}</Dialog.Close>
+                {used > 0 && <ActionButton action={{ label: t.clear, onPress: () => clearAll(filters) }} />}
+              </footer>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
+      {add && (add.href !== undefined && !add.disabled
+        ? <a className="croft-button" href={add.href} aria-label={add.label}>{add.icon}</a>
+        : <button type="button" className="croft-button" aria-label={add.label} disabled={add.disabled || add.busy} onClick={add.onPress}>{add.icon}</button>)}
+    </>
+  )
+}
+
 /** The work-queue screen: a list that keeps its place and the details of one entry.
  *  `beside` shows both; `over` covers the list, as every narrow window does. */
-export function Workbench({ title, count, back, tools, filters, notice, selection, detail, detailMode = 'beside', children }: {
+export function Workbench({ title, count, back, search, add, tools, filters, fresh, notice, selection, detail, detailMode = 'beside', children }: Tools & {
   title: string; count?: string
   /** For a list that belongs to something, such as the files of one backup. */
   back?: { href: string; label: string }
-  tools?: ReactNode
-  /** Filters that take several values, after the tools. Each chosen value gets a pill. */
-  filters?: readonly Filter[]
   notice?: ReactNode
   /** Shown while `count` is above zero. */
   selection?: Selection
   detail?: ReactNode; detailMode?: 'beside' | 'over'; children: ReactNode
 }) {
+  const t = useTexts()
   const over = useNarrow() || detailMode === 'over'
+  const phone = usePhone()
+  const [place, setPlace] = useState<HTMLElement | null>(null)
+  const [sorts, setSorts] = useState(false)
   const pane = useRef<HTMLDivElement>(null)
   const covered = over && !!detail
   const bench = useRef<HTMLDivElement>(null)
@@ -81,14 +131,20 @@ export function Workbench({ title, count, back, tools, filters, notice, selectio
     const el = list.current
     return () => { setTimeout(() => { if (!pane.current && document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
   }, [shown])
+  const show = fresh && { label: `${t.showNew}: ${fresh.count}`, onPress: fresh.onShow, disabled: fresh.count === 0 }
+  const row = phone
+    ? (search || add || tools || filters || sorts) && <PhoneTools {...{ search, add, tools, filters, count, sorts, setPlace }} />
+    // Always there, so that the first new entry does not push the filters aside.
+    : (search || add || tools || filters || show) && <>{add && <ActionButton action={add} />}{search && <SearchField {...search} />}{tools}{show && <ActionButton action={show} />}{filters && <Filters filters={filters} />}</>
   return (
     <div className="croft-bench" ref={bench} data-over={over || undefined} data-detail={!!detail || undefined}>
-      <BenchHead title={title} count={count} back={back} inert={covered}>{(tools || filters) && <>{tools}{filters && <Filters filters={filters} />}</>}</BenchHead>
+      <BenchHead title={title} count={count} back={back} inert={covered}>{row}</BenchHead>
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
       <div className="croft-bench-body">
         {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
         {picking && <SelectionBar {...selection} />}
-        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}>{children}</div>
+        {phone && show && fresh.count > 0 && !covered && <div className="croft-fresh"><ActionButton action={show} /></div>}
+        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}><Sorts value={setSorts}><SortPlace value={place}>{children}</SortPlace></Sorts></div>
         {detail && <div className="croft-bench-detail" ref={pane} tabIndex={-1}>{detail}</div>}
       </div>
     </div>
@@ -113,11 +169,16 @@ export function Pane({ title, status, onClose, actions, children }: {
 export type GridColumn<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean; fill?: boolean
   /** Leaves the list while an entry is open, because the details repeat it. The column that sorts stays. */
   yields?: boolean
+  /** Where the value goes on a phone, whose rows have two lines: the `name` of the row, the `end` of the first line, or
+   *  nowhere (`hide`). The first column is the name unless another one says so, and the rest share the second line. */
+  phone?: 'name' | 'end' | 'hide'
   /** What the column sorts by. A number for a rank, a size or a time: the first press puts the largest on top. */
   sort?: (row: T) => SortValue }
 /** Rows for people who work in them. No column limit: each column must help to decide.
  *  Arrow keys move between rows, Enter opens. The first column names the row. */
-export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, empty }: {
+export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, failed, empty }: {
+  /** The rows could not be read. It stands in place of the list. */
+  failed?: Failure
   label: string; columns: readonly GridColumn<T>[]; rows: readonly T[] | undefined; rowKey: (row: T) => string
   /** For a list that mixes kinds, such as folders and files. */
   rowIcon?: (row: T) => ReactNode
@@ -144,7 +205,14 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   const chosen = selected !== undefined
   useEffect(() => { if (asked && chosen) giveWay() }, [asked, chosen, giveWay])
   const pick = (row: T) => { onSelect(row); ask((n) => n + 1) }
-  if (rows?.length === 0) return <Empty title={empty} icon={<SearchX size={36} strokeWidth={1.5} />} />
+  const phone = usePhone()
+  const place = useContext(SortPlace)
+  const tellSorts = useContext(Sorts)
+  const sorts = !!sort && allColumns.some((c) => c.sort)
+  useEffect(() => { tellSorts(sorts); return () => tellSorts(false) }, [tellSorts, sorts])
+  const order = sort && place && createPortal(<InSheet value={true}><SortFields columns={allColumns} rows={rows} sort={sort} onSort={onSort} /></InSheet>, place)
+  if (failed) return <div className="croft-failed"><Failed {...failed} /></div>
+  if (rows?.length === 0) return <>{order}<Empty title={empty} icon={<SearchX size={36} strokeWidth={1.5} />} /></>
   const all = checked !== undefined && !!rows?.every((r) => checked.has(rowKey(r)))
   const flip = (key: string) => {
     const next = new Set(checked)
@@ -159,7 +227,40 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     e.preventDefault()
     if (!buttons[next]) return
     buttons[next].focus()
-    if (chosen) pick(rows![next])
+    // As a press, so that unsaved fields in the right column can ask first.
+    if (chosen) buttons[next].click()
+  }
+  // The name of a row is its button, at every width.
+  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{c.cell(row)}</span> : c.cell(row)}</button>
+  const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
+  if (phone) {
+    const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
+    const end = allColumns.find((c) => c.phone === 'end')
+    const under = allColumns.filter((c) => c !== main && !c.phone)
+    return (
+      <>
+        {order}
+        <table className="croft-grid croft-lines" aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>
+          <tbody ref={body} onKeyDown={move}>
+            {!rows && <BoneRows columns={1} rows={8} />}
+            {rows?.map((row, y) => {
+              const [key, name] = [rowKey(row), `${id}-${y}`]
+              const second = under.map((c) => ({ c, value: c.cell(row) })).filter(({ value }) => value !== '' && value !== null && value !== undefined && value !== false)
+              return (
+                <tr key={key} data-selected={key === selected || undefined} onClick={() => pick(row)}>
+                  {tick(key, name)}
+                  <td>
+                    {button(row, key, name, main)}
+                    {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span>{value}</Fragment>)}</small>}
+                  </td>
+                  {end && <td data-end>{end.cell(row)}</td>}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </>
+    )
   }
   return (
     <table className="croft-grid" aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>
@@ -176,10 +277,10 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
           const name = `${id}-${y}`
           return (
             <tr key={key} data-selected={key === selected || undefined} onClick={() => pick(row)}>
-              {checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>}
+              {tick(key, name)}
               {columns.map((c, i) => (
                 <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
-                  {i === 0 ? <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{c.cell(row)}</span> : c.cell(row)}</button> : c.cell(row)}
+                  {i === 0 ? button(row, key, name, c) : c.cell(row)}
                 </td>
               ))}
             </tr>

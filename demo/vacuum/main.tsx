@@ -1,16 +1,17 @@
-import { Bot, CalendarDays, History as HistoryIcon, Map as MapIcon, Wifi } from 'lucide-react'
+import { Door } from '../door'
+import { Bot, CalendarDays, History as HistoryIcon, Map as MapIcon, Settings as Cog, Wifi } from 'lucide-react'
 import { StrictMode, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Checkbox, MapArea, MapCanvas, MapDevice, MapDock, MapScreen, MapTrail, MapWall, Meter, Message, Page, Row, Rows, Section, Segmented, Select, Shell,
-  Status, Toast, CroftProvider, type Action, type HelpItem, type Notice,
+  Status, Toast, CroftProvider, type Action, type HelpItem, type Notice, type Work as LongWork,
 } from '../../src'
-import { go, useHash, when } from '../shared'
+import { go, upper, useHash, when } from '../shared'
 import { THEME } from '../theme'
-import { due, fromPanel, metres, next, PARTS, PLANS, RESULT, roomNames, RUNS, WORK, type Part, type Plan, type Run, type Work } from './data'
+import { CARE, due, fromPanel, metres, next, PARTS, PLANS, RESULT, roomNames, RUNS, WORK, type Part, type Plan, type Run, type Settled, type Work } from './data'
 import { area, DOCK, OUTER, ROOMS, SIZE, WALLS } from './home'
 import { useRobot, type Command, type Link } from './robot'
-import { History, PlanForm, Plans, Robot, RunPage } from './screens'
+import { FloorPlan, History, PlanForm, Plans, Robot, RunPage, Settings } from './screens'
 
 const NOTICES: Notice[] = [
   { id: 'filter', tone: 'warn', text: 'Wyczyść filtr', note: 'Ostatnio 6 tygodni temu', href: '#/robot' },
@@ -107,6 +108,8 @@ function App() {
   const [picked, setPicked] = useState<string[]>([])
   const [plans, setPlans] = useState(PLANS)
   const [parts, setParts] = useState(PARTS)
+  const [care, setCare] = useState(CARE)
+  const [settings, setSettings] = useState<Settled>({ quiet: true, lock: false, voice: 'low' })
   const [said, setSaid] = useState<{ text: string; undo?: () => void }>()
   const robot = useRobot(link)
   const runs = [...robot.finished.map(fromPanel).reverse(), ...RUNS]
@@ -114,27 +117,33 @@ function App() {
 
   const save = (p: Plan) => { setPlans(p.id ? plans.map((x) => (x.id === p.id ? p : x)) : [...plans, { ...p, id: `plan${plans.length}` }]); setSaid({ text: `Zapisany plan: ${p.name}` }); go('#/plans') }
   const remove = (p: Plan) => { setPlans(plans.filter((x) => x.id !== p.id)); setSaid({ text: `Usunięty plan: ${p.name}`, undo: () => setPlans(plans) }); go('#/plans') }
-  const cleaned = (p: Part) => { setParts(parts.map((x) => (x.id === p.id ? { ...x, weeks: 0 } : x))); setSaid({ text: `${p.name}: wyczyszczony`, undo: () => setParts(parts) }) }
+  const cleaned = (p: Part) => { setCare([{ text: `${p.name}: wyczyszczony`, when: 'Teraz', who: 'Anna Lis', tone: 'ok' }, ...care]); setParts(parts.map((x) => (x.id === p.id ? { ...x, weeks: 0 } : x))); setSaid({ text: `${p.name}: wyczyszczony`, undo: () => { setParts(parts); setCare(care) } }) }
   const coming = plans.flatMap((p) => { const at = next(p); return at ? [{ id: p.id, name: p.name, at }] : [] }).toSorted((a, b) => a.at.getTime() - b.at.getTime())[0]
   const plan = plans.find((p) => p.id === id)
+  // A cleaning takes most of an hour, so it is in view on every screen, and its result comes to the notices.
+  const out = robot.mode === 'cleaning' || robot.mode === 'paused'
+  const work: LongWork[] = out ? [{ id: 'cleaning', label: robot.mode === 'paused' ? 'Sprzątanie, pauza' : 'Sprzątanie', percent: robot.progress * 100, note: robot.pending ? 'Czekam na robota…' : undefined, href: '#/', onStop: robot.pending ? undefined : () => robot.send('return') }] : []
+  const results = robot.finished.map((_, i): Notice => { const r = runs[robot.finished.length - 1 - i]; return { id: `run${i}`, tone: 'off', text: `${r.result === 'done' ? 'Posprzątane' : 'Sprzątanie przerwane'}: ${roomNames(r.rooms)}`, note: upper(when(r.at)), href: `#/history/${r.id}` } })
   const screens: Record<string, () => ReactNode> = {
     '': () => <Cleaning robot={robot} plan={coming} last={runs[0]} picked={picked} setPicked={setPicked} />,
     plans: () => (!id ? <Plans plans={plans} /> : id !== 'new' && !plan ? <Page title="Nie ma takiego planu" back={{ href: '#/plans', label: 'Plany' }}>{null}</Page>
       : <PlanForm key={id} plan={plan} onSave={save} onDelete={plan && (() => remove(plan))} />),
     history: () => (id ? <RunPage run={runs.find((r) => r.id === id)} busy={robot.mode !== 'docked' || !!robot.pending} onRepeat={(rooms) => { setPicked(rooms.length === ROOMS.length ? [] : [...rooms]); robot.send('start', rooms) }} /> : <History runs={runs} />),
-    robot: () => <Robot parts={parts} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} />,
+    robot: () => <Robot parts={parts} care={care} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} />,
+    settings: () => <Settings saved={settings} onSave={setSettings} />,
     link: () => (
       <Page title="Udawana łączność">
         <Section title="Robot"><Rows><Row label="Odpowiedź na polecenie" note="Sprawdź, czy widać różnicę między „wysłano” a „działa”" control={<Select label="Odpowiedź na polecenie" value={link} onChange={setLink} options={[{ value: 'good', label: 'Od razu' }, { value: 'slow', label: 'Po 5 sekundach' }, { value: 'lost', label: 'Wcale' }]} />} /></Rows></Section>
       </Page>
     ),
   }
+  if (section === 'sign-in') return <CroftProvider lang="pl" theme={THEME}><Door name="Odkurzacz" logo={<Bot size={26} aria-hidden />} picture={<FloorPlan />} /></CroftProvider>
   const item = (href: string, label: string, Icon: typeof Bot) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
     <CroftProvider lang="pl" theme={THEME}>
       <Shell
-        name="Odkurzacz" notices={NOTICES.filter((n) => n.id !== 'filter' || parts.some(due))} help={HELP[section] ?? HELP['']} logo={<Bot size={24} aria-hidden />} current={section ? `#/${section}` : '#/'}
-        nav={[item('#/', 'Mapa', MapIcon), item('#/plans', 'Plany', CalendarDays), item('#/history', 'Historia', HistoryIcon), item('#/robot', 'Robot', Bot)]}
+        name="Odkurzacz" notices={[...NOTICES.filter((n) => n.id !== 'filter' || parts.some(due)), ...results]} work={work} account={{ name: 'Anna Lis', items: [{ label: 'Wyloguj się', href: '#/sign-in' }] }} help={HELP[section] ?? HELP['']} logo={<Bot size={24} aria-hidden />} current={section ? `#/${section}` : '#/'}
+        nav={[item('#/', 'Mapa', MapIcon), item('#/plans', 'Plany', CalendarDays), item('#/history', 'Historia', HistoryIcon), item('#/robot', 'Robot', Bot), item('#/settings', 'Ustawienia', Cog)]}
         more={[{ title: 'Makieta', items: [item('#/link', 'Łączność', Wifi)] }]}
       >
         {(screens[section] ?? screens[''])()}

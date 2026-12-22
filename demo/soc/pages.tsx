@@ -1,7 +1,7 @@
 import { BellRing, Building2, CircleCheck, Droplets, Flame, GraduationCap, HeartPulse, Landmark, Library, Map as MapIcon, Package, ShieldAlert, Tags, VolumeX, Waypoints } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, SearchField, Section, Select, SelectField, Status,
+  Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, Section, Select, SelectField, Status,
   TextField, useSorted, Workbench, type GridColumn, type Notice,
 } from '../../src'
 import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, type Alert, type Blackbox, type Client, type Incident } from './data'
@@ -149,7 +149,7 @@ export function Blackboxes() {
   const open = rows.find((b) => b.id === openId)
   return (
     <Workbench
-      title="Blackboxy" count={String(rows.length)} tools={<SearchField label="Szukaj blackboxa" value={query} onChange={setQuery} />}
+      title="Blackboxy" count={String(rows.length)} search={{ label: 'Szukaj blackboxa', value: query, onChange: setQuery }}
       detail={open && (
         <Pane title={open.id} status={<Status tone={open.link.tone}>{open.link.label}</Status>} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
           actions={[{ label: 'Zmień konfigurację', href: '#/blackboxes' }, { label: 'Pokaż zakład', href: `#/clients/${open.client}` }]}>
@@ -179,7 +179,7 @@ export function Packs() {
   return (
     <Workbench
       title="Pakiety reguł" count={`najnowszy ${PACK}`}
-      tools={<Status tone="off">Zaznacz blackboxy ze starszym pakietem</Status>}
+      notice={<Message tone="off">Zaznacz blackboxy ze starszym pakietem</Message>}
       selection={{ count: checked.size, onClear: () => setChecked(new Set()), actions: picked.length > 0 && (
         <ConfirmButton label={`Wdróż ${PACK} (${picked.length})`} danger={false} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
             onConfirm={() => { setVersions({ ...versions, ...Object.fromEntries(picked.map((b) => [b.id, PACK])) }); setChecked(new Set()) }} />
@@ -199,7 +199,7 @@ export function Search({ alerts }: { alerts: Alert[] }) {
   const [found, setFound] = useState<Alert[]>()
   return (
     <Page title="Szukaj w starszych danych">
-      <Form submit="Szukaj" cancelLabel="Wróć do alertów" cancelHref="#/alerts" onSubmit={() => setFound(alerts.filter((a) => (client === 'all' || a.client === client) && `${a.title} ${a.host} ${a.address} ${a.rule}`.toLowerCase().includes(text.trim().toLowerCase())))}>
+      <Form submit="Szukaj" cancelLabel="Wróć do alertów" cancelHref="#/alerts" changed={false} onSubmit={() => setFound(alerts.filter((a) => (client === 'all' || a.client === client) && `${a.title} ${a.host} ${a.address} ${a.rule}`.toLowerCase().includes(text.trim().toLowerCase())))}>
         <TextField label="Czego szukasz" hint="Host, adres IP, numer reguły albo słowo z tytułu" value={text} onChange={setText} />
         <SelectField label="Zakład" value={client} onChange={setClient} options={[{ value: 'all', label: 'Wszystkie zakłady' }, ...CLIENTS.map((c) => ({ value: c.id, label: c.name }))]} />
         <SelectField label="Okres" value={days} onChange={setDays} options={[{ value: '7', label: '7 dni' }, { value: '30', label: '30 dni' }, { value: '90', label: '90 dni' }]} />

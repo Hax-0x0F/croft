@@ -11,6 +11,11 @@ export function ActionButton({ action, kind = 'secondary' }: { action: Action; k
   return <button type="button" className="croft-button" data-kind={kind} disabled={disabled || busy} data-busy={busy || undefined} onClick={onPress}>{busy ? <LoaderCircle className="croft-turning" size={16} aria-hidden /> : icon}{label}</button>
 }
 
+/** Internal: the main button of a form. `form` is the id of a form that does not contain it. */
+export function Submit({ label, busy, form }: { label: string; busy?: boolean; form?: string }) {
+  return <button type="submit" form={form} className="croft-button" data-kind="primary" disabled={busy} data-busy={busy || undefined}>{busy && <LoaderCircle className="croft-turning" size={16} aria-hidden />}{label}</button>
+}
+
 /** The usual button. The primary one is `Page action` or `Form submit`. `danger` is only for what destroys or
  *  overwrites. */
 export function Button({ danger, ...action }: Action & { danger?: boolean }) {

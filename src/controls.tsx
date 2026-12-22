@@ -6,13 +6,12 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { Check, ChevronDown } from 'lucide-react'
-import { useId, useRef, type ReactNode } from 'react'
-import { ActionButton } from './button'
-import { useTexts } from './texts'
+import { createContext, useContext, useId, type ReactNode } from 'react'
 
 export type Option<V extends string> = { value: V; label: string }
 
-/** Takes effect at once. In a form that is saved, use Checkbox. */
+/** On a page of settings it waits for the bar with "Save" (`Page save`). Elsewhere it takes effect at once. In a form, use
+ *  Checkbox. */
 export function Switch({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
   return (
     <BaseSwitch.Root className="croft-switch" aria-label={label} checked={checked} onCheckedChange={(on) => onChange(on)} disabled={disabled}>
@@ -21,15 +20,24 @@ export function Switch({ label, checked, onChange, disabled }: { label: string; 
   )
 }
 
+/** True in the sheet of filters on a phone, where each choice has its name above it, as in a form. */
+export const InSheet = createContext(false)
+/** Internal: in that sheet the name of a choice is visible. A screen reader has it from the control itself. */
+export function Labelled({ label, children }: { label: string; children: ReactNode }) {
+  return useContext(InSheet) ? <div className="croft-field"><span className="croft-label" aria-hidden="true">{label}</span>{children}</div> : children
+}
+
 /** Two to four short options, all visible. For more, use Select. */
 export function Segmented<V extends string>({ label, value, onChange, options }: {
   label: string; value: V; onChange: (value: V) => void
   options: readonly [Option<V>, Option<V>] | readonly [Option<V>, Option<V>, Option<V>] | readonly [Option<V>, Option<V>, Option<V>, Option<V>]
 }) {
   return (
-    <RadioGroup className="croft-segments" aria-label={label} value={value} onValueChange={(v) => onChange(v as V)}>
-      {options.map((o) => <Radio.Root key={o.value} value={o.value} className="croft-segment" aria-label={o.label}>{o.label}</Radio.Root>)}
-    </RadioGroup>
+    <Labelled label={label}>
+      <RadioGroup className="croft-segments" aria-label={label} value={value} onValueChange={(v) => onChange(v as V)}>
+        {options.map((o) => <Radio.Root key={o.value} value={o.value} className="croft-segment" aria-label={o.label}>{o.label}</Radio.Root>)}
+      </RadioGroup>
+    </Labelled>
   )
 }
 
@@ -62,11 +70,12 @@ function SelectBox<V extends string>({ label, value, onChange, options }: { labe
 }
 /** A select on its own: a field in a Row, a filter in the tools of a Workbench or a map. In a form, use SelectField. */
 export function Select<V extends string>(props: { label: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
-  return <SelectBox {...props} />
+  return <Labelled label={props.label}><SelectBox {...props} /></Labelled>
 }
 
-type FieldProps = { label: string; hint?: string; error?: string }
-function FieldFrame({ label, hint, error, children }: FieldProps & { children: ReactNode }) {
+export type FieldProps = { label: string; hint?: string; error?: string }
+/** Internal: the name above a field, and the hint or the error below. */
+export function FieldFrame({ label, hint, error, children }: FieldProps & { children: ReactNode }) {
   return (
     <Field.Root className="croft-field" invalid={!!error}>
       <Field.Label className="croft-label">{label}</Field.Label>
@@ -75,8 +84,10 @@ function FieldFrame({ label, hint, error, children }: FieldProps & { children: R
     </Field.Root>
   )
 }
-export function TextField({ value, onChange, type = 'text', long, placeholder, ...frame }: FieldProps & {
+export function TextField({ value, onChange, type = 'text', long, placeholder, autoComplete, ...frame }: FieldProps & {
   value: string; onChange: (value: string) => void; placeholder?: string
+  /** What the browser may fill in, such as `email` or `name` (WCAG 1.3.5). Give it to each field about the person. */
+  autoComplete?: string
 } & (
   | { type?: 'text' | 'password' | 'email' | 'url' | 'number'; long?: never }
   /** Several lines, for a description. The field grows with the text. */
@@ -84,7 +95,7 @@ export function TextField({ value, onChange, type = 'text', long, placeholder, .
 )) {
   return (
     <FieldFrame {...frame}>
-      <Field.Control className="croft-input" {...(long ? { render: <textarea rows={4} /> } : { type })} value={value} placeholder={placeholder} onValueChange={(v) => onChange(v)} />
+      <Field.Control className="croft-input" {...(long ? { render: <textarea rows={4} /> } : { type })} value={value} placeholder={placeholder} autoComplete={autoComplete} onValueChange={(v) => onChange(v)} />
     </FieldFrame>
   )
 }
@@ -119,24 +130,5 @@ export function CheckboxField<V extends string>({ label, hint, error, values, on
       </div>
       {note && <div id={id} className={error ? 'croft-error' : 'croft-hint'}>{note}</div>}
     </Fieldset.Root>
-  )
-}
-
-/** A form with one submit. The page around it has no `action`. */
-export function Form({ submit, cancelHref, cancelLabel, onSubmit, children }: {
-  submit: string; cancelHref: string; cancelLabel?: string; onSubmit: () => void; children: ReactNode
-}) {
-  const t = useTexts()
-  const form = useRef<HTMLFormElement>(null)
-  // After a refused submit the focus goes to the first field with an error (WCAG 3.3.1).
-  const submitted = () => { onSubmit(); requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-refused] [role="checkbox"]')?.focus()) }
-  return (
-    <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); submitted() }}>
-      {children}
-      <div className="croft-actions">
-        <button type="submit" className="croft-button" data-kind="primary">{submit}</button>
-        <ActionButton action={{ label: cancelLabel ?? t.cancel, href: cancelHref }} />
-      </div>
-    </form>
   )
 }

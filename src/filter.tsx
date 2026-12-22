@@ -1,7 +1,8 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { ChevronDown, X } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { OptionList, type Option } from './controls'
+import { Labelled, OptionList, type Option } from './controls'
+import { DateFilterField, type DateFilter } from './dates'
 import { useTexts } from './texts'
 
 /** A filter of a Workbench that takes several values. Make it with `useFilter`. */
@@ -18,6 +19,26 @@ export function useFilter<V extends string>({ label, all, options, initial = [] 
 }): Filter<V> {
   const [values, onChange] = useState<readonly V[]>(() => options.map((o) => o.value).filter((v) => initial.includes(v)))
   return { label, all, options, values, onChange, has: (value) => values.length === 0 || values.includes(value) }
+}
+
+export type AnyFilter = Filter | DateFilter
+/** Internal: how many choices hide something now. */
+export const inUse = (filters: readonly AnyFilter[]) => filters.reduce((n, f) => n + ('range' in f ? Number(!!f.range) : f.values.length), 0)
+/** Internal: takes back every choice. */
+export const clearAll = (filters: readonly AnyFilter[]) => { for (const f of filters) { if ('range' in f) f.onChange(undefined); else if (f.values.length) f.onChange([]) } }
+
+/** Internal: the same filters in the sheet on a phone. A field there has its name above it, so it says what is chosen. */
+export function SheetFilters({ filters }: { filters: readonly AnyFilter[] }) {
+  return filters.map((f) => ('range' in f ? <DateFilterField key={f.label} filter={f} /> : (
+    <Labelled key={f.label} label={f.label}>
+      <BaseSelect.Root multiple items={f.options} value={[...f.values]} onValueChange={(v) => f.onChange(v)}>
+        <BaseSelect.Trigger className="croft-input" aria-label={f.label}>
+          <span>{f.options.filter((o) => f.values.includes(o.value)).map((o) => o.label).join(', ') || f.all}</span><ChevronDown size={16} aria-hidden />
+        </BaseSelect.Trigger>
+        <OptionList options={f.options} />
+      </BaseSelect.Root>
+    </Labelled>
+  )))
 }
 
 /** The field of one filter. It names the filter; the pills say what is chosen. */
@@ -39,11 +60,11 @@ function FilterField({ filter: { label, all, options, values, onChange } }: { fi
 }
 
 /** Internal: the fields, then a pill for each chosen value. The pills wrap when the row is full. */
-export function Filters({ filters }: { filters: readonly Filter[] }) {
+export function Filters({ filters }: { filters: readonly AnyFilter[] }) {
   const t = useTexts()
   const fields = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
-  const pills = filters.flatMap((f) => f.options.filter((o) => f.values.includes(o.value)).map((o) => ({ f, o })))
+  const pills = filters.flatMap((f) => ('range' in f ? [] : f.options.filter((o) => f.values.includes(o.value)).map((o) => ({ f, o }))))
   // A pressed button that is gone hands the focus to the pill beside it, or to the first field.
   const settle = (at: number) => requestAnimationFrame(() => {
     const left = box.current?.querySelectorAll<HTMLElement>('.croft-pill')
@@ -52,14 +73,14 @@ export function Filters({ filters }: { filters: readonly Filter[] }) {
   })
   return (
     <>
-      <div className="croft-filters" ref={fields}>{filters.map((f) => <FilterField key={f.label} filter={f} />)}</div>
-      {pills.length > 0 && (
+      <div className="croft-filters" ref={fields}>{filters.map((f) => ('range' in f ? <DateFilterField key={f.label} filter={f} /> : <FilterField key={f.label} filter={f} />))}</div>
+      {inUse(filters) > 0 && (
         <div className="croft-filters" ref={box} role="group" aria-label={t.filters}>
           {pills.map(({ f, o }, i) => (
             <button key={`${f.label}:${o.value}`} type="button" className="croft-pill" aria-label={`${t.removeFilter} ${f.label}: ${o.label}`}
               onClick={() => { f.onChange(f.values.filter((v) => v !== o.value)); settle(i) }}>{o.label}<X size={14} strokeWidth={2.4} aria-hidden /></button>
           ))}
-          <button type="button" className="croft-clear" onClick={() => { for (const f of filters) if (f.values.length) f.onChange([]); settle(0) }}>{t.clear}</button>
+          <button type="button" className="croft-clear" onClick={() => { clearAll(filters); settle(0) }}>{t.clear}</button>
         </div>
       )}
     </>

@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataTable, Form, Menu, Message, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField,
+  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataTable, DateField, EditPane, Failed, Form, Menu, Message, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
 } from '../src'
+import { at, NOW } from './shared'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
 const gb = (n: number) => `${n} GB`
+
+function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string) => void; onClose: () => void }) {
+  const [draft, setDraft] = useState(name)
+  return <EditPane title="Zmień nazwę" changed={draft !== name} onSave={() => { if (draft) onSave(draft) }} onClose={onClose}><TextField label="Nazwa" value={draft} onChange={setDraft} error={draft ? undefined : 'Wpisz nazwę.'} /></EditPane>
+}
 
 export function Catalog() {
   const [on, setOn] = useState(true)
@@ -14,6 +20,10 @@ export function Catalog() {
   const [said, setSaid] = useState([{ who: 'Jan Kos', when: 'wczoraj, 14:10', text: 'Dysk jest już podłączony.' }])
   const [draft, setDraft] = useState('')
   const [long, setLong] = useState('')
+  const [date, setDate] = useState<Date | undefined>(at(1))
+  const [name, setName] = useState('Dysk w szafie')
+  const [editing, setEditing] = useState(false)
+  const [tries, setTries] = useState(false)
   const [days, setDays] = useState<readonly string[]>(['mon'])
   return (
     <Page title="Komponenty">
@@ -55,10 +65,11 @@ export function Catalog() {
         </Rows>
       </Section>
       <Section title="Pola">
-        <Form submit="Zapisz" cancelHref="#/catalog" onSubmit={() => {}}>
+        <Form submit="Zapisz" cancelHref="#/catalog" changed={false} onSubmit={() => {}}>
           <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />
           <SelectField label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
           <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
+          <DateField label="Termin" value={date} onChange={setDate} today={NOW} ready={[{ label: 'Jutro', date: at(1) }, { label: 'Bez terminu', date: undefined }]} empty="Bez terminu" />
           <TextField label="Opis" long value={long} onChange={setLong} />
           <CheckboxField label="Dni" values={days} onChange={setDays} options={[{ value: 'mon', label: 'pon.' }, { value: 'tue', label: 'wt.' }, { value: 'wed', label: 'śr.' }]} />
           <CheckboxField label="Foldery" values={[]} onChange={() => {}} options={[{ value: 'docs', label: 'Dokumenty' }, { value: 'photos', label: 'Zdjęcia' }]} error="Wybierz co najmniej jeden folder." />
@@ -77,6 +88,17 @@ export function Catalog() {
       </Section>
       <Section title="Wykres porównania">
         <Chart kind="compare" label="Zajęte przez urządzenia" names={['Urządzenie', 'Zajęte']} format={gb} points={[{ label: 'Serwer zdjęć', value: 1130 }, { label: 'Komputer w biurze', value: 412 }, { label: 'Laptop Ani', value: 184 }]} />
+      </Section>
+      <Section title="Historia">
+        <Timeline items={[{ text: 'Dysk podłączony', who: 'Jan Kos', when: 'Dziś, 09:10', tone: 'ok' }, { text: 'Test przerwany', who: 'Plan', when: 'Wczoraj, 03:20', tone: 'bad' }, { text: 'Test rozpoczęty', who: 'Plan', when: 'Wczoraj, 03:00', tone: 'off' }]} />
+      </Section>
+      <Section title="Zmiana w prawej kolumnie">
+        <Rows><Row label="Nazwa" value={name} /></Rows>
+        <Button label="Zmień" onPress={() => setEditing(true)} />
+        {editing && <Rename name={name} onSave={(n) => { setName(n); setEditing(false) }} onClose={() => setEditing(false)} />}
+      </Section>
+      <Section title="Błąd wczytania">
+        <Failed text="Nie udało się wczytać kopii" busy={tries} onRetry={() => { setTries(true); setTimeout(() => setTries(false), 1200) }} />
       </Section>
       <Section title="Wczytywanie">
         <DataTable label="Urządzenia" rows={undefined as string[] | undefined} rowKey={(r) => r} columns={[{ header: 'Nazwa', cell: (r) => r }, { header: 'Stan', cell: (r) => r }, { header: 'Rozmiar', cell: (r) => r, numeric: true }]} empty={{ title: 'Pusto' }} />

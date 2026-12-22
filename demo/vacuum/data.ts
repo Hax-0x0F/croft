@@ -1,6 +1,7 @@
 // Made-up plans, cleanings and parts of the robot.
 import { at, clock, NOW } from '../shared'
 import { area, ROOMS } from './home'
+import type { Happened } from '../../src'
 import type { Finished } from './robot'
 
 export type Work = 'vacuum' | 'both' | 'mop'
@@ -24,18 +25,20 @@ export const roomNames = (ids: readonly string[]) => (ids.length === ROOMS.lengt
 export const square = (ids: readonly string[]) => ROOMS.filter((r) => ids.includes(r.id)).reduce((s, r) => s + area(r), 0)
 export const metres = (n: number) => `${n.toFixed(1).replace('.', ',')} m²`
 
-export type Run = { id: string; at: Date; rooms: readonly string[]; by: string; result: 'done' | 'stopped' | 'stuck'; cleaned: number; minutes: number; log: readonly (readonly [string, string])[] }
+export type Run = { id: string; at: Date; rooms: readonly string[]; by: string; result: 'done' | 'stopped' | 'stuck'; cleaned: number; minutes: number; log: readonly Happened[] }
 const later = (d: Date, minutes: number) => new Date(d.getTime() + minutes * 60_000)
 function run(id: string, start: Date, rooms: readonly string[], by: string, result: Run['result'] = 'done', share = 1): Run {
   const cleaned = square(rooms) * share
   const minutes = Math.max(1, Math.round(cleaned * 1.1))
   const end = later(start, minutes)
+  const step = (text: string, after: number, tone: Happened['tone'] = 'off', who?: string): Happened => ({ text, when: clock(later(end, after)), tone, who })
+  // Newest first.
   const log = {
-    done: [[clock(end), 'Koniec'], [clock(later(end, 2)), 'W stacji']],
-    stopped: [[clock(end), 'Zatrzymany w panelu'], [clock(later(end, 2)), 'W stacji']],
-    stuck: [[clock(end), 'Utknął przy pralce'], [clock(later(end, 41)), 'Zdjęty ręcznie, wraca do stacji']],
-  }[result] as [string, string][]
-  return { id, at: start, rooms, by, result, cleaned, minutes, log: [[clock(start), 'Start'], ...log] }
+    done: [step('W stacji', 2), step('Koniec', 0, 'ok')],
+    stopped: [step('W stacji', 2), step('Zatrzymany w panelu', 0, 'off', 'Anna Lis')],
+    stuck: [step('Zdjęty ręcznie, wraca do stacji', 41, 'off', 'Jan Kos'), step('Utknął przy pralce', 0, 'warn')],
+  }[result]
+  return { id, at: start, rooms, by, result, cleaned, minutes, log: [...log, { text: 'Start', when: clock(start), who: by, tone: 'off' }] }
 }
 /** Thirty days, newest first, as the plans above would have made them. */
 export const RUNS: readonly Run[] = Array.from({ length: 30 }, (_, i) => -i).flatMap((days) => PLANS.filter((p) => p.id !== 'sypialnia' && runsOn(p, at(days)) && at(days, Number(p.hour)) < NOW)
@@ -59,3 +62,13 @@ export const PARTS: readonly Part[] = [
   { id: 'main', name: 'Szczotka główna', weeks: 4, every: 12 },
   { id: 'mop', name: 'Nakładka mopa', weeks: 1, every: 4 },
 ]
+
+/** What people did with the robot itself, newest first. */
+export const CARE: readonly Happened[] = [
+  { text: 'Nakładka mopa wyprana', when: 'Tydzień temu', who: 'Anna Lis', tone: 'ok' },
+  { text: 'Wersja 4.2.1 zainstalowana', when: '12.12', who: 'Robot', tone: 'off' },
+  { text: 'Aktualizacja nieudana: słaba bateria', when: '11.12', who: 'Robot', tone: 'bad' },
+  { text: 'Szczotka główna wyczyszczona', when: '24.11', who: 'Jan Kos', tone: 'ok' },
+]
+export type Volume = 'off' | 'low' | 'high'
+export type Settled = { quiet: boolean; lock: boolean; voice: Volume }

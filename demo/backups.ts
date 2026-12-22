@@ -32,6 +32,16 @@ const MADE = Array.from({ length: 15 }, (_, i) => i - 14).flatMap((days) => DEVI
 }))
 export const COPIES: readonly Copy[] = MADE.map((c, i) => ({ ...c, id: `K-${131 + i - MADE.length}` })).toReversed()
 
+/** What people changed in a device. The copies are a list of their own. */
+export type Change = { device: string; at: Date; who: string; text: string }
+export const YOU = 'Anna Lis'
+export const CHANGES: readonly Change[] = [
+  { device: 'laptop', at: at(-1, 19, 40), who: YOU, text: 'Godzina zmieniona z 22:00 na 08:00' }, { device: 'laptop', at: at(-41, 12, 5), who: 'Łukasz Lis', text: 'Dodane urządzenie' },
+  { device: 'desktop', at: at(-60, 9, 30), who: YOU, text: 'Szyfrowanie włączone' }, { device: 'desktop', at: at(-60, 9, 12), who: YOU, text: 'Dodane urządzenie' },
+  { device: 'server', at: at(-9, 9, 30), who: 'Łukasz Lis', text: 'Kopie trzymane przez rok, wcześniej 90 dni' }, { device: 'server', at: at(-200, 18, 0), who: 'Łukasz Lis', text: 'Dodane urządzenie' },
+  { device: 'phone', at: at(-35, 20, 15), who: 'Łukasz Lis', text: 'Dodane urządzenie' }, { device: 'tablet', at: at(-20, 10, 0), who: YOU, text: 'Kopie wyłączone' }, { device: 'tablet', at: at(-20, 9, 50), who: YOU, text: 'Dodane urządzenie' },
+]
+
 export const lastGood = (copies: readonly Copy[], device: string) => copies.find((c) => c.device === device && c.state !== 'failed')?.at
 const FRESH = 3
 export const isFresh = (copies: readonly Copy[], device: string) => { const last = lastGood(copies, device); return !!last && daysTo(last) >= -FRESH }
