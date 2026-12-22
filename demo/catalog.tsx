@@ -62,6 +62,7 @@ export function Catalog() {
           <Row label="Liczby i dwie kolumny" href="#/" />
           <Row label="Lista" href="#/devices" />
           <Row label="Formularz" href="#/devices/new" />
+          <Row label="Logowanie" href="#/sign-in" />
         </Rows>
       </Section>
       <Section title="Pola">
