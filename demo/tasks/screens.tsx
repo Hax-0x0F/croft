@@ -1,6 +1,6 @@
 import { CircleCheck, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, Status, TextField, type Highlights } from '../../src'
+import { DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, Status, TextField, useEdit, type Highlights } from '../../src'
 import { at, changesIn, daysTo, NOW, plural, weekday } from '../shared'
 import { byDue, dueText, DUES, isLate, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
 
@@ -21,14 +21,14 @@ export function Mine({ tasks }: { tasks: readonly Task[] }) {
     { label: 'zrobione w 7 dni', value: String(week.reduce((s, p) => s + p.value, 0)), chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
     { label: 'moje otwarte', value: String(mine.length), href: '#/tasks' },
   ]
-  const list = (items: readonly Task[]) => <Rows>{items.map((t) => <Row key={t.id} label={t.title} note={t.project} value={due(t)} href={`#/tasks/${t.id}`} />)}</Rows>
+  const list = (items: readonly Task[]) => <Rows>{items.map((t) => <Row key={t.id} label={t.title} note={t.project} value={due(t)} href={`#/tasks?wpis=${t.id}`} />)}</Rows>
   const first = [...late, ...today, ...later][0]
   return (
     <Page
-      state={{ tone: false, title }} action={first && { label: n ? 'Otwórz pierwsze' : 'Otwórz następne', href: `#/tasks/${first.id}` }} highlights={numbers}
+      state={{ tone: false, title }} action={first && { label: n ? 'Otwórz pierwsze' : 'Otwórz następne', href: `#/tasks?wpis=${first.id}` }} highlights={numbers}
       aside={waiting.length > 0 && (
         <Section title="Czeka u innych">
-          <Rows>{waiting.map((t) => <Row key={t.id} label={t.title} note={t.who} value={due(t)} href={`#/tasks/${t.id}`} />)}</Rows>
+          <Rows>{waiting.map((t) => <Row key={t.id} label={t.title} note={t.who} value={due(t)} href={`#/tasks?wpis=${t.id}`} />)}</Rows>
         </Section>
       )}
     >
@@ -71,9 +71,14 @@ export function NewTask({ onSave }: { onSave: (t: Task) => void }) {
     </Page>
   )
 }
-/** In the right column, so that the list stays in view. */
-export function EditTask({ task, onSave, onClose }: { task: Task; onSave: (t: Task) => void; onClose: () => void }) {
-  const { changed, fields, submit } = useDraft(task, onSave)
-  return <EditPane title="Zmień zadanie" changed={changed} onSave={submit} onClose={onClose}><Fields {...fields} state /></EditPane>
+/** In the right column, so that the list stays in view. "Zapisz" sends only the fields that the person changed. */
+export function EditTask({ task, onSave, onClose }: { task: Task; onSave: (changes: Partial<Task>) => void; onClose: () => void }) {
+  const edit = useEdit(task)
+  const [sent, setSent] = useState(false)
+  const save = (changes: Partial<Task>) => {
+    setSent(true)
+    if (edit.draft.title.trim()) onSave(changes.title === undefined ? changes : { ...changes, title: changes.title.trim() })
+  }
+  return <EditPane title="Zmień zadanie" edit={edit} onSave={save} onClose={onClose}><Fields draft={edit.draft} set={edit.set} sent={sent} state /></EditPane>
 }
 export const ADD = { label: 'Dodaj zadanie', icon: <Plus size={18} aria-hidden />, href: '#/tasks/new' }

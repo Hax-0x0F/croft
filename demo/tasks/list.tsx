@@ -1,7 +1,7 @@
 import { Check, Pencil } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  Button, Comments, DataGrid, Facts, Pane, Section, Segmented, Toast, useFilter, useSorted, Workbench, type GridColumn,
+  Button, Comments, DataGrid, Facts, Pane, Section, Segmented, Toast, useAddress, useFilter, useOpenEntry, useSorted, Workbench, type EmptyState, type GridColumn,
 } from '../../src'
 import { NOW, when } from '../shared'
 import { INCOMING, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
@@ -15,19 +15,30 @@ const COLUMNS: readonly GridColumn<Task>[] = [
 const OPEN: readonly State[] = ['todo', 'doing', 'waiting']
 const names = (all: readonly string[]) => all.map((x) => ({ value: x, label: x }))
 
-export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; setTasks: (next: readonly Task[]) => void; start?: string }) {
-  const [shown, setShown] = useState<'open' | 'done'>(tasks.some((t) => t.id === start && !isOpen(t)) ? 'done' : 'open')
-  const [query, setQuery] = useState('')
+const VIEWS = ['otwarte', 'zrobione'] as const
+
+export function TaskList({ tasks, setTasks }: { tasks: readonly Task[]; setTasks: (next: readonly Task[]) => void }) {
+  const [view, setView] = useAddress('widok', 'otwarte', VIEWS)
+  const shown = view === 'otwarte' ? 'open' : 'done'
+  const [query, setQuery] = useAddress('szukaj', '')
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
-  const [openId, setOpenId] = useState(start)
-  const [editing, setEditing] = useState(false)
+  const [openId, setOpenId] = useOpenEntry('wpis')
+  // The task whose fields are open. Back can close the task, and then its fields close too.
+  const [editId, setEditId] = useState<string>()
+  const editing = editId !== undefined && editId === openId
+  if (editId !== undefined && !editing) setEditId(undefined)
+  // A link to a task that is done shows the list that has it.
+  useEffect(() => {
+    if (tasks.some((t) => t.id === openId && !isOpen(t))) setView('zrobione')
+  // oxlint-disable-next-line react/exhaustive-deps -- only when the screen opens, not when the person finishes a task
+  }, [])
   const [focus, setFocus] = useState<{ key: string }>()
   const [said, setSaid] = useState<{ text: string; before: readonly Task[] }>()
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({})
   const [arrived, setArrived] = useState(0)
-  const who = useFilter({ label: 'Osoba', all: 'Wszyscy', options: names(PEOPLE) })
-  const project = useFilter({ label: 'Projekt', all: 'Każdy projekt', options: names(PROJECTS) })
-  const state = useFilter({ label: 'Stan', all: 'Każdy stan', options: OPEN.map((value) => ({ value, label: STATES[value] })) })
+  const who = useFilter({ label: 'Osoba', all: 'Wszyscy', options: names(PEOPLE), address: 'osoba' })
+  const project = useFilter({ label: 'Projekt', all: 'Każdy projekt', options: names(PROJECTS), address: 'projekt' })
+  const state = useFilter({ label: 'Stan', all: 'Każdy stan', options: OPEN.map((value) => ({ value, label: STATES[value] })), address: 'stan' })
   // Tasks from others wait behind a button: the list never moves under the reader's hand.
   const known = INCOMING.filter((t) => tasks.some((x) => x.id === t.id)).length
   useEffect(() => {
@@ -37,12 +48,19 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
   const fresh = INCOMING.slice(known, Math.max(known, arrived))
 
   const needle = query.trim().toLowerCase()
-  const sorted = useSorted(tasks.filter((t) => isOpen(t) === (shown === 'open') && (shown === 'done' || state.has(t.state)) && who.has(t.who) && project.has(t.project)
-    && (!needle || `${t.title} ${t.text}`.toLowerCase().includes(needle))), COLUMNS, { by: 'Termin' })
+  // Kept until something that it reads changes, so that opening a task does not filter and sort thousands again.
+  const matching = useMemo(() => tasks.filter((t) => isOpen(t) === (shown === 'open') && (shown === 'done' || state.has(t.state)) && who.has(t.who) && project.has(t.project)
+    && (!needle || `${t.title} ${t.text}`.toLowerCase().includes(needle))),
+  // oxlint-disable-next-line react/exhaustive-deps -- `has` reads the values of its filter
+  [tasks, shown, state.values, who.values, project.values, needle])
+  const sorted = useSorted(matching, COLUMNS, { by: 'Termin' }, { address: 'sort' })
   const { rows } = sorted
   // While fields are open, their task stays, also when a filter or a search takes its row out of the list.
   const open = (editing ? tasks : rows).find((t) => t.id === openId)
   const picked = new Set(rows.filter((t) => checked.has(t.id)).map((t) => t.id))
+  const empty: EmptyState = tasks.length === 0 ? { title: 'Nie ma jeszcze zadań', action: ADD }
+    : shown === 'open' ? { done: true, title: 'Wszystko zrobione', text: 'Nowe zadania pojawią się tutaj.' }
+      : { title: 'Nic jeszcze nie jest zrobione' }
   const change = (ids: ReadonlySet<string>, text: string, next: Partial<Task> | undefined) => {
     setSaid({ text, before: tasks })
     setTasks(next ? tasks.map((t) => (ids.has(t.id) ? { ...t, ...next } : t)) : tasks.filter((t) => !ids.has(t.id)))
@@ -62,9 +80,9 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
   return (
     <>
       <Workbench
-        title="Zadania" count={String(rows.length)} filters={shown === 'open' ? [who, project, state] : [who, project]}
+        title="Zadania" count={rows.length.toLocaleString('pl')} filters={shown === 'open' ? [who, project, state] : [who, project]}
         add={ADD} search={{ label: 'Szukaj zadań', value: query, onChange: setQuery }} fresh={{ count: fresh.length, onShow: () => setTasks([...tasks, ...fresh]) }}
-        tools={<Segmented label="Które" value={shown} onChange={setShown} options={[{ value: 'open', label: 'Otwarte' }, { value: 'done', label: 'Zrobione' }]} />}
+        tools={<Segmented label="Które" value={view} onChange={setView} options={[{ value: 'otwarte', label: 'Otwarte' }, { value: 'zrobione', label: 'Zrobione' }]} />}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
           <>
             {shown === 'open' ? <Button label="Zakończ" onPress={() => many('Zrobione zadania', { state: 'done', ended: NOW })} /> : <Button label="Otwórz ponownie" onPress={() => many('Otwarte ponownie', { state: 'todo', ended: undefined })} />}
@@ -76,7 +94,7 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
             title={open.title} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
             actions={[
               isOpen(open) ? { label: 'Zakończ', icon: <Check size={18} aria-hidden />, onPress: () => leave(open, 'Zadanie zrobione', { state: 'done', ended: NOW }) } : { label: 'Otwórz ponownie', onPress: () => leave(open, 'Zadanie otwarte ponownie', { state: 'todo', ended: undefined }) },
-              { label: 'Zmień', icon: <Pencil size={18} aria-hidden />, onPress: () => setEditing(true) },
+              { label: 'Zmień', icon: <Pencil size={18} aria-hidden />, onPress: () => setEditId(open.id) },
               { label: 'Usuń', danger: true, onPress: () => leave(open, 'Zadanie usunięte') },
             ]}
           >
@@ -93,10 +111,14 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
           </Pane>
         )}
       >
-        <DataGrid label="Zadania" {...sorted} columns={COLUMNS} rowKey={(t) => t.id} selected={open?.id} onSelect={(t) => { setOpenId(t.id); if (t.id !== openId) setEditing(false) }} focus={focus} checked={checked} onCheck={setChecked}
-          empty={tasks.some((t) => isOpen(t) === (shown === 'open')) ? 'Żadne zadanie nie pasuje do filtrów.' : 'Nie ma tu żadnych zadań.'} />
+        <DataGrid label="Zadania" {...sorted} columns={COLUMNS} rowKey={(t) => t.id} selected={open?.id} onSelect={(t) => { setOpenId(t.id); if (t.id !== openId) setEditId(undefined) }} focus={focus} checked={checked} onCheck={setChecked} empty={empty} />
       </Workbench>
-      {editing && open && <EditTask key={open.id} task={open} onSave={(t) => { setTasks(tasks.map((x) => (x.id === t.id ? { ...t, ended: t.state === 'done' ? t.ended ?? NOW : undefined } : x))); setEditing(false) }} onClose={() => setEditing(false)} />}
+      {editing && open && <EditTask key={open.id} task={open} onClose={() => setEditId(undefined)} onSave={(changes) => {
+        // Only the changed fields go over the task as it is now.
+        const saved = { ...open, ...changes }
+        setTasks(tasks.map((x) => (x.id === open.id ? { ...saved, ended: saved.state === 'done' ? saved.ended ?? NOW : undefined } : x)))
+        setEditId(undefined)
+      }} />}
       {said && <Toast onClose={() => setSaid(undefined)} action={{ label: 'Cofnij', onPress: () => undo(said.before) }}>{said.text}</Toast>}
     </>
   )

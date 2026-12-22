@@ -36,6 +36,13 @@ export const TASKS: readonly Task[] = [
   done(38, 'Zaproszenia dla szkół', 'Festyn', ANNA, -1), done(36, 'Opłacić domenę', 'Strona', ANNA, -1), done(43, 'Oddać klucze do magazynu', 'Biuro', ANNA, -4),
   done(35, 'Kosztorys festynu', 'Festyn', ANNA, -5), done(41, 'Zdjęcie zespołu', 'Strona', ANNA, -5), done(40, 'Nowa mapa dojazdu', 'Strona', ANNA, -6), done(37, 'Zamówić krzesła', 'Biuro', MAREK, -3), done(45, 'Wymienić żarówki', 'Biuro', JAN, -2),
 ]
+/** Old finished work, so that the list of done tasks is as long as after some years. All of it is over a month old. */
+const WHAT = ['Zamówić', 'Sprawdzić', 'Poprawić', 'Wysłać', 'Opłacić', 'Umówić', 'Uzupełnić', 'Rozliczyć', 'Przygotować', 'Odebrać']
+const THING = ['umowę', 'fakturę', 'ogłoszenie', 'listę gości', 'plan sali', 'ofertę', 'stronę zapisów', 'zamówienie', 'sprawozdanie', 'harmonogram', 'ankietę', 'cennik', 'regulamin']
+export const ARCHIVE: readonly Task[] = Array.from({ length: 10_000 }, (_, i) => ({
+  ...task(i, `${WHAT[i % WHAT.length]} ${THING[(i * 7) % THING.length]} nr ${10_000 - i}`, PROJECTS[(i * 5) % PROJECTS.length], PEOPLE[(i * 3 + (i >> 4)) % PEOPLE.length], -31 - Math.floor(i / 6), 'done'),
+  id: `A-${10_000 - i}`, ended: at(-31 - Math.floor(i / 6), 9 + (i % 8)),
+}))
 /** They come while someone works in the list, and wait behind a button. */
 export const INCOMING: readonly Task[] = [
   task(59, 'Odebrać ulotki z drukarni', 'Festyn', ANNA, 1, 'todo'), task(60, 'Poprawić godziny otwarcia', 'Strona', JAN, 0, 'todo', 'W święta biuro jest zamknięte.'), task(61, 'Zamówić wodę', 'Biuro', MAREK, 3, 'todo'),
