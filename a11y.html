@@ -33,7 +33,7 @@
       const S = [
         ['/index.html#/'], ['/index.html#/devices'], ['/index.html#/devices/desktop'], ['/index.html#/devices/desktop', 'okno usuwania', button('Usuń urządzenie')],
         ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')], ['/index.html#/settings'], ['/index.html#/catalog'], ['/index.html#/catalog', 'menu', button('Więcej')], ['/index.html#/catalog', 'okno usuwania', button('Usuń')],
-        ['/index.html#/catalog/queue'], ['/index.html#/catalog/queue', 'zaznaczone', many(click('.croft-grid th button', 1), tick(1), tick(2))],
+        ['/index.html#/catalog/queue'], ['/index.html#/catalog/queue', 'zamknięte szczegóły', many(click('.croft-grid [data-key]'), click('.croft-bench-detail .croft-panel-head .croft-icon'))], ['/index.html#/catalog/queue', 'zaznaczone', many(click('.croft-grid th button', 1), tick(1), tick(2))],
         ['/index.html#/', 'komunikaty', click('.croft-corner .croft-icon')], ['/index.html#/', 'pomoc', click('.croft-corner .croft-icon', 1)], ['/index.html#/devices/new', 'pomoc', click('.croft-corner .croft-icon', 1)],
         ['/index.html#/catalog/queue', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/index.html#/catalog/queue', 'szczegóły i pomoc', many(click('.croft-grid [data-key]', 2), click('.croft-corner .croft-icon', 1))],
         ['/index.html#/catalog/queue', 'szczegóły i komunikaty', many(click('.croft-grid [data-key]', 2), click('.croft-corner .croft-icon'))],
@@ -96,6 +96,10 @@
         if (state.startsWith('okno') && !d.querySelector('.croft-dialog')) found.push({ where, rule: 'błąd testu', help: 'Okno się nie otworzyło', nodes: [], count: 1 })
         // Details that cover the list cover its bar too.
         if (state.startsWith('zaznaczone') && !d.querySelector('.croft-bar, .croft-bench[data-over] .croft-bench-detail')) found.push({ where, rule: 'błąd testu', help: 'Brakuje paska', nodes: [], count: 1 })
+        // The room for the right column comes and goes with it.
+        const list = d.querySelector('.croft-bench-list')?.getBoundingClientRect()
+        const beside = !!d.querySelector('.croft-shell > .croft-panel, .croft-bench:not([data-over]) .croft-bench-detail')
+        if (list && width >= 1160 && (width - list.right > 100) !== beside) found.push({ where, rule: 'kolumna', help: 'Miejsce na prawą kolumnę nie zgadza się z kolumną', nodes: [`${width - list.right} px`], count: 1 })
         const wide = d.documentElement.scrollWidth - width
         if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
         f.remove()

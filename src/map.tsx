@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Maximize, Minus, Plus } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { GiveWay } from './screen'
-import { SideFoot, SidePanel, type SideAction } from './side'
+import { SideFoot, SidePanel, useColumn, type SideAction } from './side'
 import { useTexts } from './texts'
 import type { Action, Tone } from './types'
 import { BenchHead } from './work'
@@ -17,8 +17,10 @@ export function MapScreen({ title, tools, side, children }: {
   const t = useTexts()
   const [open, setOpen] = useState(false)
   const { action, actions = [] } = side
+  const screen = useRef<HTMLDivElement>(null)
+  useColumn(screen, 'map')
   return (
-    <div className="croft-map">
+    <div className="croft-map" ref={screen}>
       <BenchHead title={title}>{tools}</BenchHead>
       {children}
       <SidePanel

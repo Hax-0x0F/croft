@@ -5,7 +5,7 @@ import { BoneRows, Empty } from './content'
 import { Filters, type Filter } from './filter'
 import { useNoticed, useSettlingRows } from './motion'
 import { GiveWay, useScreen } from './screen'
-import { SideFoot, SidePanel, useRoomBelow, type SideAction } from './side'
+import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
 import { SortButton, type Sort, type SortValue } from './sort'
 import { useTexts } from './texts'
 import type { Action } from './types'
@@ -59,6 +59,8 @@ export function Workbench({ title, count, tools, filters, notice, selection, det
   const over = useNarrow() || detailMode === 'over'
   const pane = useRef<HTMLDivElement>(null)
   const covered = over && !!detail
+  const bench = useRef<HTMLDivElement>(null)
+  useColumn(bench, !detail ? undefined : over ? 'over' : 'details')
   useEffect(() => { if (covered) pane.current?.focus() }, [covered])
   const list = useRef<HTMLDivElement>(null)
   const picking = !!selection && selection.count > 0 && !covered
@@ -76,7 +78,7 @@ export function Workbench({ title, count, tools, filters, notice, selection, det
     return () => { setTimeout(() => { if (document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
   }, [shown])
   return (
-    <div className="croft-bench" data-over={over || undefined}>
+    <div className="croft-bench" ref={bench} data-over={over || undefined} data-detail={!!detail || undefined}>
       <BenchHead title={title} count={count} inert={covered}>{(tools || filters) && <>{tools}{filters && <Filters filters={filters} />}</>}</BenchHead>
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
       <div className="croft-bench-body">

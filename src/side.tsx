@@ -18,6 +18,17 @@ export function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' |
   }, [ref, name])
 }
 
+/** Tells the shell what stands in the right column, so that the layout makes room for it: details beside a list,
+ *  details over it, or the column of a map. Not a `:has()` in the CSS: in Safari the room stayed after the column left. */
+export function useColumn(ref: RefObject<HTMLElement | null>, column: 'details' | 'over' | 'map' | undefined) {
+  useLayoutEffect(() => {
+    const shell = ref.current?.closest<HTMLElement>('.croft-shell')
+    if (!shell || !column) return
+    shell.dataset.column = column
+    return () => { delete shell.dataset.column }
+  }, [ref, column])
+}
+
 /** Internal: the one right column, for details, for a map and for help. White, from the top of the window to its
  *  bottom and right edge. Its title and its actions stay in view while the body scrolls. */
 export function SidePanel({ title, heading, status, back, end, foot, open, onKeyDown, children }: {

@@ -15,13 +15,13 @@
   /* --column is the width of the right column. --left and --beside are what stands on both sides of the content: the
      corner keeps left of the column, and a message at the bottom is centred between them, like the bar. */
   .croft-shell { --column: clamp(356px, 32vw, 408px); --left: 224px; --right: 0px; --beside: 0px; --under: var(--bar, 0px); }
-  .croft-shell:has(.croft-bench:not([data-over]) .croft-bench-detail) { --beside: var(--column); }
-  @media (width >= 900px) { .croft-shell:has(.croft-map) { --beside: var(--column); } }
+  .croft-shell[data-column="details"] { --beside: var(--column); }
+  @media (width >= 900px) { .croft-shell[data-column="map"] { --beside: var(--column); } }
   @media (width >= 720px) { .croft-shell[data-help] { --beside: var(--column); } }
   /* Details that cover the list have their own buttons at the bottom. */
-  .croft-shell:has(.croft-bench[data-over] .croft-bench-detail) { --under: var(--foot, 0px); }
+  .croft-shell[data-column="over"] { --under: var(--foot, 0px); }
   /* Help takes room of its own only in a wide window, and only when no column is there for it to replace. */
-  @media (width >= 1160px) { .croft-shell[data-help]:not(:has(.croft-map, .croft-bench:not([data-over]) .croft-bench-detail)) { --right: var(--column); } }
+  @media (width >= 1160px) { .croft-shell[data-help]:not([data-column="map"], [data-column="details"]) { --right: var(--column); } }
   .croft-shell { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); min-height: 100dvh; transition: grid-template-columns var(--move) var(--ease); }
   .croft-side {
     position: sticky; top: 0; height: 100dvh; background: var(--side); color: var(--side-ink);
@@ -188,10 +188,10 @@
   /* Help lies where the details are. They wait under it, unseen, and keep their place. */
   .croft-shell > .croft-panel { position: fixed; z-index: 4; inset: 0 0 0 auto; width: var(--column); transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateX(24px); } }
   .croft-shell[data-help] .croft-bench:not([data-over]) .croft-bench-detail { visibility: hidden; }
-  .croft-shell:has(.croft-bench:not([data-over]) .croft-bench-detail) > .croft-panel { transition: none; }
+  .croft-shell[data-column="details"] > .croft-panel { transition: none; }
   @media (width >= 900px) {
     .croft-shell[data-help] .croft-map > .croft-panel { visibility: hidden; }
-    .croft-shell:has(.croft-map) > .croft-panel { transition: none; }
+    .croft-shell[data-column="map"] > .croft-panel { transition: none; }
   }
   @media (width >= 720px) {
     .croft-panel { padding-right: env(safe-area-inset-right); }
@@ -368,7 +368,7 @@
   .croft-clear { padding: 0 6px; background: none; color: color-mix(in oklab, var(--accent) 85%, var(--ink)); }
   .croft-clear:hover { text-decoration: underline; }
   @media (pointer: coarse) { .croft-pill, .croft-clear { min-height: var(--control); } }
-  .croft-bench:not([data-over]):has(.croft-bench-detail) { padding-right: var(--column); }
+  .croft-bench[data-detail]:not([data-over]) { padding-right: var(--column); }
   .croft-bench-detail { position: absolute; inset: 0 0 0 auto; width: var(--column); outline: none; }
   .croft-bench-detail > .croft-panel { height: 100%; }
   .croft-bench:not([data-over]) .croft-panel-head .croft-back { display: none; }
