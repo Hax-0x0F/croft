@@ -178,6 +178,8 @@ The owner decided that the bar does not scroll. The coordinator chose the shape:
 under the names of the groups. The owner saw the pictures on 2026-12-22 and chose the list and this place of the
 account.
 
+Round 9, about twelve situations, has [its own record](0005-twelve-situations.md).
+
 ## Consequences
 
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
