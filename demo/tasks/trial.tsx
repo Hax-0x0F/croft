@@ -69,7 +69,7 @@ export function Trial({ variant, seed, onFinish, onCancel }: { variant: Variant;
         </Pane>
       )}
     >
-      <DataGrid label="Zgłoszenia" columns={COLUMNS[columns]} rows={rows} rowKey={(r) => r.id} selected={open?.id} onSelect={select} focus={focus} empty="Wszystkie zgłoszenia rozpatrzone." />
+      <DataGrid label="Zgłoszenia" columns={COLUMNS[columns]} rows={rows} rowKey={(r) => r.id} selected={open?.id} onSelect={select} focus={focus} empty={{ done: true, title: 'Wszystkie zgłoszenia rozpatrzone' }} />
     </Workbench>
   )
 }

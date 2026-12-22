@@ -1,11 +1,13 @@
-import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, CircleCheck, Inbox, SearchX } from 'lucide-react'
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { ActionButton } from './button'
 import { HighlightRow, type Highlights } from './charts'
+import { Select } from './controls'
 import { SaveBar, type Save } from './edit'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
-import { useTexts } from './texts'
+import { SortButton, type Sort, type SortValue } from './sort'
+import { LangContext, useTexts } from './texts'
 import { Tip } from './tip'
 import type { Action, Tone, UpTo5 } from './types'
 
@@ -186,15 +188,26 @@ export function Meter({ label, value, max, text, limits }: { label: string; valu
   )
 }
 
-export type EmptyState = { title: string; text?: string; icon?: ReactNode; action?: Action }
-/** Nothing here yet: says so, and what to do about it. */
-export function Empty({ title, text, icon, action }: EmptyState) {
+export type EmptyState = { title: string; text?: string; icon?: ReactNode } & (
+  /** Nothing yet: `action` is the first step, when there is one. */
+  | { done?: false; action?: Action }
+  /** All done: a calm sentence, with nothing to press. */
+  | { done: true; action?: never }
+)
+/** Nothing here: says so, and what to do about it. A list that filters have emptied says that itself. */
+export function Empty({ title, text, icon, action, done }: EmptyState) {
+  const Mark = done ? CircleCheck : Inbox
   return (
     <div className="croft-empty">
-      <span aria-hidden="true">{icon ?? <Inbox size={36} strokeWidth={1.5} />}</span>
+      <span aria-hidden="true">{icon ?? <Mark size={36} strokeWidth={1.5} />}</span>
       <strong>{title}</strong>{text && <p>{text}</p>}{action && <ActionButton action={action} />}
     </div>
   )
+}
+/** Internal: the filters hide everything. */
+export function NoMatch({ onClear }: { onClear: () => void }) {
+  const t = useTexts()
+  return <Empty title={t.noMatch} icon={<SearchX size={36} strokeWidth={1.5} />} action={{ label: t.clearFilters, onPress: onClear }} />
 }
 
 /** Grey lines in the shape of what is coming, so the page does not jump. For anything but a table, which has its own. */
@@ -207,38 +220,175 @@ export function BoneRows({ columns, rows }: { columns: number; rows: number }) {
   return Array.from({ length: rows }, (_, y) => <tr key={y} aria-hidden="true">{Array.from({ length: columns }, (_, x) => <td key={x}><span className="croft-bone" /></td>)}</tr>)
 }
 
-export type Column<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean }
+/** Internal: what a Workbench hides rows with. `view` changes with its search and filters, and `clear` is there while
+ *  one of them hides something. */
+export const Narrowing = createContext<{ view: string; clear?: () => void }>({ view: '' })
+
+/** Rows drawn at first, and with each further portion. */
+const PORTION = 50
+/** Internal: a long list draws its rows in portions, the next one before the person reaches the end. The app and the
+ *  library hold all rows, so sorting, search, filters and "Select all" work on all of them. `view` says what decides
+ *  the order and the choice: when it changes, the list starts from the top. `selected` and `focus` are rows that have
+ *  to be drawn. */
+export function useDrawn<T>({ rows, rowKey, view, selected, focus }: {
+  rows: readonly T[] | undefined; rowKey: (row: T) => string; view: string; selected?: string; focus?: { key: string }
+}) {
+  const t = useTexts()
+  const lang = useContext(LangContext)
+  const [kept, keep] = useState<{ view: string; count: number; selected?: string; focus?: { key: string } }>({ view, count: PORTION })
+  let next = kept
+  if (rows) {
+    const upTo = (key: string | undefined) => {
+      const at = key === undefined ? -1 : rows.findIndex((row) => rowKey(row) === key)
+      return at < 0 ? 0 : Math.ceil((at + 10) / PORTION) * PORTION
+    }
+    if (next.view !== view) next = { ...next, view, count: PORTION }
+    else if (next.selected !== selected || next.focus !== focus) next = { view, selected, focus, count: Math.max(next.count, upTo(selected), upTo(focus?.key)) }
+    // A list that became much shorter does not draw as much as before when it grows again.
+    else if (next.count > PORTION && next.count >= rows.length + PORTION) next = { ...next, count: Math.max(PORTION, Math.ceil(rows.length / PORTION) * PORTION) }
+  }
+  if (next !== kept) keep(next)
+  const total = rows?.length ?? 0
+  const drawn = Math.min(next.count, total)
+  const long = total > PORTION
+  const more = useCallback(() => keep((now) => ({ ...now, count: now.count + PORTION })), [])
+  const end = useRef<HTMLParagraphElement>(null)
+  const [asked, ask] = useState(0)
+  useEffect(() => {
+    const line = end.current
+    if (!line || drawn >= total) return
+    // Nothing comes while the focus is on the end line or under it and in view: new rows would push it out of the window.
+    const pushes = () => {
+      const at = document.activeElement
+      if (!at || at === document.body) return false
+      const [box, edge] = [at.getBoundingClientRect(), line.getBoundingClientRect()]
+      return (at === line || (box.top >= edge.bottom - 1 && box.left < edge.right && box.right > edge.left)) && box.top < innerHeight && box.bottom > 0
+    }
+    const again = () => ask((n) => n + 1)
+    const watch = new IntersectionObserver((seen) => {
+      if (!seen.some((s) => s.isIntersecting)) return
+      if (!pushes()) { more(); return }
+      addEventListener('scroll', again, { capture: true, passive: true, once: true })
+      addEventListener('focusin', again, { once: true })
+    })
+    watch.observe(line.firstElementChild!)
+    return () => {
+      watch.disconnect()
+      removeEventListener('scroll', again, { capture: true })
+      removeEventListener('focusin', again)
+    }
+  }, [drawn, total, asked, more])
+  // The number of rows is said when the person changes what the list shows, not on the first drawing.
+  const [first] = useState(view)
+  const [moved, setMoved] = useState(false)
+  if (!moved && view !== first) setMoved(true)
+  const number = (n: number) => n.toLocaleString(lang)
+  return {
+    drawn, long,
+    /** For `onFocus` of the body: the keyboard and a screen reader can move without scrolling first. */
+    near: (e: FocusEvent) => { const row = (e.target as HTMLElement).closest('tr'); if (row && drawn < total && row.sectionRowIndex >= drawn - 10) more() },
+    status: <span className="croft-only" role="status">{moved && rows ? `${t.total}: ${number(total)}` : ''}</span>,
+    /** The way past a long list, for the keyboard. */
+    before: long && <button type="button" className="croft-button croft-skip-rows" onClick={() => end.current!.focus()}>{t.skipList}</button>,
+    after: long && (
+      <p className="croft-shown" ref={end} tabIndex={-1}>
+        <span className="croft-reach" aria-hidden="true" />{t.shown}: {number(drawn)} {t.outOf} {number(total)}
+      </p>
+    ),
+  }
+}
+
+/** Internal: the button that clears the filters is gone with the empty list, so the list takes the focus. */
+export function useRefocus() {
+  const list = useRef<HTMLTableElement>(null)
+  const asked = useRef(false)
+  useEffect(() => {
+    if (!asked.current || !list.current) return
+    asked.current = false
+    list.current.focus({ preventScroll: true })
+  })
+  return { list, after: (clear: () => void) => () => { asked.current = true; clear() } }
+}
+
+export type Column<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean
+  /** What the column sorts by. A number for a rank, a size or a time: the first press puts the largest on top. */
+  sort?: (row: T) => SortValue }
+
+/** The same order for a narrow place, where the table has no headers to press: one choice above it. */
+function TableOrder<T>({ columns, rows, sort, onSort }: { columns: readonly Column<T>[]; rows: readonly T[] | undefined; sort: Sort; onSort: (next: Sort) => void }) {
+  const t = useTexts()
+  const options = columns.flatMap((c, i) => {
+    if (!c.sort) return []
+    const number = !!rows?.length && typeof c.sort(rows[0]) === 'number'
+    const up = { value: `${i}:up`, label: `${c.header}: ${number ? t.ascending.toLowerCase() : t.fromA}` }
+    const down = { value: `${i}:down`, label: `${c.header}: ${number ? t.descending.toLowerCase() : t.fromZ}` }
+    // What the first press on a header gives comes first.
+    return number ? [down, up] : [up, down]
+  })
+  const at = columns.findIndex((c) => c.header === sort.by)
+  return (
+    <div className="croft-table-order">
+      <Select label={t.order} value={`${at}:${sort.down ? 'down' : 'up'}`} options={options}
+        onChange={(value) => { const [i, way] = value.split(':'); onSort({ by: columns[Number(i)].header, down: way === 'down' }) }} />
+    </div>
+  )
+}
+
 /** At most five columns; the rest belongs on the row's own page (`rowHref`). `empty` is required.
- *  `rows` undefined means they are still loading. */
-export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, failed, empty }: {
+ *  `rows` undefined means they are still loading. A long table draws its rows while the person scrolls. */
+export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, failed, empty, sort, onSort, onClearFilters }: {
   /** The rows could not be read. It stands in place of the table. */
   failed?: Failure
   label: string; columns: UpTo5<Column<T>>; rows: readonly T[] | undefined; rowKey: (row: T) => string
   rowHref?: (row: T) => string; rowIcon?: (row: T) => ReactNode; empty: EmptyState
-}) {
+  /** Give it while a filter or a search of the page hides rows. An empty table then says that nothing matches, and
+   *  offers to clear them. A table in a `Workbench` knows this by itself. */
+  onClearFilters?: () => void
+} & ({ sort?: undefined; onSort?: undefined } | {
+  /** Both together, from `useSorted`, which also gives `rows`. */
+  sort: Sort; onSort: (next: Sort) => void
+})) {
   const t = useTexts()
   const [waited] = useState(!rows)
+  const narrowing = useContext(Narrowing)
+  const clear = onClearFilters ?? narrowing.clear
+  const long = useDrawn({ rows, rowKey, view: `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}` })
+  const refocus = useRefocus()
   if (failed) return <Failed {...failed} />
-  if (rows?.length === 0) return <Empty {...empty} />
+  if (rows?.length === 0) return <>{long.status}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...empty} />}</>
   return (
-    <table className="croft-table" data-arrived={(waited && !!rows) || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>
-      <thead><tr>{columns.map((c) => <th key={c.header} scope="col" data-end={c.numeric || undefined}>{c.header}</th>)}</tr></thead>
-      <tbody>
-        {!rows && <BoneRows columns={columns.length} rows={5} />}
-        {rows?.map((row) => (
-          <tr key={rowKey(row)}>
-            {columns.map((c, i) => (
-              <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
-                {i > 0 ? c.cell(row) : (
-                  <span className="croft-named">
-                    {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a href={rowHref(row)}>{c.cell(row)}</a> : c.cell(row)}
-                  </span>
-                )}
-              </td>
+    <>
+      {long.status}
+      {sort && columns.some((c) => c.sort) && <TableOrder columns={columns} rows={rows} sort={sort} onSort={onSort} />}
+      {long.before}
+      <table className="croft-table" ref={refocus.list} tabIndex={-1} data-arrived={(waited && !!rows) || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
+        <thead>
+          <tr aria-rowindex={long.long ? 1 : undefined}>
+            {columns.map((c) => (
+              <th key={c.header} scope="col" data-end={c.numeric || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
+                {c.sort && sort ? <><SortButton column={c} rows={rows} sort={sort} onSort={onSort} /><span>{c.header}</span></> : c.header}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody onFocus={long.near}>
+          {!rows && <BoneRows columns={columns.length} rows={5} />}
+          {rows?.slice(0, long.drawn).map((row, y) => (
+            <tr key={rowKey(row)} aria-rowindex={long.long ? y + 2 : undefined}>
+              {columns.map((c, i) => (
+                <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
+                  {i > 0 ? c.cell(row) : (
+                    <span className="croft-named">
+                      {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a href={rowHref(row)}>{c.cell(row)}</a> : c.cell(row)}
+                    </span>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {long.after}
+    </>
   )
 }

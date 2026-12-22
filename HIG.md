@@ -216,8 +216,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   whether it was refused or the server did not answer, the passkey, the way back, and for a code where it went, how
   to send a new one and the other way in. (types for the order and the errors, person for the way back)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
-- An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The empty
-  state of `DataGrid` takes only the sentence. The project gives: the sentence and the next step. (types)
+- An **empty list** is one of three kinds, each with an icon in the center and one sentence. **Nothing yet** has the
+  first step as a button, when there is one. **Nothing matches** a filter or a search: the library says so and offers
+  "Clear filters", which also empties the search. **All done** is a calm sentence with nothing to press (`done`).
+  The project gives: the sentences of the first and the last kind, which of the two it is, and the first step.
+  Outside a `Workbench`, also `onClearFilters` while a filter hides rows. (types for the look and for no button on
+  "all done", person for the kind)
 - **On a phone** the main button stands next to the title. It goes under the title only when it does not
   fit. After a `state` sentence, it is always under the sentence. (types)
 - **A dense list on a phone** has two lines for each entry: the name and one value, and the rest in gray below. The
@@ -232,10 +236,18 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   lies at the bottom center. The project gives: the new entries, and `yields` for each column that the details repeat.
   (person)
 - **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the accent
-  color, and a press turns it. The first press puts the largest number or the letter A on top. `useSorted` gives the
-  app the order on screen, for example for the next entry. The project gives: `sort` for each column that people
-  compare, with a number for a rank or a time, and the first order. A phone list has no headers, so there the order
-  and the direction are in the sheet of filters. (types for the look, person for `sort`)
+  color, and a press turns it. The first press puts the largest number or the letter A on top. This holds for
+  `DataGrid` and `DataTable`, and all rows are put in order, also those not drawn yet. `useSorted` gives the app the
+  order on screen, for example for the next entry. The project gives: `sort` for each column that people compare,
+  with a number for a rank or a time, and the first order. A narrow list has no headers to press. There a `DataGrid`
+  on a phone has the order and the direction in the sheet of filters, and a `DataTable` has one choice above it.
+  (types for the look, person for `sort`)
+- **A long list** draws its rows in portions while the person scrolls, without a press (`DataGrid`, `DataTable`). It
+  says how many rows are drawn and how many there are, under the last drawn row. Sorting, search, filters and "Select
+  all" work on all rows. The keyboard can skip the list, and the next rows come before the focus reaches the end. The
+  app holds all rows: a list that a server gives in parts is not covered. The project gives: the total beside the
+  title (`Workbench count`), and it puts little or nothing after a long table. (types for the drawing, person for
+  `count`)
 - **The address** holds the filters, the order, the search and the open entry of a list, so that a reload, Back and a
   copied link show the same. It holds only what differs from the first view, under short names. Typing and filtering
   change the current step of the history. Opening an entry adds a step, so that Back closes it. A secret never goes
@@ -308,7 +320,7 @@ The library does these by itself:
 | 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a map. A `DataGrid` has two lines for each entry there |
 | 1.4.13 Content on hover or focus | a tip stays while the pointer is over it, and Escape closes it |
 | 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing |
-| 2.4.1, 2.4.2 Navigation | "Skip to content", the tab title |
+| 2.4.1, 2.4.2 Navigation | "Skip to content", "Skip the list" before a long list, the tab title |
 | 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, and a removed pill or bar passes the focus on |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
 | 2.5.7 Dragging | a zoomed map also has arrows |

@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, EditPane, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Switch, Timeline, Workbench } from '../src'
+import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Switch, Timeline, Workbench } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -73,6 +73,10 @@ export const broken = [
   <EditPane title="A" edit={fields} onSave={(all: { a: string; b: string }) => all} onClose={() => {}}>A</EditPane>,
   // @ts-expect-error the fields say themselves whether something changed
   <EditPane title="A" edit={fields} changed onSave={() => {}} onClose={() => {}}>A</EditPane>,
+  // @ts-expect-error a table that shows an order must also let the person change it
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} sort={{ by: 'A' }} />,
+  // @ts-expect-error all done is a calm sentence, with nothing to press
+  <Empty done title="A" action={{ label: 'A', onPress: () => {} }} />,
   // @ts-expect-error the app says whether what happened was good or bad
   <Timeline items={[{ text: 'A', when: 'A' }]} />,
   // @ts-expect-error an app does not write why signing in failed: it could reveal who has an account

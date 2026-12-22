@@ -280,6 +280,20 @@
   .croft-table tr:has(a) { position: relative; }
   .croft-table tr td a::after { content: ""; position: absolute; inset: 0; }
   .croft-table tbody tr:has(a):hover { background: var(--sunken); }
+  .croft-table th button { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  @media (pointer: coarse) { .croft-table th button { min-height: var(--control); } }
+  .croft-table th[aria-sort] { color: var(--accent); font-weight: 700; }
+  .croft-table th:not([aria-sort]) button:hover { color: var(--ink); }
+  .croft-table th:not([aria-sort]) svg { color: var(--edge); }
+  /* A header that sorts has its name twice: on the button, and plain for a narrow place, where nothing is pressed. */
+  .croft-table th button + span, .croft-table-order { display: none; }
+
+  /* ---- long lists: the way past one for the keyboard, and how far its rows are drawn */
+  .croft-skip-rows { margin: var(--s-2); }
+  .croft-skip-rows:not(:focus) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .croft-shown { position: relative; padding: var(--s-3); color: var(--ink-2); font-size: var(--t-s); text-align: center; font-variant-numeric: tabular-nums; }
+  /* Unseen, one window tall above the line: when it comes into view, the next rows are drawn. */
+  .croft-reach { position: absolute; left: 0; bottom: 100%; width: 1px; height: 100vh; visibility: hidden; pointer-events: none; }
 
   .croft-empty { padding: var(--s-6) var(--s-4); display: grid; justify-items: center; gap: var(--s-2); text-align: center; }
   .croft-empty > span { color: var(--accent); }
@@ -694,6 +708,10 @@
     .croft-table td:first-child { justify-content: flex-start; }
     .croft-table td:not(:first-child)::before { content: attr(data-label); color: var(--ink-2); font: 400 var(--t-m) / 1.45 var(--font); }
     .croft-table tbody tr:first-child { padding-top: 0; border-top: 0; }
+    .croft-table th button { display: none; }
+    .croft-table th button + span { display: inline; }
+    .croft-table-order { display: flex; }
+    .croft-page > .croft-table-order { margin-bottom: var(--s-3); }
   }
 
   /* ---- phone: navigation at the bottom, within thumb reach */

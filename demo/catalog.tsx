@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import {
   Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataTable, DateField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline, Tip,
+  Empty, useSorted,
 } from '../src'
 import { at, NOW } from './shared'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
 const gb = (n: number) => `${n} GB`
+/** A long made-up log: enough rows to draw them in portions. */
+const LOG = Array.from({ length: 180 }, (_, i) => ({ id: i, name: ['Laptop Ani', 'Komputer w biurze', 'Serwer zdjęć', 'Telefon Łukasza'][(i * 7) % 4], day: at(-Math.floor(i / 4)), size: 1 + ((i * 37) % 41) }))
+const LOG_COLUMNS = [
+  { header: 'Urządzenie', cell: (x: (typeof LOG)[number]) => x.name, sort: (x: (typeof LOG)[number]) => x.name },
+  { header: 'Dzień', cell: (x: (typeof LOG)[number]) => x.day.toLocaleDateString('pl'), sort: (x: (typeof LOG)[number]) => x.day.getTime() },
+  { header: 'Rozmiar', cell: (x: (typeof LOG)[number]) => gb(x.size), numeric: true, sort: (x: (typeof LOG)[number]) => x.size },
+] as const
 const ADMIN = 'Może to tylko administrator. Poproś: Anna Lis.'
 
 const BACK = { href: '#/catalog', label: 'Komponenty' }
@@ -33,6 +41,7 @@ export function Catalog() {
   const [editing, setEditing] = useState(false)
   const [tries, setTries] = useState(false)
   const [days, setDays] = useState<readonly string[]>(['mon'])
+  const log = useSorted(LOG, LOG_COLUMNS, { by: 'Dzień', down: true })
   return (
     <Page title="Komponenty">
       <Section title="Stan">
@@ -119,6 +128,15 @@ export function Catalog() {
       </Section>
       <Section title="Wczytywanie">
         <DataTable label="Urządzenia" rows={undefined as string[] | undefined} rowKey={(r) => r} columns={[{ header: 'Nazwa', cell: (r) => r }, { header: 'Stan', cell: (r) => r }, { header: 'Rozmiar', cell: (r) => r, numeric: true }]} empty={{ title: 'Pusto' }} />
+      </Section>
+      <Section title="Długa tabela z sortowaniem">
+        <DataTable label="Dziennik kopii" {...log} columns={LOG_COLUMNS} rowKey={(x) => String(x.id)} empty={{ title: 'Nie ma jeszcze żadnej kopii' }} />
+      </Section>
+      <Section title="Pusta lista: nic nie pasuje">
+        <DataTable label="Kopie tabletu" rows={[] as string[]} rowKey={(r) => r} columns={[{ header: 'Data', cell: (r) => r }]} empty={{ title: 'Nie ma jeszcze żadnej kopii' }} onClearFilters={() => setPicked('Wyczyść filtry')} />
+      </Section>
+      <Section title="Pusta lista: wszystko zrobione">
+        <Empty done title="Wszystko zrobione" text="Następny termin w czwartek." />
       </Section>
       <Section title="Pusta tabela">
         <DataTable label="Kopie" rows={[] as string[]} rowKey={(r) => r} columns={[{ header: 'Data', cell: (r) => r }]}
