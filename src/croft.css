@@ -190,12 +190,15 @@
   .croft-help > div + div { border-top: 1px solid var(--line); }
   .croft-help dt { font-weight: 600; }
   .croft-help dd { color: var(--ink-2); }
-  /* Help lies where the details are. They wait under it, unseen, and keep their place. */
+  /* Help and fields lie where the details are. Those wait under them, unseen and out of the keyboard's way, and keep
+     their place. */
   .croft-shell > .croft-panel { position: fixed; z-index: 4; inset: 0 0 0 auto; width: var(--column); transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateX(24px); } }
-  .croft-shell[data-help] .croft-bench:not([data-over]) .croft-bench-detail { visibility: hidden; }
+  .croft-shell:is([data-help], [data-edit]) .croft-bench:not([data-over]) .croft-bench-detail { visibility: hidden; }
+  /* Details that cover the list show beside the fields. Their actions wait: a save would undo what one of them did. */
+  .croft-shell[data-edit] .croft-bench-detail .croft-panel-foot { visibility: hidden; }
   .croft-shell[data-column="details"] > .croft-panel { transition: none; }
   @media (width >= 900px) {
-    .croft-shell[data-help] .croft-map > .croft-panel { visibility: hidden; }
+    .croft-shell:is([data-help], [data-edit]) .croft-map > .croft-panel { visibility: hidden; }
     .croft-shell[data-column="map"] > .croft-panel { transition: none; }
   }
   @media (width >= 720px) {
@@ -520,7 +523,8 @@
   .croft-calendar td button:focus-visible { position: relative; z-index: 1; }
 
   /* ---- sheet of filters on a phone */
-  .croft-sheet { position: fixed; z-index: 1; inset: auto 0 0; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); border-radius: 16px 16px 0 0; background: var(--sheet); color: var(--ink); box-shadow: 0 -6px 24px -12px var(--shadow); outline: none; }
+  /* No z-index: the lists and the calendar that it opens are drawn after it, and so lie on top. */
+  .croft-sheet { position: fixed; inset: auto 0 0; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); border-radius: 16px 16px 0 0; background: var(--sheet); color: var(--ink); box-shadow: 0 -6px 24px -12px var(--shadow); outline: none; }
   .croft-sheet header { display: flex; align-items: center; justify-content: space-between; padding: var(--s-3) var(--s-3) 0 var(--s-4); }
   .croft-sheet h2 { font-size: var(--t-l); font-weight: 650; }
   .croft-sheet > div { display: grid; gap: var(--s-4); overflow: auto; overscroll-behavior: contain; padding: var(--s-3) var(--s-4) var(--s-4); }

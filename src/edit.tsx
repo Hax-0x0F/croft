@@ -105,13 +105,14 @@ export function EditPane({ title, changed, busy, onSave, onClose, children }: {
   const opener = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     if (!frame) return
+    // Read before the next line hides what the fields cover, the pressed button included. Once: React runs this twice
+    // in development, and then a field already has the focus.
+    opener.current ??= document.activeElement as HTMLElement | null
     frame.dataset.edit = ''
     return () => { delete frame.dataset.edit }
   }, [frame])
   useEffect(() => {
     if (!ready) return
-    // Once: React runs this twice in development, and then a field already has the focus.
-    opener.current ??= document.activeElement as HTMLElement | null
     giveWay()
     form.current?.querySelector<HTMLElement>('input, textarea, button')?.focus({ preventScroll: true })
     // The page may have drawn the button again, so this waits for it. The app can also have moved the focus itself.

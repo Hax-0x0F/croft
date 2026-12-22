@@ -88,7 +88,7 @@
         // Whatever floats must lie on top of the page: each of its items answers at its own centre.
         // What an open dialog or menu covers is out of reach on purpose.
         const top = d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
-        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help]) .croft-panel-foot > .croft-button')) {
+        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
           if (top && !el.closest(top)) continue
           const r = el.getBoundingClientRect()
           const hit = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
