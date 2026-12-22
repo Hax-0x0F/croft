@@ -208,7 +208,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   the filters and the order. The button says how many values are chosen, as in "Filters: 2". There are no pills. The
   add button is only its icon. `Workbench` does this from `search`, `add`, `tools` and `filters`. (types)
 - **A queue does not move under your hand.** New entries wait behind a button (`Workbench fresh`). On a phone it
-  floats over the list. The project gives: the new entries, and `yields` for each column that the details repeat.
+  lies at the bottom center. The project gives: the new entries, and `yields` for each column that the details repeat.
   (person)
 - **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the accent
   color, and a press turns it. The first press puts the largest number or the letter A on top. `useSorted` gives the
@@ -221,10 +221,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   in its own field and gets no pill. A phone has no pills, only the number on the "Filters" button. (types)
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its last
   row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
-  lowest. The lost connection is above it, and a message with "Undo" is on top. Use `Workbench selection`, not buttons
+  lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons
   between the tools. (types for the place, person for the use)
 - **Menu:** up to 5 main items, because they must fit the bottom bar of a phone. An item there is at most 84 px wide,
-  not a share of the window. The rest go in named groups. The project gives: which items are the main ones. (types)
+  not a share of the window. The gaps are equal, and in a wider window the row stays in the middle. The rest go in named groups. The project gives: which items are the main ones. (types)
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
   the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
   its columns. The project gives: the columns that help a person to decide. (types)
