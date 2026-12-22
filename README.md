@@ -49,7 +49,9 @@ knows only the common UI libraries by name.
 After each change of `main` that passes the checks, CI publishes the demos, without the test, to GitHub Pages:
 [backups](https://hax-0x0f.github.io/croft/), [vacuum](https://hax-0x0f.github.io/croft/vacuum.html),
 [tasks](https://hax-0x0f.github.io/croft/tasks.html) and [SOC](https://hax-0x0f.github.io/croft/soc.html).
-This needs GitHub Actions as the source of Pages in the settings of the repo.
+This needs GitHub Actions as the source of Pages in the settings of the repo. The build writes
+[LICENSES.txt](https://hax-0x0f.github.io/croft/LICENSES.txt), the licences of Croft and of the packages in the
+bundle, React included, and each page names it in its source.
 
 ## The screen test
 
