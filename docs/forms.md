@@ -9,14 +9,21 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 |---|---|
 | A short text, or a long one | `TextField` |
 | A number with a unit | `NumberField` |
-| One of several short names | `SelectField` |
+| One of several short names, or of a long list | `SelectField` |
 | One of up to five that each need a sentence | `RadioField` |
-| Several of a few | `CheckboxField` |
+| Several of a few, or of a long list | `CheckboxField` |
 | Yes or no | `Checkbox` |
 | A day | `DateField` |
 | An hour, a day with an hour, a range with hours | `TimeField`, `DateTimeField`, `DateTimeRangeField` |
 
 (person for the choice)
+
+## Long lists
+
+- **A list of more than 15 options has a search:** capitals and Polish marks do not count, and every word must be
+  there. It is so in a field and in a filter. In a field of several values the chosen ones stay below it, each with
+  its remove button. On a phone the list is at the top, clear of the keyboard. Fifteen is our choice, nobody measured
+  it. (types)
 
 ## What may stay empty
 

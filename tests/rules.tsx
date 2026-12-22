@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, RadioField, Row, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench } from '../src'
+import { Button, CheckboxField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, RadioField, Row, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -115,4 +115,12 @@ export const broken = [
   <SelectField label="A" optional value="a" onChange={() => {}} options={[]} />,
   // @ts-expect-error the calendar needs to know what today is
   <DateTimeField label="A" value={undefined} onChange={() => {}} />,
+  // @ts-expect-error the library decides by the number of options whether a list has a search
+  <SelectField label="A" value="a" onChange={() => {}} options={[]} search />,
+  // @ts-expect-error the same for several values
+  <CheckboxField label="A" values={[]} onChange={() => {}} options={[]} search={false} />,
+  // @ts-expect-error the same for a choice on its own
+  <Select label="A" value="a" onChange={() => {}} options={[]} search />,
+  // @ts-expect-error the same for a filter
+  () => useFilter({ label: 'A', all: 'A', options: [], search: true }),
 ]

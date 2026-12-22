@@ -43,7 +43,28 @@
       // The buttons of the corner by their names: which of them a panel has differs.
       const [bell, help, work, lens] = ['^="Komunikaty"', '="Pomoc"', '^="Trwa"', '="Szukaj w panelu"'].map((name) => `.croft-corner [aria-label${name}]`)
       const options = (...names) => many(...names.map((name) => (d) => [...d.querySelectorAll('[role="option"]')].find((o) => o.textContent === name)?.click()))
+      // The field of a form is named by its label, not by itself.
+      const pick = (label) => (d) => {
+        const el = [...d.querySelectorAll('.croft-field')].find((f) => f.querySelector('.croft-label')?.textContent === label).querySelector('[role="combobox"]')
+        // As a person does: the field is in view before it is pressed.
+        el.scrollIntoView({ block: 'center' })
+        el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 }))
+        el.click()
+      }
+      const escape = (d) => d.activeElement.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      // Only in the open list: a long list stays drawn after it closes, with the same names in it.
+      const take = (name) => (d) => [...d.querySelectorAll('.croft-pick[data-open] [role="option"]')].find((o) => o.textContent === name).click()
+      const wrong = (n) => `.croft-form > .croft-field:nth-of-type(${n}) .croft-error`
+      // A list of one value and of several: nothing before "Save", then what is wrong while it is corrected.
+      const checked = many(pick('Klient'), take('Katarzyna Nowak'), tap('.croft-clear'), none('.croft-error'), button('Zapisz'), must(wrong(1)), must(wrong(2)), none(wrong(3)),
+        pick('Klient'), take('Anna Nowak'), none(wrong(1)), pick('Produkty'), take('Śruba 4 mm'), none(wrong(2)), take('Śruba 4 mm'), must(wrong(2)), escape,
+        pick('Klient'), take('Katarzyna Nowak'), must(wrong(1)))
+      // An open list must stay in a low window too, so these have a height of their own.
+      const LOW = [[1200, 500], [390, 600]]
       const S = [
+        ['/index.html#/catalog', 'lista wyboru z szukaniem, jedna wartość', pick('Klient'), LOW], ['/index.html#/catalog', 'lista wyboru z szukaniem, błąd', pick('Płatnik'), LOW], ['/index.html#/catalog', 'lista wyboru z szukaniem, kilka wartości', pick('Produkty'), LOW], ['/index.html#/catalog', 'lista wyboru z szukaniem, kilka i błąd', pick('Gratisy'), LOW], ['/index.html#/catalog', 'wyszukiwarka listy bez trafień', many(pick('Klient'), type('.croft-pick input', 'qqqq')), LOW],
+        ['/index.html#/catalog/orders'], ['/index.html#/catalog/orders', 'lista wyboru z szukaniem, filtr', many(open('Filtry'), select('Klient')), LOW], ['/index.html#/catalog/orders', 'wyszukiwarka listy bez trafień, filtr', many(open('Filtry'), select('Klient'), type('.croft-pick input', 'qqqq')), LOW], ['/index.html#/catalog/orders', 'wybrane w filtrze', many(open('Filtry'), select('Klient'), options('Żaneta Nowak', 'Łukasz Wójcik'), escape), LOW],
+        ['/index.html#/catalog/order'], ['/index.html#/catalog/order', 'błędy formularza', many(tap('.croft-clear'), button('Zapisz'))], ['/index.html#/catalog/order', 'kiedy długie pole jest sprawdzane', checked],
         ['/index.html#/'], ['/index.html#/devices'], ['/index.html#/devices/desktop'], ['/index.html#/devices/desktop', 'okno usuwania', button('Usuń urządzenie')],
         ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')],
         // A field is checked on "Save", not before, and then while it is corrected.
@@ -79,15 +100,15 @@
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,
       // because the frames of a page share one focus and one load.
       const [part, parts] = (new URLSearchParams(location.search).get('part') ?? '1/1').split('/').map(Number)
-      const jobs = S.flatMap((s) => ['light', 'dark'].flatMap((theme) => (s[3] ?? [1200, 390]).map((width) => ({ s, theme, width })))).filter((_, i) => i % parts === part - 1)
+      const jobs = S.flatMap((s) => ['light', 'dark'].flatMap((theme) => (s[3] ?? [1200, 390]).map((size) => { const [width, height = 900] = [size].flat(); return { s, theme, width, height } }))).filter((_, i) => i % parts === part - 1)
       const found = []
       let done = 0
-      const name = ({ s: [url, state = ''], theme, width }) => `${url}${state && `, ${state}`}, ${theme}, ${width} px`
+      const name = ({ s: [url, state = ''], theme, width, height }) => `${url}${state && `, ${state}`}, ${theme}, ${width}${height === 900 ? '' : ` × ${height}`} px`
       const run = async (job) => {
-        const { s: [url, state = '', act], theme, width } = job
+        const { s: [url, state = '', act], theme, width, height } = job
         const where = name(job)
         const f = document.createElement('iframe')
-        f.width = width; f.height = 900
+        f.width = width; f.height = height
         const [page, hash] = url.split('#')
         f.src = `${page}?theme=${theme}&a=${done}${Math.random()}#${hash}`
         document.body.append(f)
@@ -116,12 +137,22 @@
         // What an open dialog or menu covers is out of reach on purpose.
         const top = d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
         for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-times button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-find a, .croft-places a, .croft-places button, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
-          if (top && !el.closest(top)) continue
+          // A long list stays drawn, unseen, after it closes.
+          if ((top && !el.closest(top)) || !el.checkVisibility()) continue
           const r = el.getBoundingClientRect()
+          // A long list scrolls, and what is out of its box is not covered.
+          const box = el.closest('.croft-pick-list')?.getBoundingClientRect()
+          if (box && (r.y + r.height / 2 < box.top || r.y + r.height / 2 > box.bottom)) continue
           const hit = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
           if (!el.contains(hit)) found.push({ where, rule: 'warstwy', help: 'Coś zasłania element pływający', nodes: [`${el.textContent}: ${hit?.className || hit?.tagName}`], count: 1 })
         }
         if (state.startsWith('lista wyboru') && !d.querySelector('.croft-popup .croft-item')) found.push({ where, rule: 'błąd testu', help: 'Lista się nie otworzyła', nodes: [], count: 1 })
+        const picker = d.querySelector('.croft-pick[data-open]')?.getBoundingClientRect()
+        if (picker && (picker.left < 0 || picker.top < 0 || picker.right > width + 0.5 || picker.bottom > height + 0.5)) found.push({ where, rule: 'okno', help: 'Lista wychodzi poza okno', nodes: [`${Math.round(picker.top)}–${Math.round(picker.bottom)} px`], count: 1 })
+        if ((state.startsWith('lista wyboru z szukaniem') || state.startsWith('wyszukiwarka')) && !picker) found.push({ where, rule: 'błąd testu', help: 'Lista z szukaniem się nie otworzyła', nodes: [], count: 1 })
+        if (state.startsWith('wyszukiwarka') && d.querySelector('.croft-pick [role="option"]')) found.push({ where, rule: 'błąd testu', help: 'Szukanie nic nie odsiało', nodes: [], count: 1 })
+        // On a phone the chosen values stand in the sheet, under their field.
+        if (state === 'wybrane w filtrze' && d.querySelectorAll('.croft-pill').length !== 2) found.push({ where, rule: 'błąd testu', help: 'Brakuje wybranych', nodes: [], count: 1 })
         // The sheet on a phone has no pills: its fields say what is chosen.
         if (state.includes('pastylki') && width >= 720 && d.querySelectorAll('.croft-pill').length !== 3) found.push({ where, rule: 'błąd testu', help: 'Brakuje pastylek', nodes: [], count: 1 })
         // The actions beside an entry take one row at every width.

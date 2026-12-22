@@ -4,6 +4,7 @@ import {
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
+import { CUSTOMERS, PRODUCTS } from './orders'
 import { at, NOW } from './shared'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
@@ -141,6 +142,9 @@ export function Catalog() {
   const [days, setDays] = useState<readonly string[]>(['mon'])
   const [sending, setSending] = useState<'busy' | 'failed'>()
   const log = useSorted(LOG, LOG_COLUMNS, { by: 'Dzień', down: true })
+  const [customer, setCustomer] = useState('c2')
+  const [products, setProducts] = useState<readonly string[]>(['p0', 'p26'])
+  const [none, setNone] = useState<readonly string[]>([])
   return (
     <Page title="Komponenty">
       <Section title="Stan">
@@ -182,6 +186,8 @@ export function Catalog() {
           <Row label="Liczby i dwie kolumny" href="#/" />
           <Row label="Lista" href="#/devices" />
           <Row label="Start z długą tabelą" note="46 wierszy, z czego 5 na Start" href="#/catalog/start" />
+          <Row label="Filtr ze 100 wartościami" href="#/catalog/orders" />
+          <Row label="Formularz z długimi listami" href="#/catalog/order" />
           <Row label="Formularz" href="#/devices/new" />
           <Row label="Logowanie" href="#/sign-in" />
           <Row label="Logowanie z kodem" href="#/sign-in/code" />
@@ -215,6 +221,13 @@ export function Catalog() {
       <Times />
       <Choices />
       <Numbers />
+      {/* More than 15 options: the library gives the list a search. */}
+      <Section title="Długie listy">
+        <SelectField label="Klient" value={customer} onChange={setCustomer} options={CUSTOMERS} />
+        <SelectField label="Płatnik" value={customer} onChange={setCustomer} options={CUSTOMERS} error="Ten klient ma niezapłaconą fakturę. Wybierz innego płatnika." />
+        <CheckboxField label="Produkty" hint="Z oferty sklepu" values={products} onChange={setProducts} options={PRODUCTS} />
+        <CheckboxField label="Gratisy" values={none} onChange={setNone} options={PRODUCTS} error={none.length ? undefined : 'Wybierz co najmniej jeden produkt.'} />
+      </Section>
       <Section title="Komentarze">
         <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: 'teraz', text }])} />
       </Section>

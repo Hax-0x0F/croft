@@ -2,6 +2,7 @@ import { Select as BaseSelect } from '@base-ui/react/select'
 import { ChevronDown, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useParam } from './address'
+import { isLong, ListRoot, ManyBox } from './longlist'
 import { Labelled, OptionList, type Option } from './controls'
 import { DateFilterField, type DateFilter } from './dates'
 import { useTexts } from './texts'
@@ -46,12 +47,15 @@ export const clearAll = (filters: readonly AnyFilter[]) => { for (const f of fil
 export function SheetFilters({ filters }: { filters: readonly AnyFilter[] }) {
   return filters.map((f) => ('range' in f ? <DateFilterField key={f.label} filter={f} /> : (
     <Labelled key={f.label} label={f.label}>
-      <BaseSelect.Root multiple items={f.options} value={[...f.values]} onValueChange={(v) => f.onChange(v)}>
-        <BaseSelect.Trigger className="croft-input" aria-label={f.label}>
-          <span>{f.options.filter((o) => f.values.includes(o.value)).map((o) => o.label).join(', ') || f.all}</span><ChevronDown size={16} aria-hidden />
-        </BaseSelect.Trigger>
-        <OptionList options={f.options} />
-      </BaseSelect.Root>
+      {/* There are no pills on a phone, so a long list shows here what is chosen, one by one. */}
+      {isLong(f.options) ? <ManyBox name={f.label} label={f.label} none={f.all} options={f.options} values={f.values} onChange={f.onChange} /> : (
+        <ListRoot multiple options={f.options} value={[...f.values]} onValueChange={(v) => f.onChange(v)}>
+          <BaseSelect.Trigger className="croft-input" aria-label={f.label}>
+            <span>{f.options.filter((o) => f.values.includes(o.value)).map((o) => o.label).join(', ') || f.all}</span><ChevronDown size={16} aria-hidden />
+          </BaseSelect.Trigger>
+          <OptionList options={f.options} name={f.label} />
+        </ListRoot>
+      )}
     </Labelled>
   )))
 }
@@ -60,7 +64,7 @@ export function SheetFilters({ filters }: { filters: readonly AnyFilter[] }) {
 function FilterField({ filter: { label, all, options, values, onChange } }: { filter: Filter }) {
   const some = values.length > 0
   return (
-    <BaseSelect.Root multiple items={options} value={[...values]} onValueChange={(v) => onChange(v)}>
+    <ListRoot multiple options={options} value={[...values]} onValueChange={(v) => onChange(v)}>
       <BaseSelect.Trigger className="croft-input" aria-label={label} data-on={some || undefined}>
         {/* Both texts keep their room, so the open list does not move at the first choice. */}
         <span className="croft-either">
@@ -69,8 +73,8 @@ function FilterField({ filter: { label, all, options, values, onChange } }: { fi
         </span>
         <ChevronDown size={16} aria-hidden />
       </BaseSelect.Trigger>
-      <OptionList options={options} />
-    </BaseSelect.Root>
+      <OptionList options={options} name={label} />
+    </ListRoot>
   )
 }
 
@@ -92,10 +96,10 @@ export function Filters({ filters }: { filters: readonly AnyFilter[] }) {
       {inUse(filters) > 0 && (
         <div className="croft-filters" ref={box} role="group" aria-label={t.filters}>
           {pills.map(({ f, o }, i) => (
-            <button key={`${f.label}:${o.value}`} type="button" className="croft-pill" aria-label={`${t.removeFilter} ${f.label}: ${o.label}`}
+            <button key={`${f.label}:${o.value}`} type="button" tabIndex={0} className="croft-pill" aria-label={`${t.removeFilter} ${f.label}: ${o.label}`}
               onClick={() => { f.onChange(f.values.filter((v) => v !== o.value)); settle(i) }}>{o.label}<X size={14} strokeWidth={2.4} aria-hidden /></button>
           ))}
-          <button type="button" className="croft-clear" onClick={() => { clearAll(filters); settle(0) }}>{t.clear}</button>
+          <button type="button" tabIndex={0} className="croft-clear" onClick={() => { clearAll(filters); settle(0) }}>{t.clear}</button>
         </div>
       )}
     </>

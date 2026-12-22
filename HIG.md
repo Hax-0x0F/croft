@@ -263,7 +263,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   are selected. The project gives: `phone` on a column of `DataGrid`: `'name'`, `'end'` for the value beside the name,
   or `'hide'`. (types)
 - **Filters on a phone:** the search stays in view. A "Filters" button opens a sheet from the bottom with the `tools`,
-  the filters and the order. The button says how many values are chosen, as in "Filters: 2". There are no pills. The
+  the filters and the order. The button says how many values are chosen, as in "Filters: 2". The list has no pills. The
   add button is only its icon. `Workbench` does this from `search`, `add`, `tools` and `filters`. (types)
 - **A queue does not move under your hand.** New entries wait behind a button (`Workbench fresh`). On a phone it
   lies at the bottom center. The project gives: the new entries, and `yields` for each column that the details repeat.
@@ -290,7 +290,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
   button, and "Clear" at the end. Nothing chosen means everything. The filter in use is darker
   and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. A range of dates shows
-  in its own field and gets no pill. A phone has no pills, only the number on the "Filters" button. (types)
+  in its own field and gets no pill. A phone has no pills on the list, only the number on "Filters". (types)
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its last
   row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
   lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons

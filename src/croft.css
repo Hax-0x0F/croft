@@ -439,6 +439,29 @@
   .croft-dialog h2 { font-size: var(--t-l); font-weight: 650; }
   .croft-dialog .croft-actions { justify-content: flex-end; }
 
+  /* ---- a long list: its search stays, the rest scrolls under it. Its size does not change while the person types, so
+     that the field does not move. */
+  .croft-pick { display: flex; flex-direction: column; width: clamp(240px, var(--anchor-width), 400px); max-width: var(--available-width); height: min(360px, var(--available-height, 360px)); padding: 0; overflow: hidden; border-color: var(--edge); }
+  .croft-pick > .croft-search { flex: none; width: auto; margin: var(--s-2); }
+  .croft-pick-title { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-1) var(--s-2) 0 var(--s-4); font-size: var(--t-l); font-weight: 650; overflow-wrap: anywhere; }
+  .croft-pick-title .croft-icon { width: var(--target); height: var(--target); }
+  .croft-pick-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--s-1) var(--s-1); scroll-padding-block: var(--s-1); }
+  .croft-pick-list .croft-item { padding-block: var(--s-1); overflow-wrap: anywhere; }
+  .croft-pick-list .croft-item > svg { flex: none; }
+  /* The edge is unseen until forced colours remove the background. */
+  .croft-pick-list .croft-item[data-highlighted] { outline: 2px solid transparent; outline-offset: -2px; }
+  .croft-pick-none { padding: var(--s-2) var(--s-4); color: var(--ink-2); }
+  /* On a phone the list takes what the keyboard leaves, from the top: beside its field it would have no room. */
+  .croft-covering { position: fixed !important; inset: var(--seen-top) 0 auto !important; height: var(--seen-height); padding: var(--s-2); transform: none !important; }
+  .croft-covering > .croft-pick { width: 100%; max-width: none; height: 100%; max-height: none; }
+  /* The chosen values below a long field. Many of them scroll, and the form keeps its place. The height ends half way
+     through a row, so that a person sees that there are more. The padding leaves room for the focus outline. */
+  .croft-chosen { --line: 38px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); max-height: calc(4.5 * var(--line)); margin: 0 -4px; padding: 4px; overflow: auto; overscroll-behavior: contain; }
+  @media (pointer: coarse) { .croft-chosen { --line: calc(var(--control) + var(--s-2)); } }
+  .croft-chosen .croft-pill { overflow-wrap: anywhere; text-align: left; }
+  .croft-chosen .croft-pill > svg { flex: none; }
+  .croft-input > [data-none] { color: var(--ink-2); }
+
   /* ---- work queue: the page does not scroll, its list and details do */
   .croft-bench { display: flex; flex-direction: column; height: 100dvh; position: relative; overflow: hidden; }
   /* Two rows: the title beside the corner of the panel, then what works on the list, in line with its box. */

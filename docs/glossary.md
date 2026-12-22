@@ -142,8 +142,15 @@ For example (examples in code blocks are not rules):
 ### Pill
 
 - **Status:** in use
-- **Is:** one chosen value of a filter, shown after the filters with its own remove button.
+- **Is:** one chosen value of a filter or of a long list, shown after the filters or below its field, with its own
+  remove button.
 - **Is not:** a label, which says the state of one thing and cannot be pressed.
+
+### Long list
+
+- **Status:** in use
+- **Is:** a list of more than 15 options to choose from. It has a search.
+- **Is not:** a long table, which draws its rows in portions.
 
 ### Address
 

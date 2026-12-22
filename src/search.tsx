@@ -14,11 +14,16 @@ const SHOWN = 4
 /** Without capitals and without marks on letters, so that "lodz" finds "Łódź". NFD leaves "ł" whole. */
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l')
 
-/** Every word of the query must be there. The kinds keep the order of the app. A match in the name comes first. */
+/** Internal: how every search of the library matches. Every word of the query must be somewhere in the text. */
+export function matches(text: string, query: string) {
+  const whole = plain(text)
+  return plain(query).split(/\s+/).every((word) => whole.includes(word))
+}
+
+/** The kinds keep the order of the app. A match in the name comes first. */
 function find(entries: readonly SearchEntry[], query: string): Found[] {
-  const words = plain(query).split(/\s+/).filter(Boolean)
-  if (!words.length) return []
-  const has = (text: string) => { const whole = plain(text); return words.every((w) => whole.includes(w)) }
+  if (!query.trim()) return []
+  const has = (text: string) => matches(text, query)
   const hits = entries.filter((e) => has(`${e.name} ${e.note ?? ''}`))
   return [...new Set(entries.map((e) => e.kind))].flatMap((kind) => {
     const of = hits.filter((e) => e.kind === kind).toSorted((a, b) => Number(has(b.name)) - Number(has(a.name)))

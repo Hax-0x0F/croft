@@ -6,6 +6,7 @@ import { CHANGES, COPIES, DEVICES, isLate, lastGood, YOU, type Copy, type Device
 import { Catalog, CatalogFailed, CatalogList, CatalogMissing, CatalogStart } from './catalog'
 import { Copies, Files } from './copies'
 import { Door, Shelf } from './door'
+import { OrderForm, Orders } from './orders'
 import { Faults, useFault } from './faults'
 import { DeviceForm, DevicePage, Devices, Disk, NoDevice, Overview, Settings, type Data, type Settled } from './screens'
 import { daysTo, go, NOW, upper, useHash, when } from './shared'
@@ -115,7 +116,7 @@ function App({ blank }: { blank: boolean }) {
       : <MissingPage text="Nie ma takiej kopii" list={{ href: '#/copies', label: 'Pokaż kopie' }} />),
     disk: () => <Disk {...data} />,
     settings: () => <Settings saved={settings} onSave={setSettings} onLook={setLook} />,
-    catalog: () => (id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : <Catalog />),
+    catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : <Catalog />),
     faults: () => <Faults {...faults} />,
   }
   if (section === 'sign-in') return <CroftProvider lang="pl" theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>

@@ -9,6 +9,7 @@ import { Check, ChevronDown } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useChecked } from './checked'
 import { useTexts } from './texts'
+import { isLong, ListRoot, ManyBox, SearchedList } from './longlist'
 import { Tipped } from './tip'
 import type { Reason } from './types'
 
@@ -47,8 +48,9 @@ export function Segmented<V extends string>({ label, value, onChange, options }:
   )
 }
 
-/** Internal: the open list of a select. */
-export function OptionList({ options }: { options: readonly Option<string>[] }) {
+/** Internal: the open list of a select. A long one has a search, which `name` names. */
+export function OptionList({ options, name }: { options: readonly Option<string>[]; name: string }) {
+  if (isLong(options)) return <SearchedList options={options} name={name} />
   return (
     <BaseSelect.Portal>
       <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false}>
@@ -64,19 +66,19 @@ export function OptionList({ options }: { options: readonly Option<string>[] }) 
     </BaseSelect.Portal>
   )
 }
-function SelectBox<V extends string>({ label, value, onChange, options }: { label?: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
+function SelectBox<V extends string>({ label, name, value, onChange, options }: { label?: string; name: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   return (
-    <BaseSelect.Root items={options} value={value} onValueChange={(v) => v !== null && onChange(v as V)}>
+    <ListRoot options={options} value={value} onValueChange={(v) => v !== null && onChange(v as V)}>
       <BaseSelect.Trigger className="croft-input" aria-label={label}>
         <BaseSelect.Value /><ChevronDown size={16} aria-hidden />
       </BaseSelect.Trigger>
-      <OptionList options={options} />
-    </BaseSelect.Root>
+      <OptionList options={options} name={name} />
+    </ListRoot>
   )
 }
 /** A select on its own: a field in a Row, a filter in the tools of a Workbench or a map. In a form, use SelectField. */
 export function Select<V extends string>(props: { label: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
-  return <Labelled label={props.label}><SelectBox {...props} /></Labelled>
+  return <Labelled label={props.label}><SelectBox {...props} name={props.label} /></Labelled>
 }
 
 export type FieldProps = { label: string; hint?: string; error?: string
@@ -149,7 +151,7 @@ export function CodeField({ label, lead, error, value, onChange }: { label: stri
 /** It always has a value, so it cannot be optional: give a choice such as "None" for that. */
 export function SelectField<V extends string>({ value, onChange, options, ...frame }: Omit<FieldProps, 'optional'> & { value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   const { ref, shown } = useChecked(value, frame.error)
-  return <FieldFrame {...frame} frameRef={ref} error={shown}><SelectBox value={value} onChange={onChange} options={options} /></FieldFrame>
+  return <FieldFrame {...frame} frameRef={ref} error={shown}><SelectBox name={frame.label} value={value} onChange={onChange} options={options} /></FieldFrame>
 }
 /** `note` explains and takes a line of its own. `value` is a short fact about the choice, at the end of the same line. */
 export function Checkbox({ label, note, value, checked, onChange }: { label: string; note?: string; value?: string; checked: boolean; onChange: (on: boolean) => void }) {
@@ -163,13 +165,15 @@ export function Checkbox({ label, note, value, checked, onChange }: { label: str
   )
 }
 
-/** Several answers to one question in a form, such as days or rooms. For one yes or no, use Checkbox. */
+/** Several answers to one question in a form, such as days or rooms. A long list of them is one field with a search,
+ *  and the chosen ones below it. For one yes or no, use Checkbox. */
 export function CheckboxField<V extends string>({ label, hint, error: given, optional, values, onChange, options }: FieldProps & {
   values: readonly V[]; onChange: (values: readonly V[]) => void; options: readonly Option<V>[]
 }) {
   const id = useId()
   const { ref, shown: error } = useChecked(values.join(' '), given)
   const note = error ?? hint
+  if (isLong(options)) return <FieldFrame frameRef={ref} label={label} optional={optional} hint={hint} error={error}><ManyBox name={label} values={values} onChange={onChange} options={options} /></FieldFrame>
   return (
     <Fieldset.Root ref={ref} className="croft-field croft-choices" data-refused={!!error || undefined} aria-describedby={note && id}>
       <Fieldset.Legend className="croft-label">{label}<OptionalMark optional={optional} /></Fieldset.Legend>

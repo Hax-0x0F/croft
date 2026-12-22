@@ -39,6 +39,21 @@ table of values under a `Chart` is not cut.
 Limits: the check needs more than five rows, so an app that is tried with little data meets it later. A `DataGrid`,
 `Rows` and other lists are not cut. A column of a `DataGrid` has no `href`.
 
+## Long lists
+
+`SelectField`, `Select`, `CheckboxField` and a filter of `useFilter` with more than 15 options get a search. The app
+switches nothing on and changes no code: the number is in `src/longlist.tsx`. The search matches like the search of the
+panel, on the label alone. A long `CheckboxField` is one field with a list, and the chosen values stand below it, also
+under a long filter in the sheet of a phone. On a phone, and on a touch screen lower than 600 px, the open list covers
+the window from the top, down to the keyboard.
+
+The list is the filterable `Select` of Base UI, which Base UI marks as a preview in 1.10.0. `package.json` allows a
+newer 1.x, so after an upgrade run the screen test and try a long list by hand.
+
+Limits: all options are drawn at once, checked with 500 and not with thousands. A list that a server searches, groups
+of options and a new option by typing are not covered. The keyboard of a phone was tested only as a shorter window, on
+no real device and with no screen reader.
+
 ## The address of a list
 
 A list keeps its view in the address when the app gives it a short name: `useFilter({ ..., address: 'who' })`,
@@ -138,7 +153,8 @@ bundle, React included, and each page names it in its source.
 ## The screen test
 
 `pnpm check:screens` opens `/a11y.html` in a headless browser and fails on any finding. It checks every demo screen
-and its states, light and dark, at 1200 and 390 px: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
+and its states, light and dark, at 1200 and 390 px, open long lists at 1200 × 500 and
+390 × 600: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
 parts, the phone menu and a few more. A finding names the rule, the screen, the theme and the width:
 
 ```text
