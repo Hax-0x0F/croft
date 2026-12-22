@@ -39,6 +39,12 @@ For example (examples in code blocks are not rules):
 - **Is:** a web app that shows and controls something real: a device, a server, a service.
 - **Is not:** a part of a screen. That is a box, a column or a pane.
 
+### Project
+
+- **Status:** in use
+- **Is:** one panel and the people who make it. It says what a thing is and what matters.
+- **Is not:** Croft, which says how a thing is shown and how it behaves.
+
 ### Box
 
 - **Status:** decided

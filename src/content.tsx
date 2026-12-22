@@ -129,11 +129,12 @@ export function Message({ tone, children, action }: { tone: 'warn' | 'bad' | 'of
   )
 }
 
-/** Share of a whole. For a limit, `limits` says from what share it is a warning and an error. */
-export function Meter({ label, value, max, text, limits }: { label: string; value: number; max: number; text: string; limits?: { warn: number; bad: number } }) {
+/** Share of a whole. `limits` says from what percentage it is a warning and an error. Only the app knows that, so it is
+ *  required, and `false` means that no share is a problem, as with progress. */
+export function Meter({ label, value, max, text, limits }: { label: string; value: number; max: number; text: string; limits: { warn: number; bad: number } | false }) {
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
-    <div className="croft-meter" data-tone={limits && (percent >= limits.bad ? 'bad' : percent >= limits.warn ? 'warn' : undefined)}>
+    <div className="croft-meter" data-tone={!limits ? undefined : percent >= limits.bad ? 'bad' : percent >= limits.warn ? 'warn' : undefined}>
       <span>{label}</span><span className="croft-meter-value">{text}</span>
       <div className="croft-meter-track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={text}>
         <div className="croft-meter-fill" style={{ width: `${percent}%` }} />

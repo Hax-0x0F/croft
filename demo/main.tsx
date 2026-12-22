@@ -51,7 +51,7 @@ function App() {
     : section === 'settings' ? <Settings theme={theme} setTheme={setTheme} brand={brand} setBrand={setBrand} />
     : section === 'catalog' ? id === 'queue' ? <CatalogQueue /> : <Catalog /> : <Overview />
   return (
-    <CroftProvider theme={theme} brand={BRANDS[brand]}>
+    <CroftProvider lang="pl" theme={theme} brand={BRANDS[brand]}>
       <Shell
         name="Kopie" notices={NOTICES} help={HELP[section] ?? HELP['']} logo={<Database size={20} aria-hidden />} current={section ? `#/${section}` : '#/'}
         nav={[

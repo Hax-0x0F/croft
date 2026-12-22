@@ -68,7 +68,7 @@ function App() {
   const store = (next: Result[]) => { save(next); setResults(next) }
   const trials = hash === '#/trials'
   return (
-    <CroftProvider>
+    <CroftProvider lang="pl">
       <Shell
         sidebar="icons" name="SOC" logo={<Radar size={24} aria-hidden />} current={trials ? '#/trials' : '#/'}
         nav={[

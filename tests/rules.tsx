@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, DataGrid, DataTable, Page, Pane, Row, Select, Shell } from '../src'
+import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -7,6 +7,7 @@ const big = { label: 'A', value: '1' }
 const pane = { title: 'A', onClose: () => {}, children: null }
 const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
 const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
+const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
 
 export const broken = [
@@ -40,4 +41,14 @@ export const broken = [
   <Pane {...pane} actions={[{ label: 'A', question }]} />,
   // @ts-expect-error the place decides whether a choice is a filter
   <Select label="A" value="a" onChange={() => {}} options={[]} kind="filter" />,
+  // @ts-expect-error the app says from what share a meter is a problem, or that it never is
+  <Meter label="A" value={97} max={100} text="97 %" />,
+  // @ts-expect-error a map does not say that a device works unless the app said so
+  <MapNode {...node} />,
+  // @ts-expect-error the same for a connection
+  <MapLink from={[0, 0]} to={[1, 1]} />,
+  // @ts-expect-error the app says whether the device works now
+  <MapDevice at={[0, 0]} heading={0} label="A" />,
+  // @ts-expect-error the app says in what language it speaks
+  <CroftProvider>A</CroftProvider>,
 ]

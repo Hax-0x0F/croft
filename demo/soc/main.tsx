@@ -43,7 +43,7 @@ function App() {
   }
   const item = (href: string, label: string, Icon: typeof House) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
-    <CroftProvider theme={theme} brand={BRAND}>
+    <CroftProvider lang="pl" theme={theme} brand={BRAND}>
       <Shell
         name="SOC" notices={NOTICES} help={HELP[section] ?? HELP['']}
         account={{ name: 'M. Wrona', role: 'Operator', items: [{ label: 'Wygląd', onPress: () => { location.hash = '#/look' } }] }}

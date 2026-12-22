@@ -63,8 +63,9 @@ export function defineBrand(brand: Brand): Brand {
 }
 const DEFAULT = defineBrand({ accent: '#0a5ba8', accentDark: '#7db8f2' })
 
-/** Applies language, theme and brand to the document. Put it once, around the app. */
-export function CroftProvider({ lang = 'pl', theme = 'system', brand = DEFAULT, children }: { lang?: Lang; theme?: Theme; brand?: Brand; children: ReactNode }) {
+/** Applies language, theme and brand to the document. Put it once, around the app. `lang` is the language of the app's
+ *  own words. It is required, because a screen reader reads the whole page in it (WCAG 3.1.1). */
+export function CroftProvider({ lang, theme = 'system', brand = DEFAULT, children }: { lang: Lang; theme?: Theme; brand?: Brand; children: ReactNode }) {
   useLayoutEffect(() => { document.documentElement.lang = lang }, [lang])
   useLayoutEffect(() => {
     const root = document.documentElement

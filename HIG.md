@@ -1,8 +1,7 @@
 # HIG: shared rules for panels
 
-These rules are for web panels of any kind: devices, backups, orders, bookings, a home. They are not for one
-trade. All panels have one character. A project brings the content, the logo and the accent color. The `croft`
-library decides the rest.
+These rules are for web panels of any kind: devices, backups, orders, bookings, a home. They are not for one trade.
+All panels have one character.
 
 Each rule says who holds it: **types**, **test** or **person**.
 
@@ -14,10 +13,38 @@ Each rule says who holds it: **types**, **test** or **person**.
 4. **Word before color.** Color helps to find a thing. The word says what happens.
 5. **The same way before a better way in one place.** An improvement goes into the library or nowhere.
 
+## What Croft decides and what a project decides
+
+Croft decides **how a thing is shown and how it behaves**. The project decides **what the thing is and what matters**.
+The library holds what nobody should decide again: pixels, colors, keyboard and focus.
+
+**The test:** would the answer change if this vacuum panel became a backup panel? If yes, the project decides. If no,
+the answer is in these rules or in the library.
+
+| Question | Croft decides | The project decides | Vacuum | Backups |
+|---|---|---|---|---|
+| What is a problem? | its color, its mark and its place | when it is one, and how serious | filter not cleaned for 6 weeks | no copy for 3 days |
+| What can a person do? | how a button looks, how the panel asks first or offers undo | the actions, their order, and which of them destroy or overwrite | clean the kitchen | restore over existing files |
+| Which numbers are on top? | the place, the size, three at most | the numbers | area cleaned, battery | devices with a fresh copy, free space |
+| What is in a list? | how rows, sorting and filters look and work | the entries, the columns, the first order | rooms in cleaning order | copies, newest first |
+| Which screens are there? | the screen types | the screens, and the question each one answers | a map of the home | a list of devices |
+
+Of the look, a project chooses only the logo, the accent, and whether the sidebar has a tint of the accent or the
+accent itself. Only a main button has the accent as its fill, so with a green accent it is green. No other button
+can be.
+
+Below, **The project gives** names what a rule needs from you. Where the rule says so, the code does not compile
+without it.
+
+**When a rule does not fit or a part is missing,** do not work around it in the app with a component, a color or a
+size of your own. Tell the owner of Croft, in an issue or in your report: the rule or the part, the screen, and what a
+person cannot do without it. Until [the rule changes](#how-a-rule-gets-in-changes-and-leaves), follow it. A missing
+part is added [to the library](README.md#changing-the-library), never in the app.
+
 ## Before you build a screen
 
-Write down three things: what the person does here, what they need for it, and what you remove. Then select
-the screen type.
+Write down three things: what the person does here, what they need for it, and what you remove. Then select the screen
+type. The project gives: the question that each screen answers.
 
 | Question of the person | Screen type | Built from | Width | Example |
 |---|---|---|---|---|
@@ -33,14 +60,15 @@ the screen type.
 Two columns take up to 1264 px, settings 864 px and a form 640 px, all centered beside the menu. The title, the
 main button and the boxes share both edges. (types)
 
-**Two columns:** put groups of less weight in `Page aside`. They stand on the right in a wide window and below
-the other groups in a narrow one. The numbers from `highlights` go over both columns. A page with data but
-without `aside` stays as narrow as settings, so that it does not look half empty. (types for the place, person
-for the choice)
+**Two columns:** put groups of less weight in `Page aside`. They stand on the right in a wide window and below the
+other groups in a narrow one. The numbers from `highlights` go over both columns. A page with data but without `aside`
+stays as narrow as settings, so that it does not look half empty. The project gives: which groups have less weight.
+(types for the place, person for the choice)
 
 ## Look
 
-- A **group** has its name above a white box with a light shadow. A box is never inside a box. (person)
+- A **group** has its name above a white box with a light shadow. A box is never inside a box. The project gives: the
+  groups and their names. (person)
 - **One ground.** The page, the list of a queue and the map lie on the same cool gray ground, without bars.
   The content is in white boxes. Only the right column is white itself. (types)
 - **The right column** holds the details of an entry, the state beside a map, or help. It is one white panel
@@ -54,18 +82,17 @@ for the choice)
   box, and the corner acts on the whole panel, so the two never share a row. (types)
 - The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
   folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is in the corner. (types)
-- The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has
-  full contrast, and the current item has a white pill. The project sets this once, in `defineBrand`. The
-  person can fold the sidebar to icons, and the panel remembers it. In a medium-width window it folds by
-  itself. Folded icons show their name on hover and on focus. (types)
+- The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has full
+  contrast, and the current item has a white pill. The person can fold the sidebar to icons, and the panel remembers
+  it. In a medium-width window it folds by itself. Folded icons show their name on hover and on focus. The project
+  gives: the tint or the accent, once, in `defineBrand`. (types)
 - **Gray means press, white means fill in.** The usual button has a light gray fill and a light edge. A field is
   white with a dark edge. So nobody has to read a label to know which of the two it is. (types)
-- **The main button** has the accent as its fill. (types)
 - **Red is only for what destroys or overwrites**, such as deleting, or restoring over existing files. The button has
   a red edge and red words on the same gray, because white with a red edge is a field with an error. The button that
-  confirms it in the dialog is all red. Anything else that needs a confirmation is not red. The app says which it is
-  with `danger`, and a `ConfirmButton` or a `question` does not compile without it. (types for the look and for the
-  answer, person for the right answer)
+  confirms it in the dialog is all red. Anything else that needs a confirmation is not red. The project gives:
+  `danger`, whether the action destroys or overwrites. A `ConfirmButton` or a `question` does not compile without it.
+  (types for the look and for the answer, person for the right answer)
 - **A button that cannot be used** keeps its shape, loses its fill and fades. A button that works (`busy`) keeps its
   look and shows a spinner, so that the two never look the same. (types)
 - **Filters above a list or a map** are gray without an edge. They are quieter than a button, because they matter less.
@@ -76,21 +103,22 @@ for the choice)
   in a field are 16 px there, so that iOS does not zoom in. (types)
 - A **choice of one of 2-4 options** is a row of joined fields, with the selected one in the accent color. For
   more options, use a list. (types)
-- **State:** a problem in one word has a colored label, a number has only the color, and a sentence is plain
-  text with a colored mark. What works is gray text. `Status` selects the form. It treats a text of more than
-  14 characters as a sentence. (types)
-- A **color fill** is only behind one word. A whole sentence or bar on a red background tires the eyes. (types)
+- **State:** a problem in one word has a colored label, a number has only the color, and a sentence is plain text with
+  a colored mark, because a whole sentence or bar on red tires the eyes. What works is gray text. `Status` selects the
+  form. It treats a text of more than 14 characters as a sentence. The project gives: what is a problem, and how
+  serious it is: the `tone` of a `Status`, a `MapNode` or a `MapLink`, or the `limits` of a `Meter`. None of them
+  compiles without it. (types for the look and for the answer, person for the right answer)
 - Only things of the same kind stand **side by side**. An action button and a list expander are two
   places. (person)
 - An **icon** stands next to the name of a row, an action or a menu item. It stands alone, without a word, only
   where all people know it: search, close, expand, zoom. It always has a name for the screen reader. (person)
-- The **font** is the system font. Addresses, numbers and versions have a fixed width: `Code`, and in a table
-  `code` or `numeric`. Sentences and names never do. (person)
-- **Number before chart.** `Highlights` shows up to three of the most important things. It always shows a
-  number. It shows a chart only when the chart says more: a part of a whole, or a change over time. A plain
-  count stays a number. (types, person)
-- **Color** outside labels and messages is one brand accent. Exception: rooms on a map are pastel, to tell
-  neighbors apart. (test: raw colors)
+- The **font** is the system font. Addresses, numbers and versions have a fixed width: `Code`, and in a table `code`
+  or `numeric`. Sentences and names never do. The project gives: which values are of this kind. (person)
+- **Number before chart.** `Highlights` shows up to three of the most important things. It always shows a number. It
+  shows a chart only when the chart says more: a part of a whole, or a change over time. A plain count stays a number.
+  The project gives: which numbers matter, and when one is a problem. (types, person)
+- **Color** outside labels and messages is one brand accent. Exception: rooms on a map are pastel, to tell neighbors
+  apart. (test: raw colors)
 - **Density** is the same in all panels: rows of a queue are 42 px, rows of settings at least 46 px, and lines
   separate them. There is no density switch. (types)
 
@@ -102,31 +130,35 @@ for the choice)
   list under the bell, over the page, and the bell stays marked. The list closes with Escape, with a click
   beside it and when you follow a notice. Each one leads to the place where you can solve it. A page shows at
   most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
-- **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the
-  screen. Help opens in the right column, because people read it while they work. It takes the place of the
-  details, and they come back when help closes or when the person opens an entry. (types, person)
-- **Actions in the right column** take one row at the bottom. Give them to `Pane actions` or `MapScreen side` in
-  the order of use. Two stay in view. The rest go into the "More" menu, also when they ask for a reason or a
-  confirmation. When the row is too narrow, the icons go first, then the second button. (types for the row,
-  person for the order)
-- **One primary button for each screen.** `Button` cannot be primary. A page with a form gets no
-  `action`. (types for `Button`, test for the form)
-- A **command to a device** changes the button at once (sending, waiting). It changes the state only after the
-  effect. Words name a missing answer. Nothing is sent again by itself. (person)
-- **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible,
-  or when the change touches many machines. Use `NoteButton` when the person must give a reason. In the
-  right column these two are the `question` and the `note` of an action. (person)
+- **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the screen.
+  Help opens in the right column, because people read it while they work. It takes the place of the details, and they
+  come back when help closes or when the person opens an entry. The project gives: the explanations for each screen.
+  (types, person)
+- **Actions in the right column** take one row at the bottom. Two stay in view. The rest go into the "More" menu, also
+  when they ask for a reason or a confirmation. When the row is too narrow, the icons go first, then the second
+  button. The project gives: the actions in the order of use, to `Pane actions` or `MapScreen side`. (types for the
+  row, person for the order)
+- **One main button for each screen.** It has the accent as its fill. `Button` cannot be the main one. A page with a
+  form gets no `action`. The project gives: the one action that matters most here. (types for `Button`, test for the
+  form)
+- A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
+  Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
+  (person)
+- **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible, or when
+  the change touches many things. Use `NoteButton` when the person must give a reason. In the right column these two
+  are the `question` and the `note` of an action. The project gives: what can be undone, and from
+  how many things on it asks. (person)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
-- An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The
-  empty state of `DataGrid` takes only the sentence. (types)
-- **On a phone** the primary button stands next to the title. It goes under the title only when it does not
+- An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The empty
+  state of `DataGrid` takes only the sentence. The project gives: the sentence and the next step. (types)
+- **On a phone** the main button stands next to the title. It goes under the title only when it does not
   fit. After a `state` sentence, it is always under the sentence. (types)
-- **A queue does not move under your hand.** New entries wait behind a button. Columns that the details repeat
-  have `yields`. (person)
-- **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the
-  accent color, and a press turns it. The first press puts the largest number or the letter A on top, so give a
-  rank and a time as numbers. `useSorted` gives the app the order on screen, for example for the next
-  entry. (types for the look, person for `sort` on each column that people compare)
+- **A queue does not move under your hand.** New entries wait behind a button. The project gives: `yields` for each
+  column that the details repeat. (person)
+- **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the accent
+  color, and a press turns it. The first press puts the largest number or the letter A on top. `useSorted` gives the
+  app the order on screen, for example for the next entry. The project gives: `sort` for each column that people
+  compare, with a number for a rank or a time, and the first order. (types for the look, person for `sort`)
 - **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
   button, and "Clear" at the end. Nothing chosen means everything. The filter in use is darker
   and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. (types)
@@ -142,8 +174,8 @@ for the choice)
   nicer. (person)
 - **Short:** the answer to a press takes 120 ms, a change of place 220 ms. The times are in
   `tokens.css`. (types)
-- Only what works now moves **without end**: the spinner in a button after you send, the ring around the
-  robot, the loading sketch. An error never blinks. (person)
+- Only what works now moves **without end**: the spinner in a button after you send, the ring around the robot, the
+  loading sketch. An error never blinks. The project gives: what works now. (person)
 - **A queue closes its gaps:** after a decision the rows slide to their new places, and new rows light up for a
   moment. This applies when at most five rows leave and at most five come. A filter that changes more changes
   the list at once. (types)
@@ -152,12 +184,13 @@ for the choice)
 ## Text
 
 - A name says what the thing is. Help goes into `note` or `hint`, and only when the name is not enough.
-- **Order:** remove repeats, put in order, and hide only at the end. Cut explanations, not the data that a
-  decision needs. (person)
+- **Order:** remove repeats, put in order, and hide only at the end. Cut explanations, not the data that a decision
+  needs. The project gives: which data a decision needs. (person)
 - Text does not describe the app or its functions. Before you finish, do a separate step: what can you
   remove? (person)
 - No repeats: no subtitles that say the same thing, and no technical names next to usual names.
-- An error says what happened and what to do. A button says what will happen: "Delete with backups", not "OK".
+- An error says what happened and what to do. The project gives: the cause and the way out of it. A button says what
+  will happen: "Delete with backups", not "OK".
 
 ## WCAG 2.2 AA
 
@@ -184,12 +217,30 @@ call a screen done, a person checks:
 3. page zoom to 200 % and 400 %
 4. whether the words alone, without colors, say what is broken
 
+## How a rule gets in, changes and leaves
+
+Anyone can propose a rule. The owner of Croft accepts it, and an agent never does. A new rule needs three times yes:
+
+1. **Do at least two different kinds of panel have the problem?** If only one has it, the project decides. Croft
+   makes no rules for one trade ([roadmap](docs/roadmap.md)).
+2. **Would two sensible people do it differently?** If not, nobody needs the rule.
+3. **Can someone check that it was broken?** If not, write it again until someone can.
+
+[ADR 0001](docs/adr/0001-a-library-that-holds-the-rules.md) says who holds an accepted rule. Looks are chosen
+[from pictures](docs/adr/0002-the-look-is-chosen-with-pictures.md).
+
+**To change a rule,** answer the three questions again and get the owner's yes. The commit message says what an app
+must change, or that no app has to change.
+
+**To withdraw a rule,** show that one of the answers is now no, or that the rule did harm in a real panel. When the
+owner agrees, one commit deletes the rule with its types and tests, and its message says why. An ADR behind the rule
+stays and gets a new status ([AGENTS.md](AGENTS.md#where-knowledge-lives)).
+
 ## Where the rules come from
 
 - Decisions: [docs/adr/](docs/adr/).
 - Structure and behavior: [how to build a HIG](docs/research/building-a-hig.md).
 - Text: [research on interface text](docs/research/interface-text.md).
 - Look: [docs/questions/](docs/questions/), six rounds of picture questions, 46 answers, 2026-12-22.
-- **Unverified:** whether 8 columns are faster than 5. The timed trials at `/queue.html` measure this.
-- **Unverified:** whether details beside the list are faster than details on their own. The timed trials at
-  `/queue.html` measure this.
+- **Unverified:** whether 8 columns are faster than 5, and details beside the list faster than details on their own.
+  The timed trials at `/queue.html` measure both.

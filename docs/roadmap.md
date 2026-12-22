@@ -8,8 +8,8 @@ Last reviewed: 2026-12-22
 
 A new web panel built by an agent looks and behaves like the others, without anyone restyling it.
 
-Croft is for web panels of any kind: devices, backups, orders, bookings, a home. A rule belongs in the HIG when it
-solves a problem that at least two different kinds of panel have.
+Croft is for web panels of any kind: devices, backups, orders, bookings, a home. The HIG says
+[what makes a rule](../HIG.md#how-a-rule-gets-in-changes-and-leaves).
 
 ## Current themes
 

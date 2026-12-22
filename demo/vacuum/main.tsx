@@ -57,7 +57,7 @@ function Cleaning({ robot, picked, setPicked }: { robot: ReturnType<typeof useRo
               </>
             ) : (
               <Section title="Postęp">
-                {mode !== 'returning' && <Meter label="Posprzątane" value={robot.progress * 100} max={100} text={`${Math.round(robot.progress * 100)} %`} />}
+                {mode !== 'returning' && <Meter label="Posprzątane" value={robot.progress * 100} max={100} text={`${Math.round(robot.progress * 100)} %`} limits={false} />}
                 <Rows>{rooms.map((r, i) => <Row key={r.id} label={`${i + 1}. ${r.name}`} value={metres(area(r))} />)}</Rows>
               </Section>
             )}
@@ -90,7 +90,7 @@ function App() {
     return () => removeEventListener('hashchange', update)
   }, [])
   return (
-    <CroftProvider theme={THEME}>
+    <CroftProvider lang="pl" theme={THEME}>
       <Shell
         name="Odkurzacz" notices={NOTICES} help={HELP} logo={<Bot size={24} aria-hidden />} current={hash}
         nav={[{ href: '#/', label: 'Mapa', icon: <MapIcon size={20} aria-hidden /> }, { href: '#/link', label: 'Łączność', icon: <Wifi size={20} aria-hidden /> }]}

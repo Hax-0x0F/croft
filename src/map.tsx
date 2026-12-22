@@ -161,8 +161,8 @@ export function MapTrail({ points }: { points: readonly Point[] }) {
 /** The device itself. `heading` in degrees, 0 points right. */
 export function MapDevice({ at, heading, label, active }: {
   at: Point; heading: number; label: string
-  /** Working now: a ring spreads from it. */
-  active?: boolean
+  /** Working now: a ring spreads from it. Required, so that a map never shows a working device as idle. */
+  active: boolean
 }) {
   return (
     <Fixed at={at} turn={heading}>
@@ -174,13 +174,14 @@ export function MapDevice({ at, heading, label, active }: {
 export function MapDock({ at, heading, label }: { at: Point; heading: number; label: string }) {
   return <Fixed at={at} turn={heading}><rect className="croft-dock" role="img" aria-label={label} x="-5" y="-15" width="10" height="30" rx="2" /></Fixed>
 }
-export function MapLink({ from, to, tone = 'ok' }: { from: Point; to: Point; tone?: Tone }) {
+/** `tone` is required here and on `MapNode`: the map does not say that something works unless the app said so. */
+export function MapLink({ from, to, tone }: { from: Point; to: Point; tone: Tone }) {
   const mid = (from[1] + to[1]) / 2
   return <path className="croft-link" data-tone={tone} d={`M${from.join(' ')}C${from[0]} ${mid} ${to[0]} ${mid} ${to.join(' ')}`} />
 }
 /** One device of many. When the map is small, only labels of problems and of the chosen node stay. */
-export function MapNode({ at, label, icon, tone = 'ok', state, selected, onSelect }: {
-  at: Point; label: string; icon: ReactNode; tone?: Tone; state: string; selected: boolean; onSelect: () => void
+export function MapNode({ at, label, icon, tone, state, selected, onSelect }: {
+  at: Point; label: string; icon: ReactNode; tone: Tone; state: string; selected: boolean; onSelect: () => void
 }) {
   const problem = tone === 'bad' || tone === 'warn'
   const scale = useContext(Scale)
