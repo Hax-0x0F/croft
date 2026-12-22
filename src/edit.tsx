@@ -61,8 +61,12 @@ function useUnsaved(changed: boolean, entries = false) {
   return { ask, dialog: <AskConfirm open={open} onOpenChange={setOpen} back={back} danger title={t.leaveTitle} detail={t.leaveText} confirm={t.leave} onConfirm={() => asked?.go()} /> }
 }
 
+/** The marks of a refused field also stand on the boxes around its control, which cannot take the focus. */
+const REFUSED = '[aria-invalid="true"], [data-invalid], [data-refused] :is([role="checkbox"], [role="radio"])'
+const firstRefused = (form: HTMLElement | null) => [...(form?.querySelectorAll<HTMLElement>(REFUSED) ?? [])]
+  .find((el) => el.matches('input, textarea, button, [role="checkbox"], [role="radio"]') && !el.closest('[aria-hidden="true"]'))
 /** After a refused submit the focus goes to the first field with an error (WCAG 3.3.1). */
-const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid], [data-refused] [role="checkbox"]')?.focus())
+const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFrame(() => firstRefused(form.current)?.focus())
 
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
  *  typed or chosen, so that a link, Back or a closed tab asks before it is lost. */
