@@ -40,6 +40,9 @@ textarea{display:block;width:100%;max-width:640px;min-height:48px;padding:10px 1
 .usual-4 .croft-button:not([data-kind=primary]):not(:disabled):hover{background:color-mix(in oklab,var(--accent) 20%,var(--sheet))}
 .usual-4 .croft-button[data-kind=danger]{background:var(--bad-soft);color:var(--bad)}
 
+.usual-5 .croft-button:not([data-kind=primary]){border-color:color-mix(in oklab,var(--ink) 17%,transparent);background:color-mix(in oklab,var(--ink) 4%,var(--sheet));box-shadow:0 1px 0 color-mix(in oklab,var(--shadow) 25%,transparent)}
+.usual-5 .croft-button:not([data-kind=primary]):not(:disabled):hover{background:color-mix(in oklab,var(--ink) 9%,var(--sheet))}
+.usual-5.off-2 .croft-button:disabled:disabled:disabled{border-color:var(--line);background:none}
 .off-2 .croft-button:disabled:disabled:disabled{color:color-mix(in oklab,var(--ink) 45%,transparent);box-shadow:none}
 .usual-1.off-2 .croft-button:disabled:disabled:disabled{background:none;border-color:var(--line)}
 .usual-2.off-2 .croft-button:disabled:disabled:disabled{background:color-mix(in oklab,var(--ink) 4%,transparent)}
@@ -54,14 +57,24 @@ textarea{display:block;width:100%;max-width:640px;min-height:48px;padding:10px 1
 .usual-4.bad-2 .croft-button[data-kind=danger][data-kind=danger][data-kind=danger]{background:color-mix(in oklab,var(--ink) 8%,transparent)}
 .bad-3 .croft-button[data-kind=danger][data-kind=danger][data-kind=danger]{border-color:transparent;background:var(--bad-soft);color:var(--bad);box-shadow:none}
 
-.type-2 .croft-button{font-weight:500}
-.type-3 .croft-button{font-weight:500;min-height:32px;padding-inline:12px;font-size:14px}
+/* Sizes hold for buttons and fields together: --control is the height of both. */
+.demo{font-size:15px}
+.size-2{--control:34px}.size-3{--control:32px}
+:is(.size-2,.size-3) :is(.croft-button,.croft-input){font-size:14px}
+.size-2 .croft-button{font-weight:500;padding-inline:14px}
+.size-3 .croft-button{font-weight:500;padding-inline:12px}
+:is(.size-2,.size-3) :is(.croft-button,.croft-input) svg{width:16px;height:16px}
+.box .find{width:150px}
+.filters .croft-input{width:auto;gap:6px}.filters .find{width:150px}
+.filter-2 .filters button.croft-input{border-color:transparent;background:color-mix(in oklab,var(--ink) 8%,transparent)}
+.filter-3 .filters button.croft-input{border-color:transparent;background:none;padding-inline:8px}
+.filter-3 .filters button.croft-input:hover,.filter-2 .filters button.croft-input:hover{background:color-mix(in oklab,var(--ink) 14%,transparent)}
 </style>
 </head>
 <body>
 <div class="page">
 <div class="top">
-<div><h1>Przyciski</h1><p>Te przyciski są prawdziwe: najedź na nie, kliknij, przejdź klawiszem Tab. Pytania 2–4 pokazują wygląd, który wybierzesz w pierwszym.</p></div>
+<div><h1>Przyciski</h1><p>Te przyciski są prawdziwe: najedź na nie, kliknij, przejdź klawiszem Tab. Dalsze pytania pokazują to, co wybierzesz wyżej.</p></div>
 <button type="button" class="croft-button" id="theme" aria-pressed="false">Pokaż ciemny motyw</button>
 </div>
 <main id="list"></main>
@@ -73,6 +86,8 @@ const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="
 const b=(label,kind='secondary',more='')=>`<button type="button" class="croft-button" data-kind="${kind}" ${more}>${label}</button>`;
 const row=`<div class="box">${b('Zmień')}${b('Niedostępny','secondary','disabled')}${b('Więcej'+chev)}${b('Usuń','danger')}</div>`;
 const form=`<div class="box"><input class="croft-input" aria-label="Nazwa" value="Laptop Ani"><button type="button" class="croft-input" aria-label="Godzina"><span>22:00</span>${chev}</button>${b('Zapisz','primary')}${b('Anuluj')}</div>`;
+const pick=(l)=>`<button type="button" class="croft-input"><span>${l}</span>${chev}</button>`;
+const filters=`<div class="bare filters" style="justify-content:start"><input class="croft-input find" aria-label="Szukaj" placeholder="Szukaj">${pick('Każdy stan')}${pick('Wszystkie urządzenia')}</div>`;
 const bare=`<div class="bare"><strong>Urządzenia</strong>${b('Odśwież')}</div>`;
 // id, short name, question, note, what is shown, versions [name, note], index of my pick
 const Q=[
@@ -80,13 +95,18 @@ const Q=[
  ['Ciemna obwódka','Tak jest teraz. Obwódka i tło są takie same jak w polu do wpisywania.'],
  ['Szare wypełnienie','Bez obwódki. Od razu widać, co się klika, a co wypełnia.'],
  ['Jasna obwódka i cień','Lekko wypukły. Nadal trochę przypomina pole.'],
- ['Kolor projektu','Najżywszy, ale przy wielu przyciskach walczy z głównym.']],1],
+ ['Kolor projektu','Najżywszy, ale przy wielu przyciskach walczy z głównym.'],
+ ['Jak na GitHubie','Jasna obwódka i lekko szare tło. Wyraźny kształt, a nie krzyczy.']],4],
+['size','Rozmiar','Jak duże mają być przyciski i pola?','Tu pola zmieniają się razem z przyciskami. Na telefonie zawsze zostaje 44 px.',row+form,[
+ ['38 px, grube litery','Tak jest teraz.'],
+ ['34 px, lżejsze litery','Mniejsze, ale nadal pasują do luźnych list.'],
+ ['32 px, lżejsze litery','Wymiary z GitHuba. Najzgrabniejsze, najmniejszy cel dla myszy.']],1],
 ['off','Niedostępny','Jak ma wyglądać przycisk, którego nie można użyć?','Na Twoim zrzucie jako jedyny miał tło, więc wyglądał na wybrany.',row,[
  ['Szare tło','Tak jest teraz.'],['Wyblakły','Ten sam kształt, tylko słabszy. Napis jest trudniejszy do odczytania.'],['Sam napis','Najcichszy, ale może nie wyglądać jak przycisk.']],1],
 ['bad','Usuwanie','Jak ma wyglądać przycisk, który coś usuwa?','Potem i tak pojawia się okno z potwierdzeniem i pełnym czerwonym przyciskiem.',row,[
  ['Czerwona obwódka i napis','Tak jest teraz. Przyciąga wzrok najmocniej z całego rzędu.'],['Czerwony napis','Kształt jak reszta. Ostrzega, ale nie krzyczy.'],['Czerwone tło','Wyraźny, ale wygląda jak plakietka z błędem.']],1],
-['type','Litery i wysokość','Jakie mają być litery i wysokość?','Pola do wpisywania mają 38 px.',row+form,[
- ['Pogrubione, 38 px','Tak jest teraz.'],['Lżejsze, 38 px','Spokojniej, równo z polami.'],['Lżejsze, 32 px','Najdrobniej, ale przyciski są niższe od pól.']],1],
+['filter','Filtry nad listą','Jak mają wyglądać filtry nad listą?','GitHub daje obwódkę tylko szukaniu, a filtry pokazuje jako sam tekst.',filters,[
+ ['Z obwódką','Tak jest teraz. Każdy filtr wygląda jak pole do wypełnienia.'],['Szare tło','Spokojniej, nadal wyraźny kształt.'],['Sam tekst','Najlżej. Szukanie zostaje jedynym polem w rzędzie.']],2],
 ];
 const KEY='answers-6',$=(s)=>document.querySelector(s);
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
@@ -95,7 +115,7 @@ $('#list').innerHTML=Q.map(([id,,ask,note,shown,opts,pick])=>`<section class="q"
 const paint=()=>{
  const chosen=(id)=>{const q=Q.find((q)=>q[0]===id),c=state[id]?.choice;return c&&c!=='none'?+c:q[6]+1};
  for(const d of document.querySelectorAll('.demo')){const {q,v}=d.dataset;
-  d.className='demo '+['usual','off','bad','type'].map((id)=>id===q?`${id}-${v}`:id==='usual'?`usual-${chosen('usual')}`:id==='type'?(q==='usual'?'type-1':`type-${chosen('type')}`):(q==='usual'&&v==='1')?`${id}-1`:`${id}-${chosen(id)}`).join(' ')}
+  d.className='demo '+['usual','size','off','bad','filter'].map((id)=>id===q?`${id}-${v}`:q==='usual'?(id==='off'||id==='bad'?`${id}-${v==='1'?1:2}`:`${id}-1`):`${id}-${chosen(id)}`).join(' ')}
  for(const [id] of Q){for(const r of document.getElementsByName(id))r.checked=r.value===state[id]?.choice;const n=$('#note-'+id);if(document.activeElement!==n)n.value=state[id]?.note||''}};
 $('#list').addEventListener('change',(e)=>{if(e.target.type==='radio'){state[e.target.name]={...state[e.target.name],choice:e.target.value};keep();paint()}});
 $('#list').addEventListener('input',(e)=>{if(e.target.tagName==='TEXTAREA'){const id=e.target.id.slice(5);state[id]={...state[id],note:e.target.value};keep()}});
