@@ -15,7 +15,7 @@
       // Open under `pnpm dev`: /docs/questions/shots.html. When window.shots is set, take one full-page screenshot
       // and run cut.sh. Each shot: a demo screen, the element to start from, an offset, a size, and optionally
       // `css` to inject and `act` to change the DOM. The three below are an example.
-      const page = (o) => ({ url: '/soc.html?theme=light#/', window: 1010, from: '.croft-page', x: 24, y: 20, w: 750, h: 430, ...o })
+      const page = (o) => ({ url: '/soc.html?theme=light#/', window: 850, from: '.croft-page', x: 24, y: 20, w: 750, h: 430, ...o })
       const SHOTS = {
         'ground-1': page(),
         'ground-2': page({ css: 'body { background: #f7f3ec }' }),
