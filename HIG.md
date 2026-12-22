@@ -1,0 +1,141 @@
+# HIG: shared rules for panels
+
+All panels have one character. A project brings the content, the logo and the accent color. The `croft`
+library decides the rest.
+
+Each rule says who holds it: **types**, **test** or **person**.
+
+## What wins when rules conflict
+
+1. **True state before fast state.** The panel shows what is, not what it sent.
+2. **Accessibility before decoration.** WCAG 2.2 AA is the minimum, not an extra.
+3. **The worst problem before the full data.** The rest is one click further.
+4. **Word before color.** Color helps to find a thing. The word says what happens.
+5. **The same way before a better way in one place.** An improvement goes into the library or nowhere.
+
+## Before you build a screen
+
+Write down three things: what the person does here, what they need for it, and what you remove. Then select
+the screen type.
+
+| Question of the person | Screen type | Built from | Example |
+|---|---|---|---|
+| Is everything all right? | Start | `Page state`, `Section` | `demo/soc/pages.tsx`, `Start` |
+| What do I have? | List | `Page`, `DataTable` | `demo/screens.tsx`, `Devices` |
+| What is known about this thing? | Details | `Page back`, `Section`, `Facts`, `Rows` | `demo/soc/pages.tsx`, `ClientPage` |
+| How do I add or change it? | Form | `Page back`, `Form` | `demo/screens.tsx`, `NewDevice` |
+| How must it work? | Settings | `Page`, `Section`, `Rows` | `demo/screens.tsx`, `Settings` |
+| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | `demo/soc/alerts.tsx` |
+| Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | `demo/vacuum/main.tsx` |
+
+## Look
+
+- A **group** has its name above a white box with a light shadow. A box is never inside a box. (person)
+- **One ground.** The page, the queue, the map and the side column lie on the same cool gray ground. No bars
+  or lines divide them. The content is in boxes. (types)
+- The **top right corner** belongs to the whole panel: bell, help, account. It has no bar. (types)
+- The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has
+  full contrast, and the current item has a white pill. The project sets this once, in `defineBrand`. The
+  person can fold the sidebar to icons, and the panel remembers it. In a medium-width window it folds by
+  itself. Folded icons show their name on hover and on focus. (types)
+- A **choice of one of 2-4 options** is a row of joined fields, with the selected one in the accent color. For
+  more options, use a list. (types)
+- **State:** a problem in one word has a colored label, a number has only the color, and a sentence is plain
+  text with a colored mark. What works is gray text. `Status` selects the form. It treats a text of more than
+  14 characters as a sentence. (types)
+- A **color fill** is only behind one word. A whole sentence or bar on a red background tires the eyes. (types)
+- Only things of the same kind stand **side by side**. An action button and a list expander are two
+  places. (person)
+- An **icon** stands next to the name of a row, an action or a menu item. It stands alone, without a word, only
+  where all people know it: search, close, expand, zoom. It always has a name for the screen reader. (person)
+- The **font** is the system font. Addresses, numbers and versions have a fixed width: `Code`, and in a table
+  `code` or `numeric`. Sentences and names never do. (person)
+- **Number before chart.** `Highlights` shows up to three of the most important things. It always shows a
+  number. It shows a chart only when the chart says more: a part of a whole, or a change over time. A plain
+  count stays a number. (types, person)
+- **Color** outside labels and messages is one brand accent. Exception: rooms on a map are pastel, to tell
+  neighbors apart. (test: raw colors)
+- **Density** depends on the screen: settings are loose, queues are dense, lines separate rows. There is no
+  density switch. (types)
+
+## Behavior
+
+- **Start opens with a sentence** about the worst problem, and the button leads to the solution. When
+  everything works, the sentence says that too. (person)
+- **Notices** from the whole panel collect in the bell in the corner, worst first. They open in a column on the
+  right, which can stay while you work. Each one leads to the place where you can solve it. A page shows at
+  most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
+- **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the
+  screen. (types, person)
+- **One primary button for each screen.** `Button` cannot be primary. A page with a form gets no
+  `action`. (types for `Button`, person for the form)
+- A **command to a device** changes the button at once (sending, waiting). It changes the state only after the
+  effect. Words name a missing answer. Nothing is sent again by itself. (person)
+- **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible,
+  or when the change touches many machines. Use `NoteButton` when the person must give a reason. (person)
+- **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
+- An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The
+  empty state of `DataGrid` takes only the sentence. (types)
+- **On a phone** the primary button stands next to the title. It goes under the title only when it does not
+  fit. After a `state` sentence, it is always under the sentence. (types)
+- **A queue does not move under your hand.** New entries wait behind a button. Columns that the details repeat
+  have `yields`. (person)
+- **Menu:** up to 5 main items, the rest in named groups. `DataTable`: up to 5 columns, and always an empty
+  state. `DataGrid` has no limit, but each column helps to make a decision. (types)
+
+## Motion
+
+- **Motion says something:** it answers a click or shows what changed. Nothing slides in only to look
+  nicer. (person)
+- **Short:** the answer to a press takes 120 ms, a change of place 220 ms. The times are in
+  `tokens.css`. (types)
+- Only what works now moves **without end**: the spinner in a button after you send, the ring around the
+  robot, the loading sketch. An error never blinks. (person)
+- **A queue closes its gaps:** after a decision the rows slide to their new places, and new rows light up for a
+  moment. This applies when at most five rows leave and at most five come. A filter that changes more changes
+  the list at once. (types)
+- A person who **turned motion off** in the system sees none. (types)
+
+## Text
+
+- A name says what the thing is. Help goes into `note` or `hint`, and only when the name is not enough.
+- **Order:** remove repeats, put in order, and hide only at the end. Cut explanations, not the data that a
+  decision needs. (person)
+- Text does not describe the app or its functions. Before you finish, do a separate step: what can you
+  remove? (person)
+- No repeats: no subtitles that say the same thing, and no technical names next to usual names.
+- An error says what happened and what to do. A button says what will happen: "Delete with backups", not "OK".
+
+## WCAG 2.2 AA
+
+The library does these by itself:
+
+| Criterion | How |
+|---|---|
+| 1.4.1 Color | a label has a word, map marks have different shapes, a selected room has an outline and a number |
+| 1.4.3, 1.4.11 Contrast | `pnpm check` computes all color pairs, `defineBrand` rejects an unreadable accent |
+| 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a dense table and a map |
+| 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing |
+| 2.4.1, 2.4.2, 2.4.3 Navigation | "Skip to content", the tab title, focus on the title of a new screen |
+| 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
+| 2.5.7 Dragging | a zoomed map also has arrows |
+| 2.5.8 Target size | at least 24 px, on a touch screen buttons are 44 px |
+| 3.3.1 Errors | text next to the field, focus on the first field with an error |
+
+An automated check finds only a part of the problems. The accessibility test is at `/a11y.html`. Before you
+call a screen done, a person checks:
+
+1. the whole task with the keyboard only, with visible focus
+2. the main task with VoiceOver
+3. page zoom to 200 % and 400 %
+4. whether the words alone, without colors, say what is broken
+
+## Where the rules come from
+
+- Decisions: [docs/adr/](docs/adr/).
+- Structure and behavior: [how to build a HIG](docs/research/building-a-hig.md).
+- Text: [research on interface text](docs/research/interface-text.md).
+- Look: [docs/questions/](docs/questions/), three rounds of picture questions, 28 answers, 2026-12-22.
+- **Unverified:** whether 8 columns are faster than 5. The timed trials at `/queue.html` measure this.
+- **Unverified:** whether details beside the list are faster than details on their own. The timed trials at
+  `/queue.html` measure this.

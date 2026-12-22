@@ -1,0 +1,69 @@
+# Glossary
+
+One word for each idea, in docs, code and interface text. Add a term here before you use a new one. When the
+list grows, split it into pages under `docs/glossary/` linked from this file, one per area, with the same entries.
+`.baseline/check_repo.py` fails when an interface string or a product doc (`docs/`, READMEs) uses a word
+that an entry lists under Avoid. A Markdown line that must quote one carries the comment `<!-- glossary: allow -->`.
+
+Each entry is a third-level heading with these lines:
+
+- **Status:** decided (the user chose it), in use (the docs use it consistently), undecided (the user
+  chooses, so use the English term and report it) or not shown (the interface never names it).
+- **Is:** what the term means.
+- **Is not:** what it is easily confused with.
+- **Avoid:** English words that must not stand for it, comma-separated. They are checked in the docs and
+  in the English interface strings.
+- **Avoid (pl):** the same for one interface language, named by its code (`pl`, `de`, `pt-BR`). They are
+  checked only in that language's interface strings. A rule for `pl` also covers `pl-PL`.
+- Optional: the term in each interface language, such as **PL:**.
+
+For example (examples in code blocks are not rules):
+
+```markdown
+### Thread
+
+- **Status:** decided
+- **PL:** Wątek
+- **Is:** a conversation about one matter, with its goal and scope.
+- **Is not:** a task in a task tracker.
+- **Avoid:** task, ticket
+- **Avoid (pl):** zadanie, zgłoszenie
+```
+
+## Terms
+
+### Panel
+
+- **Status:** in use
+- **PL:** `Panel`
+- **Is:** a web app that shows and controls something real: a device, a server, a service.
+- **Is not:** a part of a screen. That is a box, a column or a pane.
+
+### Box
+
+- **Status:** decided
+- **Is:** the white, bordered area that holds one group. Boxes never nest.
+- **Avoid:** tile card
+
+### Ground
+
+- **Status:** in use
+- **Is:** the cool grey surface that boxes, maps and columns lie on.
+
+### Notice
+
+- **Status:** decided
+- **PL:** `Komunikat`
+- **Is:** something that waits for a person, collected from the whole panel behind the bell.
+- **Is not:** a message, which belongs to one group and lies inside its box.
+
+### Accent
+
+- **Status:** decided
+- **Is:** the one colour a project chooses. It marks the main button, the selection and icons.
+- **Avoid:** brand colour, primary colour
+
+### Highlight
+
+- **Status:** in use
+- **Is:** one of up to three numbers at the top of a page, with a chart only where it adds something.

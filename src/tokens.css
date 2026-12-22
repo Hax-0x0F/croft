@@ -1,0 +1,89 @@
+/* The only place with raw colours. Everything else uses these names. */
+:root {
+  color-scheme: light;
+  --ground: #e6ebea;
+  --sheet: #ffffff;
+  --sunken: #f1f4f3;
+  --ink: #17201e;
+  --ink-2: #4f5c59;
+  --line: #d5dcda;
+  --edge: #7c8985;
+  --accent: #0a5ba8;
+  --accent-ink: #ffffff;
+  --ok: #1b7a4b;
+  --warn: #8a5300;
+  --bad: #b3261e;
+  --accent-soft: #e2ebf5;
+  --warn-soft: #fbe8cc;
+  --bad-soft: #f9dedb;
+  --side: #d0dde3;
+  --side-ink: #17201e;
+  --side-ink-2: #4f5c59;
+  --side-icon: #0a5ba8;
+  /* rooms on a map */
+  --room-1: #e1effb;
+  --room-2: #fdeee2;
+  --room-3: #efebfb;
+  --room-4: #dff4eb;
+  --room-5: #fcf5d9;
+  --room-6: #fbe7ee;
+  --on-tone: #ffffff;
+  --shadow: rgb(12 28 24 / 0.2);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --t-s: 0.8125rem;
+  --t-m: 0.9375rem;
+  --t-l: 1.125rem;
+  --t-xl: 1.75rem;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  --r-control: 7px;
+  --r-float: 12px;
+  --control: 38px;
+
+  /* Fast for an answer to a press, move for something that changes place. */
+  --fast: 120ms;
+  --move: 220ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #111716;
+  --sheet: #1a2220;
+  --sunken: #131a18;
+  --ink: #e8eeec;
+  --ink-2: #a3b0ac;
+  --line: #2e3936;
+  --edge: #72817c;
+  --accent: #7db8f2;
+  --accent-ink: #0b1a2a;
+  --ok: #6ccb98;
+  --warn: #f0b65a;
+  --bad: #ff9b90;
+  --accent-soft: #2c3d46;
+  --warn-soft: #40331c;
+  --bad-soft: #452724;
+  --side: #1c272c;
+  --side-ink: #e8eeec;
+  --side-ink-2: #a3b0ac;
+  --side-icon: #7db8f2;
+  --room-1: #1e3442;
+  --room-2: #1d3b38;
+  --room-3: #2c2c48;
+  --room-4: #223a2a;
+  --room-5: #3a2a40;
+  --room-6: #412a33;
+  --on-tone: #111716;
+  --shadow: rgb(0 0 0 / 0.6);
+}
+@media (pointer: coarse) {
+  :root { --control: 44px; }
+}

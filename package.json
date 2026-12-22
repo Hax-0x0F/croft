@@ -1,0 +1,49 @@
+{
+  "name": "croft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "scripts/check-app.mjs"
+  ],
+  "bin": {
+    "croft-check": "scripts/check-app.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./croft.css": "./dist/croft.css"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && tsc -p tsconfig.lib.json",
+    "build:demo": "vite build --mode demo",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src demo scripts",
+    "check": "node scripts/check-contrast.mjs && node scripts/check-app.mjs demo"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "oxlint": "^1.98.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "lucide-react": "^1.94.0"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "description": "A design language for web panels: rules, a React library and checks."
+}

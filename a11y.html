@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test WCAG</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 24px; font: 16px/1.5 system-ui, sans-serif; }
+      li { margin-bottom: 12px; }
+      iframe { position: fixed; left: 0; top: 200vh; border: 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Test WCAG 2.2 AA</h1>
+    <p id="sum" role="status">Sprawdzam…</p>
+    <ul id="out"></ul>
+    <script type="module">
+      // Runs axe on every demo screen: light and dark, desktop and phone. Only under `pnpm dev`.
+      // axe finds a part of the problems; HIG.md lists what a person checks.
+      const click = (sel, i = 0) => (d) => d.querySelectorAll(sel)[i]?.dispatchEvent(new d.defaultView.MouseEvent('click', { bubbles: true }))
+      const button = (text) => (d) => [...d.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text))?.click()
+      const press = (sel) => (d) => { const el = d.querySelector(sel); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
+      const select = (name) => (d) => {
+        const el = d.querySelector(`[role="combobox"][aria-label="${name}"]`)
+        el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 }))
+        el.click()
+      }
+      const S = [
+        ['/index.html#/'], ['/index.html#/devices'], ['/index.html#/devices/desktop'], ['/index.html#/devices/desktop', 'okno usuwania', button('Usuń urządzenie')],
+        ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')], ['/index.html#/settings'], ['/index.html#/catalog'], ['/index.html#/catalog', 'menu', button('Więcej')],
+        ['/queue.html#/'], ['/queue.html#/trials'],
+        ['/soc.html#/'], ['/soc.html#/alerts'], ['/soc.html#/alerts', 'lista wyboru', select('Ważność')], ['/soc.html#/alerts', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/soc.html#/incidents'], ['/soc.html#/clients', 'wczytywanie'], ['/soc.html#/clients', 'lista', async (d) => { await wait(600) }],
+        ['/soc.html#/clients/jesionka'], ['/soc.html#/clients/jesionka', 'komunikaty', click('.croft-corner .croft-icon')], ['/soc.html#/alerts', 'pomoc', click('.croft-corner .croft-icon', 1)], ['/soc.html#/', 'konto', press('.croft-avatar')], ['/soc.html#/', 'zwinięte menu', click('.croft-brand .croft-icon')], ['/soc.html#/blackboxes'], ['/soc.html#/packs'],
+        ['/soc.html#/search'], ['/soc.html#/map'], ['/soc.html#/map', 'urządzenie', click('.croft-node', 4)],
+        ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', button('Sprzątaj')],
+      ]
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+      const jobs = S.flatMap((s) => ['light', 'dark'].flatMap((theme) => [1200, 390].map((width) => ({ s, theme, width }))))
+      const found = []
+      let done = 0
+      const run = async ({ s: [url, state = '', act], theme, width }) => {
+        const where = `${url}${state && `, ${state}`}, ${theme}, ${width} px`
+        const f = document.createElement('iframe')
+        f.width = width; f.height = 900
+        const [page, hash] = url.split('#')
+        f.src = `${page}?theme=${theme}&a=${done}${Math.random()}#${hash}`
+        document.body.append(f)
+        await new Promise((r) => { f.onload = r })
+        const d = f.contentDocument
+        for (let i = 0; i < 60 && !d.querySelector('h1'); i++) await wait(50)
+        await wait(150)
+        if (!d.querySelector('h1')) { found.push({ where, rule: 'pusty ekran', help: 'Ekran się nie wyświetlił', nodes: [], count: 1 }); f.remove(); done++; return }
+        const calm = d.createElement('style')
+        calm.textContent = '@layer croft { *, *::before, *::after { transition: none !important; animation: none !important } }'
+        d.head.append(calm)
+        await act?.(d)
+        await wait(state ? 900 : 100)
+        await new Promise((r, no) => { const e = d.createElement('script'); e.src = '/node_modules/axe-core/axe.min.js'; e.onload = r; e.onerror = no; d.head.append(e) })
+        const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+        const result = await f.contentWindow.axe.run(d, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
+        for (const v of result.violations) found.push({ where, rule: v.id, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')}: ${n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message ?? ''}`), count: v.nodes.length })
+        // Whatever floats must lie on top of the page: each of its items answers at its own centre.
+        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button')) {
+          const r = el.getBoundingClientRect()
+          const hit = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          if (!el.contains(hit)) found.push({ where, rule: 'warstwy', help: 'Coś zasłania element pływający', nodes: [`${el.textContent}: ${hit?.className || hit?.tagName}`], count: 1 })
+        }
+        if (state.startsWith('lista wyboru') && !d.querySelector('.croft-popup .croft-item')) found.push({ where, rule: 'błąd testu', help: 'Lista się nie otworzyła', nodes: [], count: 1 })
+        const wide = d.documentElement.scrollWidth - width
+        if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
+        f.remove()
+        done++
+        document.getElementById('sum').textContent = `Sprawdzone: ${done} z ${jobs.length}`
+      }
+      const queue = [...jobs]
+      await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const j = queue.shift(); try { await run(j) } catch (e) { found.push({ where: j.s[0], rule: 'błąd testu', help: String(e), nodes: [], count: 1 }); done++ } } }))
+      document.getElementById('sum').textContent = found.length ? `Problemy: ${found.length}, układy: ${jobs.length}` : `Bez problemów. Układy: ${jobs.length}`
+      document.getElementById('out').replaceChildren(...found.map((v) => { const li = document.createElement('li'); li.textContent = `${v.rule}: ${v.help} (${v.count}), ${v.where}. ${v.nodes.join(' | ')}`; return li }))
+      window.a11y = { screens: jobs.length, found }
+    </script>
+  </body>
+</html>

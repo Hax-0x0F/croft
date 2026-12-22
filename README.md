@@ -1,0 +1,45 @@
+# croft
+
+A design language for web panels and tools. It has three parts:
+
+- [HIG.md](HIG.md): the rules, and what holds each of them.
+- A React library with one look. An app brings its content, a logo and an accent colour.
+- Checks: types, contrast, accessibility, and `croft-check` for apps.
+
+## Use
+
+```tsx
+import { defineBrand, Page, Row, Rows, Section, Shell, CroftProvider } from 'croft'
+import 'croft/croft.css'
+
+const brand = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' }) // throws if unreadable
+```
+
+Until it is published, add it by path: `pnpm add link:../croft` (run `pnpm build` here first).
+
+## Commands
+
+- `pnpm dev`: the demos and the accessibility test, listed below.
+- `scripts/check.sh`: every check that CI runs. `pnpm typecheck`, `pnpm lint` and `pnpm check` are its parts.
+- `pnpm build`: the library, into `dist/`.
+- `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours and own stylesheets.
+
+| Page | What it is |
+|---|---|
+| `/` | small backup app, with every component under `Komponenty` |
+| `/queue.html` | work queue with timed trials |
+| `/soc.html` | mock-up of a large SOC panel, made-up data |
+| `/vacuum.html` | map of a flat and a pretend robot |
+| `/a11y.html` | axe (WCAG 2.2 AA) on every demo screen: light and dark, 1200 and 390 px. `window.a11y` holds the result |
+
+## Why it is like this
+
+[docs/adr](docs/adr/) holds the decisions, [docs/findings](docs/findings/) what we learned, and `docs/research/`
+the full reports. The picture questions in `docs/questions/` open from disk.
+
+## Changing the library
+
+- Missing component? Add it here with an example in `demo/catalog.tsx`, never in the app.
+- It takes no `className` or `style`. Its own words go into `src/texts.tsx`, in Polish and English.
+- Raw colours live in `src/tokens.css`. Add each new pair to `scripts/check-contrast.mjs`.
+- A new screen or state goes into the list in `a11y.html`.

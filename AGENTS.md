@@ -1,0 +1,107 @@
+# AGENTS.md
+
+Instructions for every coding agent and person working in this repo. `CLAUDE.md` only imports this file.
+
+## Project
+
+**croft**: A design language for web panels: written rules, a React library and the checks that hold both.
+
+- Guiding principle: the true state before a quick one, and the same way before a better way in one place.
+- Read [HIG.md](HIG.md) before you build or change a screen, and [README.md](README.md) before you change the library.
+- Start at [docs/roadmap.md](docs/roadmap.md). Decisions: [docs/adr/](docs/adr/). Findings: [docs/findings/](docs/findings/).
+- Tracker: GitHub issues of `Hax-0x0F/croft` (`gh issue list`).
+- Checks: `scripts/check.sh` (`--fast` for the quick steps). Narrow: `pnpm typecheck`, `pnpm lint`, `pnpm check`.
+- User-facing strings: PL and EN. The library's own words are in `src/texts.tsx`. The demos are in Polish.
+
+## Layout
+
+```text
+src/        the library: tokens.css and croft.css, one file per area
+demo/       demo apps: catalog and backups, queue (timed trials), soc, vacuum
+tests/      rules.tsx: code that must not compile
+scripts/    check.sh, contrast check, croft-check for apps
+docs/       roadmap, ADRs, findings, research, picture questions
+.baseline/  managed checks (do not edit)
+```
+
+## Project rules
+
+- Raw colours live only in `src/tokens.css`. A new pair goes into `scripts/check-contrast.mjs`.
+- A rule that the compiler can hold goes into types, with a case in `tests/rules.tsx`.
+- A new component takes no `className` or `style` and gets an example in `demo/catalog.tsx`. A new screen or
+  state goes into the list in `a11y.html`.
+- A visual change is done when `/a11y.html` under `pnpm dev` reports no problems and you looked at the changed
+  screens at 1200 and 390 px, light and dark. This check needs a browser and does not run in CI yet.
+- Ask the owner about looks with pictures of one area in several versions, not with words ([ADR 0002](docs/adr/0002-the-look-is-chosen-with-pictures.md)).
+- All data in the demos is made up.
+
+<!-- baseline:begin (managed: do not edit; see .baseline.json) -->
+## Baseline rules
+
+Shared rules from `.baseline.json`, checked by `.baseline/`. A project rule that differs goes in the project section above and links its ADR.
+
+### Reading order
+
+1. `handoff/HANDOFF.md`, if it exists and you are the coordinator. Task agents never read `handoff/`.
+2. `docs/roadmap.md`, then the tracker (see Tracker).
+3. Only the ADRs, findings and component READMEs the task needs.
+
+Look a term up with `python3 -I .baseline/check_repo.py --term <word>`.
+
+### Where knowledge lives
+
+| Knowledge | Home |
+|---|---|
+| What comes next, and whether it is done | the tracker |
+| Direction, current themes, non-goals | `docs/roadmap.md`, at most 40 lines, no task lists |
+| A decision | `docs/adr/NNNN-title.md` with Status and Date; superseded, never deleted |
+| What a component does, how to run it, its limits | the component's `README.md` |
+| A finding about an area | `docs/findings/<area>.md`: one heading per finding, with evidence and confidence |
+| A procedure an agent repeats | a skill in `.claude/skills/` |
+
+- A change updates its docs in the same commit. Delete a doc that stops being true. Git keeps the history.
+- An ADR with status `proposed` is not a decision. Only the user accepts it.
+
+### Writing
+
+- Everything in the repo is in English. The project section names the languages of user-facing strings.
+- Short sentences and plain words. No filler, hype, emoji or exclamation marks. State what was observed and where.
+- An unchecked cause or limit is a hypothesis: say so, or check it first.
+- No personal details or secrets in the repo.
+- Prose in the repo goes through the `write-docs` skill.
+
+### Glossary and sources
+
+- `docs/glossary.md`, or the pages it links, names each idea once. Use its terms in docs, code and interface text, and add a term there, on the page for its area if there are pages, before you use a new one. A term marked undecided waits for the user, and so does removing an Avoid word.
+- Facts about tools come from current vendor docs (Markdown or `llms.txt` first), tested on the version in use. Record page, date and version.
+
+### Git
+
+- Conventional Commits, imperative, at most 72 characters. The commit-msg hook checks them.
+- No AI attribution in commits, pull requests or files: no co-author trailers, footers or session links. The hooks check it.
+- Trunk-based: `main` is always green. Short branches `feat/…`, `fix/…`, `docs/…`. Squash or rebase, no merge commits.
+- Commit only on your task's branch. Push, merge, tag or release only when the user asks.
+
+### Checks
+
+- `scripts/check.sh` runs every check, locally and in CI. Run narrow tests while you work, `--fast` before each commit and the full check before your last commit.
+- Fix what a check finds. Do not turn a rule off. An exception carries its reason next to it.
+- After three failed attempts to fix the same check, stop and report what you tried: the approach is probably wrong.
+- Build warnings are bugs: fix them in the change that adds them. Never skip a flaky test, slow it with sleeps or retry it until it passes. Find the cause, or delete the test and say why in the commit body.
+
+### Sessions and handoff
+
+- Work whose output you need only as a summary goes to a subagent: `Explore` (haiku) for searches, logs and test output.
+
+`handoff/` in the main checkout holds private notes between sessions. Git ignores it. `HANDOFF.md` holds state, agreements and next steps, `lab.md` local test data and hosts. Older entries move to `log-YYYY-MM-DD.md`. Check live state before acting on a note. No secrets, even here.
+
+### Hosting: GitHub repository
+
+- Git, CI and releases are on GitHub (`gh`). CI runs `scripts/check.sh` from `.github/workflows/`.
+- The repo may become public: no private hosts, addresses, paths, names or emails. `.baseline/check_repo.py` checks this.
+
+### Tracker: issues
+
+- The tracker is this repo's issues: `tea issues ls` on Gitea, `gh issue list` on GitHub. One issue per deliverable, with a "done when", and sub-issues or dependencies for its parts and order. A milestone per phase and labels `status/*`, `prio/*`, `type/*`.
+- Only the coordinator edits issues. A task agent gets the issue number and what it needs from the issue in its brief.
+<!-- baseline:end -->

@@ -1,0 +1,19 @@
+# Picture questions
+
+Three rounds of questions about the look, asked on 2026-12-22. Open a round's `index.html` from disk to see what
+was asked. The answers are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). The pages are in Polish
+because the owner answers them, and they show the names that the demos had at that time.
+
+## How to make a round
+
+1. Choose 6 to 12 questions that words cannot settle. Each has 2 to 4 versions of the same area, one of them the
+   current one.
+2. Run `pnpm dev`. On one page of the same origin, put an iframe for each version, load a demo screen in it, and
+   inject CSS or change the DOM. Move the iframe inside a clipped box so that only the area shows.
+3. Take one full-page screenshot and cut it into one WebP image per version.
+4. Look at a contact sheet of all images. Repeat a picture that cuts something off, or its version gets a worse
+   chance.
+5. Copy `round-3/index.html`, replace the list `Q` and the images, and publish the page as a private artifact.
+   Question ids must be new, because old answers stay in its database.
+6. The answers are in the collection `answers` of that database. The owner may also paste them into the chat.
+7. Build the answers, then look at the real screen together. A picture has misled us once.

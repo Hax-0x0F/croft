@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Pytania o wygląd paneli</title>
+<meta name="claude:search" content="Osiem pytań o wygląd paneli webowych. Każde pokazuje zdjęcia tego samego fragmentu ekranu w kilku wersjach, a osoba klika tę, która jej pasuje, i może dopisać uwagę. Na górze macierz pytań z wybranymi odpowiedziami. Ankieta wizualna, porównanie wariantów interfejsu, UI style quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6ebea,#111716);--sheet:light-dark(#fff,#1a2220);--ink:light-dark(#17201e,#e8eeec);--ink2:light-dark(#4f5c59,#a3b0ac);--line:light-dark(#c3ccca,#38443f);--edge:light-dark(#7c8985,#72817c);--accent:light-dark(#0a5ba8,#7db8f2);--on:light-dark(#fff,#0b1a2a);--bad:light-dark(#b3261e,#ff9b90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:32px max(16px,4vw)}
+h1{margin:0 0 8px;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacing:-.02em}
+header p{margin:0;max-width:62ch;color:var(--ink2)}
+#matrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:24px 0 12px;background:var(--line);border:1px solid var(--line)}
+#matrix a{display:grid;align-content:start;min-height:76px;padding:10px 12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600}
+#matrix a:hover{background:var(--sheet)}
+#matrix span{font-weight:400;font-size:14px;color:var(--ink2)}
+#matrix a[data-done]{background:var(--accent);color:var(--on)}
+#matrix a[data-done] span{color:inherit}
+#save{min-height:24px;font-size:15px;color:var(--ink2)}
+#save[data-bad]{color:var(--bad)}
+main{padding-block:0}
+section{padding:32px 0;border-top:1px solid var(--line)}
+h2{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.01em}
+section>p{margin:4px 0 16px;max-width:70ch;color:var(--ink2)}
+fieldset{margin:0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min)),1fr));gap:20px}
+.o{display:block;cursor:pointer}
+.o img{display:block;width:100%;height:auto;outline:1px solid var(--line)}
+.o:hover img{outline-color:var(--edge)}
+.o:has(:checked) img{outline:4px solid var(--accent)}
+.o:has(:focus-visible) img{outline:4px dashed var(--accent)}
+.t{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding-top:10px}
+.t b{font-weight:700}
+.t small{grid-column:2;font-size:15px;color:var(--ink2)}
+input[type=radio]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
+.n{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;width:fit-content;cursor:pointer}
+.n input{margin:0}
+textarea{display:block;width:100%;max-width:640px;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:4px;background:var(--sheet);color:var(--ink);font:inherit;resize:vertical}
+textarea::placeholder{color:var(--ink2)}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{min-height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:4px;background:var(--sheet);color:var(--ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+footer{border-top:1px solid var(--line)}
+footer p{max-width:62ch}
+footer ul{margin:12px 0 24px;padding:0 0 0 20px;columns:2 300px}
+@media(max-width:620px){#matrix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<h1>Pytania o wygląd paneli</h1>
+<p>Trzecia runda: prawy górny róg, mniej sterylności i ilość tekstu. Kliknij zdjęcie, które Ci pasuje. Dane na zdjęciach są zmyślone.</p>
+<nav id="matrix" aria-label="Pytania"></nav>
+<div id="save" role="status">Wczytuję odpowiedzi…</div>
+</header>
+<main id="list"></main>
+<footer>
+<h2>Już ustalone</h2>
+<ul><li><b>Grupy:</b> białe ramki z cieniem</li><li><b>Przełącznik:</b> połączone pola</li><li><b>Pozycja w menu:</b> biała pastylka</li><li><b>Menu boczne:</b> lekki odcień projektu, ciemne litery</li><li><b>Rogi:</b> miękkie, 7 px</li><li><b>Stany:</b> plakietka pod jednym słowem, zdanie z kolorowym znakiem</li><li><b>Gdy jest dobrze:</b> zwykły szary tekst</li><li><b>Wczytywanie:</b> szary szkic</li><li><b>Pusta lista:</b> ikona na środku</li><li><b>Formularz:</b> nazwy nad polami</li><li><b>Potwierdzenie:</b> na dole, na środku</li><li><b>Przycisk na telefonie:</b> obok tytułu</li><li><b>Pokoje na mapie:</b> pastelowe</li><li><b>Font:</b> systemowy, adresy i numery o stałej szerokości</li></ul>
+<p>Gdy skończysz, napisz w rozmowie „gotowe”. Możesz pominąć pytania, na które nie masz zdania.</p>
+<button id="copy" type="button">Kopiuj odpowiedzi</button>
+</footer>
+<script>
+{
+// id, short name, question, where it is, min width, image size, options [name, note], index of my pick
+const Q=[
+["gora","Górny pasek","Co ma być na górze panelu?","Prawy górny róg, o którym mówisz. W Google i Grafanie są tam konto, pomoc i skróty.",440,[1600,747],[["Nic","Tak jest teraz. Cała góra należy do strony."],["Pasek na całą szerokość","Jak w Grafanie: szukanie, dzwonek, pomoc, konto. Zabiera 56 px."],["Same ikony w rogu","Jak w Google: dzwonek, pomoc, konto. Bez paska."]],1],
+["dzwonek","Zebrane komunikaty","Gdzie mają się zbierać komunikaty?","Na zdjęciach 2 i 3 dzwonek jest już kliknięty.",440,[1600,747],[["W ramce na stronie","Tak jest teraz. Widać je od razu, ale tylko na tej stronie."],["Lista pod dzwonkiem","Z całego panelu. Znika po kliknięciu obok."],["Kolumna po prawej","Z całego panelu. Może zostać otwarta podczas pracy."]],2],
+["mapa-a","Góra mapy","Jak ułożyć górę ekranu z mapą?","Mapa sieci. Teraz pasek urywa się przy prawej kolumnie.",440,[1600,853],[["Pasek tylko nad mapą","Tak jest teraz."],["Jeden pasek nad całością","Kolumna zaczyna się pod nim."],["Bez paska","Mapa do samej góry, szukanie w kolumnie."]],1],
+["konto","Konto","Gdzie ma być zalogowana osoba?","Zdjęcie osoby otwiera konto, wygląd i wylogowanie.",440,[1600,747],[["W prawym górnym rogu","Tam, gdzie większość ludzi szuka."],["Na dole menu","Z nazwiskiem i rolą, róg zostaje wolny."]],0],
+["tekst","Ilość tekstu","Ile słów ma być na ekranie?","Ten sam układ, zmieniają się tylko słowa.",380,[1500,860],[["Z objaśnieniami","Każdy wiersz mówi, co znaczy."],["Krótko","Bez objaśnień, pełne nazwy."],["Prawie bez słów","Najszybciej, ale trzeba wiedzieć, co znaczy „Pakiety 5”."]],1],
+["ikony","Ikony","Jak mają wyglądać ikony przy nazwach?","Lista na Starcie.",380,[1500,860],[["W kolorze projektu","Tak jest teraz."],["Każda w swoim kolorze","Jak w ustawieniach macOS. Kolory nic nie znaczą."],["Same kreski","Najspokojniej."]],0],
+["dane","Liczby czy obraz","Jak pokazywać dane?","Szczegóły zakładu.",380,[1500,660],[["Same liczby","Tak jest teraz."],["Liczby z małym wykresem","Wykres w wierszu, nic się nie przesuwa."],["Duże wykresy na górze","Najbardziej żywo, zajmują więcej miejsca."]],1],
+["tlo","Tło","Jakie ma być tło pod ramkami?","To najtańszy sposób na mniej sterylny panel.",380,[1500,860],[["Chłodne szare","Tak jest teraz."],["Ciepłe","Jak papier."],["Odcień projektu","Każdy panel ma swój nastrój."]],2]
+];
+const NONE="none",state={},dirty={},busy={};
+const $=s=>document.querySelector(s),say=(t,bad)=>{const e=$("#save");e.textContent=t;e.toggleAttribute("data-bad",!!bad)};
+const nameOf=(q,c)=>c===NONE?"Żadna z tych":c?q[6][c-1][0]:"";
+$("#matrix").innerHTML=Q.map(q=>`<a href="#q-${q[0]}" id="m-${q[0]}">${q[1]}<span></span></a>`).join("");
+$("#list").innerHTML=Q.map(q=>{const[id,,ask,where,min,[w,h],opts,pick]=q;return`<section id="q-${id}"><h2 id="h-${id}">${ask}</h2><p>${where}</p><fieldset style="--min:${min}px" aria-labelledby="h-${id}">${opts.map(([n,d],i)=>`<label class="o"><img src="img/${id}-${i+1}.webp" width="${w}" height="${h}" alt="Wersja: ${n}"${id==="gora"?"":' loading="lazy"'}><span class="t"><input type="radio" name="${id}" id="${id}-${i+1}" value="${i+1}"><b>${n}</b><small>${d}${i===pick?" Mój typ.":""}</small></span></label>`).join("")}</fieldset><label class="n"><input type="radio" name="${id}" id="${id}-none" value="${NONE}">Żadna z tych</label><textarea id="note-${id}" rows="1" maxlength="1000" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${ask}"></textarea></section>`}).join("");
+
+let answers=null,ready=false;
+const count=()=>Q.filter(q=>state[q[0]]?.choice).length;
+const paint=()=>{for(const q of Q){const s=state[q[0]]||{},a=$("#m-"+q[0]);a.toggleAttribute("data-done",!!s.choice);a.lastChild.textContent=nameOf(q,s.choice);
+ for(const r of document.getElementsByName(q[0]))r.checked=r.value===s.choice;
+ const n=$("#note-"+q[0]);if(document.activeElement!==n&&n.value!==(s.note||""))n.value=s.note||""}};
+const keep=()=>{try{localStorage.setItem("answers-3",JSON.stringify(state))}catch{}};
+const done=()=>say(`Zapisane. Odpowiedzi: ${count()} z ${Q.length}.`);
+const push=async id=>{if(!ready||busy[id]||!dirty[id])return;busy[id]=true;const sent=dirty[id];delete dirty[id];
+ try{const s=state[id],q=Q.find(q=>q[0]===id);await answers.doc(id).set({question:q[2],choice:s.choice||"",label:nameOf(q,s.choice),note:s.note||"",at:Date.now()});if(!Object.keys(dirty).length)done()}
+ catch{dirty[id]={...sent,...dirty[id]};say("Nie udało się zapisać. Skopiuj odpowiedzi przyciskiem na dole i wklej je w rozmowie.",true);busy[id]=false;return}
+ busy[id]=false;push(id)};
+const edit=(id,part)=>{state[id]={...state[id],...part};dirty[id]={...dirty[id],...part};keep();paint();if(ready){say("Zapisuję…");push(id)}};
+const timers={};
+$("#list").addEventListener("change",e=>{if(e.target.type==="radio")edit(e.target.name,{choice:e.target.value})});
+$("#list").addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const id=e.target.id.slice(5),v=e.target.value;clearTimeout(timers[id]);timers[id]=setTimeout(()=>edit(id,{note:v}),500)});
+$("#copy").addEventListener("click",async e=>{const text=Q.map(q=>{const s=state[q[0]]||{};return`${q[1]}: ${nameOf(q,s.choice)||"brak odpowiedzi"}${s.note?` (${s.note})`:""}`}).join("\n");
+ try{await navigator.clipboard.writeText(text);e.target.textContent="Skopiowane"}catch{e.target.textContent="Nie udało się skopiować"}setTimeout(()=>e.target.textContent="Kopiuj odpowiedzi",2000)});
+
+const offline=()=>{if(ready)return;try{const old=JSON.parse(localStorage.getItem("answers-3")||"{}");for(const q of Q)if(old[q[0]])state[q[0]]={...old[q[0]],...dirty[q[0]]}}catch{}paint();say("Zapis nie działa w tym widoku. Odpowiedz, a potem użyj „Kopiuj odpowiedzi” na dole i wklej je w rozmowie.",true)};
+const wait=setTimeout(offline,10000);
+(async()=>{const db=await window.claude?.use?.("db");if(!db){clearTimeout(wait);offline();return}
+ answers=db.collection("answers");
+ const col={doc:id=>db.doc("answers/"+id)};
+ const src=answers;answers=col;
+ src.onSnapshot(snap=>{if(snap.metadata?.fromCache&&!snap.docs.length)return;clearTimeout(wait);
+  for(const d of snap.docs)if(Q.some(q=>q[0]===d.id)&&!busy[d.id]){const v=d.data();state[d.id]={choice:String(v.choice||""),note:String(v.note||""),...dirty[d.id]}}
+  ready=true;paint();const left=Object.keys(dirty);if(left.length)left.forEach(push);else done()},()=>{clearTimeout(wait);offline()})})().catch(()=>{clearTimeout(wait);offline()});
+paint();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# 0002: The look is chosen with pictures and confirmed on real screens
+
+- Status: accepted
+- Date: 2026-12-22
+
+## Context
+
+Words such as "pill" or "calm" meant different things to the owner and to the agent. A choice from a small
+picture was also wrong once: a red notice bar looked fine in the picture and was tiring in the panel.
+
+## Decision
+
+Questions about the look show one screen area in three or four real versions, with "none of these" and a note.
+The answer is then checked on a real screen. The pages are in [docs/questions](../questions/).
+
+| Topic | Decision |
+|---|---|
+| Groups | white boxes with a light shadow, name above |
+| Choice of a few options | joined fields, the chosen one in the accent |
+| Current menu item | white pill on a light tint of the accent, full-contrast letters |
+| Sidebar | folds to icons, by hand or in a medium-wide window |
+| Top right corner | icons for notices, help and the account, no bar |
+| Notices | collected from the whole panel in a right column |
+| Explanations | only in the help column, screens keep short full names |
+| Corners | 7 px for controls |
+| State | a filled label under one word, a coloured mark beside a sentence, grey text for what is fine |
+| Overview | opens with a sentence about the worst problem |
+| Numbers | the number first, a chart only where it adds something |
+| Icons | beside a name, in the accent colour |
+| Loading and empty | a grey outline of the layout, an icon in the centre |
+| Forms | names above fields |
+| Confirmation | bottom centre, stays until closed |
+| Phone | main button beside the title |
+| Map rooms | pastel |
+| Font | system, fixed width for addresses, numbers and versions |
+| Ground | cool grey, slightly green in the dark theme |
+
+Corrections after the owner saw real screens: no colour fill under a sentence, no two different kinds of control
+side by side, icons and motion against a sterile look.
+
+## Consequences
+
+- One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
+- Pages, queues and maps share one ground without bars or lines. The agent proposed this for the map and the
+  owner has not confirmed it yet.
