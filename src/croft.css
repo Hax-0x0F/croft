@@ -154,7 +154,8 @@
   .croft-corner .croft-icon:hover { background: var(--ground); }
   /* The edge is unseen until forced colours remove the background. */
   .croft-corner .croft-icon[aria-expanded="true"] { border: 1px solid transparent; background: var(--accent-soft); color: var(--accent); }
-  .croft-badge { position: absolute; top: 0; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--warn); color: var(--on-tone); font: 700 11px / 17px var(--font); text-align: center; }
+  /* Placed from the middle, like the bell: on a touch screen the button grows, and the two stay together. */
+  .croft-badge { position: absolute; top: calc(50% - 17px); right: calc(50% - 17px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--warn); color: var(--on-tone); font: 700 11px / 17px var(--font); text-align: center; }
   .croft-badge[data-tone="bad"] { background: var(--bad); }
   .croft-avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 600 var(--t-s) / 1 var(--font); }
   .croft-account { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -490,12 +491,11 @@
   .croft-timeline time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
   /* ---- what runs now, under the bell */
-  .croft-orbit { position: absolute; inset: 0; }
-  /* The ring stops short of the number, so that nothing passes under it. */
-  .croft-orbit[data-open] { mask: radial-gradient(circle 14px at calc(100% - 9px) 8px, transparent 96%, #000); }
-  .croft-corner .croft-icon > .croft-orbit { width: 100%; height: 100%; }
+  /* A full circle round the bell and its number. It is wider than the button and takes no press. It lies above the
+     background of the next button. */
+  .croft-corner .croft-icon > .croft-orbit { position: absolute; z-index: 1; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; pointer-events: none; }
   .croft-orbit circle { fill: none; stroke: color-mix(in oklab, var(--accent) 22%, transparent); stroke-width: 2; }
-  .croft-orbit circle + circle { stroke: var(--accent); stroke-dasharray: 36 80; transform-origin: center; animation: croft-turn 1.4s linear infinite; }
+  .croft-orbit circle + circle { stroke: var(--accent); stroke-dasharray: 32 68; transform-origin: center; animation: croft-turn 1.4s linear infinite; }
   .croft-notices .croft-running { padding: var(--s-3) var(--s-4) var(--s-4); }
   .croft-notices .croft-running > * { display: block; padding: 0; }
   .croft-notices .croft-running > div:last-child:not(.croft-meter) { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-top: var(--s-2); }

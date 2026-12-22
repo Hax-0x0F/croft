@@ -86,7 +86,7 @@ function Bells({ notices, work, corner }: { notices: readonly Notice[]; work: re
       <Named name={t.notices}>
         <Popover.Trigger className="croft-icon" aria-label={`${t.notices}: ${waiting}${work.length ? `. ${t.running}: ${work.length}` : ''}`}>
           <Bell size={20} aria-hidden />
-          {work.length > 0 && <svg className="croft-orbit" data-open={waiting > 0 || undefined} viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.5" /><circle cx="19" cy="19" r="17.5" /></svg>}
+          {work.length > 0 && <svg className="croft-orbit" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" pathLength="100" /><circle cx="24" cy="24" r="23" pathLength="100" /></svg>}
           {waiting > 0 && <span ref={badge} className="croft-badge" data-tone={sorted[0].tone} aria-hidden="true">{waiting}</span>}
         </Popover.Trigger>
       </Named>
