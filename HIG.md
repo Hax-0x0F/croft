@@ -92,8 +92,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   stays beside the corner: a long title, or a long way back, wraps in the room that is left. (types)
 - **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
   box, and the corner acts on the whole panel, so the two never share a row. A `Workbench` takes them as `search`,
-  `add`, `tools`, `filters` and `fresh`. Its `add` is not a main button. The project gives: an icon for `add`,
-  because on a phone only the icon stays. (types)
+  `add`, `tools`, `filters` and `fresh`. Its `add` is not a main button. The search field is as wide as its hint,
+  from 220 to 360 px, and on a phone as wide as the buttons leave. A hint that does not fit ends in "…". The project
+  gives: an icon for `add`, because on a phone only the icon stays. (types)
 - The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
   folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is in the corner. (types)
 - The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has full

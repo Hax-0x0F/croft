@@ -355,7 +355,8 @@ export function SearchField({ label, value, onChange }: { label: string; value: 
   return (
     <label className="croft-search">
       <Search size={16} aria-hidden />
-      <input type="search" aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} />
+      {/* An unseen copy of the hint gives the field its width: no engine but Chromium sizes a field to its hint. */}
+      <span data-hint={label}><input type="search" size={1} aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} /></span>
     </label>
   )
 }
