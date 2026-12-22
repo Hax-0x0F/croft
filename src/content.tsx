@@ -40,8 +40,9 @@ type PageProps = { back?: { href: string; label: string }; action?: Action; chil
   aside?: ReactNode } & (
   /** `status`: the one thing that is wrong with the subject of the page. */
   | { title: string; status?: { tone: Tone; text: string }; state?: never }
-  /** An overview opens with a sentence about the state instead of a title. */
-  | { state: { tone: Tone; title: string }; title?: never; status?: never }
+  /** An overview opens with a sentence about what matters most now, instead of a title. `tone` draws a mark beside it.
+   *  `false` is for a sentence that is not about a state, such as "3 tasks today". */
+  | { state: { tone: Tone | false; title: string }; title?: never; status?: never }
 )
 /** One screen. `action` is the only primary button a screen can have. The width follows from the content: two columns
  *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. */
@@ -51,9 +52,9 @@ export function Page({ title, status, state, back, action, highlights, aside, ch
     <div className="croft-page">
       {back && <a className="croft-back" href={back.href}><ChevronLeft size={18} aria-hidden />{back.label}</a>}
       <header className="croft-head">
-        {state
+        {state?.tone
           ? <div className="croft-state" data-tone={state.tone}><Glyph tone={state.tone} /><h1 ref={heading} tabIndex={-1}>{state.title}</h1></div>
-          : <div className="croft-title"><h1 ref={heading} tabIndex={-1}>{title}</h1>{status && <Status tone={status.tone}>{status.text}</Status>}</div>}
+          : <div className="croft-title"><h1 ref={heading} tabIndex={-1}>{title ?? state?.title}</h1>{status && <Status tone={status.tone}>{status.text}</Status>}</div>}
         {action && <ActionButton action={action} kind="primary" />}
       </header>
       {highlights && <HighlightRow items={highlights} />}

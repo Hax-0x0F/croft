@@ -30,7 +30,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Explanations | only in the help column, screens keep short full names |
 | Corners | 7 px for controls |
 | State | a filled label under one word, a coloured mark beside a sentence, grey text for what is fine |
-| Overview | opens with a sentence about the worst problem, then three numbers with charts, then the lists |
+| Overview | opens with a sentence about what matters most now, which is the worst problem in a panel that watches something, then three numbers with charts, then the lists |
 | Numbers | the number first, a chart only where it adds something |
 | Icons | beside a name, in the accent colour |
 | Loading and empty | a grey outline of the layout, an icon in the centre |

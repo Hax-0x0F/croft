@@ -25,6 +25,8 @@ export const broken = [
   <DataGrid {...table} columns={[c]} onSelect={() => {}} empty="A" sort={{ by: 'A' }} />,
   // @ts-expect-error a value or a control, not both
   <Row label="A" value="1" control={null} />,
+  // @ts-expect-error the first sentence says whether it is about a state
+  <Page state={{ title: 'A' }}>A</Page>,
   // @ts-expect-error a title or a state, not both
   <Page title="A" state={{ tone: 'ok', title: 'A' }}>A</Page>,
   // @ts-expect-error four numbers

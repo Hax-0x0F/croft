@@ -9,7 +9,7 @@ Each rule says who holds it: **types**, **test** or **person**.
 
 1. **True state before fast state.** The panel shows what is, not what it sent.
 2. **Accessibility before decoration.** WCAG 2.2 AA is the minimum, not an extra.
-3. **The worst problem before the full data.** The rest is one click further.
+3. **What matters most now before the full data.** The rest is one click further.
 4. **Word before color.** Color helps to find a thing. The word says what happens.
 5. **The same way before a better way in one place.** An improvement goes into the library or nowhere.
 
@@ -48,7 +48,7 @@ type. The project gives: the question that each screen answers.
 
 | Question of the person | Screen type | Built from | Width | Example |
 |---|---|---|---|---|
-| Is everything all right? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview` |
+| What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview` |
 | What do I have? | List | `Page`, `DataTable` | as two columns | `demo/screens.tsx`, `Devices` |
 | What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | `demo/screens.tsx`, `Device` |
 | How do I add or change it? | Form | `Page back`, `Form` | narrow | `demo/screens.tsx`, `NewDevice` |
@@ -125,9 +125,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 
 ## Behavior
 
-- **Start opens with a sentence** about the worst problem, and the button leads to the solution. When
-  everything works, the sentence says that too. (person)
-- **Notices** from the whole panel collect in the bell in the corner, worst first. They open in a
+- **Start opens with a sentence** about what matters most now, and the button leads there. When nothing waits, the
+  sentence says that too. The project gives: what matters most. In a panel that watches something it is the worst
+  problem, in a task panel the next thing to do. A mark stands beside the sentence only when it is about a state:
+  `Page state` asks for a `tone`, or for `false`. (types for the mark, person for the sentence)
+- **Notices** from the whole panel collect in the bell in the corner, worst first. Among equally
+  serious ones, the order of the project stays. The project gives: the notices, and how serious each is. They open in a
   list under the bell, over the page, and the bell stays marked. The list closes with Escape, with a click
   beside it and when you follow a notice. Each one leads to the place where you can solve it. A page shows at
   most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
@@ -166,8 +169,11 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its
   last row scrolls clear of the bar. A message with "Undo" lies above the bar. Use `Workbench selection`, not
   buttons between the tools. (types for the place, person for the use)
-- **Menu:** up to 5 main items, the rest in named groups. `DataTable`: up to 5 columns, and always an empty
-  state. `DataGrid` has no limit, but each column helps to make a decision. (types)
+- **Menu:** up to 5 main items, because they share the bottom bar of a phone. The rest go in named groups. The project
+  gives: which items are the main ones. (types)
+- **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
+  the page of the entry, or into a `DataGrid`, which has no limit. The project gives: the columns that help a person to
+  decide. (types)
 
 ## Motion
 
