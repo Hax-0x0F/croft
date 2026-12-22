@@ -26,7 +26,8 @@ docs/       roadmap, ADRs, findings, research, picture questions
 
 ## Project rules
 
-- Raw colours live only in `src/tokens.css`. A new pair goes into `scripts/check-contrast.mjs`.
+- Raw colours live in `src/tokens.css`. `src/theme.tsx` repeats four neutrals and holds the default accent, and
+  `pnpm check` compares them. A new pair goes into `scripts/check-contrast.mjs`.
 - A rule that the compiler can hold goes into types, with a case in `tests/rules.tsx`.
 - A new component takes no `className` or `style` and gets an example in `demo/catalog.tsx`. A new screen or
   state goes into the list in `a11y.html`.

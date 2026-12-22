@@ -32,7 +32,8 @@ the screen type.
 
 - A **group** has its name above a white box with a light shadow. A box is never inside a box. (person)
 - **One ground.** The page, the queue, the map and the side column lie on the same cool gray ground. No bars
-  or lines divide them. The content is in boxes. (types)
+  or lines divide them. The content is in boxes. The owner has not confirmed this for
+  the map yet ([ADR 0002](docs/adr/0002-the-look-is-chosen-with-pictures.md)). (types)
 - The **top right corner** belongs to the whole panel: bell, help, account. It has no bar. (types)
 - The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has
   full contrast, and the current item has a white pill. The project sets this once, in `defineBrand`. The

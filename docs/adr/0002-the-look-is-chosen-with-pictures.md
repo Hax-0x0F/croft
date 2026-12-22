@@ -10,7 +10,7 @@ picture was also wrong once: a red notice bar looked fine in the picture and was
 
 ## Decision
 
-Questions about the look show one screen area in three or four real versions, with "none of these" and a note.
+Questions about the look show one screen area in two to four real versions, with "none of these" and a note.
 The answer is then checked on a real screen. The pages are in [docs/questions](../questions/).
 
 | Topic | Decision |

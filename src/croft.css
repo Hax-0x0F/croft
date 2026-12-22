@@ -263,7 +263,7 @@
   .croft-item { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 34px; padding: 0 var(--s-3); border-radius: 8px; cursor: pointer; outline: none; }
   .croft-item[data-highlighted] { background: var(--ground); }
   .croft-item[data-danger] { color: var(--bad); }
-  .croft-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 0.4); }
+  .croft-backdrop { position: fixed; inset: 0; background: var(--backdrop); }
   .croft-dialog { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100vw - 32px)); height: fit-content; padding: var(--s-5); display: grid; gap: var(--s-4); border-radius: var(--r-float); background: var(--sheet); color: var(--ink); box-shadow: 0 24px 64px -16px var(--shadow); }
   .croft-dialog h2 { font-size: var(--t-l); font-weight: 650; }
   .croft-dialog .croft-actions { justify-content: flex-end; }

@@ -19,6 +19,8 @@ Until it is published, add it by path: `pnpm add link:../croft` (run `pnpm build
 
 ## Commands
 
+First time in a clone: `pnpm install` and `git config core.hooksPath .githooks`.
+
 - `pnpm dev`: the demos and the accessibility test, listed below.
 - `scripts/check.sh`: every check that CI runs. `pnpm typecheck`, `pnpm lint` and `pnpm check` are its parts.
 - `pnpm build`: the library, into `dist/`.
@@ -41,5 +43,5 @@ the full reports. The picture questions in `docs/questions/` open from disk.
 
 - Missing component? Add it here with an example in `demo/catalog.tsx`, never in the app.
 - It takes no `className` or `style`. Its own words go into `src/texts.tsx`, in Polish and English.
-- Raw colours live in `src/tokens.css`. Add each new pair to `scripts/check-contrast.mjs`.
+- Raw colours live in `src/tokens.css` (AGENTS.md names the one exception). Add each new pair to `scripts/check-contrast.mjs`.
 - A new screen or state goes into the list in `a11y.html`.

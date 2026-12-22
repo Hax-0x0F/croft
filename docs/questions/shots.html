@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shots for picture questions</title>
+    <style>
+      :root { color-scheme: light; }
+      body { margin: 0; background: #fff; }
+      div { position: absolute; overflow: hidden; }
+      iframe { position: absolute; border: 0; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      // Open under `pnpm dev`: /docs/questions/shots.html. When window.shots is set, take one full-page screenshot
+      // and run cut.sh. Each shot: a demo screen, the element to start from, an offset, a size, and optionally
+      // `css` to inject and `act` to change the DOM. The three below are an example.
+      const page = (o) => ({ url: '/soc.html?theme=light#/', window: 1010, from: '.croft-page', x: 24, y: 20, w: 750, h: 430, ...o })
+      const SHOTS = {
+        'ground-1': page(),
+        'ground-2': page({ css: 'body { background: #f7f3ec }' }),
+        'ground-3': page({ act: (d) => d.querySelectorAll('.croft-tile').forEach((t) => t.remove()) }),
+      }
+      const WIDTH = 1560
+      let x = 0, y = 0, row = 0
+      const cut = []
+      const load = (name, s, box) => new Promise((done) => {
+        const f = document.createElement('iframe')
+        f.style.width = `${s.window}px`
+        f.style.height = `${s.height ?? 900}px`
+        f.onload = () => setTimeout(() => {
+          const d = f.contentDocument
+          const style = d.createElement('style')
+          style.textContent = `@layer croft { * { animation: none !important; transition: none !important } } ${s.css ?? ''}`
+          d.head.append(style)
+          s.act?.(d)
+          setTimeout(() => {
+            const at = d.querySelector(s.from)?.getBoundingClientRect()
+            if (at) { f.style.left = `${-(at.x + s.x)}px`; f.style.top = `${-(at.y + s.y)}px` }
+            done(at ? null : `${name}: ${s.from} not found`)
+          }, 500)
+        }, 1500)
+        const [path, hash] = s.url.split('#')
+        f.src = `${path}${path.includes('?') ? '&' : '?'}shot=${name}#${hash ?? ''}`
+        box.append(f)
+      })
+      const jobs = Object.entries(SHOTS).map(([name, s]) => {
+        if (x + s.w > WIDTH) { x = 0; y += row + 10; row = 0 }
+        const box = document.createElement('div')
+        box.style.cssText = `left:${x}px;top:${y}px;width:${s.w}px;height:${s.h}px`
+        document.body.append(box)
+        cut.push([name, x, y, s.w, s.h].join(','))
+        x += s.w + 10
+        row = Math.max(row, s.h)
+        return load(name, s, box)
+      })
+      document.body.style.cssText = `width:${WIDTH}px;height:${y + row}px`
+      const problems = (await Promise.all(jobs)).filter(Boolean)
+      window.shots = { problems, list: cut.join('\n') }
+    </script>
+  </body>
+</html>
