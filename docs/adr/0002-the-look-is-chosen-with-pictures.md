@@ -17,6 +17,11 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 |---|---|
 | Groups | white boxes with a light shadow, name above |
 | Choice of a few options | joined fields, the chosen one in the accent |
+| Usual button | light border on a light grey fill, so that it never looks like a field |
+| Size of buttons and fields | 32 px high, buttons with 14 px letters of weight 500 and 12 px at the sides. On touch 44 px |
+| Button that cannot be used | the same shape, faded |
+| Button that destroys or overwrites | red border and red words on the same light grey |
+| Filters above a list | grey without a border, lighter than a button. In a form the same choice is a white field |
 | Current menu item | white pill on a light tint of the accent, full-contrast letters |
 | Sidebar | folds to icons, by hand or in a medium-wide window |
 | Top right corner | icons for notices and help, no bar |
