@@ -290,10 +290,11 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
   its columns. The project gives: the columns that help a person to decide. (types)
 - **One value in a cell,** and no second line: a cell of `DataTable` and `DataGrid` is a text, a number or a state
-  (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the
-  details of the entry. An empty cell is a dash. What is the same in every row, or is normal, does not stand in the
-  row. The project gives: the value or the state, and `''` when there is none. (types for one value and no second
-  line, person for what stays out of the row)
+  (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the details
+  of the entry. An empty cell is a dash. A state in which all is well stands there as gray text, so that a person
+  knows that it was checked. What is the same in every row, such as one server for all, does not stand in the row. The
+  project gives: the value or the state, and `''` when there is none. (types for one value and no second line, person
+  for what stays out of the row)
 - **A cell of a `DataTable` may have its own link** (`href` of the column). A press on it opens that address, and a
   press elsewhere in the row opens `rowHref`, which is also the link of the first column. The project gives: the
   address of each link. (types for the first column, test for what a press opens)

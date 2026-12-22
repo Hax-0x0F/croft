@@ -144,6 +144,15 @@ They changed five:
 - A cell of a table has only its value. A gray line below it was proposed and rejected.
 - An entry of the menu that searches one kind of data has its own name and icon, not a second magnifier.
 
+The same night the owner saw the tables that hold this, and kept them as built:
+
+- "Show all (46)" under five rows on Start is a button, not a link in the text.
+- An empty cell has a dash. A blank one was the coordinator's pick, and the owner did not take it.
+- A state in which all is well stays in the table as gray text. The HIG had also said that it does not stand in the
+  row, and that sentence is gone.
+- A second link in a row has the accent and a line under it. On a phone it is 44 px high, so its line is taller than
+  the others.
+
 The coordinator chose these, not the owner:
 
 - A link, Back or closing the tab asks before unsaved changes are lost. Cancel and Discard do not ask. Back asks
