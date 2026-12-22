@@ -18,7 +18,7 @@ Instructions for every coding agent and person working in this repo. `CLAUDE.md`
 ```text
 src/        the library: tokens.css and croft.css, one file per area
 demo/       demo apps: catalog and backups, queue (timed trials), soc, vacuum
-tests/      rules.tsx: code that must not compile
+tests/      rules.tsx: code that must not compile, check-app.mjs: code that croft-check must report
 scripts/    check.sh, contrast check, croft-check for apps
 docs/       roadmap, ADRs, findings, research, picture questions
 .baseline/  managed checks (do not edit)

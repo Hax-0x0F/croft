@@ -23,7 +23,7 @@
     "build:demo": "vite build --mode demo",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src demo scripts",
-    "check": "node scripts/check-contrast.mjs && node scripts/check-app.mjs demo"
+    "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs && node scripts/check-app.mjs demo"
   },
   "peerDependencies": {
     "react": "^19.0.0",

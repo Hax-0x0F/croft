@@ -69,7 +69,7 @@ the screen type.
 - **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the
   screen. (types, person)
 - **One primary button for each screen.** `Button` cannot be primary. A page with a form gets no
-  `action`. (types for `Button`, person for the form)
+  `action`. (types for `Button`, test for the form)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the
   effect. Words name a missing answer. Nothing is sent again by itself. (person)
 - **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible,

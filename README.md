@@ -24,7 +24,12 @@ First time in a clone: `pnpm install` and `git config core.hooksPath .githooks`.
 - `pnpm dev`: the demos and the accessibility test, listed below.
 - `scripts/check.sh`: every check that CI runs. `pnpm typecheck`, `pnpm lint` and `pnpm check` are its parts.
 - `pnpm build`: the library, into `dist/`.
-- `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours and own stylesheets.
+- `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours, own stylesheets, other
+  UI libraries, and a `Page action` next to a `Form`. It exits with 1 when it finds something, so run it in the app's CI.
+
+To allow one line, say why on that line: `{/* croft-check-ignore: no file field in croft yet */}`. The check prints
+every allowed line. It reads one file at a time, so it does not see a `Form` inside a component of your own. It also
+knows only the common UI libraries by name.
 
 | Page | What it is |
 |---|---|
