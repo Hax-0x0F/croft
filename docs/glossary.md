@@ -45,6 +45,25 @@ For example (examples in code blocks are not rules):
 - **Is:** one panel and the people who make it. It says what a thing is and what matters.
 - **Is not:** Croft, which says how a thing is shown and how it behaves.
 
+### Start
+
+- **Status:** in use
+- **Is:** the screen that answers what matters most now. It opens with a sentence, and is a `Page` with `state`.
+- **Is not:** a queue, where a person goes through work, or the list of all things of one kind.
+
+### Cell
+
+- **Status:** in use
+- **Is:** what one column says about one row: one value or one state.
+- **Is not:** a place for markup or for a second line.
+
+### State
+
+- **Status:** in use
+- **PL:** `Stan`
+- **Is:** what is true about one thing now, as a word with a tone that says how serious it is.
+- **Is not:** a notice, which waits for a person.
+
 ### Box
 
 - **Status:** decided

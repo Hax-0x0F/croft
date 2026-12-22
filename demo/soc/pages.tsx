@@ -2,13 +2,14 @@ import { BellRing, Building2, CircleCheck, Droplets, Flame, GraduationCap, Heart
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, Section, Select, SelectField, Status,
-  TextField, useSorted, Workbench, type GridColumn, type Notice,
+  TextField, useSorted, Workbench, type CellState, type GridColumn, type Notice,
 } from '../../src'
 import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, show, type Alert, type Blackbox, type Client, type Incident } from './data'
 
 const GROUP_ICON: Record<string, ReactNode> = { 'Wodociągi': <Droplets />, 'Ochrona zdrowia': <HeartPulse />, 'Szkoły': <GraduationCap />, 'Urzędy': <Landmark />, 'Kultura': <Library /> }
 const isOpen = (a: Alert) => a.state !== 'closed'
-const clientStatus = (c: Client) => <Status tone={c.problem?.tone ?? 'ok'}>{c.problem?.text ?? 'W porządku'}</Status>
+const clientState = (c: Client): CellState => c.problem ?? { tone: 'ok', text: 'W porządku' }
+const clientStatus = (c: Client) => <Status tone={clientState(c).tone}>{clientState(c).text}</Status>
 
 /** Alerts of the last 24 hours by the hour they were raised, oldest first; the mock-up's clock stands at 09:54. */
 const byHour = (alerts: Alert[]) => Array.from({ length: 24 }, (_, i) => {
@@ -60,7 +61,7 @@ export function Incidents({ incidents }: { incidents: Incident[] }) {
         label="Incydenty" rows={incidents} rowKey={(i) => i.id} empty={{ title: 'Nie ma otwartych incydentów', icon: <CircleCheck size={36} strokeWidth={1.5} /> }}
         columns={[
           { header: 'Incydent', cell: (i) => `${i.id} ${i.title}` }, { header: 'Zakład', cell: (i) => clientName(i.client) },
-          { header: 'Stan', cell: (i) => <Status tone={i.tone}>{i.state}</Status> }, { header: 'Prowadzi', cell: (i) => i.owner }, { header: 'Ostatnia zmiana', cell: (i) => i.changed },
+          { header: 'Stan', cell: (i) => ({ tone: i.tone, text: i.state }) }, { header: 'Prowadzi', cell: (i) => i.owner }, { header: 'Ostatnia zmiana', cell: (i) => i.changed },
         ]}
       />
     </Page>
@@ -80,7 +81,7 @@ export function Clients({ alerts }: { alerts: Alert[] }) {
       <DataTable
         label="Zakłady" rows={loaded ? CLIENTS : undefined} rowKey={(c) => c.id} rowHref={(c) => `#/clients/${c.id}`} rowIcon={(c) => GROUP_ICON[c.group]} empty={{ title: 'Nie ma jeszcze żadnego zakładu' }}
         columns={[
-          { header: 'Zakład', cell: (c) => c.name }, { header: 'Stan', cell: clientStatus }, { header: 'Grupa', cell: (c) => c.group },
+          { header: 'Zakład', cell: (c) => c.name }, { header: 'Stan', cell: clientState }, { header: 'Grupa', cell: (c) => c.group },
           { header: 'Otwarte alerty', cell: (c) => alerts.filter((a) => a.client === c.id && isOpen(a)).length, numeric: true },
           { header: 'Hosty offline', cell: (c) => `${c.offline} z ${c.hosts}`, numeric: true },
         ]}
@@ -133,10 +134,10 @@ export function ClientPage({ id, alerts }: { id: string; alerts: Alert[] }) {
 }
 
 const revision = (b: Blackbox) => (b.applied === b.desired ? String(b.applied) : `${b.applied}, czeka ${b.desired}`)
-const link = (b: Blackbox) => <Status tone={b.link.tone}>{b.link.label}</Status>
+const link = (b: Blackbox): CellState => ({ tone: b.link.tone, text: b.link.label })
 const BOX_COLUMNS: readonly GridColumn<Blackbox>[] = [
   { header: 'Blackbox', cell: (b) => b.id, code: true, sort: (b) => b.id }, { header: 'Zakład', cell: (b) => clientName(b.client), fill: true, sort: (b) => clientName(b.client) },
-  { header: 'Połączenie', cell: link, sort: (b) => b.link.label }, { header: 'Zdrowie', cell: (b) => <Status tone={b.health.tone}>{b.health.label}</Status>, sort: (b) => b.health.label },
+  { header: 'Połączenie', cell: link, sort: (b) => b.link.label }, { header: 'Zdrowie', cell: (b) => ({ tone: b.health.tone, text: b.health.label }), sort: (b) => b.health.label },
   { header: 'Rewizja', cell: revision, code: true, yields: true, sort: (b) => b.applied }, { header: 'Pakiet', cell: (b) => b.pack, code: true, yields: true, sort: (b) => b.pack },
   { header: 'Ostatni kontakt', cell: (b) => b.contact, yields: true },
 ]
@@ -175,7 +176,7 @@ export function Packs() {
   const picked = BLACKBOXES.filter((b) => checked.has(b.id) && version(b) !== PACK)
   const columns: readonly GridColumn<Blackbox>[] = [
     { header: 'Blackbox', cell: (b) => b.id, code: true, sort: (b) => b.id }, { header: 'Zakład', cell: (b) => clientName(b.client), fill: true, sort: (b) => clientName(b.client) },
-    { header: 'Pakiet', cell: (b) => <Status tone={version(b) === PACK ? 'ok' : 'warn'}>{version(b)}</Status>, sort: version }, { header: 'Połączenie', cell: link, sort: (b) => b.link.label },
+    { header: 'Pakiet', cell: (b) => ({ tone: version(b) === PACK ? 'ok' : 'warn', text: version(b) }), sort: version }, { header: 'Połączenie', cell: link, sort: (b) => b.link.label },
   ]
   const sorted = useSorted(BLACKBOXES, columns, { by: 'Pakiet' })
   return (

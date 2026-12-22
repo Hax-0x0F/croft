@@ -2,7 +2,7 @@ import { CalendarClock, ChartColumn, HardDrive, Laptop, Monitor, Pencil, Plus, R
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
-  type Failure, type Theme,
+  type CellState, type Failure, type Theme,
 } from '../src'
 import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
 import { OFFLINE } from './faults'
@@ -13,7 +13,8 @@ const ICONS: Record<string, ReactNode> = { laptop: <Laptop />, desktop: <Monitor
 const iconOf = (d: Device) => ICONS[d.id] ?? <HardDrive />
 /** What all screens of this demo read. */
 export type Data = { devices: readonly Device[]; copies: readonly Copy[]; running: Readonly<Record<string, number>>; changes: readonly Change[]; offline: boolean; unread?: Failure }
-const stateLabel = (d: Device, { copies, running }: Pick<Data, 'copies' | 'running'>) => { const s = stateOf(d, copies, running); return <Status tone={s.tone}>{s.label}</Status> }
+const stateCell = (d: Device, { copies, running }: Pick<Data, 'copies' | 'running'>): CellState => { const s = stateOf(d, copies, running); return { tone: s.tone, text: s.label } }
+const stateLabel = (d: Device, data: Pick<Data, 'copies' | 'running'>) => { const s = stateCell(d, data); return <Status tone={s.tone}>{s.text}</Status> }
 const last = (d: Device, copies: readonly Copy[]) => { const x = lastGood(copies, d.id); return x ? upper(when(x)) : 'Nigdy' }
 
 /** A new panel: one sentence and one button. Each is the next step on the way to the first copy. */
@@ -58,7 +59,8 @@ export function Overview(data: Data & { onCopy: (device: string) => void }) {
       }
     >
       <Section title="Urządzenia">
-        <Rows>{devices.map((d) => <Row key={d.id} icon={iconOf(d)} label={d.name} value={stateLabel(d, data)} href={`#/devices/${d.id}`} />)}</Rows>
+        <Rows>{devices.slice(0, 5).map((d) => <Row key={d.id} icon={iconOf(d)} label={d.name} value={stateLabel(d, data)} href={`#/devices/${d.id}`} />)}</Rows>
+        {devices.length > 5 && <Button label={`Pokaż wszystkie (${devices.length})`} href="#/devices" />}
       </Section>
     </Page>
   )
@@ -72,10 +74,10 @@ export function Devices(data: Data) {
         rowIcon={iconOf} empty={{ title: 'Nie ma jeszcze żadnego urządzenia' }}
         columns={[
           { header: 'Nazwa', cell: (d) => d.name },
-          { header: 'Stan', cell: (d) => stateLabel(d, data) },
+          { header: 'Stan', cell: (d) => stateCell(d, data) },
           { header: 'Plan', cell: planOf },
           { header: 'Ostatnia kopia', cell: (d) => last(d, data.copies) },
-          { header: 'Rozmiar', cell: (d) => (d.size ? gb(d.size) : '–'), numeric: true },
+          { header: 'Rozmiar', cell: (d) => (d.size ? gb(d.size) : ''), numeric: true },
         ]}
       />
     </Page>
@@ -157,8 +159,8 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
           label="Ostatnie kopie" failed={unread} rows={own.slice(0, 6)} rowKey={(c) => c.id} rowHref={(c) => `#/copies/${c.id}`}
           empty={{ title: 'Nie ma jeszcze żadnej kopii', text: next && `Pierwsza powstanie ${when(next)}.` }}
           columns={[
-            { header: 'Kiedy', cell: (c) => upper(when(c.at)) }, { header: 'Stan', cell: (c) => <Status tone={STATES[c.state].tone}>{STATES[c.state].label}</Status> },
-            { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : '–'), numeric: true },
+            { header: 'Kiedy', cell: (c) => upper(when(c.at)) }, { header: 'Stan', cell: (c) => ({ tone: STATES[c.state].tone, text: STATES[c.state].label }) },
+            { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : ''), numeric: true },
           ]}
         />
         {!unread && own.length > 6 && <Button label={`Pokaż wszystkie (${own.length})`} href={`#/copies/${device.id}`} />}

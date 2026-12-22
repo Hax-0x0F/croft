@@ -278,11 +278,18 @@
   @container main (width >= 560px) { .croft-table td:first-child { min-width: 190px; } }
   .croft-table :is(th, td):last-child { padding-right: 0; }
   .croft-table [data-end] { text-align: right; white-space: nowrap; }
-  .croft-table td a { color: inherit; text-decoration: none; }
-  .croft-table td a:hover { color: var(--accent); }
-  .croft-table tr:has(a) { position: relative; }
-  .croft-table tr td a::after { content: ""; position: absolute; inset: 0; }
-  .croft-table tbody tr:has(a):hover { background: var(--sunken); }
+  /* Only the link of the row covers it. Another link of a cell lies above that cover and keeps its own address. */
+  .croft-row-link { color: inherit; text-decoration: none; }
+  .croft-row-link:hover { color: var(--accent); }
+  .croft-table tr:has(.croft-row-link) { position: relative; }
+  .croft-row-link::after { content: ""; position: absolute; inset: 0; }
+  .croft-table tbody tr:has(.croft-row-link):hover { background: var(--sunken); }
+  .croft-cell-link { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 24px; margin-block: -2px; text-underline-offset: 3px; }
+  /* A text decoration does not reach into the box of a state. */
+  .croft-cell-link .croft-status { text-decoration: underline; }
+  /* For a finger, as high as a button: the room of the cell takes most of it. */
+  @media (pointer: coarse) { .croft-cell-link { min-height: var(--control); margin-block: -10px; } }
+  .croft-none { color: var(--ink-2); }
   .croft-table th button { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   @media (pointer: coarse) { .croft-table th button { min-height: var(--control); } }
   .croft-table th[aria-sort] { color: var(--accent); font-weight: 700; }
@@ -722,6 +729,9 @@
     .croft-table tr { display: grid; gap: 2px; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
     .croft-table td, .croft-table td:last-child { display: flex; justify-content: space-between; gap: var(--s-4); padding: 0; border: 0; text-align: right; }
     .croft-table td:first-child { justify-content: flex-start; }
+    /* The lines of a row stand close, so a link for a finger takes its whole height here and overlaps no other. */
+    .croft-table td:has(.croft-cell-link) { align-items: center; }
+    .croft-table .croft-cell-link { margin-block: 0; }
     .croft-table td:not(:first-child)::before { content: attr(data-label); color: var(--ink-2); font: 400 var(--t-m) / 1.45 var(--font); }
     .croft-table tbody tr:first-child { padding-top: 0; border-top: 0; }
     .croft-table th button { display: none; }

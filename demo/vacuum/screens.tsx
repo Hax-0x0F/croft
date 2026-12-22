@@ -1,7 +1,7 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline, type Happened, type Point,
+  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, Timeline, type Happened, type Point,
 } from '../../src'
 import { at, changesIn, day, daysTo, go, HOURS, plural, upper, WEEK, when } from '../shared'
 import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, WORK, type Part, type Plan, type Run, type Settled } from './data'
@@ -17,7 +17,7 @@ export function Plans({ plans }: { plans: readonly Plan[] }) {
         empty={{ title: 'Nie ma jeszcze żadnego planu', text: 'Robot sprząta tylko, gdy klikniesz.', action: { label: 'Dodaj plan', href: '#/plans/new' } }}
         columns={[
           { header: 'Nazwa', cell: (p) => p.name }, { header: 'Kiedy', cell: how }, { header: 'Pokoje', cell: (p) => roomNames(p.rooms) },
-          { header: 'Następne', cell: (p) => { const d = next(p); return d ? upper(when(d)) : <Status tone="off">Wyłączony</Status> } },
+          { header: 'Następne', cell: (p) => { const d = next(p); return d ? upper(when(d)) : { tone: 'off', text: 'Wyłączony' } } },
         ]}
       />
     </Page>
@@ -84,7 +84,7 @@ export function History({ runs }: { runs: readonly Run[] }) {
           label="Sprzątania" rows={all ? runs : runs.slice(0, FIRST)} rowKey={(r) => r.id} rowHref={(r) => `#/history/${r.id}`} empty={{ title: 'Robot jeszcze nie sprzątał' }}
           columns={[
             { header: 'Kiedy', cell: (r) => upper(when(r.at)) }, { header: 'Pokoje', cell: (r) => roomNames(r.rooms) },
-            { header: 'Wynik', cell: (r) => <Status tone={r.result === 'done' ? 'ok' : r.result === 'stuck' ? 'warn' : 'off'}>{RESULT[r.result]}</Status> },
+            { header: 'Wynik', cell: (r) => ({ tone: r.result === 'done' ? 'ok' : r.result === 'stuck' ? 'warn' : 'off', text: RESULT[r.result] }) },
             { header: 'Powierzchnia', cell: (r) => metres(r.cleaned), numeric: true }, { header: 'Czas', cell: (r) => `${r.minutes} min`, numeric: true },
           ]}
         />

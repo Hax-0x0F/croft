@@ -49,6 +49,10 @@ part is added [to the library](README.md#changing-the-library), never in the app
 Write down three things: what the person does here, what they need for it, and what you remove. Then select the screen
 type. The project gives: the question that each screen answers.
 
+**A screen answers one question** from the table. An old screen is not a plan: when it answers two, it becomes two
+screens. Work to go through is a Queue, and Start shows only the first of it. The project gives: what comes first in
+the work. (person)
+
 | Question of the person | Screen type | Built from | Width | Example |
 |---|---|---|---|---|
 | What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview`, and `demo/tasks/screens.tsx`, `Mine` |
@@ -148,6 +152,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   `Page state` asks for a `tone`, or for `false`. A new panel, with no data yet, opens with one sentence and one
   button for the first step, and nothing else. Each next step takes its place. (types for the mark, person for the
   sentence)
+- **Start is short.** It shows at most 5 rows of a list and a link to the whole list, with their number: "Show all
+  (46)". It has no paging. Five is our choice, nobody measured it. A `DataTable` on a `Page state` draws 5 rows and
+  takes the address of the whole list in `allHref`. When there are more rows and no `allHref`, it stops with an error
+  in development, and a build for production says how many of them it shows. The project gives: all the rows, in the
+  order that puts what matters first, and `allHref`. (test for `DataTable`: the library checks it in development,
+  person for `Rows` and every other list)
 - **Notices** from the whole panel collect in the bell in the corner, worst first. Among equally
   serious ones, the order of the project stays. The project gives: the notices, and how serious each is. They open in a
   list under the bell, over the page, and the bell stays marked. The list closes with Escape, with a click
@@ -279,6 +289,14 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
   the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
   its columns. The project gives: the columns that help a person to decide. (types)
+- **One value in a cell,** and no second line: a cell of `DataTable` and `DataGrid` is a text, a number or a state
+  (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the
+  details of the entry. An empty cell is a dash. What is the same in every row, or is normal, does not stand in the
+  row. The project gives: the value or the state, and `''` when there is none. (types for one value and no second
+  line, person for what stays out of the row)
+- **A cell of a `DataTable` may have its own link** (`href` of the column). A press on it opens that address, and a
+  press elsewhere in the row opens `rowHref`, which is also the link of the first column. The project gives: the
+  address of each link. (types for the first column, test for what a press opens)
 
 ### Where a thing is edited
 

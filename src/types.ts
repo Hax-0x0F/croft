@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react'
 
-/** A list the compiler caps at five entries. */
-export type UpTo5<T> =
-  | readonly [T] | readonly [T, T] | readonly [T, T, T] | readonly [T, T, T, T] | readonly [T, T, T, T, T]
+/** A list the compiler caps at five entries. `First` is for a first entry that may hold less than the others. */
+export type UpTo5<T, First = T> =
+  | readonly [First] | readonly [First, T] | readonly [First, T, T] | readonly [First, T, T, T] | readonly [First, T, T, T, T]
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'off' | 'busy'
+
+/** The state of a thing as a word, drawn as `Status`. */
+export type CellState = { tone: Tone; text: string }
+/** What stands in a cell of a table: one value or one state, never markup. `''` is an empty cell. */
+export type Cell = string | number | CellState
 
 /** Why a control cannot be used now, and who can do it when that is about permission. `false` or nothing: it can.
  *  Never `true`: a control that is faded always says why. Work under way is `busy` and needs no reason. */

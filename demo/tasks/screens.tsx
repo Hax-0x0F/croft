@@ -1,9 +1,10 @@
 import { CircleCheck, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, Status, TextField, useEdit, type Highlights } from '../../src'
+import { Button, DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, Status, TextField, useEdit, type Cell, type Highlights } from '../../src'
 import { at, changesIn, daysTo, NOW, plural, weekday } from '../shared'
 import { byDue, dueText, DUES, isLate, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
 
+export const dueCell = (t: Task): Cell => (isLate(t) ? { tone: 'warn', text: dueText(t) } : dueText(t))
 export const due = (t: Task) => (isLate(t) ? <Status tone="warn">{dueText(t)}</Status> : dueText(t))
 
 /** The next thing to do, not the worst state: this panel watches nothing. */
@@ -21,15 +22,19 @@ export function Mine({ tasks }: { tasks: readonly Task[] }) {
     { label: 'zrobione w 7 dni', value: String(week.reduce((s, p) => s + p.value, 0)), chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
     { label: 'moje otwarte', value: String(mine.length), href: '#/tasks' },
   ]
-  const list = (items: readonly Task[]) => <Rows>{items.map((t) => <Row key={t.id} label={t.title} note={t.project} value={due(t)} href={`#/tasks?wpis=${t.id}`} />)}</Rows>
+  // Five of each list at most, and the way to the rest.
+  const list = (items: readonly Task[], note: (t: Task) => string = (t) => t.project) => (
+    <>
+      <Rows>{items.slice(0, 5).map((t) => <Row key={t.id} label={t.title} note={note(t)} value={due(t)} href={`#/tasks?wpis=${t.id}`} />)}</Rows>
+      {items.length > 5 && <Button label={`Pokaż wszystkie (${items.length})`} href="#/tasks" />}
+    </>
+  )
   const first = [...late, ...today, ...later][0]
   return (
     <Page
       state={{ tone: false, title }} action={first && { label: n ? 'Otwórz pierwsze' : 'Otwórz następne', href: `#/tasks?wpis=${first.id}` }} highlights={numbers}
       aside={waiting.length > 0 && (
-        <Section title="Czeka u innych">
-          <Rows>{waiting.map((t) => <Row key={t.id} label={t.title} note={t.who} value={due(t)} href={`#/tasks?wpis=${t.id}`} />)}</Rows>
-        </Section>
+        <Section title="Czeka u innych">{list(waiting, (t) => t.who)}</Section>
       )}
     >
       {late.length > 0 && <Section title="Po terminie">{list(late)}</Section>}

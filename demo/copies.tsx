@@ -2,13 +2,13 @@ import { FileText, Folder, FolderOpen, Pin, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
   Button, Code, ConfirmButton, DataGrid, Facts, MissingPage, More, Pane, Raw, Row, Rows, Section, Status, Timeline, Toast, useDateFilter, useFilter, useSorted, Workbench,
-  type Failure, type GridColumn,
+  type CellState, type Failure, type GridColumn,
 } from '../src'
 import { find, gb, mb, STATES, type Copy, type Device, type Entry } from './backups'
 import { OFFLINE } from './faults'
 import { clock, go, NOW, plural, upper, when } from './shared'
 
-const state = (c: Copy) => <Status tone={STATES[c.state].tone}>{STATES[c.state].label}</Status>
+const state = (c: Copy): CellState => ({ tone: STATES[c.state].tone, text: STATES[c.state].label })
 const filesOf = (copy: string, path: readonly string[]) => `#/files/${copy}${path.map((p) => `/${encodeURIComponent(p)}`).join('')}`
 
 /** Sorting, filters with several values, the bar for selected rows and the details of one entry. `start` comes from the
@@ -53,7 +53,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
         ) }}
         detail={open && (
           <Pane
-            title={nameOf(open.device)} status={state(open)} onClose={() => close(open)}
+            title={nameOf(open.device)} status={<Status tone={state(open).tone}>{state(open).text}</Status>} onClose={() => close(open)}
             actions={[
               { label: 'Pokaż pliki', icon: <FolderOpen size={18} aria-hidden />, ...(failed ? { disabled: 'Nieudana kopia nie ma plików.', onPress: () => {} } : { href: filesOf(open.id, []) }) },
               { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, disabled: failed ? 'Nieudanej kopii nie da się przywrócić.' : offline && OFFLINE, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${nameOf(open.device)}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },

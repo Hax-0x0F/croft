@@ -64,6 +64,7 @@
         ['/soc.html#/search'], ['/soc.html#/map'], ['/soc.html#/map', 'urządzenie', click('.croft-node', 4)],
         ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', button('Sprzątaj')], ['/vacuum.html#/', 'pomoc', click(help)],
         ['/vacuum.html#/plans'], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), () => wait(1000))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), () => wait(900), click(bell))], ['/vacuum.html#/sign-in'],
+        ['/index.html#/catalog/start', 'krótka tabela'], ['/index.html#/catalog/list'],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,
@@ -158,6 +159,18 @@
         }
         const wide = d.documentElement.scrollWidth - width
         if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
+        // Start draws five rows and says how many there are. The table of values of a chart keeps all of its own.
+        if (state === 'krótka tabela' && (d.querySelectorAll('.croft-table:not(details *) tbody tr').length !== 5 || d.querySelectorAll('details .croft-table tbody tr').length !== 6 || ![...d.querySelectorAll('a')].some((a) => a.textContent === 'Pokaż wszystkie (46)'))) found.push({ where, rule: 'błąd testu', help: 'Start nie skraca tabeli', nodes: [], count: 1 })
+        // A link of a cell answers at its own centre, and the rest of its row is the link of the row.
+        const links = d.querySelectorAll('.croft-cell-link')
+        if ((state === 'krótka tabela' || url.endsWith('/list')) && !links.length) found.push({ where, rule: 'błąd testu', help: 'Brakuje linków w komórkach', nodes: [], count: 1 })
+        // Not under a list, a dialog or a panel that lies over the page: what they cover is out of reach on purpose.
+        for (const link of top || d.querySelector('.croft-shell > .croft-panel') ? [] : links) {
+          link.scrollIntoView({ block: 'center' })
+          const hit = (el) => { const r = el.getBoundingClientRect(); return d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') }
+          const row = link.closest('tr'), name = row.querySelector('.croft-row-link')
+          if (hit(link) !== link || (name && (hit(name) !== name || hit(row.lastElementChild) !== name))) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w wierszu nie trafia w swój link', nodes: [link.textContent], count: 1 }); break }
+        }
         f.remove()
       }
       for (const job of jobs) {

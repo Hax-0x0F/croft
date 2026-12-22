@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { DataTable, More } from './content'
+import { DataTable, More, OnStart } from './content'
 import { useTexts } from './texts'
 
 export type ChartPoint = { label: string; value: number }
@@ -62,9 +62,12 @@ export function Chart({ kind, label, points, names, format, limit }: {
           </div>
         </>
       )}
+      {/* The values of the chart are all of one thing, asked for: not a list that Start cuts short. */}
       <More label={t.values}>
-        <DataTable label={label} rows={points} rowKey={(p) => p.label} empty={{ title: t.nothing }}
-          columns={[{ header: names[0], cell: (p) => p.label }, { header: names[1], cell: (p) => format(p.value), numeric: true }]} />
+        <OnStart value={false}>
+          <DataTable label={label} rows={points} rowKey={(p) => p.label} empty={{ title: t.nothing }}
+            columns={[{ header: names[0], cell: (p) => p.label }, { header: names[1], cell: (p) => format(p.value), numeric: true }]} />
+        </OnStart>
       </More>
     </div>
   )

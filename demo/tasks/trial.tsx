@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { DataGrid, Message, Pane, Row, Rows, Section, Status, Workbench, type GridColumn, type Tone } from '../../src'
+import { DataGrid, Message, Pane, Row, Rows, Section, Status, Workbench, type CellState, type GridColumn, type Tone } from '../../src'
 import { makeSet, RULE, truth, type Request, type Verdict, type Weight } from './requests'
 import { VARIANTS, type Columns, type Result, type Variant } from './trials'
 
 const WEIGHT: Record<Weight, { label: string; tone: Tone }> = {
   urgent: { label: 'Pilna', tone: 'bad' }, high: { label: 'Wysoka', tone: 'warn' }, normal: { label: 'Zwykła', tone: 'off' }, low: { label: 'Niska', tone: 'off' },
 }
-const weight = (r: Request) => <Status tone={WEIGHT[r.weight].tone}>{WEIGHT[r.weight].label}</Status>
+const weight = (r: Request): CellState => ({ tone: WEIGHT[r.weight].tone, text: WEIGHT[r.weight].label })
 const FIRST: readonly GridColumn<Request>[] = [{ header: 'Waga', cell: weight }, { header: 'Zgłoszenie', cell: (r) => r.title, fill: true }, { header: 'Strona', cell: (r) => r.page, code: true }]
 const LAST: readonly GridColumn<Request>[] = [{ header: 'Głosy', cell: (r) => r.votes, numeric: true }, { header: 'Czas', cell: (r) => r.time, numeric: true }]
 const COLUMNS: Record<Columns, readonly GridColumn<Request>[]> = {
@@ -58,7 +58,7 @@ export function Trial({ variant, seed, onFinish, onCancel }: { variant: Variant;
     <Workbench
       title="Próba" count={`${11 - rows.length} z 10`} detailMode={detail} notice={<Message tone="off" action={{ label: 'Przerwij', onPress: onCancel }}>{RULE}</Message>}
       detail={open && (
-        <Pane title={open.title} status={weight(open)} onClose={close} actions={[{ label: 'Zadanie (1)', onPress: () => decide(open, 'task') }, { label: 'Odrzuć (2)', onPress: () => decide(open, 'no') }]}>
+        <Pane title={open.title} status={<Status tone={weight(open).tone}>{weight(open).text}</Status>} onClose={close} actions={[{ label: 'Zadanie (1)', onPress: () => decide(open, 'task') }, { label: 'Odrzuć (2)', onPress: () => decide(open, 'no') }]}>
           <Section title="Zgłoszenie">
             <Rows>
               <Row label="Duplikat" value={open.copy ?? 'Nie'} /><Row label="Zgłasza" value={`${open.source} (${open.channel})`} /><Row label="Konto" value={open.account} />

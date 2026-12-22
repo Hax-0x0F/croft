@@ -89,4 +89,16 @@ export const broken = [
   <DataTable {...table} columns={[c]} empty={{ title: 'A' }} failed={{ text: 'A' }} />,
   // @ts-expect-error the app says in what language it speaks
   <CroftProvider>A</CroftProvider>,
+  // @ts-expect-error a cell is a value or a state, not an element
+  <DataTable {...table} columns={[{ header: 'A', cell: (r: string) => <b>{r}</b> }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error the same in a grid
+  <DataGrid {...table} columns={[{ header: 'A', cell: (r: string) => <b>{r}</b> }]} onSelect={() => {}} empty="A" />,
+  // @ts-expect-error one value in a cell, not a list
+  <DataTable {...table} columns={[{ header: 'A', cell: (r: string) => [r, r] }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error the same in a grid
+  <DataGrid {...table} columns={[{ header: 'A', cell: (r: string) => [r, r] }]} onSelect={() => {}} empty="A" />,
+  // @ts-expect-error a cell has no second line
+  <DataTable {...table} columns={[{ ...c, note: (r: string) => r }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error the link of the first column is rowHref
+  <DataTable {...table} columns={[{ ...c, href: () => '#' }]} empty={{ title: 'A' }} />,
 ]

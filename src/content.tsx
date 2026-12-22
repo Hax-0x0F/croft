@@ -9,7 +9,10 @@ import { useScreen } from './screen'
 import { SortButton, type Sort, type SortValue } from './sort'
 import { LangContext, useTexts } from './texts'
 import { Tip } from './tip'
-import type { Action, Tone, UpTo5 } from './types'
+import type { Action, Cell, Tone, UpTo5 } from './types'
+
+// The bundler of the app replaces it, as it does for React.
+declare const process: { env: { NODE_ENV?: string } }
 
 const SHAPES: Record<Tone, ReactNode> = {
   ok: <><circle cx="8" cy="8" r="8" fill="currentColor" stroke="none" /><path d="M4.5 8.3l2.4 2.4 4.6-5" /></>,
@@ -37,6 +40,20 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
   return <span ref={ref} className="croft-status" data-tone={tone} data-form={form}>{(tone === 'busy' || form === 'sentence') && <Glyph tone={tone} />}{children}</span>
 }
 
+/** Internal: whether a cell has nothing to show. */
+export const isEmpty = (value: Cell) => (typeof value === 'object' ? value.text : value) === ''
+/** Internal: the one way a cell is drawn, the empty one too. */
+export function CellValue({ value }: { value: Cell }) {
+  const t = useTexts()
+  if (isEmpty(value)) return <span className="croft-none"><span aria-hidden="true">–</span><span className="croft-only">{t.none}</span></span>
+  return typeof value === 'object' ? <Status tone={value.tone}>{value.text}</Status> : value
+}
+
+/** Internal: true inside a `Page` with `state`, which is Start. A table is short there. */
+export const OnStart = createContext(false)
+/** Rows of a table on Start. Five is our choice, nobody measured it. */
+const ON_START = 5
+
 type PageProps = { back?: { href: string; label: string }; children: ReactNode
   /** What matters most here, one to three numbers, over the full width above the groups. */
   highlights?: Highlights
@@ -57,7 +74,7 @@ type PageProps = { back?: { href: string; label: string }; children: ReactNode
 export function Page({ title, status, state, back, action, save, highlights, aside, children }: PageProps) {
   const heading = useScreen(title ?? state?.title ?? '')
   return (
-    <div className="croft-page">
+    <OnStart value={!!state}><div className="croft-page">
       {back && <a className="croft-back" href={back.href}><ChevronLeft size={18} aria-hidden />{back.label}</a>}
       <header className="croft-head">
         {/* A sentence has the whole row also without a mark, so that on a phone the button goes under it. */}
@@ -69,7 +86,7 @@ export function Page({ title, status, state, back, action, save, highlights, asi
       {highlights && <HighlightRow items={highlights} />}
       {aside ? <div className="croft-columns"><div>{children}</div><div>{aside}</div></div> : children}
       {save && <SaveBar {...save} onLeft={() => heading.current?.focus({ preventScroll: true })} />}
-    </div>
+    </div></OnStart>
   )
 }
 
@@ -230,9 +247,10 @@ const PORTION = 50
 /** Internal: a long list draws its rows in portions, the next one before the person reaches the end. The app and the
  *  library hold all rows, so sorting, search, filters and "Select all" work on all of them. `view` says what decides
  *  the order and the choice: when it changes, the list starts from the top. `selected` and `focus` are rows that have
- *  to be drawn. */
-export function useDrawn<T>({ rows, rowKey, view, selected, focus }: {
+ *  to be drawn. A list with `most` never draws more, and it is not a long one. */
+export function useDrawn<T>({ rows, rowKey, view, selected, focus, most }: {
   rows: readonly T[] | undefined; rowKey: (row: T) => string; view: string; selected?: string; focus?: { key: string }
+  most?: number
 }) {
   const t = useTexts()
   const lang = useContext(LangContext)
@@ -250,8 +268,8 @@ export function useDrawn<T>({ rows, rowKey, view, selected, focus }: {
   }
   if (next !== kept) keep(next)
   const total = rows?.length ?? 0
-  const drawn = Math.min(next.count, total)
-  const long = total > PORTION
+  const drawn = Math.min(next.count, total, most ?? total)
+  const long = most === undefined && total > PORTION
   const more = useCallback(() => keep((now) => ({ ...now, count: now.count + PORTION })), [])
   const end = useRef<HTMLParagraphElement>(null)
   const [asked, ask] = useState(0)
@@ -287,7 +305,7 @@ export function useDrawn<T>({ rows, rowKey, view, selected, focus }: {
   return {
     drawn, long,
     /** For `onFocus` of the body: the keyboard and a screen reader can move without scrolling first. */
-    near: (e: FocusEvent) => { const row = (e.target as HTMLElement).closest('tr'); if (row && drawn < total && row.sectionRowIndex >= drawn - 10) more() },
+    near: (e: FocusEvent) => { const row = (e.target as HTMLElement).closest('tr'); if (long && row && drawn < total && row.sectionRowIndex >= drawn - 10) more() },
     status: <span className="croft-only" role="status">{moved && rows ? `${t.total}: ${number(total)}` : ''}</span>,
     /** The way past a long list, for the keyboard. */
     before: long && <button type="button" className="croft-button croft-skip-rows" onClick={() => end.current!.focus()}>{t.skipList}</button>,
@@ -311,7 +329,10 @@ export function useRefocus() {
   return { list, after: (clear: () => void) => () => { asked.current = true; clear() } }
 }
 
-export type Column<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean
+export type Column<T> = { header: string; cell: (row: T) => Cell; numeric?: boolean; code?: boolean
+  /** The address of this cell. A press on it opens this, not what `rowHref` opens. `undefined`: no link in this row.
+   *  The first column has none, because its link is `rowHref`. */
+  href?: (row: T) => string | undefined
   /** What the column sorts by. A number for a rank, a size or a time: the first press puts the largest on top. */
   sort?: (row: T) => SortValue }
 
@@ -336,12 +357,16 @@ function TableOrder<T>({ columns, rows, sort, onSort }: { columns: readonly Colu
 }
 
 /** At most five columns; the rest belongs on the row's own page (`rowHref`). `empty` is required.
- *  `rows` undefined means they are still loading. A long table draws its rows while the person scrolls. */
-export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, failed, empty, sort, onSort, onClearFilters }: {
+ *  `rows` undefined means they are still loading. A long table draws its rows while the person scrolls. On Start, which
+ *  is a `Page` with `state`, it draws five rows and links to the whole list (`allHref`). */
+export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, rowIcon, failed, empty, sort, onSort, onClearFilters }: {
   /** The rows could not be read. It stands in place of the table. */
   failed?: Failure
-  label: string; columns: UpTo5<Column<T>>; rows: readonly T[] | undefined; rowKey: (row: T) => string
+  label: string; columns: UpTo5<Column<T>, Column<T> & { href?: never }>; rows: readonly T[] | undefined; rowKey: (row: T) => string
   rowHref?: (row: T) => string; rowIcon?: (row: T) => ReactNode; empty: EmptyState
+  /** The page with the whole list. On Start a table with more than five rows needs it, and says how many there are.
+   *  Give all rows: the table takes the first five itself. */
+  allHref?: string
   /** Give it while a filter or a search of the page hides rows. An empty table then says that nothing matches, and
    *  offers to clear them. A table in a `Workbench` knows this by itself. */
   onClearFilters?: () => void
@@ -353,8 +378,14 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, f
   const [waited] = useState(!rows)
   const narrowing = useContext(Narrowing)
   const clear = onClearFilters ?? narrowing.clear
-  const long = useDrawn({ rows, rowKey, view: `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}` })
+  const lang = useContext(LangContext)
+  const most = useContext(OnStart) ? ON_START : undefined
+  const long = useDrawn({ rows, rowKey, most, view: `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}` })
   const refocus = useRefocus()
+  const cut = most !== undefined && !!rows && rows.length > most
+  if (cut && !allHref && process.env.NODE_ENV !== 'production') {
+    throw new Error(`The DataTable "${label}" stands on Start (a Page with state) and has ${rows.length} rows. Start shows ${most}: give the table allHref, the address of the page with the whole list.`)
+  }
   if (failed) return <Failed {...failed} />
   if (rows?.length === 0) return <>{long.status}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...empty} />}</>
   return (
@@ -376,20 +407,29 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, rowIcon, f
           {!rows && <BoneRows columns={columns.length} rows={5} />}
           {rows?.slice(0, long.drawn).map((row, y) => (
             <tr key={rowKey(row)} aria-rowindex={long.long ? y + 2 : undefined}>
-              {columns.map((c, i) => (
-                <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
-                  {i > 0 ? c.cell(row) : (
-                    <span className="croft-named">
-                      {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a href={rowHref(row)}>{c.cell(row)}</a> : c.cell(row)}
-                    </span>
-                  )}
-                </td>
-              ))}
+              {columns.map((c, i) => {
+                const value = c.cell(row)
+                const shown = <CellValue value={value} />
+                const href = i > 0 && !isEmpty(value) && c.href?.(row)
+                return (
+                  <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
+                    {i > 0 ? (href ? <a className="croft-cell-link" href={href}>{shown}</a> : shown) : (
+                      <span className="croft-named">
+                        {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{shown}</a> : shown}
+                      </span>
+                    )}
+                  </td>
+                )
+              })}
             </tr>
           ))}
         </tbody>
       </table>
       {long.after}
+      {cut && (allHref
+        ? <ActionButton action={{ label: `${t.showAll} (${rows.length.toLocaleString(lang)})`, href: allHref }} />
+        // Only a build for production comes here without the link: it says that there is more.
+        : <p className="croft-shown">{t.shown}: {most} {t.outOf} {rows.length.toLocaleString(lang)}</p>)}
     </>
   )
 }

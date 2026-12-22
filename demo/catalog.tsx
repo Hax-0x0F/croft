@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataTable, DateField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline, Tip,
-  Empty, useSorted,
+  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline, Tip,
+  useSorted, type CellState,
 } from '../src'
+import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
 import { at, NOW } from './shared'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
@@ -15,6 +16,18 @@ const LOG_COLUMNS = [
   { header: 'Rozmiar', cell: (x: (typeof LOG)[number]) => gb(x.size), numeric: true, sort: (x: (typeof LOG)[number]) => x.size },
 ] as const
 const ADMIN = 'Może to tylko administrator. Poproś: Anna Lis.'
+/** Each kind of cell: a value, a state, an empty one, and a second link beside the one of the row. */
+const COPY_COLUMNS = [
+  { header: 'Kopia', cell: (c: Copy) => c.id, code: true },
+  { header: 'Urządzenie', cell: (c: Copy) => DEVICES.find((d) => d.id === c.device)!.name, href: (c: Copy) => `#/devices/${c.device}` },
+  { header: 'Stan', cell: (c: Copy): CellState => ({ tone: STATES[c.state].tone, text: STATES[c.state].label }) },
+  { header: 'Rozmiar', cell: (c: Copy) => (c.size ? size(c.size) : ''), numeric: true },
+] as const
+const MANY = COPIES.slice(0, 46)
+const copies = { rowKey: (c: Copy) => c.id, rowHref: (c: Copy) => `#/copies/${c.id}`, columns: COPY_COLUMNS, empty: { title: 'Nie ma jeszcze żadnej kopii' } }
+/** For the empty lists, which have no rows. */
+const NONE: readonly string[] = []
+const ONE = [{ header: 'Nazwa', cell: (r: string) => r }] as const
 
 const BACK = { href: '#/catalog', label: 'Komponenty' }
 export function CatalogFailed() {
@@ -22,6 +35,19 @@ export function CatalogFailed() {
   return <FailedPage text="Nie udało się wczytać urządzenia" back={BACK} busy={busy} onRetry={() => { setBusy(true); setTimeout(() => setBusy(false), 1200) }} />
 }
 export const CatalogMissing = () => <MissingPage text="Nie ma takiego urządzenia" list={{ href: BACK.href, label: 'Pokaż komponenty' }} />
+/** A Start with a long table: it draws five rows and says how many there are. */
+export const CatalogStart = () => (
+  <Page back={BACK} state={{ tone: 'warn', title: 'Komputer w biurze nie ma świeżej kopii' }} action={{ label: 'Pokaż urządzenie', href: '#/devices/desktop' }}
+    // The values of a chart are not a list of Start: all six stay.
+    aside={<Section title="Zajęte miejsce"><Chart kind="time" label="Zajęte miejsce, ostatnie 6 miesięcy" names={['Miesiąc', 'Zajęte']} format={gb} points={DISK} /></Section>}>
+    <Section title="Ostatnie kopie"><DataTable label="Ostatnie kopie" rows={MANY} {...copies} allHref="#/catalog/list" /></Section>
+  </Page>
+)
+export const CatalogList = () => (
+  <Page title="Ostatnie kopie" back={{ href: '#/catalog/start', label: 'Start z długą tabelą' }}>
+    <DataTable label="Ostatnie kopie" rows={MANY} {...copies} />
+  </Page>
+)
 
 function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(name)
@@ -82,6 +108,7 @@ export function Catalog() {
           <Row label="Kolejka ze szczegółami" href="#/copies" />
           <Row label="Liczby i dwie kolumny" href="#/" />
           <Row label="Lista" href="#/devices" />
+          <Row label="Start z długą tabelą" note="46 wierszy, z czego 5 na Start" href="#/catalog/start" />
           <Row label="Formularz" href="#/devices/new" />
           <Row label="Logowanie" href="#/sign-in" />
           <Row label="Logowanie z kodem" href="#/sign-in/code" />
@@ -136,18 +163,31 @@ export function Catalog() {
       <Section title="Wczytywanie">
         <DataTable label="Urządzenia" rows={undefined as string[] | undefined} rowKey={(r) => r} columns={[{ header: 'Nazwa', cell: (r) => r }, { header: 'Stan', cell: (r) => r }, { header: 'Rozmiar', cell: (r) => r, numeric: true }]} empty={{ title: 'Pusto' }} />
       </Section>
+      <Section title="Komórki: wartość, stan i dwa linki">
+        <DataTable label="Kopie z linkami" rows={COPIES.slice(0, 4)} {...copies} />
+      </Section>
       <Section title="Długa tabela z sortowaniem">
         <DataTable label="Dziennik kopii" {...log} columns={LOG_COLUMNS} rowKey={(x) => String(x.id)} empty={{ title: 'Nie ma jeszcze żadnej kopii' }} />
       </Section>
-      <Section title="Pusta lista: nic nie pasuje">
-        <DataTable label="Kopie tabletu" rows={[] as string[]} rowKey={(r) => r} columns={[{ header: 'Data', cell: (r) => r }]} empty={{ title: 'Nie ma jeszcze żadnej kopii' }} onClearFilters={() => setPicked('Wyczyść filtry')} />
+      <Section title="Pusta tabela: jeszcze nic">
+        <DataTable label="Kopie" rows={NONE} rowKey={(r) => r} columns={ONE}
+          empty={{ title: 'Nie ma jeszcze żadnej kopii', text: 'Pierwsza powstanie dziś o 22:00.', action: { label: 'Zrób kopię teraz', onPress: () => setPicked('Zrób kopię teraz') } }} />
       </Section>
-      <Section title="Pusta lista: wszystko zrobione">
-        <Empty done title="Wszystko zrobione" text="Następny termin w czwartek." />
+      <Section title="Pusta tabela: nic nie pasuje">
+        <DataTable label="Kopie tabletu" rows={NONE} rowKey={(r) => r} columns={ONE} empty={{ title: 'Nie ma jeszcze żadnej kopii' }} onClearFilters={() => setPicked('Wyczyść filtry')} />
       </Section>
-      <Section title="Pusta tabela">
-        <DataTable label="Kopie" rows={[] as string[]} rowKey={(r) => r} columns={[{ header: 'Data', cell: (r) => r }]}
-          empty={{ title: 'Nie ma jeszcze żadnej kopii', text: 'Pierwsza powstanie dziś o 22:00.', action: { label: 'Zrób kopię teraz', onPress: () => {} } }} />
+      <Section title="Pusta tabela: wszystko zrobione">
+        <DataTable label="Zaległe kopie" rows={NONE} rowKey={(r) => r} columns={ONE} empty={{ done: true, title: 'Wszystko zrobione', text: 'Następny termin w czwartek.' }} />
+      </Section>
+      <Section title="Pusta kolejka: jeszcze nic">
+        <DataGrid label="Zgłoszenia" rows={NONE} rowKey={(r) => r} columns={ONE} onSelect={() => {}}
+          empty={{ title: 'Nie ma jeszcze żadnego zgłoszenia', action: { label: 'Dodaj zgłoszenie', onPress: () => setPicked('Dodaj zgłoszenie') } }} />
+      </Section>
+      <Section title="Pusta kolejka: nic nie pasuje">
+        <DataGrid label="Zgłoszenia z filtrem" rows={NONE} rowKey={(r) => r} columns={ONE} onSelect={() => {}} empty="Nie ma jeszcze żadnego zgłoszenia" onClearFilters={() => setPicked('Wyczyść filtry')} />
+      </Section>
+      <Section title="Pusta kolejka: wszystko zrobione">
+        <DataGrid label="Zgłoszenia do rozpatrzenia" rows={NONE} rowKey={(r) => r} columns={ONE} onSelect={() => {}} empty={{ done: true, title: 'Wszystkie zgłoszenia rozpatrzone' }} />
       </Section>
     </Page>
   )

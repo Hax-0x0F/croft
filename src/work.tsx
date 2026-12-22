@@ -3,7 +3,7 @@ import { ChevronLeft, Search, SlidersHorizontal, X } from 'lucide-react'
 import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
-import { BoneRows, Empty, Failed, Narrowing, NoMatch, Tile, useDrawn, useRefocus, type EmptyState, type Failure } from './content'
+import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, type EmptyState, type Failure } from './content'
 import { InSheet } from './controls'
 import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
 import { useNoticed, useSettlingRows } from './motion'
@@ -11,7 +11,7 @@ import { GiveWay, useMedia, usePhone, useScreen } from './screen'
 import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
 import { SortButton, SortFields, type Sort, type SortValue } from './sort'
 import { useTexts } from './texts'
-import type { Action } from './types'
+import type { Action, Cell } from './types'
 
 const NARROW = '(width < 1160px)'
 const useNarrow = () => useMedia(NARROW)
@@ -181,7 +181,7 @@ export function Pane({ title, status, onClose, actions, children }: {
   )
 }
 
-export type GridColumn<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean; fill?: boolean
+export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: boolean; code?: boolean; fill?: boolean
   /** Leaves the list while an entry is open, because the details repeat it. The column that sorts stays. */
   yields?: boolean
   /** Where the value goes on a phone, whose rows have two lines: the `name` of the row, the `end` of the first line, or
@@ -275,8 +275,9 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     // As a press, so that unsaved fields in the right column can ask first.
     if (chosen) buttons[next].click()
   }
+  const draw = (row: T, c: GridColumn<T>) => <CellValue value={c.cell(row)} />
   // The name of a row is its button, at every width.
-  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{c.cell(row)}</span> : c.cell(row)}</button>
+  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</button>
   const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
   if (phone) {
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
@@ -298,15 +299,15 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
             {!rows && <BoneRows columns={1} rows={8} />}
             {drawn?.map((row, y) => {
               const [key, name] = [rowKey(row), `${id}-${y}`]
-              const second = under.map((c) => ({ c, value: c.cell(row) })).filter(({ value }) => value !== '' && value !== null && value !== undefined && value !== false)
+              const second = under.map((c) => ({ c, value: c.cell(row) })).filter(({ value }) => !isEmpty(value))
               return (
                 <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 1 : undefined} onClick={() => pick(row)}>
                   {tick(key, name)}
                   <td>
                     {button(row, key, name, main)}
-                    {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span>{value}</Fragment>)}</small>}
+                    {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span><CellValue value={value} /></Fragment>)}</small>}
                   </td>
-                  {end && <td data-end>{end.cell(row)}</td>}
+                  {end && <td data-end>{draw(row, end)}</td>}
                 </tr>
               )
             })}
@@ -337,7 +338,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                 {tick(key, name)}
                 {columns.map((c, i) => (
                   <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
-                    {i === 0 ? button(row, key, name, c) : c.cell(row)}
+                    {i === 0 ? button(row, key, name, c) : draw(row, c)}
                   </td>
                 ))}
               </tr>

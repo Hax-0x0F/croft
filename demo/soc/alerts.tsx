@@ -1,9 +1,9 @@
 import { CircleCheck, Flame, UserCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type GridColumn } from '../../src'
+import { Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type CellState, type GridColumn } from '../../src'
 import { CLIENTS, clientName, plural, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
 
-export const severity = (a: Alert) => <Status tone={SEVERITY[a.severity].tone}>{SEVERITY[a.severity].label}</Status>
+const severity = (a: Alert): CellState => ({ tone: SEVERITY[a.severity].tone, text: SEVERITY[a.severity].label })
 const count = (n: number) => `${n} ${plural(n, 'alert', 'alerty', 'alertów')}`
 const LEVELS = (Object.keys(SEVERITY) as Severity[]).map((value) => ({ value, label: SEVERITY[value].label }))
 const COLUMNS: readonly GridColumn<Alert>[] = [
@@ -66,7 +66,7 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
         ) }}
         detail={open && (
           <Pane
-            title={open.title} status={severity(open)} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
+            title={open.title} status={<Status tone={severity(open).tone}>{severity(open).text}</Status>} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
             actions={open.state === 'closed' ? [] : [
               // It stays when it is done, so that "Zamknij" does not jump under the hand.
               { label: 'Przejmij', icon: <UserCheck size={18} aria-hidden />, disabled: open.state !== 'new' && 'Przejąć można tylko nowy alert.', onPress: () => change([open], 'progress', 'przejęto') },

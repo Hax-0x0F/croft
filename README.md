@@ -25,6 +25,20 @@ Croft works under a strict Content Security Policy. It needs `script-src 'self'`
 serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. The dev server of Vite adds inline styles
 of its own, so test the policy on a build.
 
+## Tables
+
+A cell of `DataTable` and `DataGrid` is a text, a number or a state, `{ tone, text }`, never markup. `''` is an empty
+cell, drawn as a dash. A column of a `DataTable` may have a link of its own, `href: (row) => address`. The link of
+the first column is `rowHref`, which covers the rest of the row.
+
+On Start, a `Page` with `state`, a `DataTable` draws five rows. Give it all rows and `allHref`, the address of the
+whole list. When there are more and `allHref` is missing, it throws in development (`process.env.NODE_ENV`, which
+the bundler of the app sets, as for React), and a build for production draws five and says how many there are. The
+table of values under a `Chart` is not cut.
+
+Limits: the check needs more than five rows, so an app that is tried with little data meets it later. A `DataGrid`,
+`Rows` and other lists are not cut. A column of a `DataGrid` has no `href`.
+
 ## The address of a list
 
 A list keeps its view in the address when the app gives it a short name: `useFilter({ ..., address: 'who' })`,
