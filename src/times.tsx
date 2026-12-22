@@ -3,8 +3,8 @@ import { Field } from '@base-ui/react/field'
 import { Fieldset } from '@base-ui/react/fieldset'
 import { Popover } from '@base-ui/react/popover'
 import { Clock } from 'lucide-react'
-import { useContext, useId, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { Sends } from './checked'
+import { useContext, useId, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { useChecked } from './checked'
 import { RadioList } from './choices'
 import { FieldFrame, OptionalMark, type FieldProps } from './controls'
 import { DayPicker, write, type Limits, type Range } from './dates'
@@ -99,10 +99,9 @@ export function TimeField({ value, onChange, zone, label, hint, error, optional 
   // What was typed, and the value at that moment. A value set elsewhere since then replaces it.
   const [typed, setTyped] = useState<{ text: string; was?: string }>()
   const [left, setLeft] = useState(false)
-  const sends = useContext(Sends)
   const text = typed && typed.was === value ? typed.text : value ?? ''
   const problem = text.trim() && !readTime(text) ? t.badTime : undefined
-  const shown = problem && (left || sends > 0) ? problem : error
+  const { ref, shown } = useChecked(readTime(text) ?? text, error, problem, left)
   const note = useZoneNote(zone ?? ownZone(), undefined)
   const type = (next: string) => {
     const time = readTime(next)
@@ -111,7 +110,7 @@ export function TimeField({ value, onChange, zone, label, hint, error, optional 
     if (time !== value) onChange(time)
   }
   return (
-    <FieldFrame label={label} optional={optional} hint={[note, hint].filter(Boolean).join(' ') || undefined} error={shown}>
+    <FieldFrame frameRef={ref} label={label} optional={optional} hint={[note, hint].filter(Boolean).join(' ') || undefined} error={shown}>
       <div className="croft-time" data-unreadable={problem ? '' : undefined} onBlur={(e) => { if (!leaves(e)) return; setLeft(true); if (!problem) setTyped(undefined) }}>
         <TimeBox name={label} text={text} onType={type} input={(props) => <Field.Control {...props} value={text} onValueChange={type} />} />
       </div>
@@ -145,6 +144,8 @@ function readDraft({ day, time: text, later }: Draft, zone: string, t: ReturnTyp
 }
 /** On leaving a field that cannot give a value yet, an hour that can be read is written in full all the same. */
 const tidy = (draft: Draft): Draft => ({ ...draft, time: readTime(draft.time) ?? draft.time })
+/** What the two controls say, however the hour is written. */
+const said = ({ day, time, later }: Draft) => `${day?.getTime()} ${readTime(time) ?? time} ${later}`
 /** A new day or hour asks again which of the two it is. */
 const changed = (draft: Draft, change: Partial<Draft>): Draft => ({ ...draft, later: undefined, ...change })
 
@@ -182,11 +183,11 @@ function Moment({ name, short, draft, zone, onChange, today, invalid, describedB
 }
 
 /** The name, the controls, and the hint or the error of a field that holds more than one control. */
-function Group({ label, optional, note, error, unreadable, onBlur, children }: { label: string; optional?: boolean; note?: string; error?: string; unreadable: boolean; onBlur: (e: FocusEvent) => void; children: (describedBy: string | undefined) => ReactNode }) {
+function Group({ frameRef, label, optional, note, error, unreadable, onBlur, children }: { frameRef: Ref<HTMLFieldSetElement>; label: string; optional?: boolean; note?: string; error?: string; unreadable: boolean; onBlur: (e: FocusEvent) => void; children: (describedBy: string | undefined) => ReactNode }) {
   const id = useId()
   const said = error ?? note
   return (
-    <Fieldset.Root className="croft-field croft-set" data-unreadable={unreadable ? '' : undefined} onBlur={onBlur}>
+    <Fieldset.Root ref={frameRef} className="croft-field croft-set" data-unreadable={unreadable ? '' : undefined} onBlur={onBlur}>
       <Fieldset.Legend className="croft-label">{label}<OptionalMark optional={optional} /></Fieldset.Legend>
       {children(said ? id : undefined)}
       {said && <div id={id} className={error ? 'croft-error' : 'croft-hint'}>{said}</div>}
@@ -211,10 +212,9 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
   const used = zone ?? ownZone()
   const [typed, setTyped] = useState<{ draft: Draft; was?: number }>()
   const [left, setLeft] = useState(false)
-  const sends = useContext(Sends)
   const draft = typed && typed.was === value?.getTime() ? typed.draft : draftOf(value, used)
   const read = readDraft(draft, used, t)
-  const found = left || sends > 0 ? read.problem : undefined
+  const { ref, shown } = useChecked(said(draft), error, read.problem, left)
   const note = useZoneNote(used, value ?? today)
   const change = (next: Draft) => {
     const { at } = readDraft(next, used, t)
@@ -223,9 +223,9 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
     if (at?.getTime() !== value?.getTime()) onChange(at)
   }
   return (
-    <Group label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={found ?? error} unreadable={!!read.problem}
+    <Group frameRef={ref} label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={shown} unreadable={!!read.problem}
       onBlur={(e) => { if (!leaves(e)) return; setLeft(true); setTyped(read.problem ? typed && { ...typed, draft: tidy(typed.draft) } : undefined) }}>
-      {(describedBy) => <Moment name={label} draft={draft} zone={used} onChange={change} today={today} min={min} max={max} empty={empty ?? t.pickDay} describedBy={describedBy} invalid={found ? read.part : error ? 'all' : undefined} />}
+      {(describedBy) => <Moment name={label} draft={draft} zone={used} onChange={change} today={today} min={min} max={max} empty={empty ?? t.pickDay} describedBy={describedBy} invalid={shown ? read.part ?? 'all' : undefined} />}
     </Group>
   )
 }
@@ -239,7 +239,6 @@ export function DateTimeRangeField({ value, onChange, today, zone, min, max, lab
   const key = (range: Range | undefined) => (range ? `${range.from.getTime()}-${range.to.getTime()}` : '')
   const [typed, setTyped] = useState<{ from: Draft; to: Draft; was: string }>()
   const [left, setLeft] = useState(false)
-  const sends = useContext(Sends)
   const drafts = typed && typed.was === key(value) ? typed : { from: draftOf(value?.from, used), to: draftOf(value?.to, used) }
   const read = (from: Draft, to: Draft) => {
     const ends = [readDraft(from, used, t), readDraft(to, used, t)] as const
@@ -253,7 +252,7 @@ export function DateTimeRangeField({ value, onChange, today, zone, min, max, lab
     return { problem, invalid, range: a.at && b.at && !backwards ? { from: a.at, to: b.at } : undefined }
   }
   const now = read(drafts.from, drafts.to)
-  const found = left || sends > 0 ? now.problem : undefined
+  const { ref, shown } = useChecked(`${said(drafts.from)} ${said(drafts.to)}`, error, now.problem, left)
   const note = useZoneNote(used, value?.from ?? today)
   const change = (end: 'from' | 'to', next: Draft) => {
     const both = { from: drafts.from, to: drafts.to, [end]: next }
@@ -263,12 +262,12 @@ export function DateTimeRangeField({ value, onChange, today, zone, min, max, lab
     if (key(range) !== key(value)) onChange(range)
   }
   return (
-    <Group label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={found ?? error} unreadable={!!now.problem}
+    <Group frameRef={ref} label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={shown} unreadable={!!now.problem}
       onBlur={(e) => { if (!leaves(e)) return; setLeft(true); setTyped(now.problem ? typed && { ...typed, from: tidy(typed.from), to: tidy(typed.to) } : undefined) }}>
       {(describedBy) => (['from', 'to'] as const).map((end, i) => (
         <Moment key={end} name={`${label}, ${t[end].toLowerCase()}`} short={t[end]} draft={drafts[end]} zone={used} onChange={(next) => change(end, next)}
           // The calendar of the end opens where the range begins.
-          today={(end === 'to' && drafts.from.day) || today} min={min} max={max} empty={t.pickDay} describedBy={describedBy} invalid={found ? now.invalid[i] : error ? 'all' : undefined} />
+          today={(end === 'to' && drafts.from.day) || today} min={min} max={max} empty={t.pickDay} describedBy={describedBy} invalid={!shown ? undefined : now.problem ? now.invalid[i] : 'all'} />
       ))}
     </Group>
   )

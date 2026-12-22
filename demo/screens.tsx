@@ -100,23 +100,22 @@ function PlanFields({ draft, set }: { draft: Device; set: (change: Partial<Devic
     </>
   )
 }
-function NameFields({ draft, set, sent }: { draft: Device; set: (change: Partial<Device>) => void; sent: boolean }) {
+function NameFields({ draft, set }: { draft: Device; set: (change: Partial<Device>) => void }) {
   return (
     <>
-      <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={sent && !draft.name ? 'Wpisz nazwę urządzenia.' : undefined} />
-      <TextField label="Adres" hint="Adres IP lub nazwa w sieci" value={draft.address} onChange={(address) => set({ address })} error={sent && !draft.address ? 'Wpisz adres urządzenia.' : undefined} />
+      <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={draft.name ? undefined : 'Wpisz nazwę urządzenia.'} />
+      <TextField label="Adres" hint="Adres IP lub nazwa w sieci" value={draft.address} onChange={(address) => set({ address })} error={draft.address ? undefined : 'Wpisz adres urządzenia.'} />
     </>
   )
 }
 function DeviceEdit({ device, what, onSave, onClose }: { device: Device; what: 'plan' | 'name'; onSave: (d: Device) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(device)
-  const [sent, setSent] = useState(false)
   const set = (change: Partial<Device>) => setDraft((d) => ({ ...d, ...change }))
   const changed = changesIn(draft, device) > 0
-  const save = () => { setSent(true); if (!draft.name || !draft.address) return; if (changed) onSave(draft); onClose() }
+  const save = () => { if (!draft.name || !draft.address) return; if (changed) onSave(draft); onClose() }
   return (
     <EditPane title={what === 'plan' ? 'Zmień plan' : 'Zmień urządzenie'} changed={changed} onSave={save} onClose={onClose}>
-      {what === 'plan' ? <PlanFields draft={draft} set={set} /> : <NameFields draft={draft} set={set} sent={sent} />}
+      {what === 'plan' ? <PlanFields draft={draft} set={set} /> : <NameFields draft={draft} set={set} />}
     </EditPane>
   )
 }
@@ -173,7 +172,6 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
 const FRESH: Device = { id: '', name: '', address: '', size: 0, repeat: 'daily', hour: '22', keep: '90', encrypt: true }
 export function DeviceForm({ onSave }: { onSave: (d: Device) => void }) {
   const [draft, setDraft] = useState(FRESH)
-  const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const set = (change: Partial<Device>) => setDraft((d) => ({ ...d, ...change }))
   // As if the device had to answer first.
@@ -181,8 +179,8 @@ export function DeviceForm({ onSave }: { onSave: (d: Device) => void }) {
   useEffect(() => () => clearTimeout(answer.current), [])
   return (
     <Page title="Nowe urządzenie" back={BACK}>
-      <Form submit="Dodaj urządzenie" cancelHref={BACK.href} changed={changesIn(draft, FRESH) > 0} busy={busy} onSubmit={() => { setSent(true); if (!draft.name || !draft.address) return; setBusy(true); answer.current = setTimeout(() => onSave(draft), 600) }}>
-        <NameFields draft={draft} set={set} sent={sent} />
+      <Form submit="Dodaj urządzenie" cancelHref={BACK.href} changed={changesIn(draft, FRESH) > 0} busy={busy} onSubmit={() => { if (!draft.name || !draft.address) return; setBusy(true); answer.current = setTimeout(() => onSave(draft), 600) }}>
+        <NameFields draft={draft} set={set} />
         <PlanFields draft={draft} set={set} />
       </Form>
     </Page>

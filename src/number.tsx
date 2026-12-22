@@ -1,6 +1,6 @@
 import { Field } from '@base-ui/react/field'
 import { useContext, useState } from 'react'
-import { Sends } from './checked'
+import { useChecked } from './checked'
 import { FieldFrame, type FieldProps } from './controls'
 import { readNumber } from './digits'
 import { LangContext, useTexts } from './texts'
@@ -23,7 +23,6 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
   // What was typed, and the value at that moment. A value set elsewhere since then replaces it.
   const [typed, setTyped] = useState<{ text: string; was?: number }>()
   const [left, setLeft] = useState(false)
-  const sends = useContext(Sends)
   const read = (text: string): { value?: number; problem?: string } => {
     if (!text.trim()) return {}
     const n = readNumber(text)
@@ -33,7 +32,8 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
     return { value: n }
   }
   const text = typed && typed.was === value ? typed.text : value === undefined ? '' : write(value)
-  const { problem } = read(text)
+  const { value: said = text, problem } = read(text)
+  const { ref, shown } = useChecked(said, error, problem, left)
   const type = (next: string) => {
     const n = read(next).value
     setTyped({ text: next, was: n })
@@ -42,7 +42,7 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
   }
   const limits = least === undefined && most === undefined ? undefined : t.limits(least, most)
   return (
-    <FieldFrame label={label} optional={optional} unit={unit} hint={[limits, hint].filter(Boolean).join(' ') || undefined} error={problem && (left || sends > 0) ? problem : error}>
+    <FieldFrame frameRef={ref} label={label} optional={optional} unit={unit} hint={[limits, hint].filter(Boolean).join(' ') || undefined} error={shown}>
       <label className="croft-number" data-unreadable={problem ? '' : undefined}>
         {/* A keypad of digits has no minus, so a number that can be below zero gets the whole keyboard. */}
         <Field.Control inputMode={min !== undefined && min < 0 ? 'text' : whole ? 'numeric' : 'decimal'} autoComplete="off" value={text} onValueChange={type}

@@ -82,11 +82,13 @@ function useSending(form: RefObject<HTMLFormElement | null>, busy: boolean | und
     if (!back) return
     requestAnimationFrame(() => {
       const at = document.activeElement
-      // The person has gone on to something outside the form.
-      if (at !== document.body && !form.current?.contains(at)) return
+      // Nowhere: the body, or what holds the form, where WebKit puts the focus on a press of a button.
+      const nowhere = !at || at.contains(form.current)
+      // Otherwise the person has gone on to something outside the form.
+      if (!nowhere && !form.current?.contains(at)) return
       const first = firstRefused(form.current)
       if (first) first.focus()
-      else if (at === document.body) from.current?.focus()
+      else if (nowhere) from.current?.focus()
     })
   }, [busy, form])
   const send = () => {

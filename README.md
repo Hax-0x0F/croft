@@ -81,6 +81,11 @@ Give `busy` to `Form` and `EditPane` from the press until the answer, and set it
 anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
 keep the values and say why, for example with `Message` inside the `Form`.
 
+Give `error` to a field whenever its value is wrong, not only after a press. In a `Form` and an `EditPane` the field
+shows it on "Save" and then while the person corrects it. An app that sets its errors inside `onSubmit` works as
+before, with one difference: `onSubmit` is not called while a field holds text that cannot be read. `Page save` does
+not hold this rule yet.
+
 Give `optional` to each field that may stay empty. The others carry no mark and are read as required.
 
 `NumberField` gives a number, and `undefined` also while the number is past `min` or `max`. A unit is required, and

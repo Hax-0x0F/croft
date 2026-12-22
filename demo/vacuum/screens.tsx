@@ -32,22 +32,20 @@ const MODES = [
 const EMPTY: Plan = { id: '', name: '', repeat: 'daily', days: [], hour: '10:00', rooms: [], work: 'vacuum', on: true }
 export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: Plan) => void; onDelete?: () => void }) {
   const [draft, setDraft] = useState(plan ?? EMPTY)
-  const [sent, setSent] = useState(false)
   const set = (change: Partial<Plan>) => setDraft((d) => ({ ...d, ...change }))
   const noDays = draft.repeat === 'chosen' && draft.days.length === 0
   const run = next(draft)
   const save = () => {
-    setSent(true)
     if (draft.name.trim() && draft.hour && draft.rooms.length && !noDays) onSave({ ...draft, name: draft.name.trim() })
   }
   return (
     <Page title={plan?.name ?? 'Nowy plan'} back={{ href: '#/plans', label: 'Plany' }}>
       <Form submit={plan ? 'Zapisz' : 'Dodaj plan'} cancelHref="#/plans" changed={changesIn(draft, plan ?? EMPTY) > 0} onSubmit={save}>
-        <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={sent && !draft.name.trim() ? 'Wpisz nazwę planu.' : undefined} />
+        <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={draft.name.trim() ? undefined : 'Wpisz nazwę planu.'} />
         <SelectField label="Powtarzaj" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
-        {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={sent && noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
-        <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={sent && !draft.hour ? 'Wpisz godzinę.' : undefined} />
-        <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={sent && !draft.rooms.length ? 'Wybierz co najmniej jeden pokój.' : undefined} />
+        {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
+        <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={draft.hour ? undefined : 'Wpisz godzinę.'} />
+        <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={draft.rooms.length ? undefined : 'Wybierz co najmniej jeden pokój.'} />
         <RadioField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={MODES} />
         <NumberField label="Najdłużej" optional hint="Potem robot wraca do stacji." unit="min" min={10} max={180} whole value={draft.longest} onChange={(longest) => set({ longest })} />
         <Checkbox label="Plan włączony" checked={draft.on} onChange={(on) => set({ on })} />

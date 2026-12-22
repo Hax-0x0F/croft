@@ -2,6 +2,7 @@ import { Popover } from '@base-ui/react/popover'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useContext, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useParam } from './address'
+import { useChecked } from './checked'
 import { FieldFrame, Labelled, TextField, type FieldProps } from './controls'
 import { usePhone } from './screen'
 import { LangContext, useTexts, type Lang } from './texts'
@@ -164,9 +165,10 @@ export function DateField({ value, onChange, today, ready, empty, min, max, ...f
 }) {
   const t = useTexts()
   const lang = useContext(LangContext)
+  const { ref, shown } = useChecked(value?.getTime(), frame.error)
   return (
-    <FieldFrame {...frame}>
-      <DayPicker label={frame.label} name={`${frame.label}${frame.optional ? ` (${t.optional})` : ''}: ${value ? write(value, lang) : empty}${frame.error ? `. ${frame.error}` : ''}`} invalid={!!frame.error}
+    <FieldFrame {...frame} frameRef={ref} error={shown}>
+      <DayPicker label={frame.label} name={`${frame.label}${frame.optional ? ` (${t.optional})` : ''}: ${value ? write(value, lang) : empty}${shown ? `. ${shown}` : ''}`} invalid={!!shown}
         value={value} onChange={onChange} today={today} ready={ready} empty={empty} min={min} max={max} />
     </FieldFrame>
   )

@@ -6,7 +6,8 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { Check, ChevronDown } from 'lucide-react'
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useChecked } from './checked'
 import { useTexts } from './texts'
 import { Tipped } from './tip'
 import type { Reason } from './types'
@@ -88,9 +89,9 @@ export function OptionalMark({ optional }: { optional?: boolean }) {
 }
 /** Internal: the name above a field, and the hint or the error below. A `unit` is seen in the field itself, and a
  *  screen reader has it in the name. */
-export function FieldFrame({ label, unit, hint, error, optional, children }: FieldProps & { unit?: string; children: ReactNode }) {
+export function FieldFrame({ label, unit, hint, error, optional, frameRef, children }: FieldProps & { unit?: string; frameRef?: Ref<HTMLDivElement>; children: ReactNode }) {
   return (
-    <Field.Root className="croft-field" invalid={!!error}>
+    <Field.Root ref={frameRef} className="croft-field" invalid={!!error}>
       <Field.Label className="croft-label">{label}{unit && <span className="croft-only">({unit})</span>}<OptionalMark optional={optional} /></Field.Label>
       {children}
       {error ? <Field.Error className="croft-error" match>{error}</Field.Error> : hint && <Field.Description className="croft-hint">{hint}</Field.Description>}
@@ -106,8 +107,9 @@ export function TextField({ value, onChange, type = 'text', long, placeholder, a
   /** Several lines, for a description. The field grows with the text. */
   | { long: true; type?: never }
 )) {
+  const { ref, shown } = useChecked(value, frame.error)
   return (
-    <FieldFrame {...frame}>
+    <FieldFrame {...frame} frameRef={ref} error={shown}>
       <Field.Control className="croft-input" {...(long ? { render: <textarea rows={4} /> } : { type })} value={value} placeholder={placeholder} autoComplete={autoComplete} onValueChange={(v) => onChange(v)} />
     </FieldFrame>
   )
@@ -146,7 +148,8 @@ export function CodeField({ label, lead, error, value, onChange }: { label: stri
 }
 /** It always has a value, so it cannot be optional: give a choice such as "None" for that. */
 export function SelectField<V extends string>({ value, onChange, options, ...frame }: Omit<FieldProps, 'optional'> & { value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
-  return <FieldFrame {...frame}><SelectBox value={value} onChange={onChange} options={options} /></FieldFrame>
+  const { ref, shown } = useChecked(value, frame.error)
+  return <FieldFrame {...frame} frameRef={ref} error={shown}><SelectBox value={value} onChange={onChange} options={options} /></FieldFrame>
 }
 /** `note` explains and takes a line of its own. `value` is a short fact about the choice, at the end of the same line. */
 export function Checkbox({ label, note, value, checked, onChange }: { label: string; note?: string; value?: string; checked: boolean; onChange: (on: boolean) => void }) {
@@ -161,13 +164,14 @@ export function Checkbox({ label, note, value, checked, onChange }: { label: str
 }
 
 /** Several answers to one question in a form, such as days or rooms. For one yes or no, use Checkbox. */
-export function CheckboxField<V extends string>({ label, hint, error, optional, values, onChange, options }: FieldProps & {
+export function CheckboxField<V extends string>({ label, hint, error: given, optional, values, onChange, options }: FieldProps & {
   values: readonly V[]; onChange: (values: readonly V[]) => void; options: readonly Option<V>[]
 }) {
   const id = useId()
+  const { ref, shown: error } = useChecked(values.join(' '), given)
   const note = error ?? hint
   return (
-    <Fieldset.Root className="croft-field croft-choices" data-refused={!!error || undefined} aria-describedby={note && id}>
+    <Fieldset.Root ref={ref} className="croft-field croft-choices" data-refused={!!error || undefined} aria-describedby={note && id}>
       <Fieldset.Legend className="croft-label">{label}<OptionalMark optional={optional} /></Fieldset.Legend>
       <div>
         {options.map((o) => <Checkbox key={o.value} label={o.label} checked={values.includes(o.value)}

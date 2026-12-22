@@ -198,6 +198,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Fields and forms** have [rules of their own](docs/forms.md): where a thing is edited and how a form is sent. A few
   values of a thing on screen change in the right column, and "Save" there sends only what the person changed.
   The project gives: the fields and their names. (types, person)
+- **A field is checked on "Save"**, not while the person first types. After that, a field that was refused is checked
+  again while the person corrects it, and text that cannot be read as a value stops "Save". The project gives: what is
+  wrong with a value, at all times and not only after "Save". (test)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)

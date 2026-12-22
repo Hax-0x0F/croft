@@ -47,10 +47,10 @@ export function Mine({ tasks }: { tasks: readonly Task[] }) {
 
 const EMPTY: Task = { id: '', title: '', project: PROJECTS[0], who: ME, due: at(0), state: 'todo', text: '', comments: [] }
 const names = (all: readonly string[]) => all.map((x) => ({ value: x, label: x }))
-function Fields({ draft, set, sent, state }: { draft: Task; set: (change: Partial<Task>) => void; sent: boolean; state?: boolean }) {
+function Fields({ draft, set, state }: { draft: Task; set: (change: Partial<Task>) => void; state?: boolean }) {
   return (
     <>
-      <TextField label="Nazwa" value={draft.title} onChange={(title) => set({ title })} error={sent && !draft.title.trim() ? 'Wpisz, co jest do zrobienia.' : undefined} />
+      <TextField label="Nazwa" value={draft.title} onChange={(title) => set({ title })} error={draft.title.trim() ? undefined : 'Wpisz, co jest do zrobienia.'} />
       <TextField label="Opis" optional long value={draft.text} onChange={(text) => set({ text })} />
       <SelectField label="Osoba" value={draft.who} onChange={(who) => set({ who })} options={names(PEOPLE)} />
       <DateField label="Termin" optional value={draft.due} onChange={(due) => set({ due })} today={NOW} ready={DUES} empty="Bez terminu" />
@@ -61,11 +61,10 @@ function Fields({ draft, set, sent, state }: { draft: Task; set: (change: Partia
 }
 function useDraft(start: Task, save: (t: Task) => void) {
   const [draft, setDraft] = useState(start)
-  const [sent, setSent] = useState(false)
   return {
     changed: changesIn(draft, start) > 0,
-    fields: { draft, sent, set: (change: Partial<Task>) => setDraft((d) => ({ ...d, ...change })) },
-    submit: () => { setSent(true); if (draft.title.trim()) save({ ...draft, title: draft.title.trim() }) },
+    fields: { draft, set: (change: Partial<Task>) => setDraft((d) => ({ ...d, ...change })) },
+    submit: () => { if (draft.title.trim()) save({ ...draft, title: draft.title.trim() }) },
   }
 }
 export function NewTask({ onSave }: { onSave: (t: Task) => void }) {
@@ -79,11 +78,9 @@ export function NewTask({ onSave }: { onSave: (t: Task) => void }) {
 /** In the right column, so that the list stays in view. "Zapisz" sends only the fields that the person changed. */
 export function EditTask({ task, onSave, onClose }: { task: Task; onSave: (changes: Partial<Task>) => void; onClose: () => void }) {
   const edit = useEdit(task)
-  const [sent, setSent] = useState(false)
   const save = (changes: Partial<Task>) => {
-    setSent(true)
     if (edit.draft.title.trim()) onSave(changes.title === undefined ? changes : { ...changes, title: changes.title.trim() })
   }
-  return <EditPane title="Zmień zadanie" edit={edit} onSave={save} onClose={onClose}><Fields draft={edit.draft} set={edit.set} sent={sent} state /></EditPane>
+  return <EditPane title="Zmień zadanie" edit={edit} onSave={save} onClose={onClose}><Fields draft={edit.draft} set={edit.set} state /></EditPane>
 }
 export const ADD = { label: 'Dodaj zadanie', icon: <Plus size={18} aria-hidden />, href: '#/tasks/new' }

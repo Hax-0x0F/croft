@@ -198,9 +198,9 @@ export function Catalog() {
         </Rows>
       </Section>
       <Section title="Pola">
-        {/* It never gets through, to show that what was typed stays. */}
+        {/* It never gets through, to show that what was typed stays. The name „Archiwum” is refused by the answer. */}
         <Form submit="Zapisz" cancelHref="#/catalog" changed={false} busy={sending === 'busy'} onSubmit={() => { setSending('busy'); setTimeout(() => setSending('failed'), 1200) }}>
-          <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />
+          <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} error={sending === 'failed' && text === 'Archiwum' ? 'Taka nazwa już jest.' : undefined} />
           <SelectField label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
           <DateField label="Termin" value={date} onChange={setDate} today={NOW} ready={[{ label: 'Jutro', date: at(1) }, { label: 'Bez terminu', date: undefined }]} empty="Bez terminu" />
           <TextField label="Opis" optional long value={long} onChange={setLong} />

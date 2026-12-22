@@ -46,6 +46,16 @@ what somebody else changed in the others. A field that the person did not touch 
 fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
 (types for what `onSave` gets with `edit`, person for using `edit`)
 
+## When a field is checked
+
+- **On "Save", then while the person corrects.** A field says nothing while the person first types in it. "Save" shows
+  what is wrong and moves the focus to the first such field. A refused field is then checked with each change. A field
+  that was fine waits for the next "Save". An answer that comes later, such as that a name is taken, shows when it
+  comes. The project gives: `error` whenever the value is wrong. The library decides when it shows. (test)
+- **Where there is no "Save"**, such as a filter or a row of a list, the error of the app shows as it is given, and text
+  that cannot be read shows when the person leaves the field. A page of settings (`Page save`) is such a place so far.
+  (types for the library's own errors, person for the app's)
+
 ## Time
 
 - **An hour is typed or chosen.** `TimeField`, `DateTimeField` and `DateTimeRangeField` read `9`, `930` and `9:30`,
