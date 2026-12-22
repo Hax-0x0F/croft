@@ -155,10 +155,11 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   when they ask for a reason or a confirmation. When the row is too narrow, the icons go first, then the second
   button. The project gives: the actions in the order of use, to `Pane actions` or `MapScreen side`. (types for the
   row, person for the order)
-- **One main button for each screen.** It has the accent as its fill. `Button` cannot be the main one. A page with a
+- **One main button at a time.** It has the accent as its fill. `Button` cannot be the main one. A page with a
   form gets no `action`. A page with `save` has its main button in the bar. While fields are open in the right
-  column, their "Save" is a main button beside the one of the page. The project gives: the one action that matters
-  most here. (types for `Button` and `save`, test for the form)
+  column, their "Save" is the main button. Any other one, such as the `action` of the page or the "Save" of the bar,
+  turns gray like a usual button and still works. It has the accent again when the fields close. The project gives:
+  the one action that matters most on each screen. (types for `Button`, `save` and the gray, test for the form)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)

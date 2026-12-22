@@ -97,6 +97,9 @@ rejected. It is now a full circle around both the bell and the number.
 The owner found the division between the columns of a list unclear. The header of the list now has short lines
 between columns.
 
+After round 7 the owner decided that there is one main button at a time. While fields are open in the right column,
+their "Save" has the accent, and the main button of the page or of the details turns grey and still works.
+
 The coordinator chose these, not the owner:
 
 - A link, Back or closing the tab asks before unsaved changes are lost. Cancel and Discard do not ask. Back asks

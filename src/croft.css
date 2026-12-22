@@ -291,8 +291,10 @@
     font: 500 var(--t-button) / 1 var(--font); text-decoration: none; cursor: pointer;
   }
   .croft-button:is(:hover, [data-popup-open]):where(:not(:disabled)) { background: var(--press-hover); }
-  .croft-button[data-kind="primary"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: none; }
-  .croft-button[data-kind="primary"]:hover:where(:not(:disabled)) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+  /* One main button at a time: while fields are open in the right column, their "Save" is it, and one outside them
+     looks like a usual button. */
+  .croft-button[data-kind="primary"]:where(:not(.croft-shell[data-edit] .croft-main *)) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: none; }
+  .croft-button[data-kind="primary"]:hover:where(:not(:disabled, .croft-shell[data-edit] .croft-main *)) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
   /* The same fill as the others: white with a red edge is a field with an error. */
   .croft-button[data-kind="danger"] { border-color: var(--bad); color: var(--bad); }
   .croft-button[data-kind="destroy"] { background: var(--bad); border-color: var(--bad); color: var(--on-tone); box-shadow: none; }
