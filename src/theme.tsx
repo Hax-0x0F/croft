@@ -1,3 +1,4 @@
+import { CSPProvider } from '@base-ui/react/csp-provider'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { LangContext, type Lang } from './texts'
 
@@ -77,5 +78,7 @@ export function CroftProvider({ lang = 'pl', theme = 'system', brand = DEFAULT, 
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
   }, [theme, brand])
-  return <LangContext value={lang}>{children}</LangContext>
+  // Base UI would put a <style> into the page for a list that lies over its field, and a strict policy blocks it. Our
+  // lists open below the field, so nothing needs that style.
+  return <LangContext value={lang}><CSPProvider disableStyleElements>{children}</CSPProvider></LangContext>
 }

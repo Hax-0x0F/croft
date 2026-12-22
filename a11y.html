@@ -69,6 +69,9 @@
         d.head.append(calm)
         await act?.(d)
         await wait(state ? 900 : 100)
+        // A strict Content Security Policy blocks a style element. Those of the dev server and of this test do not count.
+        const styles = [...d.querySelectorAll('style')].filter((el) => el !== calm && !el.dataset.viteDevId)
+        if (styles.length) found.push({ where, rule: 'csp', help: 'Biblioteka wstawiła element style', nodes: styles.map((el) => el.dataset.href ?? el.textContent.slice(0, 60)), count: styles.length })
         await new Promise((r, no) => { const e = d.createElement('script'); e.src = '/node_modules/axe-core/axe.min.js'; e.onload = r; e.onerror = no; d.head.append(e) })
         const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
         // The guards that keep the focus in an open list are hidden on purpose. axe passes them over only when it sees the

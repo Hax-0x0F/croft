@@ -17,6 +17,10 @@ const brand = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' }) // throw
 
 Until it is published, add it by path: `pnpm add link:../croft` (run `pnpm build` here first).
 
+Croft works under a strict Content Security Policy. It needs `script-src 'self'` and `style-src 'self'`, when the app
+serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. The dev server of Vite adds inline styles
+of its own, so test the policy on a build.
+
 ## Commands
 
 First time in a clone: `pnpm install` and `git config core.hooksPath .githooks`.
