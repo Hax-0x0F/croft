@@ -14,7 +14,8 @@ because the owner answers them, and they show the names that the demos had at th
 3. When `window.shots` is set, take one full-page screenshot (the firefox-devtools tools can do both) and save
    `window.shots.list` to a file. Run `cut.sh` on them.
 4. Look at the contact sheet. Repeat a picture that cuts something off, or its version gets a worse chance.
-5. Copy `round-3/index.html`, replace the list `Q` and the images, and publish the page as a private artifact.
-   Question ids must be new, because old answers stay in its database.
-6. The answers are in the collection `answers` of that database. The owner may also paste them into the chat.
+5. Copy the newest `round-N/index.html`, replace the list `Q` and the images, and give its `localStorage` key a new
+   number. The owner opens it under `pnpm dev`: `/docs/questions/round-N/index.html`. Do not publish it.
+6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
+   could also save to a Claude page, so opened locally they show a red message that saving does not work.
 7. Build the answers, then look at the real screen together. A picture has misled us once.
