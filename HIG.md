@@ -225,7 +225,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons
   between the tools. (types for the place, person for the use)
 - **Menu:** up to 5 main items, because they must fit the bottom bar of a phone. An item there is at most 84 px wide,
-  not a share of the window. The gaps are equal, and in a wider window the row stays in the middle. The rest go in named groups. The project gives: which items are the main ones. (types)
+  not a share of the window. The gaps are equal, and in a wider window the row stays in the middle. The rest go in named groups. A phone menu that scrolls shows its current item: on load and after each change of
+  screen it is wholly in view. Only the menu moves, never the page. The project gives: which items are the main
+  ones. (types)
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
   the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
   its columns. The project gives: the columns that help a person to decide. (types)

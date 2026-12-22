@@ -4,7 +4,7 @@ import { Tooltip } from '@base-ui/react/tooltip'
 import { Bell, ChevronRight, CircleHelp, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph, Meter } from './content'
-import { useCurrentPlace, useNoticed } from './motion'
+import { useCurrentInView, useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
 import { ActionButton } from './button'
 import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen'
@@ -133,6 +133,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
   const main = useRef<HTMLElement>(null)
   const menu = useRef<HTMLElement>(null)
   const place = useCurrentPlace(menu, current)
+  useCurrentInView(menu, current)
   useEffect(() => { addEventListener('hashchange', markMoved); return () => removeEventListener('hashchange', markMoved) }, [])
 
   const phone = usePhone()

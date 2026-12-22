@@ -99,6 +99,8 @@ between columns.
 
 After round 7 the owner decided that there is one main button at a time. While fields are open in the right column,
 their "Save" has the accent, and the main button of the page or of the details turns grey and still works.
+The owner also decided that a phone menu that scrolls shows its current item, on load and after each change of
+screen. Only the menu moves.
 
 The coordinator chose these, not the owner:
 
