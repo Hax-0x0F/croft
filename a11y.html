@@ -28,13 +28,15 @@
         el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 }))
         el.click()
       }
+      // A box of the library does not take a made-up mouse event, only a press.
+      const tap = (sel) => (d) => d.querySelector(sel)?.click()
       const many = (...steps) => async (d) => { for (const step of steps) { await step(d); await wait(250) } }
       const menu = (d) => { const el = [...d.querySelectorAll('.croft-panel-foot > button')].at(-1); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const tick = (i) => click('.croft-tick input', i)
       const options = (...names) => many(...names.map((name) => (d) => [...d.querySelectorAll('[role="option"]')].find((o) => o.textContent === name)?.click()))
       const S = [
         ['/index.html#/'], ['/index.html#/devices'], ['/index.html#/devices/desktop'], ['/index.html#/devices/desktop', 'okno usuwania', button('Usuń urządzenie')],
-        ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')], ['/index.html#/devices/server'], ['/index.html#/devices/laptop', 'edycja', button('Zmień')], ['/index.html#/devices/laptop', 'okno wyjścia', many(button('Zmień'), click('.croft-panel .croft-box'), click('.croft-nav a'))], ['/index.html#/copies', 'daty', many(open('Filtry'), press('.croft-input[aria-label^="Kiedy"]'))], ['/index.html#/faults', 'brak połączenia', many(select('Połączenie'), options('Zerwane na stałe'), select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 1), click('.croft-table a'))], ['/index.html#/faults', 'lista bez danych', many(select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 2))], ['/index.html#/sign-in'], ['/index.html#/sign-in', 'błędy', button('Zaloguj')], ['/index.html#/disk'], ['/index.html#/disk', 'wartości', click('.croft-more summary')],
+        ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')], ['/index.html#/devices/server'], ['/index.html#/devices/laptop', 'edycja', button('Zmień')], ['/index.html#/devices/laptop', 'okno wyjścia', many(button('Zmień'), tap('.croft-panel .croft-box'), click('.croft-nav a'))], ['/index.html#/copies', 'daty', many(open('Filtry'), press('.croft-input[aria-label^="Kiedy"]'))], ['/index.html#/faults', 'brak połączenia', many(select('Połączenie'), options('Zerwane na stałe'), select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 1), click('.croft-table a'))], ['/index.html#/faults', 'lista bez danych', many(select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 2))], ['/index.html#/sign-in'], ['/index.html#/sign-in', 'błędy', button('Zaloguj')], ['/index.html#/disk'], ['/index.html#/disk', 'wartości', click('.croft-more summary')],
         ['/index.html#/copies/K-129', 'szczegóły z adresu'], ['/index.html#/files/K-130'], ['/index.html#/files/K-130/Dokumenty', 'szczegóły', click('.croft-grid [data-key]', 3)], ['/index.html#/files/K-130/Dokumenty', 'zaznaczone', tick(2)], ['/index.html#/files/K-130/Dokumenty', 'okno przywracania', many(tick(2), button('Przywróć'))], ['/index.html#/settings'], ['/index.html#/settings', 'niezapisane', click('.croft-switch')], ['/index.html#/catalog', 'edycja', button('Zmień', 1)], ['/index.html#/catalog'], ['/index.html#/catalog', 'menu', button('Więcej')], ['/index.html#/catalog', 'okno usuwania', button('Usuń')],
         ['/index.html#/copies'], ['/index.html#/copies', 'zamknięte szczegóły', many(click('.croft-grid [data-key]'), click('.croft-bench-detail .croft-panel-head .croft-icon'))], ['/index.html#/copies', 'zaznaczone', many(click('.croft-grid th button', 1), tick(1), tick(2))],
         ['/index.html#/', 'komunikaty', click('.croft-corner .croft-icon')], ['/index.html#/', 'pomoc', click('.croft-corner .croft-icon', 1)], ['/index.html#/devices/new', 'pomoc', click('.croft-corner .croft-icon', 1)],
@@ -44,7 +46,7 @@
         ['/index.html#/copies', 'menu szczegółów', many(click('.croft-grid [data-key]', 2), menu)], ['/index.html#/copies', 'okno z menu szczegółów', many(click('.croft-grid [data-key]', 2), menu, click('.croft-popup .croft-item'))],
         ['/tasks.html#/'], ['/tasks.html#/tasks'], ['/tasks.html#/tasks/Z-48', 'szczegóły'], ['/tasks.html#/tasks', 'zaznaczone i komunikat', many(tick(1), button('Zakończ'), tick(2))], ['/tasks.html#/tasks', 'zrobione', click('.croft-segment', 1)],
         ['/tasks.html#/tasks/Z-48', 'edycja', button('Zmień')], ['/tasks.html#/tasks/Z-48', 'edycja i termin', many(button('Zmień'), press('.croft-input[aria-label^="Termin"]'))], ['/tasks.html#/tasks', 'filtry', open('Filtry')], ['/tasks.html#/tasks/new', 'błędy formularza', button('Dodaj zadanie')], ['/tasks.html#/trials'], ['/tasks.html#/trials', 'próba', button('Rozpocznij')],
-        ['/soc.html#/'], ['/soc.html#/alerts'], ['/soc.html#/alerts', 'lista wyboru', select('Ważność')], ['/soc.html#/alerts/jesionka', 'lista wyboru i pastylki', many(select('Ważność'), options('Krytyczna', 'Średnia'))],
+        ['/soc.html#/'], ['/soc.html#/alerts'], ['/soc.html#/alerts', 'lista wyboru', many(open('Filtry'), select('Ważność'))], ['/soc.html#/alerts/jesionka', 'lista wyboru i pastylki', many(open('Filtry'), select('Ważność'), options('Krytyczna', 'Średnia'))],
         ['/soc.html#/alerts', 'zaznaczone i komunikat', many(tick(1), button('Przejmij'), tick(2))], ['/soc.html#/alerts', 'szczegóły i komunikat', many(click('.croft-grid [data-key]'), button('Przejmij'))],
         ['/soc.html#/packs', 'zaznaczone', tick(1)], ['/soc.html#/packs', 'okno bez czerwieni', many(tick(1), button('Wdróż'))],
         ['/soc.html#/alerts', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/soc.html#/incidents'], ['/soc.html#/clients', 'wczytywanie'], ['/soc.html#/clients', 'lista', async (d) => { await wait(600) }],
@@ -95,7 +97,8 @@
           if (!el.contains(hit)) found.push({ where, rule: 'warstwy', help: 'Coś zasłania element pływający', nodes: [`${el.textContent}: ${hit?.className || hit?.tagName}`], count: 1 })
         }
         if (state.startsWith('lista wyboru') && !d.querySelector('.croft-popup .croft-item')) found.push({ where, rule: 'błąd testu', help: 'Lista się nie otworzyła', nodes: [], count: 1 })
-        if (state.includes('pastylki') && d.querySelectorAll('.croft-pill').length !== 3) found.push({ where, rule: 'błąd testu', help: 'Brakuje pastylek', nodes: [], count: 1 })
+        // The sheet on a phone has no pills: its fields say what is chosen.
+        if (state.includes('pastylki') && width >= 720 && d.querySelectorAll('.croft-pill').length !== 3) found.push({ where, rule: 'błąd testu', help: 'Brakuje pastylek', nodes: [], count: 1 })
         // The actions beside an entry take one row at every width.
         const tops = new Set([...d.querySelectorAll('.croft-panel-foot > .croft-button')].map((b) => b.getBoundingClientRect().top))
         if (tops.size > 1) found.push({ where, rule: 'przyciski', help: 'Przyciski nie stoją w jednym rzędzie', nodes: [], count: 1 })
