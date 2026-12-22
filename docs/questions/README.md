@@ -18,6 +18,8 @@ with the library of its round.
 4. Look at the contact sheet. Repeat a picture that cuts something off, or its version gets a worse chance.
 5. Copy the newest `round-N/index.html`, replace the list `Q` and the images, and give its `localStorage` key a new
    number. The owner opens it under `pnpm dev`: `/docs/questions/round-N/index.html`. Do not publish it.
+   The page must not look like the samples: `round-6` has a dark page of its own, one question at a time, and no box
+   around a box. Its first version used the look of Croft for both, and the owner could not tell them apart.
 6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
    could also save to a Claude page, so opened locally they show a red message that saving does not work.
 7. Build the answers, then look at the real screen together. A picture has misled us once.

@@ -7,28 +7,43 @@
 <!-- Live buttons, not pictures: open under `pnpm dev`, /docs/questions/round-6/index.html -->
 <link rel="stylesheet" href="/src/croft.css">
 <style>
-body{background:var(--sunken)}
-.page{max-width:1180px;margin:auto;padding:32px max(16px,3vw) 64px}
-.top{display:flex;flex-wrap:wrap;gap:16px;align-items:start;justify-content:space-between}
-.page h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
-.page p{max-width:68ch;color:var(--ink-2)}
-.q{padding:32px 0 0;margin-top:32px;border-top:1px solid var(--line)}
-.q h2{font-size:22px;line-height:1.2;margin-bottom:4px}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px;margin-top:20px}
+/* The page itself keeps one dark grey in both themes and never looks like a sample. */
+html{background:#39423f}
+body{background:#39423f;color:#fff;font-size:16px}
+.page{max-width:1240px;margin:auto;padding:28px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.page h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own:disabled{visibility:hidden}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+.page :is(button,input,textarea):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+.demo :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0 40px}
+#steps button{display:flex;flex-direction:column;justify-content:flex-start;min-height:58px;padding:8px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;cursor:pointer}
+#steps button span{display:block;font-size:13px;font-weight:400}
+#steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
+.q[hidden]{display:none}
+.q h2{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
+.q>p,.end p{max-width:68ch;color:#d5dcda}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:44px 36px;margin-top:32px}
 .v{display:grid;align-content:start;gap:12px}
-.demo{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunken)}
-.v:has(input[type=radio]:checked) .demo{outline:3px solid var(--accent)}
-.box{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;font-size:15px;color:#d5dcda}
+.pick input,.none input{width:24px;height:24px;margin:0;accent-color:#ffd54a;color-scheme:dark}
+.demo{display:grid;gap:18px;padding:20px;border-radius:4px;background:var(--sunken);color:var(--ink)}
+.v:has(.pick input:checked) .demo{outline:5px solid #ffd54a}
+.box{border-radius:12px;background:var(--sheet);box-shadow:0 0 0 1px var(--line)}
+.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 16px;padding:16px 0}
+.line+.line{border-top:1px solid var(--line)}
 .bare{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .bare strong{font-size:18px}
 .box .croft-input{width:108px}
-.pick{display:grid;grid-template-columns:auto 1fr;gap:0 10px;cursor:pointer}
-.pick input,.none input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
-.pick small{grid-column:2;font-size:15px;color:var(--ink-2)}
-.none{display:flex;gap:10px;align-items:center;min-height:44px;width:fit-content;margin-top:12px;cursor:pointer}
-.none input{margin:0}
-textarea{display:block;width:100%;max-width:640px;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:7px;background:var(--sheet);color:var(--ink);font:inherit;resize:vertical}
-.end{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:32px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:32px}
+@media(max-width:620px){#steps button span{display:none}#steps button{font-size:13px}}
 
 /* The versions. Unlayered, so they win over @layer croft. */
 .usual-2 .croft-button:not([data-kind=primary]){border-color:transparent;background:color-mix(in oklab,var(--ink) 8%,transparent)}
@@ -73,37 +88,36 @@ textarea{display:block;width:100%;max-width:640px;min-height:48px;padding:10px 1
 </head>
 <body>
 <div class="page">
-<div class="top">
-<div><h1>Przyciski</h1><p>Te przyciski są prawdziwe: najedź na nie, kliknij, przejdź klawiszem Tab. Dalsze pytania pokazują to, co wybierzesz wyżej.</p></div>
-<button type="button" class="croft-button" id="theme" aria-pressed="false">Pokaż ciemny motyw</button>
-</div>
+<div class="top"><h1>Runda 6: przyciski</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<nav id="steps" aria-label="Pytania"></nav>
 <main id="list"></main>
-<div class="end"><button type="button" class="croft-button" data-kind="primary" id="copy">Kopiuj odpowiedzi</button><p id="said" role="status">Wybory zostają w tej przeglądarce. Skopiuj je na koniec i wklej w rozmowie.</p></div>
+<div class="end"><button type="button" class="own go" id="next">Dalej</button><button type="button" class="own" id="back">Wstecz</button><p id="said" role="status"></p></div>
 </div>
 <script>
 {
 const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const b=(label,kind='secondary',more='')=>`<button type="button" class="croft-button" data-kind="${kind}" ${more}>${label}</button>`;
-const row=`<div class="box">${b('Zmień')}${b('Niedostępny','secondary','disabled')}${b('Więcej'+chev)}${b('Usuń','danger')}</div>`;
-const form=`<div class="box"><input class="croft-input" aria-label="Nazwa" value="Laptop Ani"><button type="button" class="croft-input" aria-label="Godzina"><span>22:00</span>${chev}</button>${b('Zapisz','primary')}${b('Anuluj')}</div>`;
+const row=`<div class="line">${b('Zmień')}${b('Niedostępny','secondary','disabled')}${b('Więcej'+chev)}${b('Usuń','danger')}</div>`;
+const form=`<div class="line"><input class="croft-input" aria-label="Nazwa" value="Laptop Ani"><button type="button" class="croft-input" aria-label="Godzina"><span>22:00</span>${chev}</button>${b('Zapisz','primary')}${b('Anuluj')}</div>`;
+const box=(inner)=>`<div class="box">${inner}</div>`;
 const pick=(l)=>`<button type="button" class="croft-input"><span>${l}</span>${chev}</button>`;
 const filters=`<div class="bare filters" style="justify-content:start"><input class="croft-input find" aria-label="Szukaj" placeholder="Szukaj">${pick('Każdy stan')}${pick('Wszystkie urządzenia')}</div>`;
 const bare=`<div class="bare"><strong>Urządzenia</strong>${b('Odśwież')}</div>`;
 // id, short name, question, note, what is shown, versions [name, note], index of my pick
 const Q=[
-['usual','Zwykły przycisk','Jak ma wyglądać zwykły przycisk?','U góry na ramce, w środku obok pól, na dole na tle strony. „Zapisz” jest główny i się nie zmienia.',row+form+bare,[
+['usual','Zwykły przycisk','Jak ma wyglądać zwykły przycisk?','Przyciski są prawdziwe: najedź i kliknij. „Zapisz” jest główny i się nie zmienia.',box(row+form)+bare,[
  ['Ciemna obwódka','Tak jest teraz. Obwódka i tło są takie same jak w polu do wpisywania.'],
  ['Szare wypełnienie','Bez obwódki. Od razu widać, co się klika, a co wypełnia.'],
  ['Jasna obwódka i cień','Lekko wypukły. Nadal trochę przypomina pole.'],
  ['Kolor projektu','Najżywszy, ale przy wielu przyciskach walczy z głównym.'],
  ['Jak na GitHubie','Jasna obwódka i lekko szare tło. Wyraźny kształt, a nie krzyczy.']],4],
-['size','Rozmiar','Jak duże mają być przyciski i pola?','Tu pola zmieniają się razem z przyciskami. Na telefonie zawsze zostaje 44 px.',row+form,[
+['size','Rozmiar','Jak duże mają być przyciski i pola?','Tu pola zmieniają się razem z przyciskami. Na telefonie zawsze zostaje 44 px.',box(row+form),[
  ['38 px, grube litery','Tak jest teraz.'],
  ['34 px, lżejsze litery','Mniejsze, ale nadal pasują do luźnych list.'],
  ['32 px, lżejsze litery','Wymiary z GitHuba. Najzgrabniejsze, najmniejszy cel dla myszy.']],1],
-['off','Niedostępny','Jak ma wyglądać przycisk, którego nie można użyć?','Na Twoim zrzucie jako jedyny miał tło, więc wyglądał na wybrany.',row,[
+['off','Niedostępny','Jak ma wyglądać przycisk, którego nie można użyć?','Na Twoim zrzucie jako jedyny miał tło, więc wyglądał na wybrany.',box(row),[
  ['Szare tło','Tak jest teraz.'],['Wyblakły','Ten sam kształt, tylko słabszy. Napis jest trudniejszy do odczytania.'],['Sam napis','Najcichszy, ale może nie wyglądać jak przycisk.']],1],
-['bad','Usuwanie','Jak ma wyglądać przycisk, który coś usuwa?','Potem i tak pojawia się okno z potwierdzeniem i pełnym czerwonym przyciskiem.',row,[
+['bad','Usuwanie','Jak ma wyglądać przycisk, który coś usuwa?','Potem i tak pojawia się okno z potwierdzeniem i pełnym czerwonym przyciskiem.',box(row),[
  ['Czerwona obwódka i napis','Tak jest teraz. Przyciąga wzrok najmocniej z całego rzędu.'],['Czerwony napis','Kształt jak reszta. Ostrzega, ale nie krzyczy.'],['Czerwone tło','Wyraźny, ale wygląda jak plakietka z błędem.']],1],
 ['filter','Filtry nad listą','Jak mają wyglądać filtry nad listą?','GitHub daje obwódkę tylko szukaniu, a filtry pokazuje jako sam tekst.',filters,[
  ['Z obwódką','Tak jest teraz. Każdy filtr wygląda jak pole do wypełnienia.'],['Szare tło','Spokojniej, nadal wyraźny kształt.'],['Sam tekst','Najlżej. Szukanie zostaje jedynym polem w rzędzie.']],2],
@@ -111,7 +125,7 @@ const Q=[
 const KEY='answers-6',$=(s)=>document.querySelector(s);
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
-$('#list').innerHTML=Q.map(([id,,ask,note,shown,opts,pick])=>`<section class="q"><h2 id="h-${id}">${ask}</h2><p>${note}</p><div class="set" role="radiogroup" aria-labelledby="h-${id}">${opts.map(([n,d],i)=>`<div class="v"><div class="demo" data-q="${id}" data-v="${i+1}">${shown}</div><label class="pick"><input type="radio" name="${id}" value="${i+1}"><b>${n}</b><small>${d}${i===pick?' Mój typ.':''}</small></label></div>`).join('')}</div><label class="none"><input type="radio" name="${id}" value="none">Żadna z tych</label><textarea id="note-${id}" rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${ask}"></textarea></section>`).join('');
+$('#list').innerHTML=Q.map(([id,,ask,note,shown,opts,pick])=>`<section class="q" id="q-${id}" hidden><h2 id="h-${id}" tabindex="-1">${ask}</h2><p>${note}</p><div class="set" role="radiogroup" aria-labelledby="h-${id}">${opts.map(([n,d],i)=>`<div class="v"><label class="pick"><input type="radio" name="${id}" value="${i+1}"><b>${n}</b><small>${d}${i===pick?' Mój typ.':''}</small></label><div class="demo" data-q="${id}" data-v="${i+1}">${shown}</div></div>`).join('')}</div><label class="none"><input type="radio" name="${id}" value="none">Żadna z tych</label><textarea id="note-${id}" rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${ask}"></textarea></section>`).join('');
 const paint=()=>{
  const chosen=(id)=>{const q=Q.find((q)=>q[0]===id),c=state[id]?.choice;return c&&c!=='none'?+c:q[6]+1};
  for(const d of document.querySelectorAll('.demo')){const {q,v}=d.dataset;
@@ -120,8 +134,19 @@ const paint=()=>{
 $('#list').addEventListener('change',(e)=>{if(e.target.type==='radio'){state[e.target.name]={...state[e.target.name],choice:e.target.value};keep();paint()}});
 $('#list').addEventListener('input',(e)=>{if(e.target.tagName==='TEXTAREA'){const id=e.target.id.slice(5);state[id]={...state[id],note:e.target.value};keep()}});
 $('#theme').addEventListener('click',(e)=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark)});
-$('#copy').addEventListener('click',async()=>{const text=Q.map(([id,name,,,,opts])=>{const s=state[id]||{};return `${name}: ${s.choice==='none'?'Żadna z tych':s.choice?opts[s.choice-1][0]:'brak odpowiedzi'}${s.note?` (${s.note})`:''}`}).join('\n');
+let at=0;
+const nameOf=(q)=>{const c=state[q[0]]?.choice;return c==='none'?'Żadna z tych':c?q[5][c-1][0]:''};
+$('#steps').innerHTML=Q.map((q,i)=>`<button type="button" data-at="${i}">${q[1]}<span></span></button>`).join('');
+const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;b.toggleAttribute('aria-current',i===at);if(i===at)b.setAttribute('aria-current','step');b.lastChild.textContent=nameOf(Q[i])}
+ $('#next').textContent=at===Q.length-1?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
+const go=(i,focus=true)=>{at=i;Q.forEach((q,n)=>{$('#q-'+q[0]).hidden=n!==i});steps();$('#said').textContent='';if(focus){scrollTo(0,0);$('#h-'+Q[i][0]).focus({preventScroll:true})}};
+$('#steps').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(+b.dataset.at)});
+$('#back').addEventListener('click',()=>go(at-1));
+$('#next').addEventListener('click',async()=>{if(at<Q.length-1){go(at+1);return}
+ const text=Q.map((q)=>`${q[1]}: ${nameOf(q)||'brak odpowiedzi'}${state[q[0]]?.note?` (${state[q[0]].note})`:''}`).join('\n');
  try{await navigator.clipboard.writeText(text);$('#said').textContent='Skopiowane. Wklej w rozmowie.'}catch{$('#said').textContent=text}});
+$('#list').addEventListener('change',steps);
+go(0,false);
 paint();
 }
 </script>
