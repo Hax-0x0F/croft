@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import {
-  Actions, Button, DataGrid, Message, Pane, Row, Rows, SearchField, Section, Segmented, Select, Status, Toast, Workbench,
+  Actions, Button, DataGrid, Message, Pane, Row, Rows, SearchField, Section, Segmented, Status, Toast, useFilter, useSorted, Workbench,
   type GridColumn, type Tone,
 } from '../../src'
-import { makeSet, RULE, sortAlerts, truth, type Alert, type Severity, type Verdict } from './data'
+import { makeSet, ORDER, RULE, sortAlerts, truth, type Alert, type Severity, type Verdict } from './data'
 import { VARIANTS, type Columns, type Detail, type Result, type Variant } from './trials'
 
 const SEVERITY: Record<Severity, { label: string; tone: Tone }> = {
@@ -13,15 +13,18 @@ const SEVERITY: Record<Severity, { label: string; tone: Tone }> = {
 const VERDICT: Record<Verdict, string> = { threat: 'Zagrożenie', false: 'Fałszywy alarm' }
 const severity = (a: Alert) => <Status tone={SEVERITY[a.severity].tone}>{SEVERITY[a.severity].label}</Status>
 
+const LEVELS = (Object.keys(SEVERITY) as Severity[]).map((value) => ({ value, label: SEVERITY[value].label }))
+
+const minutes = (a: Alert) => Number(a.time.replace(':', ''))
 const COLUMNS: Record<Columns, readonly GridColumn<Alert>[]> = {
   5: [
-    { header: 'Waga', cell: severity }, { header: 'Alert', cell: (a) => a.title, fill: true }, { header: 'Host', cell: (a) => a.host, code: true },
-    { header: 'Zdarzenia', cell: (a) => a.events, numeric: true }, { header: 'Czas', cell: (a) => a.time, numeric: true },
+    { header: 'Waga', cell: severity, sort: (a) => -ORDER[a.severity] }, { header: 'Alert', cell: (a) => a.title, fill: true, sort: (a) => a.title }, { header: 'Host', cell: (a) => a.host, code: true, sort: (a) => a.host },
+    { header: 'Zdarzenia', cell: (a) => a.events, numeric: true, sort: (a) => a.events }, { header: 'Czas', cell: (a) => a.time, numeric: true, sort: minutes },
   ],
   8: [
-    { header: 'Waga', cell: severity }, { header: 'Alert', cell: (a) => a.title, fill: true }, { header: 'Host', cell: (a) => a.host, code: true },
-    { header: 'Źródło', cell: (a) => a.source, code: true }, { header: 'Kraj', cell: (a) => a.country }, { header: 'Konto', cell: (a) => a.account, code: true },
-    { header: 'Zdarzenia', cell: (a) => a.events, numeric: true }, { header: 'Czas', cell: (a) => a.time, numeric: true },
+    { header: 'Waga', cell: severity, sort: (a) => -ORDER[a.severity] }, { header: 'Alert', cell: (a) => a.title, fill: true, sort: (a) => a.title }, { header: 'Host', cell: (a) => a.host, code: true, sort: (a) => a.host },
+    { header: 'Źródło', cell: (a) => a.source, code: true, sort: (a) => a.source }, { header: 'Kraj', cell: (a) => a.country, sort: (a) => a.country }, { header: 'Konto', cell: (a) => a.account, code: true, sort: (a) => a.account },
+    { header: 'Zdarzenia', cell: (a) => a.events, numeric: true, sort: (a) => a.events }, { header: 'Czas', cell: (a) => a.time, numeric: true, sort: minutes },
   ],
 }
 const BROWSE = sortAlerts([101, 102, 103, 104].flatMap(makeSet))
@@ -39,7 +42,7 @@ export function Queue({ trial, onFinish, onCancel }: { trial?: { variant: Varian
   const [focus, setFocus] = useState<{ key: string }>()
   const [undo, setUndo] = useState<{ id: string; verdict: Verdict }>()
   const [query, setQuery] = useState('')
-  const [level, setLevel] = useState<Severity | 'all'>('all')
+  const level = useFilter({ label: 'Waga', all: 'Każda waga', options: LEVELS })
   const [start] = useState(() => performance.now())
 
   // New alerts wait behind a button: the list never moves under the reader's hand.
@@ -52,8 +55,9 @@ export function Queue({ trial, onFinish, onCancel }: { trial?: { variant: Varian
 
   const waiting = alerts.filter((a) => !verdicts[a.id])
   const needle = query.trim().toLowerCase()
-  const rows = waiting.filter((a) => (level === 'all' || a.severity === level)
-    && (!needle || [a.title, a.host, a.source, a.account].some((t) => t.toLowerCase().includes(needle))))
+  const sorted = useSorted(waiting.filter((a) => level.has(a.severity)
+    && (!needle || [a.title, a.host, a.source, a.account].some((t) => t.toLowerCase().includes(needle)))), COLUMNS[columns], { by: 'Waga', down: true })
+  const { rows } = sorted
   const open = rows.find((a) => a.id === openId)
 
   const select = (a: Alert) => { setOpenId(a.id); setOpened((s) => new Set(s).add(a.id)) }
@@ -107,13 +111,14 @@ export function Queue({ trial, onFinish, onCancel }: { trial?: { variant: Varian
         notice={trial ? <Message tone="off" action={{ label: 'Przerwij', onPress: onCancel }}>{RULE}</Message> : undefined}
         tools={!trial && (
           <>
-            {incoming.length > 0 && <Button label={`Pokaż nowe: ${incoming.length}`} onPress={() => { setAlerts(sortAlerts([...alerts, ...incoming])); setIncoming([]) }} />}
             <SearchField label="Szukaj alertów" value={query} onChange={setQuery} />
-            <Select label="Waga" value={level} onChange={setLevel} options={[{ value: 'all', label: 'Każda waga' }, { value: 'critical', label: 'Krytyczna' }, { value: 'high', label: 'Wysoka' }, { value: 'medium', label: 'Średnia' }, { value: 'low', label: 'Niska' }]} />
             <Segmented label="Liczba kolumn" value={columns} onChange={setColumns} options={[{ value: '5', label: '5 kolumn' }, { value: '8', label: '8 kolumn' }]} />
             <Segmented label="Szczegóły" value={detail} onChange={setDetail} options={[{ value: 'beside', label: 'Obok' }, { value: 'over', label: 'Osobno' }]} />
+            {/* Always there, so the first new alert does not push the filter aside. */}
+            <Button label={`Pokaż nowe: ${incoming.length}`} disabled={incoming.length === 0} onPress={() => { setAlerts(sortAlerts([...alerts, ...incoming])); setIncoming([]) }} />
           </>
         )}
+        filters={trial ? undefined : [level]}
         detail={open && (
           <Pane
             title={open.title} status={severity(open)} onClose={close}
@@ -135,7 +140,7 @@ export function Queue({ trial, onFinish, onCancel }: { trial?: { variant: Varian
         )}
       >
         <DataGrid
-          label="Alerty" columns={COLUMNS[columns]} rows={rows} rowKey={(a) => a.id} selected={open?.id} onSelect={select} focus={focus}
+          label="Alerty" columns={COLUMNS[columns]} {...(trial ? { rows } : sorted)} rowKey={(a) => a.id} selected={open?.id} onSelect={select} focus={focus}
           empty={waiting.length ? 'Żaden alert nie pasuje do filtrów.' : 'Wszystkie alerty rozpatrzone.'}
         />
       </Workbench>

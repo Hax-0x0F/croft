@@ -1,9 +1,11 @@
 import { ChevronLeft, Search, SearchX, X } from 'lucide-react'
-import { useEffect, useId, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { ActionButton } from './button'
 import { BoneRows, Empty } from './content'
-import { useSettlingRows } from './motion'
+import { Filters, type Filter } from './filter'
+import { useNoticed, useSettlingRows } from './motion'
 import { useScreen } from './screen'
+import { SortButton, type Sort, type SortValue } from './sort'
 import { useTexts } from './texts'
 import type { Action } from './types'
 
@@ -13,25 +15,78 @@ const useNarrow = () => useSyncExternalStore(
   () => matchMedia(NARROW).matches,
 )
 
+/** Internal: the top of a queue and of a map. The title shares its row with the corner of the panel. What works on
+ *  the list or the map has a row of its own below. */
+export function BenchHead({ title, count, inert, children }: { title: string; count?: string; inert?: boolean; children?: ReactNode }) {
+  const heading = useScreen(title)
+  return (
+    <header className="croft-bench-head" inert={inert}>
+      <h1 ref={heading} tabIndex={-1}>{title}{count && <small>{count}</small>}</h1>
+      {children && <div className="croft-bench-tools">{children}</div>}
+    </header>
+  )
+}
+
+/** Tells the shell how much room something at the bottom takes, so that nothing else there covers it. */
+function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' | '--toast' | '--foot') {
+  useLayoutEffect(() => {
+    const el = ref.current!
+    const shell = el.closest<HTMLElement>('.croft-shell')
+    if (!shell) return
+    const observer = new ResizeObserver(() => shell.style.setProperty(name, `${el.offsetHeight + 16}px`))
+    observer.observe(el)
+    return () => { observer.disconnect(); shell.style.removeProperty(name) }
+  }, [ref, name])
+}
+
+/** What can be done with the selected rows. The bar lies over the list, which does not move. */
+export type Selection = { count: number; onClear: () => void; actions: ReactNode }
+function SelectionBar({ count, onClear, actions }: Selection) {
+  const t = useTexts()
+  const bar = useRef<HTMLDivElement>(null)
+  const label = useRef<HTMLSpanElement>(null)
+  useRoomBelow(bar, '--bar')
+  useNoticed(label, String(count), false)
+  return (
+    <div className="croft-bar" ref={bar} role="group" aria-label={`${t.selected}: ${count}`}>
+      <span className="croft-status" ref={label} data-tone="off">{t.selected}: {count}</span>
+      {actions}
+      <ActionButton action={{ label: t.deselect, onPress: onClear }} />
+    </div>
+  )
+}
+
 /** The work-queue screen: a list that keeps its place and the details of one entry.
  *  `beside` shows both; `over` covers the list, as every narrow window does. */
-export function Workbench({ title, count, tools, notice, detail, detailMode = 'beside', children }: {
-  title: string; count?: string; tools?: ReactNode; notice?: ReactNode; detail?: ReactNode; detailMode?: 'beside' | 'over'; children: ReactNode
+export function Workbench({ title, count, tools, filters, notice, selection, detail, detailMode = 'beside', children }: {
+  title: string; count?: string; tools?: ReactNode
+  /** Filters that take several values, after the tools. Each chosen value gets a pill. */
+  filters?: readonly Filter[]
+  notice?: ReactNode
+  /** Shown while `count` is above zero. */
+  selection?: Selection
+  detail?: ReactNode; detailMode?: 'beside' | 'over'; children: ReactNode
 }) {
-  const heading = useScreen(title)
   const over = useNarrow() || detailMode === 'over'
   const pane = useRef<HTMLDivElement>(null)
   const covered = over && !!detail
   useEffect(() => { if (covered) pane.current?.focus() }, [covered])
+  const list = useRef<HTMLDivElement>(null)
+  const picking = !!selection && selection.count > 0 && !covered
+  // The bar can take the focused button away with it. The list is where the person was.
+  useEffect(() => {
+    if (!picking) return
+    const el = list.current
+    return () => { if (document.activeElement === document.body) el?.focus({ preventScroll: true }) }
+  }, [picking])
   return (
     <div className="croft-bench" data-over={over || undefined}>
-      <header className="croft-bench-head" inert={covered}>
-        <h1 ref={heading} tabIndex={-1}>{title}{count && <small>{count}</small>}</h1>
-        <div className="croft-bench-tools">{tools}</div>
-      </header>
+      <BenchHead title={title} count={count} inert={covered}>{(tools || filters) && <>{tools}{filters && <Filters filters={filters} />}</>}</BenchHead>
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
       <div className="croft-bench-body">
-        <div className="croft-bench-list" inert={covered}>{children}</div>
+        {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
+        {picking && <SelectionBar {...selection} />}
+        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}>{children}</div>
         {detail && <div className="croft-bench-detail" ref={pane} tabIndex={-1}>{detail}</div>}
       </div>
     </div>
@@ -43,6 +98,8 @@ export function Pane({ title, status, onClose, actions, children }: {
   title: string; status?: ReactNode; onClose: () => void; actions: ReactNode; children: ReactNode
 }) {
   const t = useTexts()
+  const foot = useRef<HTMLElement>(null)
+  useRoomBelow(foot, '--foot')
   return (
     <article className="croft-pane" aria-label={title}>
       <header className="croft-pane-head">
@@ -51,25 +108,30 @@ export function Pane({ title, status, onClose, actions, children }: {
         <button type="button" className="croft-icon" aria-label={t.close} onClick={onClose}><X size={18} aria-hidden /></button>
       </header>
       <div className="croft-pane-body">{children}</div>
-      <footer className="croft-pane-foot">{actions}</footer>
+      <footer className="croft-pane-foot" ref={foot}>{actions}</footer>
     </article>
   )
 }
 
 export type GridColumn<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; code?: boolean; fill?: boolean
-  /** Leaves the list while an entry is open, because the details repeat it. */
-  yields?: boolean }
-/** Dense rows for people who work in them. No column limit: each column must help to decide.
+  /** Leaves the list while an entry is open, because the details repeat it. The column that sorts stays. */
+  yields?: boolean
+  /** What the column sorts by. A number for a rank, a size or a time: the first press puts the largest on top. */
+  sort?: (row: T) => SortValue }
+/** Rows for people who work in them. No column limit: each column must help to decide.
  *  Arrow keys move between rows, Enter opens. The first column names the row. */
-export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected, onSelect, focus, checked, onCheck, empty }: {
+export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected, onSelect, focus, checked, onCheck, sort, onSort, empty }: {
   label: string; columns: readonly GridColumn<T>[]; rows: readonly T[] | undefined; rowKey: (row: T) => string
   selected?: string; onSelect: (row: T) => void
   /** Pass a new object to move the keyboard focus to a row. */
   focus?: { key: string }
   /** Both together add checkboxes, for one action on many rows. */
   checked?: ReadonlySet<string>; onCheck?: (keys: ReadonlySet<string>) => void; empty: string
-}) {
-  const columns = selected === undefined ? allColumns : allColumns.filter((c) => !c.yields)
+} & ({ sort?: undefined; onSort?: undefined } | {
+  /** Both together, from `useSorted`, which also gives `rows`. */
+  sort: Sort; onSort: (next: Sort) => void
+})) {
+  const columns = selected === undefined ? allColumns : allColumns.filter((c) => !c.yields || c.header === sort?.by)
   const t = useTexts()
   const id = useId()
   const body = useRef<HTMLTableSectionElement>(null)
@@ -96,7 +158,11 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected
   }
   return (
     <table className="croft-grid" aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>
-      <thead><tr>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c) => <th key={c.header} scope="col" data-end={c.numeric || undefined} data-fill={c.fill || undefined}>{c.header}</th>)}</tr></thead>
+      <thead><tr>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c) => (
+        <th key={c.header} scope="col" data-end={c.numeric || undefined} data-fill={c.fill || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
+          {c.sort && sort ? <SortButton column={c} rows={rows} sort={sort} onSort={onSort} /> : c.header}
+        </th>
+      ))}</tr></thead>
       <tbody ref={body} onKeyDown={move}>
         {!rows && <BoneRows columns={columns.length + (checked ? 1 : 0)} rows={12} />}
         {rows?.map((row) => {
@@ -126,11 +192,14 @@ export function SearchField({ label, value, onChange }: { label: string; value: 
   )
 }
 
-/** Says what just happened and offers the way back. It stays until closed or replaced: nobody is timed (WCAG 2.2.1). */
+/** Says what just happened and offers the way back. It stays until closed or replaced: nobody is timed (WCAG 2.2.1).
+ *  It lies above the bar of selected rows. */
 export function Toast({ children, action, onClose }: { children: string; action?: Action; onClose: () => void }) {
   const t = useTexts()
+  const box = useRef<HTMLDivElement>(null)
+  useRoomBelow(box, '--toast')
   return (
-    <div className="croft-toast" role="status">
+    <div className="croft-toast" ref={box} role="status">
       <p>{children}</p>{action && <ActionButton action={action} />}
       <button type="button" className="croft-icon" aria-label={t.close} onClick={onClose}><X size={18} aria-hidden /></button>
     </div>

@@ -38,7 +38,7 @@ function palette(brand: Brand, dark: boolean) {
   return {
     '--accent': accent, '--accent-ink': accentInk, '--accent-soft': mix(base.sheet, accent, dark ? 0.18 : 0.12),
     '--side': side, '--side-ink': solid && !dark ? accentInk : base.ink, '--side-ink-2': solid && !dark ? accentInk : base.ink2,
-    '--side-icon': solid && !dark ? accentInk : accent,
+    '--side-icon': solid && !dark ? accentInk : accent, '--side-icon-ink': solid && !dark ? accent : accentInk,
   }
 }
 

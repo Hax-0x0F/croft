@@ -1,28 +1,36 @@
 import { CircleCheck, Flame, UserCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Actions, Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, SearchField, Section, Select, Status, Toast, Workbench } from '../../src'
-import { CLIENTS, clientName, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
+import { Actions, Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, SearchField, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type GridColumn } from '../../src'
+import { CLIENTS, clientName, plural, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
 
 export const severity = (a: Alert) => <Status tone={SEVERITY[a.severity].tone}>{SEVERITY[a.severity].label}</Status>
-const count = (n: number) => `${n} ${n === 1 ? 'alert' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'alerty' : 'alertów'}`
+const count = (n: number) => `${n} ${plural(n, 'alert', 'alerty', 'alertów')}`
+const LEVELS = (Object.keys(SEVERITY) as Severity[]).map((value) => ({ value, label: SEVERITY[value].label }))
+const COLUMNS: readonly GridColumn<Alert>[] = [
+  { header: 'Ważność', cell: severity, sort: (a) => -SEVERITY[a.severity].rank }, { header: 'Alert', cell: (a) => a.title, fill: true, sort: (a) => a.title },
+  { header: 'Zakład', cell: (a) => clientName(a.client), sort: (a) => clientName(a.client) }, { header: 'Host', cell: (a) => a.host, code: true, yields: true, sort: (a) => a.host },
+  // Numbers grow with time, also over midnight.
+  { header: 'Stan', cell: (a) => STATE[a.state], yields: true, sort: (a) => STATE[a.state] }, { header: 'Czas', cell: (a) => a.raised, numeric: true, sort: (a) => Number(a.id) },
+]
 
-export function Alerts({ alerts, setAlerts, client: initialClient = 'all', onIncident }: {
+export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
   alerts: Alert[]; setAlerts: (next: Alert[]) => void; client?: string; onIncident: (a: Alert) => string
 }) {
   const [query, setQuery] = useState('')
-  const [level, setLevel] = useState<Severity | 'all'>('all')
-  const [client, setClient] = useState(initialClient)
+  const level = useFilter({ label: 'Ważność', all: 'Każda ważność', options: LEVELS })
+  const client = useFilter({ label: 'Zakład', all: 'Wszystkie zakłady', options: CLIENTS.map((c) => ({ value: c.id, label: c.name })), initial: preset ? [preset] : [] })
   const [state, setState] = useState<'open' | State>('open')
   const [openId, setOpenId] = useState<string>()
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
   const [focus, setFocus] = useState<{ key: string }>()
   const [undo, setUndo] = useState<{ text: string; before?: Alert[] }>()
 
-
   const needle = query.trim().toLowerCase()
-  const rows = alerts.filter((a) => (state === 'open' ? a.state !== 'closed' : a.state === state)
-    && (level === 'all' || a.severity === level) && (client === 'all' || a.client === client)
-    && (!needle || [a.title, a.host, a.address, a.rule, a.id].some((t) => t.toLowerCase().includes(needle))))
+  // The data comes newest first, so equal rows stay in that order.
+  const sorted = useSorted(alerts.filter((a) => (state === 'open' ? a.state !== 'closed' : a.state === state)
+    && level.has(a.severity) && client.has(a.client)
+    && (!needle || [a.title, a.host, a.address, a.rule, a.id].some((t) => t.toLowerCase().includes(needle)))), COLUMNS, { by: 'Ważność', down: true })
+  const { rows } = sorted
   const open = rows.find((a) => a.id === openId)
   const picked = rows.filter((a) => checked.has(a.id))
 
@@ -52,18 +60,15 @@ export function Alerts({ alerts, setAlerts, client: initialClient = 'all', onInc
           <>
             <SearchField label="Szukaj: tytuł, host, IP" value={query} onChange={setQuery} />
             <Select label="Stan" value={state} onChange={setState} options={[{ value: 'open', label: 'Otwarte' }, { value: 'new', label: 'Nowe' }, { value: 'progress', label: 'W toku' }, { value: 'closed', label: 'Zamknięte' }]} />
-            <Select label="Ważność" value={level} onChange={setLevel} options={[{ value: 'all', label: 'Każda ważność' }, { value: 'critical', label: 'Krytyczna' }, { value: 'high', label: 'Wysoka' }, { value: 'medium', label: 'Średnia' }, { value: 'low', label: 'Niska' }]} />
-            <Select label="Zakład" value={client} onChange={setClient} options={[{ value: 'all', label: 'Wszystkie zakłady' }, ...CLIENTS.map((c) => ({ value: c.id, label: c.name }))]} />
           </>
         }
-        notice={picked.length > 0 && (
-          <Actions>
-            <Status tone="off">{`Zaznaczono: ${picked.length}`}</Status>
+        filters={[level, client]}
+        selection={{ count: picked.length, onClear: () => setChecked(new Set()), actions: (
+          <>
             <Button label="Przejmij" icon={<UserCheck size={18} aria-hidden />} disabled={!picked.some((a) => a.state === 'new')} onPress={() => change(picked.filter((a) => a.state === 'new'), 'progress', 'przejęto')} />
             {closing(picked, 'Zamknij…')}
-            <Button label="Odznacz" onPress={() => setChecked(new Set())} />
-          </Actions>
-        )}
+          </>
+        ) }}
         detail={open && (
           <Pane
             title={open.title} status={severity(open)} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
@@ -101,12 +106,8 @@ export function Alerts({ alerts, setAlerts, client: initialClient = 'all', onInc
         )}
       >
         <DataGrid
-          label="Alerty" rows={rows} rowKey={(a) => a.id} selected={open?.id} onSelect={(a) => setOpenId(a.id)} focus={focus} checked={checked} onCheck={setChecked}
-          empty="Żaden alert nie pasuje do filtrów."
-          columns={[
-            { header: 'Ważność', cell: severity }, { header: 'Alert', cell: (a) => a.title, fill: true }, { header: 'Zakład', cell: (a) => clientName(a.client) },
-            { header: 'Host', cell: (a) => a.host, code: true, yields: true }, { header: 'Stan', cell: (a) => STATE[a.state], yields: true }, { header: 'Czas', cell: (a) => a.raised, numeric: true },
-          ]}
+          label="Alerty" {...sorted} rowKey={(a) => a.id} selected={open?.id} onSelect={(a) => setOpenId(a.id)} focus={focus} checked={checked} onCheck={setChecked}
+          empty="Żaden alert nie pasuje do filtrów." columns={COLUMNS}
         />
       </Workbench>
       {undo && (

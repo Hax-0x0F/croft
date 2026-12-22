@@ -19,7 +19,8 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Choice of a few options | joined fields, the chosen one in the accent |
 | Current menu item | white pill on a light tint of the accent, full-contrast letters |
 | Sidebar | folds to icons, by hand or in a medium-wide window |
-| Top right corner | icons for notices, help and the account, no bar |
+| Top right corner | icons for notices and help, no bar |
+| Account | bottom of the sidebar, on a phone in the top right corner |
 | Notices | collected from the whole panel in a right column |
 | Explanations | only in the help column, screens keep short full names |
 | Corners | 7 px for controls |
@@ -41,6 +42,11 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Several values in a filter | a pill for each under the filters, each with its own close button |
 | Actions on selected rows | a bar at the bottom centre, over the list, which does not move |
 
+After seeing real screens, the owner moved the account from the top right corner to the bottom of the sidebar. This
+reverses the answer from round 3. The owner also found the filters and the corner icons mismatched in one line. The
+tools of a list or a map now have their own row under the title, which is the agent's reading of that remark. The owner has not
+confirmed the row yet.
+
 Corrections after the owner saw real screens: no colour fill under a sentence, no two different kinds of control
 side by side, icons and motion against a sterile look.
 
@@ -49,4 +55,5 @@ side by side, icons and motion against a sterile look.
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
 - Pages, queues and maps share one ground without bars or lines. The map had no box of its own at first. In round 4
   the owner chose the white box instead.
-- The bar for selected rows and the confirmation both belong at the bottom centre, so they must not cover each other.
+- The bar for selected rows and the confirmation both belong at the bottom centre, so the confirmation lies above the bar.
+- The row for the tools costs one list row: 15 instead of 16 at 1280 x 800. The pills fit in it, so the list seldom moves.

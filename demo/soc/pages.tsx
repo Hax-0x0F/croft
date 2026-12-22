@@ -2,13 +2,19 @@ import { BellRing, Building2, CircleCheck, Droplets, Flame, GraduationCap, Heart
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Actions, Button, Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Highlights, Meter, Message, Page, Pane, Row, Rows, SearchField, Section, Select, SelectField, Status,
-  TextField, Workbench, type Notice,
+  TextField, useSorted, Workbench, type GridColumn, type Notice,
 } from '../../src'
-import { BLACKBOXES, CLIENTS, clientName, PACK, SEVERITY, type Alert, type Blackbox, type Client, type Incident } from './data'
+import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, type Alert, type Blackbox, type Client, type Incident } from './data'
 
 const GROUP_ICON: Record<string, ReactNode> = { 'Wodociągi': <Droplets />, 'Ochrona zdrowia': <HeartPulse />, 'Szkoły': <GraduationCap />, 'Urzędy': <Landmark />, 'Kultura': <Library /> }
 const isOpen = (a: Alert) => a.state !== 'closed'
 const clientStatus = (c: Client) => <Status tone={c.problem?.tone ?? 'ok'}>{c.problem?.text ?? 'W porządku'}</Status>
+
+/** Alerts of the last 24 hours by the hour they were raised, oldest first; the mock-up's clock stands at 09:54. */
+const byHour = (alerts: Alert[]) => Array.from({ length: 24 }, (_, i) => {
+  const hour = String((10 + i) % 24).padStart(2, '0')
+  return { label: `${hour}:00`, value: alerts.filter((a) => a.raised.startsWith(hour)).length }
+})
 
 export function Start({ alerts, incidents }: { alerts: Alert[]; incidents: Incident[] }) {
   const fresh = alerts.filter((a) => a.state === 'new')
@@ -16,8 +22,16 @@ export function Start({ alerts, incidents }: { alerts: Alert[]; incidents: Incid
   const unowned = incidents.filter((i) => i.owner === 'Nikt').length
   const troubled = CLIENTS.filter((c) => c.problem)
   const drift = BLACKBOXES.filter((b) => b.pack !== PACK).length
+  const hosts = CLIENTS.reduce((n, c) => n + c.hosts, 0)
+  const working = hosts - CLIENTS.reduce((n, c) => n + c.offline, 0)
+  const linked = BLACKBOXES.filter((b) => b.link.tone === 'ok').length
   return (
     <Page state={{ tone: 'bad', title: 'Wodociągi Olszyna są bez nadzoru od 14 minut' }} action={{ label: 'Pokaż zakład', href: '#/clients/olszyna' }}>
+      <Highlights items={[
+        { label: plural(fresh.length, 'nowy alert', 'nowe alerty', 'nowych alertów'), value: String(fresh.length), href: '#/alerts', chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts) } },
+        { label: 'hostów działa', value: `${working} z ${hosts}`, chart: { kind: 'share', part: working, whole: hosts } },
+        { label: 'blackboxów połączonych', value: `${linked} z ${BLACKBOXES.length}`, tone: linked < BLACKBOXES.length ? 'bad' : undefined, chart: { kind: 'share', part: linked, whole: BLACKBOXES.length } },
+      ]} />
       <Section title="Do zrobienia">
         <Rows>
           <Row icon={<ShieldAlert />} label="Nowe alerty krytyczne" value={<Status tone={critical ? 'bad' : 'ok'}>{String(critical)}</Status>} href="#/alerts" />
@@ -76,11 +90,6 @@ export const NOTICES: Notice[] = [
   { id: 'cert', tone: 'warn', text: 'Certyfikat syslog wygasa za 12 dni', note: 'Klinika Jesionka', href: '#/clients/jesionka' },
   { id: 'plan', tone: 'off', text: 'Serwis jutro, 20:00–22:00', note: 'Klinika Jesionka' },
 ]
-/** Alerts of the last 24 hours by the hour they were raised, oldest first; the mock-up's clock stands at 09:54. */
-const byHour = (alerts: Alert[]) => Array.from({ length: 24 }, (_, i) => {
-  const hour = String((10 + i) % 24).padStart(2, '0')
-  return { label: `${hour}:00`, value: alerts.filter((a) => a.raised.startsWith(hour)).length }
-})
 
 export function ClientPage({ id, alerts }: { id: string; alerts: Alert[] }) {
   const client = CLIENTS.find((c) => c.id === id)
@@ -112,11 +121,19 @@ export function ClientPage({ id, alerts }: { id: string; alerts: Alert[] }) {
 }
 
 const revision = (b: Blackbox) => (b.applied === b.desired ? String(b.applied) : `${b.applied}, czeka ${b.desired}`)
+const link = (b: Blackbox) => <Status tone={b.link.tone}>{b.link.label}</Status>
+const BOX_COLUMNS: readonly GridColumn<Blackbox>[] = [
+  { header: 'Blackbox', cell: (b) => b.id, code: true, sort: (b) => b.id }, { header: 'Zakład', cell: (b) => clientName(b.client), fill: true, sort: (b) => clientName(b.client) },
+  { header: 'Połączenie', cell: link, sort: (b) => b.link.label }, { header: 'Zdrowie', cell: (b) => <Status tone={b.health.tone}>{b.health.label}</Status>, sort: (b) => b.health.label },
+  { header: 'Rewizja', cell: revision, code: true, yields: true, sort: (b) => b.applied }, { header: 'Pakiet', cell: (b) => b.pack, code: true, yields: true, sort: (b) => b.pack },
+  { header: 'Ostatni kontakt', cell: (b) => b.contact, yields: true },
+]
 export function Blackboxes() {
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<string>()
   const [focus, setFocus] = useState<{ key: string }>()
-  const rows = BLACKBOXES.filter((b) => `${b.id} ${clientName(b.client)} ${b.address}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const sorted = useSorted(BLACKBOXES.filter((b) => `${b.id} ${clientName(b.client)} ${b.address}`.toLowerCase().includes(query.trim().toLowerCase())), BOX_COLUMNS, { by: 'Połączenie' })
+  const { rows } = sorted
   const open = rows.find((b) => b.id === openId)
   return (
     <Workbench
@@ -131,12 +148,7 @@ export function Blackboxes() {
       )}
     >
       <DataGrid
-        label="Blackboxy" rows={rows} rowKey={(b) => b.id} selected={open?.id} onSelect={(b) => setOpenId(b.id)} focus={focus} empty="Żaden blackbox nie pasuje."
-        columns={[
-          { header: 'Blackbox', cell: (b) => b.id, code: true }, { header: 'Zakład', cell: (b) => clientName(b.client), fill: true }, { header: 'Połączenie', cell: (b) => <Status tone={b.link.tone}>{b.link.label}</Status> },
-          { header: 'Zdrowie', cell: (b) => <Status tone={b.health.tone}>{b.health.label}</Status> }, { header: 'Rewizja', cell: revision, code: true, yields: true }, { header: 'Pakiet', cell: (b) => b.pack, code: true, yields: true },
-          { header: 'Ostatni kontakt', cell: (b) => b.contact, yields: true },
-        ]}
+        label="Blackboxy" {...sorted} columns={BOX_COLUMNS} rowKey={(b) => b.id} selected={open?.id} onSelect={(b) => setOpenId(b.id)} focus={focus} empty="Żaden blackbox nie pasuje."
       />
     </Workbench>
   )
@@ -147,20 +159,22 @@ export function Packs() {
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
   const version = (b: Blackbox) => versions[b.id] ?? b.pack
   const picked = BLACKBOXES.filter((b) => checked.has(b.id) && version(b) !== PACK)
+  const columns: readonly GridColumn<Blackbox>[] = [
+    { header: 'Blackbox', cell: (b) => b.id, code: true, sort: (b) => b.id }, { header: 'Zakład', cell: (b) => clientName(b.client), fill: true, sort: (b) => clientName(b.client) },
+    { header: 'Pakiet', cell: (b) => <Status tone={version(b) === PACK ? 'ok' : 'warn'}>{version(b)}</Status>, sort: version }, { header: 'Połączenie', cell: link, sort: (b) => b.link.label },
+  ]
+  const sorted = useSorted(BLACKBOXES, columns, { by: 'Pakiet' })
   return (
     <Workbench
       title="Pakiety reguł" count={`najnowszy ${PACK}`}
-      tools={picked.length > 0
-        ? <ConfirmButton label={`Wdróż ${PACK} (${picked.length})`} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
+      tools={<Status tone="off">Zaznacz blackboxy ze starszym pakietem</Status>}
+      selection={{ count: checked.size, onClear: () => setChecked(new Set()), actions: picked.length > 0 && (
+        <ConfirmButton label={`Wdróż ${PACK} (${picked.length})`} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
             onConfirm={() => { setVersions({ ...versions, ...Object.fromEntries(picked.map((b) => [b.id, PACK])) }); setChecked(new Set()) }} />
-        : <Status tone="off">Zaznacz blackboxy ze starszym pakietem</Status>}
+      ) }}
     >
       <DataGrid
-        label="Blackboxy" rows={BLACKBOXES} rowKey={(b) => b.id} onSelect={(b) => { const next = new Set(checked); if (!next.delete(b.id)) next.add(b.id); setChecked(next) }} checked={checked} onCheck={setChecked} empty="Nie ma blackboxów."
-        columns={[
-          { header: 'Blackbox', cell: (b) => b.id, code: true }, { header: 'Zakład', cell: (b) => clientName(b.client), fill: true },
-          { header: 'Pakiet', cell: (b) => <Status tone={version(b) === PACK ? 'ok' : 'warn'}>{version(b)}</Status> }, { header: 'Połączenie', cell: (b) => <Status tone={b.link.tone}>{b.link.label}</Status> },
-        ]}
+        label="Blackboxy" {...sorted} columns={columns} rowKey={(b) => b.id} onSelect={(b) => { const next = new Set(checked); if (!next.delete(b.id)) next.add(b.id); setChecked(next) }} checked={checked} onCheck={setChecked} empty="Nie ma blackboxów."
       />
     </Workbench>
   )

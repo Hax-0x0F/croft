@@ -32,24 +32,30 @@ export function Segmented<V extends string>({ label, value, onChange, options }:
   )
 }
 
+/** Internal: the open list of a select. */
+export function OptionList({ options }: { options: readonly Option<string>[] }) {
+  return (
+    <BaseSelect.Portal>
+      <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false}>
+        <BaseSelect.Popup className="croft-popup">
+          {options.map((o) => (
+            <BaseSelect.Item key={o.value} value={o.value} className="croft-item">
+              <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
+              <BaseSelect.ItemIndicator><Check size={16} aria-hidden /></BaseSelect.ItemIndicator>
+            </BaseSelect.Item>
+          ))}
+        </BaseSelect.Popup>
+      </BaseSelect.Positioner>
+    </BaseSelect.Portal>
+  )
+}
 function SelectBox<V extends string>({ label, value, onChange, options }: { label?: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   return (
     <BaseSelect.Root items={options} value={value} onValueChange={(v) => v !== null && onChange(v as V)}>
       <BaseSelect.Trigger className="croft-input" aria-label={label}>
         <BaseSelect.Value /><ChevronDown size={18} aria-hidden />
       </BaseSelect.Trigger>
-      <BaseSelect.Portal>
-        <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false}>
-          <BaseSelect.Popup className="croft-popup">
-            {options.map((o) => (
-              <BaseSelect.Item key={o.value} value={o.value} className="croft-item">
-                <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
-                <BaseSelect.ItemIndicator><Check size={16} aria-hidden /></BaseSelect.ItemIndicator>
-              </BaseSelect.Item>
-            ))}
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
+      <OptionList options={options} />
     </BaseSelect.Root>
   )
 }

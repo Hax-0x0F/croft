@@ -1,23 +1,22 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronLeft, ChevronUp, Maximize, Minus, Plus } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { ActionButton } from './button'
-import { useScreen } from './screen'
 import { useTexts } from './texts'
 import type { Action, Tone } from './types'
+import { BenchHead } from './work'
 
-/** The live-object screen: a map and one fixed column that says what is going on and what can be done. Both lie on
- *  the same ground as every page, with no bar or line between them.
+/** The live-object screen: a map in its box and one fixed column that says what is going on and what can be done.
+ *  The column lies on the ground, like the details beside a queue.
  *  On a phone the column is a sheet at the bottom; its title and actions are always in view. */
 export function MapScreen({ title, tools, side, children }: {
   title: string; tools?: ReactNode; children: ReactNode
   side: { title: string; status?: ReactNode; back?: { label: string; onPress: () => void }; action?: Action; secondary?: ReactNode; children: ReactNode }
 }) {
   const t = useTexts()
-  const heading = useScreen(title)
   const [open, setOpen] = useState(false)
   return (
     <div className="croft-map">
-      <header className="croft-bench-head"><h1 ref={heading} tabIndex={-1}>{title}</h1>{tools && <div className="croft-bench-tools">{tools}</div>}</header>
+      <BenchHead title={title}>{tools}</BenchHead>
       {children}
       <aside className="croft-map-side" data-open={open || undefined} aria-label={side.title}>
         <header className="croft-map-side-head">

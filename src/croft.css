@@ -12,7 +12,12 @@
 
   /* ---- shell */
   /* The app is one layer of its own, so lists, menus and dialogs, drawn after it, always lie on top. */
-  .croft-shell { position: relative; isolation: isolate; display: grid; grid-template-columns: 224px minmax(0, 1fr) 0; min-height: 100dvh; transition: grid-template-columns var(--move) var(--ease); }
+  /* What stands on both sides of the list. A message at the bottom is centred between them, like the bar. */
+  .croft-shell { --left: 224px; --right: 0px; --pane: 0px; --under: var(--bar, 0px); }
+  /* Details that cover the list have their own buttons at the bottom. */
+  .croft-shell:has(.croft-bench[data-over] .croft-bench-detail) { --under: var(--foot, 0px); }
+  .croft-shell:has(.croft-bench:not([data-over]) .croft-bench-detail) { --pane: clamp(340px, 29vw, 400px); }
+  .croft-shell { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); min-height: 100dvh; transition: grid-template-columns var(--move) var(--ease); }
   .croft-side {
     position: sticky; top: 0; height: 100dvh; background: var(--side); color: var(--side-ink);
     padding: var(--s-5) var(--s-3); display: flex; flex-direction: column; gap: var(--s-5);
@@ -36,7 +41,6 @@
   .croft-nav a[aria-current] svg { color: var(--accent); }
   .croft-nav-group { margin-top: var(--s-4); display: flex; flex-direction: column; gap: 2px; }
   .croft-nav-group p { padding: 0 var(--s-3) var(--s-1); font-size: var(--t-s); color: var(--side-ink-2); }
-  .croft-side:has([data-many]) { overflow-y: auto; }
   .croft-main { container: main / inline-size; min-width: 0; }
 
   /* ---- page */
@@ -124,18 +128,26 @@
   .croft-notice[data-tone="warn"] { background: var(--warn-soft); }
   .croft-notice[data-tone="bad"] { background: var(--bad-soft); }
   /* ---- corner and its column */
-  .croft-corner { position: absolute; z-index: 4; top: 14px; right: 16px; display: flex; align-items: center; gap: var(--s-1); }
-  .croft-corner .croft-icon { position: relative; width: 36px; height: 36px; color: var(--ink); }
+  .croft-corner { position: absolute; z-index: 4; top: calc((64px - var(--control)) / 2); right: 16px; display: flex; align-items: center; gap: var(--s-1); }
+  .croft-corner .croft-icon { position: relative; width: var(--control); height: var(--control); color: var(--ink); }
+  .croft-corner .croft-icon > svg { width: 22px; height: 22px; }
   .croft-corner .croft-icon:hover { background: var(--ground); }
   .croft-corner .croft-icon[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
   .croft-badge { position: absolute; top: 0; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--warn); color: var(--on-tone); font: 700 11px / 17px var(--font); text-align: center; }
   .croft-badge[data-tone="bad"] { background: var(--bad); }
-  .croft-avatar { width: 32px; height: 32px; margin-left: var(--s-1); padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 600 var(--t-s) / 1 var(--font); cursor: pointer; }
+  .croft-avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 600 var(--t-s) / 1 var(--font); }
+  .croft-account { display: grid; place-items: center; flex: none; width: var(--control); height: var(--control); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .croft-side .croft-account { display: flex; gap: var(--s-3); width: 100%; height: auto; min-height: 48px; margin-top: auto; padding: 0 var(--s-2); }
+  .croft-side .croft-account:is(:hover, [data-popup-open]) { background: color-mix(in oklab, var(--side-ink) 8%, transparent); }
+  .croft-side .croft-avatar { background: var(--side-icon); color: var(--side-icon-ink); }
+  .croft-account-name { min-width: 0; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  .croft-account-name small { display: block; color: var(--side-ink-2); font-size: var(--t-s); font-weight: 400; }
+  .croft-account:is(:hover, [data-popup-open]) small { color: inherit; }
   .croft-who { display: grid; padding: var(--s-2) var(--s-3) var(--s-3); margin-bottom: var(--s-1); border-bottom: 1px solid var(--line); }
   .croft-who span { color: var(--ink-2); font-size: var(--t-s); }
   .croft-tip { padding: 5px 9px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: var(--t-s); }
 
-  .croft-shell[data-panel] { grid-template-columns: 224px minmax(0, 1fr) 340px; }
+  .croft-shell[data-panel] { --right: 340px; }
   .croft-shell[data-panel] .croft-corner { position: fixed; }
   .croft-panel { grid-column: 3; position: sticky; top: 0; height: 100dvh; overflow: auto; padding: 62px var(--s-4) var(--s-5) 0; transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateX(24px); } }
   .croft-panel > header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 var(--s-2) var(--s-4); }
@@ -240,6 +252,9 @@
   .croft-box { width: 20px; height: 20px; margin-top: 1px; padding: 0; border: 1px solid var(--edge); border-radius: 5px; background: var(--sheet); color: var(--accent-ink); display: grid; place-items: center; }
   .croft-box[data-checked] { background: var(--accent); border-color: var(--accent); }
 
+  .croft-either { display: grid; }
+  .croft-either > span { grid-area: 1 / 1; }
+  .croft-either > [data-off] { visibility: hidden; }
   .croft-switch { width: 42px; height: 26px; flex: none; padding: 0; border: 1px solid var(--edge); border-radius: 13px; background: var(--ground); cursor: pointer; display: flex; align-items: center; }
   .croft-switch[data-checked] { background: var(--accent); border-color: var(--accent); }
   .croft-switch[data-disabled] { opacity: 0.5; cursor: not-allowed; }
@@ -270,16 +285,32 @@
 
   /* ---- work queue: the page does not scroll, its list and details do */
   .croft-bench { display: flex; flex-direction: column; height: 100dvh; position: relative; overflow: hidden; }
-  .croft-bench-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); min-height: 64px; padding: 13px calc(var(--corner) + var(--s-3)) 13px var(--s-5); }
+  /* Two rows: the title beside the corner of the panel, then what works on the list, in line with its box. */
+  .croft-bench-head { padding: 0 var(--s-4) var(--s-3); }
+  .croft-bench-head h1 { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; min-height: 64px; padding: var(--s-2) calc(var(--corner) - var(--s-1)) var(--s-2) var(--s-2); }
+  .croft-bench-head:not(:has(.croft-bench-tools)) { padding-bottom: 0; }
   .croft-bench-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  .croft-bench-list { min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
+  .croft-bench-list { grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); padding-bottom: calc(var(--bar, 0px) + var(--toast, 0px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
   .croft-bench-head h1 { font-size: 1.5rem; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
   .croft-bench-head small { margin-left: var(--s-2); font-size: var(--t-m); font-weight: 400; color: var(--ink-2); }
   .croft-bench-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+  .croft-filters { display: contents; }
   .croft-bench-tools .croft-input { width: auto; }
   .croft-bench-notice { padding: 0 var(--s-5) var(--s-3); }
   .croft-bench-notice .croft-notice { margin: 0; }
-  .croft-bench-detail { width: clamp(340px, 29vw, 400px); min-height: 0; outline: none; }
+  /* The room it takes is in --bar, so the last row scrolls clear of it and a message lies above it. */
+  .croft-bar {
+    grid-area: 1 / 1; place-self: end center; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2) var(--s-3);
+    max-width: calc(100% - 2 * var(--s-5)); margin-bottom: 28px; padding: 10px var(--s-3); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 12px 32px -10px var(--shadow);
+  }
+  .croft-pill, .croft-clear { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-control); font: 600 var(--t-s) / 1.3 var(--font); cursor: pointer; }
+  .croft-pill { background: var(--accent-soft); color: var(--ink); }
+  .croft-pill:hover { background: color-mix(in oklab, var(--accent) 24%, var(--sheet)); }
+  /* On the ground a pale accent falls just short of 4.5:1, so it leans towards the ink. */
+  .croft-clear { padding: 0 6px; background: none; color: color-mix(in oklab, var(--accent) 85%, var(--ink)); }
+  .croft-clear:hover { text-decoration: underline; }
+  @media (pointer: coarse) { .croft-pill, .croft-clear { min-height: var(--control); } }
+  .croft-bench-detail { grid-area: 1 / 2; width: var(--pane); min-height: 0; outline: none; }
   .croft-bench[data-over] .croft-bench-detail { position: absolute; inset: 0; z-index: 2; width: auto; background: var(--sunken); }
 
   .croft-pane { container: main / inline-size; height: 100%; display: flex; flex-direction: column; }
@@ -297,28 +328,34 @@
   .croft-icon { width: 32px; height: 32px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink-2); cursor: pointer; }
   .croft-icon:hover { background: var(--sunken); color: var(--ink); }
 
-  .croft-grid { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+  .croft-grid { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
   .croft-grid :is(th, td) { padding: 0 var(--s-3); white-space: nowrap; text-align: left; border-bottom: 1px solid var(--line); }
   .croft-grid :is(th, td):first-child { padding-left: var(--s-5); }
   .croft-grid :is(th, td):last-child { padding-right: var(--s-5); }
   .croft-grid th { position: sticky; top: 0; z-index: 1; height: 30px; background: var(--sheet); color: var(--ink-2); font-weight: 500; }
+  .croft-grid th[aria-sort] { color: var(--accent); font-weight: 700; }
+  .croft-grid th button { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 30px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .croft-grid th:not([aria-sort]) button:hover { color: var(--ink); }
+  .croft-grid th button:focus-visible { outline-offset: -2px; }
+  .croft-grid th:not([aria-sort]) svg { color: var(--edge); }
+  @media (pointer: coarse) { .croft-grid th button { min-height: var(--control); } }
   .croft-grid [data-end] { text-align: right; }
   .croft-grid [data-fill] { width: 100%; min-width: 180px; }
   .croft-grid td[data-fill] { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .croft-grid input { width: 16px; height: 16px; margin: 0; display: block; accent-color: var(--accent); }
-  .croft-tick { display: grid; place-items: center; height: 33px; cursor: pointer; }
-  .croft-grid td { height: 34px; }
+  .croft-tick { display: grid; place-items: center; height: 41px; cursor: pointer; }
+  .croft-grid td { height: 42px; }
   .croft-grid .croft-status { vertical-align: middle; }
   .croft-grid tbody tr { cursor: pointer; }
   .croft-grid tbody tr:hover { background: var(--sunken); }
   .croft-grid tbody tr[data-selected] { background: color-mix(in oklab, var(--accent) 13%, var(--sheet)); }
   .croft-grid td button { padding: var(--s-1) 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; scroll-margin: 40px 0; }
 
-  .croft-search { display: flex; align-items: center; gap: var(--s-2); width: 220px; min-height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-control); color: var(--ink-2); }
+  .croft-search { display: flex; align-items: center; gap: var(--s-2); width: 220px; min-height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--sheet); color: var(--ink-2); }
   .croft-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .croft-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 400 var(--t-m) / 1.3 var(--font); }
   .croft-search input::placeholder { color: var(--ink-2); opacity: 1; }
-  .croft-toast { position: fixed; z-index: 10; left: 50%; bottom: var(--s-5); translate: -50%; display: flex; align-items: center; gap: var(--s-4); max-width: calc(100vw - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
+  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - var(--right) - var(--pane)) / 2); bottom: calc(var(--s-5) + var(--under)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
 
   /* ---- map */
   .croft-map { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 356px; height: 100dvh; }
@@ -330,7 +367,7 @@
   button.croft-back { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
   .croft-map-side-body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--s-4); }
   .croft-map-side-foot { display: grid; gap: var(--s-2); padding: var(--s-4); }
-  .croft-canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--sunken); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .croft-canvas { position: relative; flex: 1; min-height: 0; margin: 0 var(--s-1) var(--s-4) var(--s-4); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
   .croft-canvas:active { cursor: grabbing; }
   .croft-canvas svg { display: block; }
   .croft-canvas path { vector-effect: non-scaling-stroke; }
@@ -378,6 +415,7 @@
   .croft-node-warn { fill: var(--warn); }
   @media (width < 900px) {
     .croft-map { display: flex; flex-direction: column; }
+    .croft-canvas { margin: 0 var(--s-2) var(--s-2); }
     .croft-map-side { padding: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; background: var(--sunken); box-shadow: 0 -6px 24px -12px var(--shadow); max-height: 72%; }
     .croft-map-side-head { padding: var(--s-3) var(--s-4); }
     .croft-map-side-head h2 { font-size: var(--t-l); }
@@ -410,7 +448,7 @@
   .croft-dialog { transition: opacity var(--fast), transform var(--move) var(--ease); }
   .croft-backdrop:is([data-starting-style], [data-ending-style]) { opacity: 0; }
   .croft-dialog:is([data-starting-style], [data-ending-style]) { opacity: 0; transform: translateY(12px) scale(0.98); }
-  .croft-toast { transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateY(16px); } }
+  .croft-toast { transition: bottom var(--move) var(--ease), opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateY(16px); } }
   .croft-bench-detail > .croft-pane { transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateX(28px); } }
   .croft-map-side-body { transition: opacity var(--move); @starting-style { opacity: 0; } }
 
@@ -438,7 +476,7 @@
 
   /* ---- phone: navigation at the bottom, within thumb reach */
   @media (width < 720px) {
-    .croft-shell { display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+    .croft-shell { --left: 0px; display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
     .croft-side { position: fixed; inset: auto 0 0; z-index: 5; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
     .croft-brand { display: none; }
     .croft-nav { flex-direction: row; }
@@ -446,11 +484,13 @@
     .croft-nav[data-many] a { flex: 0 0 76px; }
     .croft-nav-group { flex-direction: row; margin: 0; }
     .croft-nav-group p { display: none; }
-    .croft-nav a { flex: 1; min-width: 0; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px; font-size: 0.75rem; }
+    .croft-nav a { flex: 1; min-width: 0; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px; font-size: 0.75rem; line-height: 1.1; text-align: center; }
   }
   @media (width >= 720px) {
-    .croft-shell[data-side="icons"] { grid-template-columns: 64px minmax(0, 1fr) 0; }
-    .croft-shell[data-side="icons"][data-panel] { grid-template-columns: 64px minmax(0, 1fr) 340px; }
+    /* A long menu scrolls between the name and the account. Its padding leaves room for the focus outline. */
+    .croft-nav { min-height: 0; margin: 0 calc(-1 * var(--s-3)); padding: 3px var(--s-3); overflow-y: auto; scrollbar-width: thin; }
+    [data-side="icons"] .croft-account { justify-content: center; padding: 0; }
+    .croft-shell[data-side="icons"] { --left: 64px; }
     .croft-brand > .croft-icon { margin-left: auto; color: var(--side-ink); }
     .croft-brand > .croft-icon svg { color: inherit; }
     [data-side="icons"] .croft-brand { flex-direction: column; gap: var(--s-3); padding: 0; }
@@ -462,17 +502,17 @@
   }
   /* Too narrow for a third column: it covers the page instead. */
   @media (width < 1160px) {
-    .croft-shell[data-panel] { grid-template-columns: 224px minmax(0, 1fr) 0; }
-    .croft-shell[data-side="icons"][data-panel] { grid-template-columns: 64px minmax(0, 1fr) 0; }
+    .croft-shell[data-panel] { --right: 0px; }
     .croft-panel { position: fixed; z-index: 3; inset: 0 0 0 auto; width: min(356px, 100vw); padding-left: var(--s-4); background: var(--sunken); border-left: 1px solid var(--line); box-shadow: -12px 0 32px -16px var(--shadow); }
   }
   @media (width < 720px) {
     .croft-page { padding-top: 60px !important; }
-    .croft-bench-tools { flex-basis: 100%; margin-right: calc(-1 * var(--corner)); }
     .croft-panel { width: 100vw; border: 0; bottom: calc(60px + env(safe-area-inset-bottom)); height: auto; }
     .croft-bench-list { margin: 0 var(--s-2) var(--s-2); }
     :is(.croft-bench, .croft-map) { height: calc(100dvh - 60px - env(safe-area-inset-bottom)); }
-    .croft-toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .croft-toast { bottom: calc(68px + var(--under) + env(safe-area-inset-bottom)); }
+    .croft-bench-head { padding-inline: var(--s-2); }
+    .croft-bar { max-width: calc(100% - 2 * var(--s-4)); margin-bottom: var(--s-4); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

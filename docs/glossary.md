@@ -48,7 +48,7 @@ For example (examples in code blocks are not rules):
 ### Ground
 
 - **Status:** in use
-- **Is:** the cool grey surface that boxes, maps and columns lie on.
+- **Is:** the cool grey surface that boxes and columns lie on.
 
 ### Notice
 
@@ -67,3 +67,14 @@ For example (examples in code blocks are not rules):
 
 - **Status:** in use
 - **Is:** one of up to three numbers at the top of a page, with a chart only where it adds something.
+
+### Pill
+
+- **Status:** in use
+- **Is:** one chosen value of a filter, shown after the filters with its own remove button.
+- **Is not:** a label, which says the state of one thing and cannot be pressed.
+
+### Bar
+
+- **Status:** in use
+- **Is:** the floating box at the bottom centre of a queue, with the actions for the selected rows.

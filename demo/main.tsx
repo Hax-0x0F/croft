@@ -3,7 +3,7 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defineBrand, Shell, CroftProvider, type Theme } from '../src'
 import { THEME } from './theme'
-import { Catalog } from './catalog'
+import { Catalog, CatalogQueue } from './catalog'
 import { Device, Devices, NewDevice, Overview, Settings } from './screens'
 
 export const BRANDS = {
@@ -31,7 +31,7 @@ function App() {
   const screen = section === 'devices'
     ? id === 'new' ? <NewDevice /> : id ? <Device id={id} /> : <Devices />
     : section === 'settings' ? <Settings theme={theme} setTheme={setTheme} brand={brand} setBrand={setBrand} />
-    : section === 'catalog' ? <Catalog /> : <Overview />
+    : section === 'catalog' ? id === 'queue' ? <CatalogQueue /> : <Catalog /> : <Overview />
   return (
     <CroftProvider theme={theme} brand={BRANDS[brand]}>
       <Shell

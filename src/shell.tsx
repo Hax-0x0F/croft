@@ -37,7 +37,8 @@ function Named({ name, side = 'bottom', children }: { name: string; side?: 'bott
 }
 
 /** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
- *  holds what belongs to the whole app: notices, help and the account. Notices and help open in one column. */
+ *  holds what belongs to the whole app: notices and help, which open in one column. The account is at the bottom of
+ *  the sidebar, and on a phone, which has none, in the corner. */
 export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', notices, help, account, children }: {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */
@@ -80,11 +81,31 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
       ? <Named key={n.href} name={n.label} side="right"><a {...props} aria-label={n.label}>{n.icon}</a></Named>
       : <a key={n.href} {...props}>{n.icon}{n.label}</a>
   }
-  const buttons = (notices ? 1 : 0) + (help ? 1 : 0) + (account ? 1 : 0)
+  const buttons = (notices ? 1 : 0) + (help ? 1 : 0) + (account && phone ? 1 : 0)
+  const alone = phone || icons
+  const person = account && (
+    <Menu.Trigger className="croft-account" aria-label={alone ? `${initials}, ${t.account}: ${account.name}` : undefined}>
+      <span className="croft-avatar" aria-hidden="true">{initials}</span>
+      {!alone && <span className="croft-account-name"><span className="croft-only">{t.account}: </span>{account.name}{account.role && <small>{account.role}</small>}</span>}
+    </Menu.Trigger>
+  )
+  const accountMenu = account && person && (
+    <Menu.Root>
+      {icons ? <Named name={account.name} side="right">{person}</Named> : person}
+      <Menu.Portal>
+        <Menu.Positioner side={phone ? 'bottom' : icons ? 'right' : 'top'} sideOffset={8} align={phone || icons ? 'end' : 'start'}>
+          <Menu.Popup className="croft-popup">
+            {alone && <div className="croft-who"><strong>{account.name}</strong>{account.role && <span>{account.role}</span>}</div>}
+            {account.items.map((i) => <Menu.Item key={i.label} className="croft-item" data-danger={i.danger || undefined} onClick={i.onPress}>{i.label}</Menu.Item>)}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
   return (
     <Tooltip.Provider delay={250}>
       <div
-        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-panel={panel} style={{ '--corner': `${panel && !covering ? 0 : buttons * 40 + 16}px` } as CSSProperties}
+        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-panel={panel} style={{ '--corner': panel && !covering ? '0px' : `calc(${buttons} * (var(--control) + 4px) + 16px)` } as CSSProperties}
         onClickCapture={(e) => { if ((e.target as Element).closest('a[href]')) { markMoved(); if (covering) setPanel(undefined) } }}
       >
         <button type="button" className="croft-button croft-skip" onClick={() => main.current?.focus()}>{t.skip}</button>
@@ -102,6 +123,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
               <div key={g.title} className="croft-nav-group" role="group" aria-label={g.title}><p aria-hidden="true">{g.title}</p>{g.items.map(link)}</div>
             ))}
           </nav>
+          {!phone && accountMenu}
         </aside>
         <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}>{children}</AppName></main>
 
@@ -120,19 +142,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
                 <button type="button" className="croft-icon" aria-label={t.help} aria-expanded={panel === 'help'} onClick={(e) => toggle('help', e.currentTarget)}><CircleHelp size={20} aria-hidden /></button>
               </Named>
             )}
-            {account && (
-              <Menu.Root>
-                <Menu.Trigger className="croft-avatar" aria-label={`${initials}, ${t.account}: ${account.name}`}>{initials}</Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner sideOffset={8} align="end">
-                    <Menu.Popup className="croft-popup">
-                      <div className="croft-who"><strong>{account.name}</strong>{account.role && <span>{account.role}</span>}</div>
-                      {account.items.map((i) => <Menu.Item key={i.label} className="croft-item" data-danger={i.danger || undefined} onClick={i.onPress}>{i.label}</Menu.Item>)}
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
-            )}
+            {phone && accountMenu}
           </div>
         )}
         {panel && (

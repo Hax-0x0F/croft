@@ -32,9 +32,13 @@ the screen type.
 
 - A **group** has its name above a white box with a light shadow. A box is never inside a box. (person)
 - **One ground.** The page, the queue, the map and the side column lie on the same cool gray ground. No bars
-  or lines divide them. The content is in boxes. The owner has not confirmed this for
-  the map yet ([ADR 0002](docs/adr/0002-the-look-is-chosen-with-pictures.md)). (types)
-- The **top right corner** belongs to the whole panel: bell, help, account. It has no bar. (types)
+  or lines divide them. The content is in boxes: a map lies in a white box like the list of a queue, and the
+  column beside it lies on the ground. (types)
+- The **top right corner** belongs to the whole panel: bell and help. It has no bar. (types)
+- **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
+  box, and the corner acts on the whole panel, so the two never share a row. (types)
+- The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
+  folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is in the corner. (types)
 - The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has
   full contrast, and the current item has a white pill. The project sets this once, in `defineBrand`. The
   person can fold the sidebar to icons, and the panel remembers it. In a medium-width window it folds by
@@ -56,8 +60,8 @@ the screen type.
   count stays a number. (types, person)
 - **Color** outside labels and messages is one brand accent. Exception: rooms on a map are pastel, to tell
   neighbors apart. (test: raw colors)
-- **Density** depends on the screen: settings are loose, queues are dense, lines separate rows. There is no
-  density switch. (types)
+- **Density** is the same in all panels: rows of a queue are 42 px, rows of settings at least 46 px, and lines
+  separate them. There is no density switch. (types)
 
 ## Behavior
 
@@ -81,6 +85,16 @@ the screen type.
   fit. After a `state` sentence, it is always under the sentence. (types)
 - **A queue does not move under your hand.** New entries wait behind a button. Columns that the details repeat
   have `yields`. (person)
+- **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the
+  accent color, and a press turns it. The first press puts the largest number or the letter A on top, so give a
+  rank and a time as numbers. `useSorted` gives the app the order on screen, for example for the next
+  entry. (types for the look, person for `sort` on each column that people compare)
+- **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
+  button, and "Clear" at the end. Nothing chosen means everything. `Workbench filters` draws the pills, so a
+  filter cannot work unseen. (types)
+- **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its
+  last row scrolls clear of the bar. A message with "Undo" lies above the bar. Use `Workbench selection`, not
+  buttons between the tools. (types for the place, person for the use)
 - **Menu:** up to 5 main items, the rest in named groups. `DataTable`: up to 5 columns, and always an empty
   state. `DataGrid` has no limit, but each column helps to make a decision. (types)
 
@@ -117,7 +131,8 @@ The library does these by itself:
 | 1.4.3, 1.4.11 Contrast | `pnpm check` computes all color pairs, `defineBrand` rejects an unreadable accent |
 | 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a dense table and a map |
 | 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing |
-| 2.4.1, 2.4.2, 2.4.3 Navigation | "Skip to content", the tab title, focus on the title of a new screen |
+| 2.4.1, 2.4.2 Navigation | "Skip to content", the tab title |
+| 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, and a removed pill or bar passes the focus on |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
 | 2.5.7 Dragging | a zoomed map also has arrows |
 | 2.5.8 Target size | at least 24 px, on a touch screen buttons are 44 px |
@@ -136,7 +151,7 @@ call a screen done, a person checks:
 - Decisions: [docs/adr/](docs/adr/).
 - Structure and behavior: [how to build a HIG](docs/research/building-a-hig.md).
 - Text: [research on interface text](docs/research/interface-text.md).
-- Look: [docs/questions/](docs/questions/), three rounds of picture questions, 28 answers, 2026-12-22.
+- Look: [docs/questions/](docs/questions/), four rounds of picture questions, 35 answers, 2026-12-22.
 - **Unverified:** whether 8 columns are faster than 5. The timed trials at `/queue.html` measure this.
 - **Unverified:** whether details beside the list are faster than details on their own. The timed trials at
   `/queue.html` measure this.
