@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Pytania o wygląd paneli</title>
+<meta name="claude:search" content="Sześć pytań o wygląd paneli webowych: szerokie okno, strona ustawień i kolumna ze szczegółami po prawej. Każde pokazuje zdjęcia tego samego fragmentu ekranu w kilku wersjach, a osoba klika tę, która jej pasuje, i może dopisać uwagę. Na górze macierz pytań z wybranymi odpowiedziami. Ankieta wizualna, porównanie wariantów interfejsu, UI style quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6ebea,#111716);--sheet:light-dark(#fff,#1a2220);--ink:light-dark(#17201e,#e8eeec);--ink2:light-dark(#4f5c59,#a3b0ac);--line:light-dark(#c3ccca,#38443f);--edge:light-dark(#7c8985,#72817c);--accent:light-dark(#0a5ba8,#7db8f2);--on:light-dark(#fff,#0b1a2a);--bad:light-dark(#b3261e,#ff9b90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1760px;margin:auto;padding:32px max(16px,2vw)}
+h1{margin:0 0 8px;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacing:-.02em}
+header p{margin:0;max-width:62ch;color:var(--ink2)}
+#matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:24px 0 12px;background:var(--line);border:1px solid var(--line)}
+#matrix a{display:grid;align-content:start;min-height:76px;padding:10px 12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600}
+#matrix a:last-child:nth-child(odd){grid-column:span 2}
+#matrix a:hover{background:var(--sheet)}
+#matrix span{font-weight:400;font-size:14px;color:var(--ink2)}
+#matrix a[data-done]{background:var(--accent);color:var(--on)}
+#matrix a[data-done] span{color:inherit}
+#save{min-height:24px;font-size:15px;color:var(--ink2)}
+#save[data-bad]{color:var(--bad)}
+main{padding-block:0}
+section{padding:32px 0;border-top:1px solid var(--line)}
+h2{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.01em}
+section>p{margin:4px 0 16px;max-width:70ch;color:var(--ink2)}
+fieldset{margin:0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min)),1fr));gap:20px}
+.o{display:block;cursor:pointer}
+.o img{display:block;width:100%;height:auto;outline:1px solid var(--line)}
+.o:hover img{outline-color:var(--edge)}
+.o:has(:checked) img{outline:4px solid var(--accent)}
+.o:has(:focus-visible) img{outline:4px dashed var(--accent)}
+.t{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding-top:10px}
+.t b{font-weight:700}
+.t small{grid-column:2;font-size:15px;color:var(--ink2)}
+input[type=radio]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
+.n{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;width:fit-content;cursor:pointer}
+.n input{margin:0}
+textarea{display:block;width:100%;max-width:640px;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:4px;background:var(--sheet);color:var(--ink);font:inherit;resize:vertical}
+textarea::placeholder{color:var(--ink2)}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{min-height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:4px;background:var(--sheet);color:var(--ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+footer{border-top:1px solid var(--line)}
+footer p{max-width:62ch}
+footer ul{margin:12px 0 24px;padding:0 0 0 20px;columns:2 300px}
+@media(max-width:620px){#matrix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<h1>Pytania o wygląd paneli</h1>
+<p>Piąta runda: szerokie okno i prawa kolumna. Kliknij zdjęcie, które Ci pasuje. Dane na zdjęciach są zmyślone.</p>
+<nav id="matrix" aria-label="Pytania"></nav>
+<div id="save" role="status">Wczytuję odpowiedzi…</div>
+</header>
+<main id="list"></main>
+<footer>
+<h2>Już ustalone</h2>
+<ul><li><b>Grupy:</b> białe ramki z cieniem</li><li><b>Przełącznik:</b> połączone pola</li><li><b>Pozycja w menu:</b> biała pastylka</li><li><b>Menu boczne:</b> lekki odcień projektu, ciemne litery</li><li><b>Rogi:</b> miękkie, 7 px</li><li><b>Stany:</b> plakietka pod jednym słowem, zdanie z kolorowym znakiem</li><li><b>Gdy jest dobrze:</b> zwykły szary tekst</li><li><b>Wczytywanie:</b> szary szkic</li><li><b>Pusta lista:</b> ikona na środku</li><li><b>Formularz:</b> nazwy nad polami</li><li><b>Potwierdzenie:</b> na dole, na środku</li><li><b>Przycisk na telefonie:</b> obok tytułu</li><li><b>Prawy górny róg:</b> dzwonek i pomoc, bez paska</li><li><b>Konto:</b> na dole menu, na telefonie w rogu</li><li><b>Komunikaty:</b> w kolumnie po prawej</li><li><b>Tekst:</b> krótko, objaśnienia tylko w pomocy</li><li><b>Ikony:</b> w kolorze projektu</li><li><b>Dane:</b> najpierw liczba, wykres tylko gdy coś dodaje</li><li><b>Tło:</b> chłodne szare</li><li><b>Pokoje na mapie:</b> pastelowe</li><li><b>Font:</b> systemowy, adresy i numery o stałej szerokości</li><li><b>Mapa:</b> w białej ramce</li><li><b>Start:</b> pod zdaniem trzy liczby z wykresami</li><li><b>Ważność na liście:</b> plakietka przy każdym wierszu</li><li><b>Gęstość listy:</b> luźno, wiersz 42 px</li><li><b>Sortowanie:</b> strzałki przy wszystkich kolumnach</li><li><b>Kilka wartości w filtrze:</b> pastylki pod filtrami</li><li><b>Zaznaczone wiersze:</b> przyciski na dole, nad listą</li></ul>
+<p>Gdy skończysz, napisz w rozmowie „gotowe”. Możesz pominąć pytania, na które nie masz zdania.</p>
+<button id="copy" type="button">Kopiuj odpowiedzi</button>
+</footer>
+<script>
+{
+// id, short name, question, where it is, min width, image size, options [name, note], index of my pick
+const Q=[
+["szerokosc","Szerokie okno","Jak strona ma korzystać z szerokiego okna?","Całe okno, szerokie na 1800 px. Dziś zostaje puste miejsce po prawej.",600,[1600,933],[["Przy menu","Tak jest teraz. Czyta się wygodnie, ale prawa strona jest pusta."],["Na środku","Ta sama szerokość. Pusto jest po obu stronach, a tytuł odsuwa się od menu."],["Dwie kolumny","Mniej przewijania. Dla każdej strony trzeba ustalić, co idzie na prawo."],["Na całą szerokość","Nic nie jest puste z boku, ale wartości są daleko od nazw."]],2],
+["szerokosc-formularz","Ustawienia i formularze","A strona z ustawieniami albo formularzem?","To samo okno. Tu jest mniej treści i nie ma czego dać obok.",600,[1600,933],[["Przy menu","Tak jest teraz. Prawa połowa okna jest pusta."],["Na środku","Równo po obu stronach, ale tytuł jest w innym miejscu niż na listach."],["Nazwy grup z boku","Strona jest niższa i szersza. Na wąskim oknie nazwy wrócą nad ramki."]],1],
+["kolumna","Kolumna ze szczegółami","Jak ma wyglądać kolumna ze szczegółami?","Otwarty jest trzeci alert z listy.",600,[1600,1001],[["Luźne ramki","Tak jest teraz. Nie widać, gdzie kolumna się zaczyna."],["Jedna biała ramka","Równa z listą, części dzielą linie. Jest niższa niż dwie następne."],["Pasek jak menu","Dużo koloru po obu stronach. Dzwonek i pomoc przesuwają się w lewo, a na oknie 1280 px filtry zajmą dwa rzędy."],["Biały panel do krawędzi","Najwięcej miejsca. Dzwonek i pomoc przesuwają się w lewo, a na oknie 1280 px filtry zajmą dwa rzędy."]],1],
+["kolumna-mapa","Kolumna obok mapy","Ta sama kolumna obok mapy","Tu kolumna jest otwarta zawsze, a nie po kliknięciu.",600,[1600,1000],[["Luźne ramki","Tak jest teraz. Kolumna nie ma swojej krawędzi."],["Jedna biała ramka","Równa z mapą. Mapa jest trochę mniejsza."],["Pasek jak menu","Mapa stoi między dwoma kolorowymi paskami. Dzwonek i pomoc nie są w rogu okna."],["Biały panel do krawędzi","Kolumna i mapa są białe, więc dzieli je tylko linia i wąski pas tła. Dzwonek i pomoc nie są w rogu okna."]],1],
+["kolumna-dwie","Szczegóły i dzwonek","Co się dzieje, gdy szczegóły są otwarte i klikniesz dzwonek?","Laptop, okno szerokie na 1280 px. Szczegóły wyglądają tu tak jak dziś.",600,[1600,1000],[["Dwie kolumny obok siebie","Tak jest teraz. Widać wszystko, ale lista traci zakład i czas."],["Komunikaty zamiast szczegółów","Lista stoi w miejscu. Szczegóły wracają po zamknięciu komunikatów."],["Komunikaty na wierzchu","Lista stoi w miejscu. Tytuł alertu jest zakryty, a jego przyciski widać dalej."]],1],
+["kolumna-przyciski","Przyciski w szczegółach","Gdzie mają być przyciski w szczegółach?","Sama kolumna, narysowana jako jedna biała ramka.",300,[758,1512],[["Na dole","Tak jest teraz. Zawsze w tym samym miejscu, ale w dwóch rzędach."],["Pod tytułem","Blisko nazwy alertu. Dane zaczynają się niżej, a przy długim tytule przyciski też się przesuną."],["Na dole w jednym rzędzie","Najwięcej miejsca na dane. „Incydent” jest w menu „Więcej”, o jedno kliknięcie dalej, a przyciski są węższe."]],2]
+];
+const NONE="none",state={},dirty={},busy={};
+const $=s=>document.querySelector(s),say=(t,bad)=>{const e=$("#save");e.textContent=t;e.toggleAttribute("data-bad",!!bad)};
+const nameOf=(q,c)=>c===NONE?"Żadna z tych":c?q[6][c-1][0]:"";
+$("#matrix").innerHTML=Q.map(q=>`<a href="#q-${q[0]}" id="m-${q[0]}">${q[1]}<span></span></a>`).join("");
+$("#list").innerHTML=Q.map(q=>{const[id,,ask,where,min,[w,h],opts,pick]=q;return`<section id="q-${id}"><h2 id="h-${id}">${ask}</h2><p>${where}</p><fieldset style="--min:${min}px" aria-labelledby="h-${id}">${opts.map(([n,d],i)=>`<label class="o"><img src="img/${id}-${i+1}.webp" width="${w}" height="${h}" alt="Wersja: ${n}"${id===Q[0][0]?"":' loading="lazy"'}><span class="t"><input type="radio" name="${id}" id="${id}-${i+1}" value="${i+1}"><b>${n}</b><small>${d}${i===pick?" Mój typ.":""}</small></span></label>`).join("")}</fieldset><label class="n"><input type="radio" name="${id}" id="${id}-none" value="${NONE}">Żadna z tych</label><textarea id="note-${id}" rows="1" maxlength="1000" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${ask}"></textarea></section>`}).join("");
+
+let answers=null,ready=false;
+const count=()=>Q.filter(q=>state[q[0]]?.choice).length;
+const paint=()=>{for(const q of Q){const s=state[q[0]]||{},a=$("#m-"+q[0]);a.toggleAttribute("data-done",!!s.choice);a.lastChild.textContent=nameOf(q,s.choice);
+ for(const r of document.getElementsByName(q[0]))r.checked=r.value===s.choice;
+ const n=$("#note-"+q[0]);if(document.activeElement!==n&&n.value!==(s.note||""))n.value=s.note||""}};
+const keep=()=>{try{localStorage.setItem("answers-5",JSON.stringify(state))}catch{}};
+const done=()=>say(`Zapisane. Odpowiedzi: ${count()} z ${Q.length}.`);
+const push=async id=>{if(!ready||busy[id]||!dirty[id])return;busy[id]=true;const sent=dirty[id];delete dirty[id];
+ try{const s=state[id],q=Q.find(q=>q[0]===id);await answers.doc(id).set({question:q[2],choice:s.choice||"",label:nameOf(q,s.choice),note:s.note||"",at:Date.now()});if(!Object.keys(dirty).length)done()}
+ catch{dirty[id]={...sent,...dirty[id]};say("Nie udało się zapisać. Skopiuj odpowiedzi przyciskiem na dole i wklej je w rozmowie.",true);busy[id]=false;return}
+ busy[id]=false;push(id)};
+const edit=(id,part)=>{state[id]={...state[id],...part};dirty[id]={...dirty[id],...part};keep();paint();if(ready){say("Zapisuję…");push(id)}};
+const timers={};
+$("#list").addEventListener("change",e=>{if(e.target.type==="radio")edit(e.target.name,{choice:e.target.value})});
+$("#list").addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const id=e.target.id.slice(5),v=e.target.value;clearTimeout(timers[id]);timers[id]=setTimeout(()=>edit(id,{note:v}),500)});
+$("#copy").addEventListener("click",async e=>{const text=Q.map(q=>{const s=state[q[0]]||{};return`${q[1]}: ${nameOf(q,s.choice)||"brak odpowiedzi"}${s.note?` (${s.note})`:""}`}).join("\n");
+ try{await navigator.clipboard.writeText(text);e.target.textContent="Skopiowane"}catch{e.target.textContent="Nie udało się skopiować"}setTimeout(()=>e.target.textContent="Kopiuj odpowiedzi",2000)});
+
+const offline=()=>{if(ready)return;try{const old=JSON.parse(localStorage.getItem("answers-5")||"{}");for(const q of Q)if(old[q[0]])state[q[0]]={...old[q[0]],...dirty[q[0]]}}catch{}paint();say("Zapis nie działa w tym widoku. Odpowiedz, a potem użyj „Kopiuj odpowiedzi” na dole i wklej je w rozmowie.",true)};
+const wait=setTimeout(offline,10000);
+(async()=>{const db=await window.claude?.use?.("db");if(!db){clearTimeout(wait);offline();return}
+ answers=db.collection("answers");
+ const col={doc:id=>db.doc("answers/"+id)};
+ const src=answers;answers=col;
+ src.onSnapshot(snap=>{if(snap.metadata?.fromCache&&!snap.docs.length)return;clearTimeout(wait);
+  for(const d of snap.docs)if(Q.some(q=>q[0]===d.id)&&!busy[d.id]){const v=d.data();state[d.id]={choice:String(v.choice||""),note:String(v.note||""),...dirty[d.id]}}
+  ready=true;paint();const left=Object.keys(dirty);if(left.length)left.forEach(push);else done()},()=>{clearTimeout(wait);offline()})})().catch(()=>{clearTimeout(wait);offline()});
+paint();
+}
+</script>
+</body>
+</html>

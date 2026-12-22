@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shots for round 5</title>
+    <style>
+      :root { color-scheme: light; }
+      body { margin: 0; background: #fff; }
+      div { position: absolute; overflow: hidden; }
+      iframe { position: absolute; border: 0; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      // The versions of round 5, about a wide window and the right-hand column. How it works: ../shots.html
+      // The pictures are up to 1800 px wide, so take the screenshot in a window 1830 px wide.
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+      const shot = (url, o) => ({ url, window: 1280, height: 800, from: '.croft-shell', x: 0, y: 0, w: o.window ?? 1280, h: 800, ...o })
+      const alerts = (o) => shot('/soc.html?theme=light#/alerts', o)
+      const vacuum = (o) => shot('/vacuum.html?theme=light#/', o)
+      const html = (d, markup) => { const t = d.createElement('template'); t.innerHTML = markup; return t.content }
+
+      // --- a wide window
+      const client = (css) => shot('/soc.html?theme=light#/clients/kalina', { window: 1800, height: 1050, h: 1050, css })
+      const settings = (css) => shot('/index.html?theme=light#/settings', { window: 1800, height: 1050, h: 1050, css })
+      const centred = '.croft-page { margin-inline: auto; }'
+      // The line before the last number stands over the left edge of the right column.
+      const columns = `
+        .croft-page { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-content: start; align-items: start; column-gap: 24px; max-width: 1360px; margin-inline: auto; }
+        .croft-page > * { grid-column: 1 / -1; } .croft-back { justify-self: start; }
+        .croft-highlights { display: grid; grid-template-columns: minmax(0, 1fr) 260px calc((100% - 24px) / 3); }
+        .croft-section:nth-of-type(1) { grid-area: 4 / 2; } .croft-section:nth-of-type(2) { grid-area: 5 / 2; } .croft-section:nth-of-type(3) { grid-area: 4 / 1 / span 2; }`
+      const names = `.croft-page { max-width: 1184px; }
+        .croft-section { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; } .croft-section > h2 { align-self: start; padding: 17px 0 0; }`
+
+      // One entry with three actions, open in every picture of the queue.
+      const open = async (d) => { [...d.querySelectorAll('.croft-grid tbody tr')].find((r) => r.textContent.includes('Nowe konto')).cells[2].click(); await wait(300) }
+      const bell = async (d) => { await open(d); d.querySelector('.croft-corner .croft-icon').click(); await wait(300); d.activeElement.blur() }
+
+      // --- the column, the same for a queue (.croft-pane) and a map (.croft-map-side)
+      const flat = `
+        :is(.croft-pane, .croft-map-side) .croft-section { padding: 14px 0 16px; }
+        :is(.croft-pane, .croft-map-side) .croft-section + .croft-section { border-top: 1px solid var(--line); }
+        :is(.croft-pane, .croft-map-side) .croft-section > h2 { padding: 0; }
+        :is(.croft-pane, .croft-map-side) .croft-section > div { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+        :is(.croft-pane-head, .croft-map-side-head) { padding: 16px; border-bottom: 1px solid var(--line); }
+        :is(.croft-pane-body, .croft-map-side-body) { padding: 0 16px; }
+        :is(.croft-pane-foot, .croft-map-side-foot) { padding: 12px 16px; border-top: 1px solid var(--line); }`
+      const box = `${flat}
+        :is(.croft-bench-detail, .croft-map-side) { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
+        .croft-bench-detail { width: calc(var(--pane) - 16px); margin: 0 16px 16px 0; }
+        .croft-map-side { margin: 0 16px 16px 12px; padding: 0; } .croft-map { grid-template-columns: minmax(0, 1fr) 372px; }`
+      // To the window edge from top to bottom. The bell and the help stay above the page, left of the column.
+      const full = `
+        .croft-bench { padding-right: var(--pane); }
+        .croft-bench-detail { position: absolute; inset: 0 0 0 auto; }
+        .croft-map .croft-bench-head { grid-column: 1; } .croft-map-side { grid-area: 1 / 2 / -1 / 3; padding: 0; } .croft-canvas { margin-right: 16px; }
+        .croft-shell { --column: var(--pane); } .croft-shell:has(.croft-map) { --column: 356px; } .croft-corner { right: calc(var(--column) + 16px); }`
+      const tinted = `${full}
+        :is(.croft-bench-detail, .croft-map-side) { background: var(--side); }
+        :is(.croft-pane-head, .croft-map-side-head) { padding: 16px 16px 8px 28px; } .croft-map-side-body { padding: 0 16px; }
+        :is(.croft-pane-foot, .croft-map-side-foot) { padding: 12px 16px 16px; }
+        :is(.croft-pane, .croft-map-side) .croft-section > h2 { padding-left: 12px; }`
+      const white = `${full} ${flat}
+        :is(.croft-bench-detail, .croft-map-side) { border-left: 1px solid var(--line); background: var(--sheet); }`
+
+      // --- notices while the details are open
+      const stay = '.croft-shell[data-panel] { --right: 0px; } .croft-panel { position: absolute; }'
+      const atDetails = async (d) => { await bell(d); d.querySelector('.croft-panel').style.top = `${d.querySelector('.croft-bench-body').getBoundingClientRect().top}px` }
+
+      // --- actions
+      const buttons = (o) => alerts({ from: '.croft-bench-detail', x: -12, y: -12, w: 379, height: 860, h: 756, act: open, ...o, css: `${box} ${o.css ?? ''}` })
+      const chevron = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+
+      const SHOTS = {
+        'szerokosc-1': client(), 'szerokosc-2': client(centred), 'szerokosc-3': client(columns), 'szerokosc-4': client('.croft-page { max-width: none; }'),
+        'szerokosc-formularz-1': settings(), 'szerokosc-formularz-2': settings(centred), 'szerokosc-formularz-3': settings(names),
+
+        'kolumna-1': alerts({ window: 1400, height: 876, h: 876, act: open }),
+        'kolumna-2': alerts({ window: 1400, height: 876, h: 876, act: open, css: box }),
+        'kolumna-3': alerts({ window: 1400, height: 876, h: 876, act: open, css: tinted }),
+        'kolumna-4': alerts({ window: 1400, height: 876, h: 876, act: open, css: white }),
+
+        'kolumna-mapa-1': vacuum({}),
+        'kolumna-mapa-2': vacuum({ css: box }),
+        'kolumna-mapa-3': vacuum({ css: tinted }),
+        'kolumna-mapa-4': vacuum({ css: white }),
+
+        'kolumna-dwie-1': alerts({ act: bell }),
+        'kolumna-dwie-2': alerts({ act: atDetails,
+          css: `${stay} .croft-bench-detail { visibility: hidden; } .croft-panel { right: 0; bottom: 0; width: var(--pane); height: auto; padding-top: 8px; }` }),
+        'kolumna-dwie-3': alerts({ act: atDetails,
+          css: `${stay} .croft-panel { z-index: 3; right: 16px; width: 340px; height: auto; padding: 8px 0 0; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 12px 32px -10px var(--shadow); }
+            .croft-panel > header { padding-right: 8px; } .croft-panel .croft-feed { border: 0; border-top: 1px solid var(--line); border-radius: 0; }` }),
+
+        'kolumna-przyciski-1': buttons({}),
+        'kolumna-przyciski-2': buttons({ css: '.croft-pane-head { border: 0; padding-bottom: 12px; } .croft-pane-body { order: 2; } .croft-pane-foot { padding-top: 0; border: 0; border-bottom: 1px solid var(--line); }' }),
+        'kolumna-przyciski-3': buttons({ css: '.croft-pane .croft-actions { flex-wrap: nowrap; gap: 7px; } .croft-pane .croft-actions .croft-button { padding-inline: 9px; gap: 6px; }', act: async (d) => {
+          await open(d)
+          const less = d.querySelector('.croft-pane .croft-actions').lastElementChild
+          less.replaceChildren('Więcej', html(d, chevron))
+        } }),
+      }
+
+      const WIDTH = 1800
+      let x = 0, y = 0, row = 0
+      const cut = []
+      const load = (name, s, box) => new Promise((done) => {
+        const f = document.createElement('iframe')
+        f.style.width = `${s.window}px`
+        f.style.height = `${s.height}px`
+        f.onload = async () => {
+          await wait(2500)
+          const d = f.contentDocument
+          const style = d.createElement('style')
+          style.textContent = `@layer croft { * { animation: none !important; transition: none !important } } ${s.css ?? ''}`
+          d.head.append(style)
+          let problem
+          try { await s.act?.(d) } catch (e) { problem = `${name}: ${e}` }
+          await wait(500)
+          const at = d.querySelector(s.from)?.getBoundingClientRect()
+          if (at) { f.style.left = `${-(at.x + s.x)}px`; f.style.top = `${-(at.y + s.y)}px` }
+          done(problem ?? (at ? null : `${name}: ${s.from} not found`))
+        }
+        const [path, hash] = s.url.split('#')
+        f.src = `${path}&shot=${name}#${hash}`
+        box.append(f)
+      })
+      const only = new URLSearchParams(location.search).get('only')?.split(',')
+      const jobs = Object.entries(SHOTS).filter(([name]) => !only || only.some((o) => name.startsWith(o))).map(([name, s]) => {
+        if (x + s.w > WIDTH) { x = 0; y += row + 10; row = 0 }
+        const box = document.createElement('div')
+        box.style.cssText = `left:${x}px;top:${y}px;width:${s.w}px;height:${s.h}px`
+        document.body.append(box)
+        cut.push([name, x, y, s.w, s.h].join(','))
+        x += s.w + 10
+        row = Math.max(row, s.h)
+        return load(name, s, box)
+      })
+      document.body.style.cssText = `width:${WIDTH}px;height:${y + row}px`
+      const problems = (await Promise.all(jobs)).filter(Boolean)
+      window.shots = { problems, list: cut.join('\n') }
+    </script>
+  </body>
+</html>
