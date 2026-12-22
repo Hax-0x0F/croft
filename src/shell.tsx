@@ -212,7 +212,8 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
   const close = () => { back.current = true; setHelping(false) }
   const giveWay = useCallback(() => setHelping(false), [])
 
-  const initials = account?.name.split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  // Of each word its first letter or digit, so that "(lab)" gives "L" and a lone dash gives nothing.
+  const initials = account?.name.split(/[\s.]+/).flatMap((w) => w.match(/[\p{L}\p{N}]/u)?.[0] ?? []).slice(0, 2).join('').toUpperCase()
 
   const link = (n: NavItem) => {
     const props = { href: n.href, 'aria-current': n.href === current ? 'page' as const : undefined }
