@@ -602,6 +602,13 @@
   .croft-cells button[aria-disabled] { color: color-mix(in oklab, var(--ink) 45%, transparent); background: none; cursor: not-allowed; }
   .croft-which p { margin-top: var(--s-1); font-size: var(--t-s); }
 
+  /* ---- a number with its unit: one box, so that the two read as one */
+  .croft-number { display: flex; align-items: center; justify-self: start; min-height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--sheet); cursor: text; }
+  .croft-number:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .croft-number:has([aria-invalid="true"]) { border-color: var(--bad); }
+  .croft-number input { width: 9ch; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 400 var(--t-field) / 1.3 var(--font); font-variant-numeric: tabular-nums; }
+  .croft-number span { padding-left: var(--s-2); color: var(--ink-2); }
+
   /* ---- round marks: one of a few, one under another */
   .croft-radios { display: grid; gap: var(--s-3); padding-top: var(--s-2); }
   .croft-radio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-3); align-items: start; justify-self: start; cursor: pointer; }

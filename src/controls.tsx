@@ -78,11 +78,12 @@ export function Select<V extends string>(props: { label: string; value: V; onCha
 }
 
 export type FieldProps = { label: string; hint?: string; error?: string }
-/** Internal: the name above a field, and the hint or the error below. */
-export function FieldFrame({ label, hint, error, children }: FieldProps & { children: ReactNode }) {
+/** Internal: the name above a field, and the hint or the error below. A `unit` is seen in the field itself, and a
+ *  screen reader has it in the name. */
+export function FieldFrame({ label, unit, hint, error, children }: FieldProps & { unit?: string; children: ReactNode }) {
   return (
     <Field.Root className="croft-field" invalid={!!error}>
-      <Field.Label className="croft-label">{label}</Field.Label>
+      <Field.Label className="croft-label">{label}{unit && <span className="croft-only">({unit})</span>}</Field.Label>
       {children}
       {error ? <Field.Error className="croft-error" match>{error}</Field.Error> : hint && <Field.Description className="croft-hint">{hint}</Field.Description>}
     </Field.Root>

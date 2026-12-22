@@ -2,6 +2,7 @@
 // Loaded by check-app.mjs, so that `pnpm check` runs it.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readNumber } from '../src/digits.ts'
 import { moments, readTime, sameClock, wallOf } from '../src/time.ts'
 
 const WARSAW = 'Europe/Warsaw'
@@ -11,6 +12,11 @@ const utc = (list) => list.map((d) => d.toISOString())
 test('reads an hour as a person types it', () => {
   for (const [text, time] of [['9', '09:00'], ['930', '09:30'], ['0930', '09:30'], ['9:30', '09:30'], ['9.30', '09:30'], ['21', '21:00'], ['2105', '21:05'], [' 0:00 ', '00:00']]) assert.equal(readTime(text), time, text)
   for (const text of ['', '24', '24:00', '9:3', '9:60', '12345', 'dziewiąta', '-9']) assert.equal(readTime(text), undefined, text)
+})
+
+test('reads a number with a decimal comma or point', () => {
+  for (const [text, n] of [['12', 12], ['12,5', 12.5], ['12.5', 12.5], [' 12 000 ', 12000], ['12\u00a0000,5', 12000.5], ['-3', -3], ['\u22123', -3], [',5', 0.5], ['12,', 12]]) assert.equal(readNumber(text), n, text)
+  for (const text of ['', '12a', '1.000,5', '1,000.5', '--1', ',', '5 GB']) assert.equal(readNumber(text), undefined, text)
 })
 
 test('an ordinary hour comes once', () => {

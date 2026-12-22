@@ -81,6 +81,10 @@ Give `busy` to `Form` and `EditPane` from the press until the answer, and set it
 anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
 keep the values and say why, for example with `Message` inside the `Form`.
 
+`NumberField` gives a number, and `undefined` also while the number is past `min` or `max`. A unit is required, and
+the field writes the limits into its hint. Give the unit in a form that reads well after any number, such as `GB` or
+`min`.
+
 `TimeField` gives an hour as text, `"09:30"`. `DateTimeField` gives a `Date`, and `DateTimeRangeField`
 `{ from, to }` with `to` after `from`. Each gives `undefined` while it is empty or cannot be read. With `zone`, a name
 such as `America/New_York`, the hours are shown and read in that zone.

@@ -10,9 +10,10 @@ export type Repeat = 'daily' | 'work' | 'weekend' | 'chosen'
 export const REPEAT = [{ value: 'daily', label: 'Codziennie' }, { value: 'work', label: 'W dni robocze' }, { value: 'weekend', label: 'W weekend' }, { value: 'chosen', label: 'W wybrane dni' }] as const
 const DAYS: Record<Exclude<Repeat, 'chosen'>, readonly string[]> = { daily: ['0', '1', '2', '3', '4', '5', '6'], work: ['1', '2', '3', '4', '5'], weekend: ['6', '0'] }
 
-export type Plan = { id: string; name: string; repeat: Repeat; days: readonly string[]; hour: string; rooms: readonly string[]; work: Work; on: boolean }
+/** `longest` is after how many minutes the robot goes back, even if it has not finished. */
+export type Plan = { id: string; name: string; repeat: Repeat; days: readonly string[]; hour: string; rooms: readonly string[]; work: Work; longest?: number; on: boolean }
 export const PLANS: readonly Plan[] = [
-  { id: 'dom', name: 'Cały dom', repeat: 'chosen', days: ['1', '4'], hour: '09:00', rooms: ROOMS.map((r) => r.id), work: 'vacuum', on: true },
+  { id: 'dom', name: 'Cały dom', repeat: 'chosen', days: ['1', '4'], hour: '09:00', rooms: ROOMS.map((r) => r.id), work: 'vacuum', longest: 90, on: true },
   { id: 'kuchnia', name: 'Kuchnia po obiedzie', repeat: 'daily', days: [], hour: '14:00', rooms: ['kuchnia'], work: 'both', on: true },
   { id: 'sypialnia', name: 'Sypialnia w weekend', repeat: 'weekend', days: [], hour: '11:00', rooms: ['sypialnia'], work: 'vacuum', on: false },
 ]

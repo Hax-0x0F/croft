@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, RadioField, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, RadioField, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
@@ -110,6 +110,22 @@ function Choices() {
   )
 }
 
+/** Each number: empty, filled and with an error. */
+function Numbers() {
+  const [keep, setKeep] = useState<number>()
+  const [space, setSpace] = useState<number | undefined>(2500.5)
+  const [money, setMoney] = useState<number | undefined>(12500)
+  const [warn, setWarn] = useState<number | undefined>(97)
+  return (
+    <Section title="Liczba">
+      <NumberField label="Przechowuj kopie" unit="dni" min={1} max={3650} whole value={keep} onChange={setKeep} />
+      <NumberField label="Miejsce na kopie" unit="GB" min={100} value={space} onChange={setSpace} />
+      <NumberField label="Budżet na dyski" hint="Na cały rok." unit="zł" value={money} onChange={setMoney} />
+      <NumberField label="Ostrzegaj, gdy zajęte" unit="%" min={1} max={100} value={warn} onChange={setWarn} error={warn !== undefined && warn > 95 ? 'Na następną kopię może zabraknąć miejsca.' : undefined} />
+    </Section>
+  )
+}
+
 export function Catalog() {
   const [on, setOn] = useState(true)
   const [view, setView] = useState<'day' | 'week'>('day')
@@ -198,6 +214,7 @@ export function Catalog() {
       </Section>
       <Times />
       <Choices />
+      <Numbers />
       <Section title="Komentarze">
         <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: 'teraz', text }])} />
       </Section>

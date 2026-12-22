@@ -3,6 +3,28 @@
 Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says who holds it in the same way:
 **types**, **test** or **person**.
 
+## Which field
+
+| The value | Field |
+|---|---|
+| A short text, or a long one | `TextField` |
+| A number with a unit | `NumberField` |
+| One of several short names | `SelectField` |
+| One of up to five that each need a sentence | `RadioField` |
+| Several of a few | `CheckboxField` |
+| Yes or no | `Checkbox` |
+| A day | `DateField` |
+| An hour, a day with an hour, a range with hours | `TimeField`, `DateTimeField`, `DateTimeRangeField` |
+
+(person for the choice)
+
+## Numbers
+
+- **A number stands with its unit, and its limits are in the hint** before the person types. A decimal comma and a
+  point both work, and spaces group thousands. In a Polish panel thousands get a space from `10 000`. A number that
+  cannot be read, or is past a limit, stops "Save". The project gives: the unit, the limits and whether only whole
+  numbers count. (types for the unit, test for reading)
+
 ## Where a thing is edited
 
 | What changes | Where | Built with | Who holds it |
