@@ -27,7 +27,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Top right corner | icons for notices and help, no bar |
 | Account | bottom of the sidebar, on a phone in the top right corner |
 | Notices | collected from the whole panel, in a floating list that opens from the bell |
-| Explanations | in the help column, or in a tip on the thing itself. Screens keep short full names |
+| Explanations | one short sentence about one thing is a tip on that thing. Longer text, or text about the whole screen, is in the help column. Errors and data for a decision stay on the screen |
 | Corners | 7 px for controls |
 | State | a filled label under one word, a coloured mark beside a sentence, grey text for what is fine |
 | Overview | opens with a sentence about what matters most now, which is the worst problem in a panel that watches something, then three numbers with charts, then the lists |
@@ -53,7 +53,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Lost connection | one bar at the bottom centre, the same on every screen, with the time of the data and "Connect now". The app switches off what cannot be sent |
 | A group that did not load | a sentence with the red mark and "Try again", without a colour fill. It never looks like an empty list |
 | Saving settings | nothing is in force before "Save". One bar at the bottom collects the changes of the whole page |
-| Editing a few values | in the right column, while the page or list stays in view |
+| Editing a few values | in the right column, while the page or list stays in view. "Save" sends only the changed fields |
 | Long work | a turning mark beside the bell, there only while something runs. It opens its own list with the progress and "Stop" |
 | A range of dates | ready ranges, two typed fields and a calendar in one popup. A single date in a form looks the same |
 | Large chart | bars with an axis, as before |
@@ -116,13 +116,15 @@ screen. Only the menu moves.
 Round 8 replaced the ring around the bell, which looked off centre because the number pulls the bell to one side.
 For a button that cannot be used the owner took none of the versions. They wanted the faded button as it is, with a tip
 that says why it is not available and who can use it. The same day they said that many hints can move to the help
-column or to a tip on the thing itself. Before that, explanations were only in the help column.
+column or to a tip on the thing itself. Before that, explanations were only in the help column. The coordinator
+proposed the split in the table and the owner agreed.
 
 The mark, the magnifier, the bell and help were then tried together in a picture. On a phone the account joins them.
 All five fit in one row at 390 px.
 
-One question of round 8 is still open: whether "Save" in the right column sends only the changed fields. The owner
-found the question unclear.
+"Save" in the right column sends only the changed fields, so that it does not undo what somebody else changed in the
+meantime. The owner found this question unclear on the page and agreed after an example in the chat. Two people who
+change the same field are a separate matter, and it is not settled.
 
 The coordinator chose these, not the owner:
 
