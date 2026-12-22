@@ -2,10 +2,12 @@
   "name": "croft",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "files": [
     "dist",
-    "scripts/check-app.mjs"
+    "scripts/check-app.mjs",
+    "THIRD-PARTY-LICENSES.txt"
   ],
   "bin": {
     "croft-check": "scripts/check-app.mjs"
@@ -23,7 +25,8 @@
     "build:demo": "vite build --mode demo",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src demo scripts",
-    "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs && node scripts/check-app.mjs demo"
+    "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs && node scripts/check-app.mjs demo && node scripts/third-party.mjs",
+    "notices": "node scripts/third-party.mjs --write"
   },
   "peerDependencies": {
     "react": "^19.0.0",

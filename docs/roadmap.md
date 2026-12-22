@@ -27,4 +27,4 @@ solves a problem that at least two different kinds of panel have.
 
 ## Open decisions
 
-- Whether the repo becomes public, and under which licence (owner).
+- When the repo becomes public. It will be under MIT ([ADR 0004](adr/0004-mit-licence.md)), after a review (owner).
