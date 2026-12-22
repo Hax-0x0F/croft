@@ -29,9 +29,10 @@ the answer is in these rules or in the library.
 | What is in a list? | how rows, sorting and filters look and work | the entries, the columns, the first order | rooms in cleaning order | copies, newest first |
 | Which screens are there? | the screen types | the screens, and the question each one answers | a map of the home | a list of devices |
 
-Of the look, a project chooses only the logo, the accent, and whether the sidebar has a tint of the accent or the
-accent itself. Only a main button has the accent as its fill, so with a green accent it is green. No other button
-can be.
+Of the look, a project chooses only the logo, the accent and the picture on the sign-in screen. It also chooses
+whether the sidebar has a tint of the accent or the accent itself. Of the buttons, only a main button has the accent
+as its fill, so with a green accent it is green. No other button can be. A chosen day in a calendar has the fill too,
+because it is a selection.
 
 Below, **The project gives** names what a rule needs from you. Where the rule says so, the code does not compile
 without it.
@@ -51,10 +52,11 @@ type. The project gives: the question that each screen answers.
 | What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview`, and `demo/tasks/screens.tsx`, `Mine` |
 | What do I have? | List | `Page`, `DataTable` | as two columns | `demo/screens.tsx`, `Devices` |
 | What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | `demo/screens.tsx`, `DevicePage` |
-| How do I add or change it? | Form | `Page back`, `Form` | narrow | `demo/vacuum/screens.tsx`, `PlanForm` |
-| How must it work? | Settings | `Page`, `Section`, `Rows` | narrow | `demo/screens.tsx`, `Settings` |
+| How do I add it, or change much of it? | Form | `Page back`, `Form` | narrow | `demo/vacuum/screens.tsx`, `PlanForm` |
+| How must it work? | Settings | `Page save`, `Section`, `Rows` | narrow | `demo/screens.tsx`, `Settings` |
 | What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | `demo/tasks/list.tsx`, `TaskList` |
 | Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | whole window | `demo/vacuum/main.tsx` |
+| How do I get in? | Sign in | `SignIn`, in place of `Shell` | whole window | `demo/door.tsx` |
 
 **The screen type sets the width.** The library reads it from the components, and there is no setting for it.
 Two columns take up to 1264 px, settings 864 px and a form 640 px, all centered beside the menu. The title, the
@@ -70,16 +72,20 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - A **group** has its name above a white box with a light shadow. A box is never inside a box. The project gives: the
   groups and their names. (person)
 - **One ground.** The page, the list of a queue and the map lie on the same cool gray ground, without bars.
-  The content is in white boxes. Only the right column is white itself. (types)
-- **The right column** holds the details of an entry, the state beside a map, or help. It is one white panel
-  from the top of the window to the bottom and to its right edge, with a line on its left. Lines divide its
-  parts, not boxes. The title and the close button stay at the top, the actions at the bottom. There is never a
-  second column. In a narrow window the details cover the list, and the column of a map is a sheet at the
-  bottom. (types)
+  The content is in white boxes. Only the right column and the form side of the sign-in screen are white
+  themselves. (types)
+- **The right column** holds the details of an entry, the state beside a map, help, or the fields that change a
+  thing. It is one white panel from the top of the window to the bottom and to its right edge, with a line on its
+  left. Lines divide its parts, not boxes. The title and the close button stay at the top, the actions at the
+  bottom. Fields have no close button: "Save" and "Cancel" are at the bottom. There is never a second column. In a
+  narrow window the details cover the list, the fields lie over the page, and the column of a map is a sheet at
+  the bottom. (types)
 - The **top right corner** belongs to the whole panel: bell and help. It has no bar. When the right column is
   open, the corner stands to the left of it and covers nothing. (types)
 - **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
-  box, and the corner acts on the whole panel, so the two never share a row. (types)
+  box, and the corner acts on the whole panel, so the two never share a row. A `Workbench` takes them as `search`,
+  `add`, `tools`, `filters` and `fresh`. Its `add` is not a main button. The project gives: an icon for `add`,
+  because on a phone only the icon stays. (types)
 - The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
   folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is in the corner. (types)
 - The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has full
@@ -96,8 +102,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A button that cannot be used** keeps its shape, loses its fill and fades. A button that works (`busy`) keeps its
   look and shows a spinner, so that the two never look the same. (types)
 - **Filters above a list or a map** are gray without an edge. They are quieter than a button, because they matter less.
-  `Select` looks like this in the tools of a `Workbench` or a `MapScreen`, and like a white field in a form or a row.
-  The place decides, and there is no setting for it. The search field stays white. (types)
+  `Select` looks like this in the `tools` of a `Workbench` or a `MapScreen`, and like a white field in a form, a row
+  or the sheet of filters on a phone. The place decides, and there is no setting for it. The search field stays
+  white. (types)
 - **Buttons and fields are 32 px high**, with letters of 14 px and icons of 16 px. Menu items in the sidebar, the
   corner and the account are larger, because they stand alone. On a touch screen all of them are at least 44 px. Letters
   in a field are 16 px there, so that iOS does not zoom in. (types)
@@ -118,6 +125,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   shows a chart only when the chart says more: a part of a whole, or a change over time. A plain count stays a number.
   The project gives: which numbers matter, and when one is a problem. Each number has a box of its own, with the
   number on the left and the chart on the right, and the last box is as wide as the right column below. (types, person)
+- A **large chart** over time is standing bars with an axis. A comparison of things is lying bars, each with its
+  value. Both have their values in a table below (`Chart`). (types)
+- **Sign-in** has the accent on the left and the fields on white. The accent side has the name and room for a picture
+  of what the panel is about. A phone shows only a strip with the name. In the dark theme the left side is a tint of
+  the accent, because a pale accent over so much room would glare. The project gives: the name, and if it wants, a
+  logo and a picture. (types)
 - **Color** outside labels and messages is one brand accent. Exception: rooms on a map are pastel, to tell neighbors
   apart. (test: raw colors)
 - **Density** is the same in all panels: rows of a queue are 42 px, rows of settings at least 46 px, and lines
@@ -135,45 +148,95 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   beside it and when you follow a notice. Each one leads to the place where you can solve it. A page shows at
   most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
 - **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the screen.
-  Help opens in the right column, because people read it while they work. It takes the place of the details, and they
-  come back when help closes or when the person opens an entry. The project gives: the explanations for each screen.
-  (types, person)
+  Help opens in the right column, because people read it while they work. It takes the place of the details or the
+  fields, and they come back when help closes or when the person opens an entry or starts to edit. The project
+  gives: the explanations for each screen. (types, person)
 - **Actions in the right column** take one row at the bottom. Two stay in view. The rest go into the "More" menu, also
   when they ask for a reason or a confirmation. When the row is too narrow, the icons go first, then the second
   button. The project gives: the actions in the order of use, to `Pane actions` or `MapScreen side`. (types for the
   row, person for the order)
 - **One main button for each screen.** It has the accent as its fill. `Button` cannot be the main one. A page with a
-  form gets no `action`. The project gives: the one action that matters most here. (types for `Button`, test for the
-  form)
+  form gets no `action`. A page with `save` has its main button in the bar. While fields are open in the right
+  column, their "Save" is a main button beside the one of the page. The project gives: the one action that matters
+  most here. (types for `Button` and `save`, test for the form)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)
+- **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since 09:42"
+  and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
+  data on screen, how to try again, and what it switches off. (types for the bar, person for switching off)
+- **Work that runs for minutes or longer** shows a ring around the bell on every screen. The list of the bell has its
+  progress at the top, with "Stop" when the work can stop (`Shell work`). When it ends, the app takes it away and puts
+  the result into the notices. The page of the thing shows the progress too. The project gives: the name, the percent
+  when it is known, and how to stop. (types for the ring and the list, person for the rest)
+- **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
+  (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
+  there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)
+- **Settings are saved together.** On a page of settings nothing is in force before "Save" (`Page save`). One bar at
+  the bottom center collects the changes of the whole page and says how many wait. When a save fails, the bar keeps
+  them and gives the reason. A page with `save` takes no `action`. The look, such as the theme, may show at once as a
+  preview. Outside a page of settings a switch acts at once. The project gives: how many values differ, and why a save
+  failed. (types for the bar and `action`, person for holding the changes back)
+- **Leaving with unsaved changes asks first:** a link, Back or closing the tab. Cancel and
+  Discard do not ask, because they say what they do. With fields in the right column, Escape and another row of the
+  list ask too. Back asks only in browsers with the Navigation API (tested in Chrome only). A move that the app makes
+  in its own code does not ask. The project gives: `changed` on `Form` and `EditPane`, and `changes` on `Page save`.
+  None of them compiles without it. (types for the question, person for the right answer)
 - **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible, or when
   the change touches many things. Use `NoteButton` when the person must give a reason. In the right column these two
   are the `question` and the `note` of an action. The project gives: what can be undone, and from
   how many things on it asks. (person)
+- **A range of dates** is chosen from ready ranges, two typed fields and a calendar in one popup (`useDateFilter`,
+  in `Workbench filters`). A single date in a form looks the same (`DateField`). The project gives: today, what the
+  field says while there is no date, and the ready answers of a single date. (types)
+- **History** of one thing is marks on a line, newest first, with who did it (`Timeline`). The project gives: the
+  entries in this order, who did each when it is known, and whether it was good or bad: `tone` is required. (types
+  for the look and for the answer, person for the order and the right answer)
+- **Sign-in** asks for the password, with the passkey below it when the panel has one (`SignIn`). The library writes
+  the errors, so that an app cannot reveal who has an account. After signing in, the app returns to the address that
+  the person came from. The project gives: whether it was refused or the server did not answer, the passkey, and the
+  way back. (types for the order and the errors, person for the way back)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
 - An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The empty
   state of `DataGrid` takes only the sentence. The project gives: the sentence and the next step. (types)
 - **On a phone** the main button stands next to the title. It goes under the title only when it does not
   fit. After a `state` sentence, it is always under the sentence. (types)
-- **A queue does not move under your hand.** New entries wait behind a button. The project gives: `yields` for each
-  column that the details repeat. (person)
+- **A dense list on a phone** has two lines for each entry: the name and one value, and the rest in gray below. The
+  first column is the name unless another one says so. There is no "select all". The project gives: `phone` on a
+  column of `DataGrid`: `'name'`, `'end'` for the value beside the name, or `'hide'`. (types)
+- **Filters on a phone:** the search stays in view. A "Filters" button opens a sheet from the bottom with the `tools`,
+  the filters and the order. The button says how many values are chosen, as in "Filters: 2". There are no pills. The
+  add button is only its icon. `Workbench` does this from `search`, `add`, `tools` and `filters`. (types)
+- **A queue does not move under your hand.** New entries wait behind a button (`Workbench fresh`). On a phone it
+  floats over the list. The project gives: the new entries, and `yields` for each column that the details repeat.
+  (person)
 - **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the accent
   color, and a press turns it. The first press puts the largest number or the letter A on top. `useSorted` gives the
   app the order on screen, for example for the next entry. The project gives: `sort` for each column that people
-  compare, with a number for a rank or a time, and the first order. (types for the look, person for `sort`)
+  compare, with a number for a rank or a time, and the first order. A phone list has no headers, so there the order
+  and the direction are in the sheet of filters. (types for the look, person for `sort`)
 - **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
   button, and "Clear" at the end. Nothing chosen means everything. The filter in use is darker
-  and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. (types)
-- **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its
-  last row scrolls clear of the bar. A message with "Undo" lies above the bar. Use `Workbench selection`, not
-  buttons between the tools. (types for the place, person for the use)
-- **Menu:** up to 5 main items, because they share the bottom bar of a phone. The rest go in named groups. The project
-  gives: which items are the main ones. (types)
+  and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. A range of dates shows
+  in its own field and gets no pill. A phone has no pills, only the number on the "Filters" button. (types)
+- **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its last
+  row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
+  lowest. The lost connection is above it, and a message with "Undo" is on top. Use `Workbench selection`, not buttons
+  between the tools. (types for the place, person for the use)
+- **Menu:** up to 5 main items, because they must fit the bottom bar of a phone. An item there is at most 84 px wide,
+  not a share of the window. The rest go in named groups. The project gives: which items are the main ones. (types)
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
-  the page of the entry, or into a `DataGrid`, which has no limit. The project gives: the columns that help a person to
-  decide. (types)
+  the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
+  its columns. The project gives: the columns that help a person to decide. (types)
+
+### Where a thing is edited
+
+| What changes | Where | Built with | Who holds it |
+|---|---|---|---|
+| A switch or a choice outside a page of settings | in its place, at once | `Row control` | person |
+| A value on a page of settings | in its place, in force after "Save" in the bar | `Page save` | types for the bar, person for holding it back |
+| A few values of a thing on screen | the right column, while the page or list stays in view | `EditPane` | person |
+| A new thing, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
 
 ## Motion
 
@@ -181,8 +244,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   nicer. (person)
 - **Short:** the answer to a press takes 120 ms, a change of place 220 ms. The times are in
   `tokens.css`. (types)
-- Only what works now moves **without end**: the spinner in a button after you send, the ring around the robot, the
-  loading sketch. An error never blinks. The project gives: what works now. (person)
+- Only what works now moves **without end**: the spinner in a button after you send, the ring around the robot or
+  the bell, the loading sketch. An error never blinks. The project gives: what works now. (person)
 - **A queue closes its gaps:** after a decision the rows slide to their new places, and new rows light up for a
   moment. This applies when at most five rows leave and at most five come. A filter that changes more changes
   the list at once. (types)
@@ -205,16 +268,18 @@ The library does these by itself:
 
 | Criterion | How |
 |---|---|
+| 1.3.5 Input purpose | `SignIn` names its fields for the browser. In other forms the project gives `autoComplete` on each `TextField` about the person (person) |
 | 1.4.1 Color | a label has a word, map marks have different shapes, a selected room has an outline and a number |
 | 1.4.3, 1.4.11 Contrast | `pnpm check` computes all color pairs, `defineBrand` rejects an unreadable accent |
-| 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a dense table and a map |
+| 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a map. A `DataGrid` has two lines for each entry there |
 | 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing |
 | 2.4.1, 2.4.2 Navigation | "Skip to content", the tab title |
 | 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, and a removed pill or bar passes the focus on |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
 | 2.5.7 Dragging | a zoomed map also has arrows |
-| 2.5.8 Target size | at least 24 px, on a touch screen buttons, fields and menu items are 44 px |
+| 2.5.8 Target size | at least 24 px, on a touch screen buttons, fields and menu items are 44 px. A day in a calendar is narrower than that |
 | 3.3.1 Errors | text next to the field, focus on the first field with an error |
+| 3.3.8 Authentication | `SignIn` allows paste and password managers |
 
 An automated check finds only a part of the problems. The accessibility test is at `/a11y.html`. Before you
 call a screen done, a person checks:
@@ -248,6 +313,7 @@ stays and gets a new status ([AGENTS.md](AGENTS.md#where-knowledge-lives)).
 - Decisions: [docs/adr/](docs/adr/).
 - Structure and behavior: [how to build a HIG](docs/research/building-a-hig.md).
 - Text: [research on interface text](docs/research/interface-text.md).
-- Look: [docs/questions/](docs/questions/), six rounds of picture questions, 46 answers, 2026-12-22.
+- Look and behavior: [docs/questions/](docs/questions/), seven rounds of picture questions and live samples, 58
+  answers, 2026-12-22.
 - **Unverified:** whether 8 columns are faster than 5, and details beside the list faster than details on their own.
   The timed trials at `/tasks.html#/trials` measure both.

@@ -50,6 +50,18 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Several values in a filter | a pill for each under the filters, each with its own close button |
 | Comments | the field is open under them at once, without a button that opens it. It starts with one line, grows with the text and then scrolls |
 | Actions on selected rows | a bar at the bottom centre, over the list, which does not move |
+| Lost connection | one bar at the bottom centre, the same on every screen, with the time of the data and "Connect now". The app switches off what cannot be sent |
+| A group that did not load | a sentence with the red mark and "Try again", without a colour fill. It never looks like an empty list |
+| Saving settings | nothing is in force before "Save". One bar at the bottom collects the changes of the whole page |
+| Editing a few values | in the right column, while the page or list stays in view |
+| Long work | a ring around the bell and the progress at the top of its list, on every screen, with "Stop" |
+| A range of dates | ready ranges, two typed fields and a calendar in one popup. A single date in a form looks the same |
+| Large chart | bars with an axis, as before |
+| History of one thing | marks on a line, newest first, with who did it |
+| Dense list on a phone | two lines: the name and one value, the rest in grey below |
+| Filters on a phone | the search stays, "Filters: 2" opens a sheet from the bottom, the add button is only its icon |
+| Sign-in, look | the accent on the left, with the name and room for a picture of what the panel is about |
+| Sign-in, order | the password, and below it the passkey |
 
 After seeing real screens, the owner moved the account from the top right corner to the bottom of the sidebar. This
 reverses the answer from round 3. The owner also found the filters and the corner icons mismatched in one line. The
@@ -69,10 +81,33 @@ On the first real screens with comments the owner found a button that opens a di
 open. In the column beside the map a value now stands at the end of the line of its choice, not in a line of its own,
 because half of the column was empty.
 
+Round 7 asked about behaviour as much as looks, with live samples from the library. About the accent side of the
+sign-in screen the owner noted: "one can always put something about the product there". So it has room for a
+picture. A phone shows only a strip with the name, and in the dark theme the side is a tint of the accent. A
+message about a group lost its colour fill together with the failed group, which follows the earlier correction:
+no colour fill under a sentence.
+
+On real screens the same day the owner found the items of the phone menu too wide. An item is now at most 84 px,
+not a share of the window.
+
+The ring around the bell passed under the number of notices, so it is open there.
+
+The owner found the division between the columns of a list unclear. The header of the list now has short lines
+between columns.
+
+The coordinator chose these, not the owner:
+
+- A link, Back or closing the tab asks before unsaved changes are lost. Cancel and Discard do not ask. Back asks
+  only in browsers with the Navigation API, and was tested in Chrome only.
+- The library writes the sign-in errors, so that an app cannot reveal who has an account.
+- On a phone, new entries wait behind a button that floats over the list.
+- A range of dates shows in the filter itself and gets no pill.
+
 ## Consequences
 
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
 - Pages, queues and maps share one ground without bars. Only the right column has a line. The map had no box of its own at first. In round 4
   the owner chose the white box instead.
-- The bar for selected rows and the confirmation both belong at the bottom centre, so the confirmation lies above the bar.
+- Several things belong at the bottom centre. The bar for selected rows or for saving is the lowest, the lost
+  connection lies above it, and the confirmation on top.
 - The row for the tools costs one list row: 15 instead of 16 at 1280 x 800. The pills fit in it, so the list seldom moves.

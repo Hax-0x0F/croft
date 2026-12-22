@@ -60,7 +60,8 @@ For example (examples in code blocks are not rules):
 ### Right column
 
 - **Status:** decided
-- **Is:** the white panel at the right edge of the window, with details, the state beside a map, or help.
+- **Is:** the white panel at the right edge of the window, with details, the state beside a map, help, or the fields
+  that change a thing.
 - **Is not:** the second column of a page, which lies on the ground and holds boxes.
 
 ### Notice
@@ -105,4 +106,26 @@ For example (examples in code blocks are not rules):
 ### Bar
 
 - **Status:** in use
-- **Is:** the floating box at the bottom centre of a queue, with the actions for the selected rows.
+- **Is:** a floating box at the bottom centre that stays while something holds. It has the actions for the selected
+  rows, the unsaved changes of a page of settings, or the lost connection.
+- **Is not:** the message with "Undo", which says what just happened and lies above the bars.
+
+### Running work
+
+- **Status:** in use
+- **PL:** `Trwa`
+- **Is:** work that runs for minutes or longer, such as a copy. The bell shows it with a ring and its progress.
+- **Is not:** a notice, which waits for a person. A button that works is not running work either.
+
+### Timeline
+
+- **Status:** not shown
+- **Is:** marks on a line that show what happened to one thing and who did it, newest first.
+- **Is not:** comments, which people write.
+
+### Sheet
+
+- **Status:** not shown
+- **Is:** a panel at the bottom of a phone that rises over the screen, such as the filters of a list or the column of
+  a map.
+- **Is not:** a bar, which holds one row, or a dialog, which asks before something happens.
