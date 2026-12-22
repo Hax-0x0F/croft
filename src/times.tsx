@@ -186,7 +186,7 @@ function Group({ label, note, error, unreadable, onBlur, children }: { label: st
   const id = useId()
   const said = error ?? note
   return (
-    <Fieldset.Root className="croft-field croft-moments" data-unreadable={unreadable ? '' : undefined} onBlur={onBlur}>
+    <Fieldset.Root className="croft-field croft-set" data-unreadable={unreadable ? '' : undefined} onBlur={onBlur}>
       <Fieldset.Legend className="croft-label">{label}</Fieldset.Legend>
       {children(said ? id : undefined)}
       {said && <div id={id} className={error ? 'croft-error' : 'croft-hint'}>{said}</div>}

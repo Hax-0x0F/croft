@@ -1,10 +1,10 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point,
+  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, RadioField, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point,
 } from '../../src'
 import { at, changesIn, day, daysTo, go, plural, upper, WEEK, when } from '../shared'
-import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, WORK, type Part, type Plan, type Run, type Settled } from './data'
+import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Plan, type Run, type Settled } from './data'
 import { OUTER, ROOMS, route, WALLS } from './home'
 
 const how = (p: Plan) => `${p.repeat === 'chosen' ? upper(WEEK.filter((d) => p.days.includes(d.value)).map((d) => d.label).join(', ')) : REPEAT.find((r) => r.value === p.repeat)!.label}, ${p.hour}`
@@ -24,6 +24,11 @@ export function Plans({ plans }: { plans: readonly Plan[] }) {
   )
 }
 
+const MODES = [
+  { value: 'vacuum', label: 'Odkurzanie', note: 'Kurz i okruchy, także z dywanów.' },
+  { value: 'both', label: 'Oba', note: 'Odkurza i od razu myje. Omija dywany.' },
+  { value: 'mop', label: 'Mop', note: 'Tylko myje, bez szczotek. Potrzebuje wody w zbiorniku.' },
+] as const
 const EMPTY: Plan = { id: '', name: '', repeat: 'daily', days: [], hour: '10:00', rooms: [], work: 'vacuum', on: true }
 export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: Plan) => void; onDelete?: () => void }) {
   const [draft, setDraft] = useState(plan ?? EMPTY)
@@ -43,7 +48,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
         {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={sent && noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
         <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={sent && !draft.hour ? 'Wpisz godzinę.' : undefined} />
         <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={sent && !draft.rooms.length ? 'Wybierz co najmniej jeden pokój.' : undefined} />
-        <SelectField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={WORK} />
+        <RadioField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={MODES} />
         <Checkbox label="Plan włączony" checked={draft.on} onChange={(on) => set({ on })} />
       </Form>
       {onDelete && <Section title="Usuwanie"><Button label="Usuń plan" danger onPress={onDelete} /></Section>}

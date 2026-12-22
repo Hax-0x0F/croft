@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, RadioField, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
@@ -91,6 +91,25 @@ function Times() {
   )
 }
 
+/** What a restored file does when one of the same name is there. */
+const CLASH = [
+  { value: 'both', label: 'Zostaw oba', note: 'Przywrócony plik dostaje w nazwie datę kopii.' },
+  { value: 'old', label: 'Zostaw obecny', note: 'Z kopii przyjdą tylko pliki, których brakuje.' },
+  { value: 'new', label: 'Zastąp', note: 'Obecny plik znika. Tego nie da się cofnąć.' },
+] as const
+function Choices() {
+  const [empty, setEmpty] = useState<(typeof CLASH)[number]['value']>()
+  const [filled, setFilled] = useState<(typeof CLASH)[number]['value'] | undefined>('both')
+  const [wrong, setWrong] = useState<(typeof CLASH)[number]['value']>()
+  return (
+    <Section title="Wybór z opisem">
+      <RadioField label="Gdy plik już jest" value={empty} onChange={setEmpty} options={CLASH} />
+      <RadioField label="Gdy folder już jest" hint="Dotyczy też folderów w środku" value={filled} onChange={setFilled} options={CLASH} />
+      <RadioField label="Gdy zdjęcie już jest" value={wrong} onChange={setWrong} options={CLASH} error={wrong ? undefined : 'Wybierz, co zrobić.'} />
+    </Section>
+  )
+}
+
 export function Catalog() {
   const [on, setOn] = useState(true)
   const [view, setView] = useState<'day' | 'week'>('day')
@@ -178,6 +197,7 @@ export function Catalog() {
         <CheckboxField label="Foldery" values={[]} onChange={() => {}} options={[{ value: 'docs', label: 'Dokumenty' }, { value: 'photos', label: 'Zdjęcia' }]} error="Wybierz co najmniej jeden folder." />
       </Section>
       <Times />
+      <Choices />
       <Section title="Komentarze">
         <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: 'teraz', text }])} />
       </Section>

@@ -588,7 +588,7 @@
   .croft-timebox { position: relative; display: flex; width: 120px; flex: none; }
   .croft-timebox > .croft-input { padding-right: var(--control); font-variant-numeric: tabular-nums; }
   .croft-clock { position: absolute; top: 0; right: 0; }
-  .croft-moments { margin: 0; padding: 0; border: 0; }
+  .croft-set { margin: 0; padding: 0; border: 0; }
   .croft-moment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
   .croft-moment > button.croft-input { flex: 0 1 168px; width: 168px; font-variant-numeric: tabular-nums; }
   /* "From" and "to" take the same room, so that the fields of a range stand in two columns. */
