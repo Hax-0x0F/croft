@@ -290,8 +290,8 @@ The library does these by itself:
 | 3.3.1 Errors | text next to the field, focus on the first field with an error |
 | 3.3.8 Authentication | `SignIn` allows paste and password managers |
 
-An automated check finds only a part of the problems. The accessibility test is at `/a11y.html`. Before you
-call a screen done, a person checks:
+An automated check finds only a part of the problems. The accessibility test is at `/a11y.html`, and
+`scripts/check.sh` runs it. Before you call a screen done, a person checks:
 
 1. the whole task with the keyboard only, with visible focus
 2. the main task with VoiceOver

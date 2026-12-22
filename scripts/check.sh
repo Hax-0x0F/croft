@@ -2,7 +2,8 @@
 # Every check that must pass before a task is finished. CI runs this file.
 #   scripts/check.sh          every step
 #   scripts/check.sh --fast   only the steps marked fast: before each commit
-# Prints one line per step and the output of failed steps only; the full log is in $log.
+# Prints one line per step and the output of failed and skipped steps only; the full log is in $log.
+# SCREENS names the browser of the screens step: chromium (default), firefox or webkit.
 # Pin tool versions here and nowhere else.
 set -eu
 cd "$(dirname "$0")/.."
@@ -13,16 +14,24 @@ log="$(git rev-parse --absolute-git-dir 2>/dev/null || echo /tmp)/check.log"
 out="$log.step"
 : > "$log"
 failed=0
+skipped=0
 steps=0
 
 # step NAME fast|full COMMAND...: run the command, keep its output in the log, show it only on failure.
+# A command that exits with 77 could not run here: the step is reported as skipped, with its output.
 step() {
     name=$1 when=$2
     shift 2
     [ "$when" = full ] && [ "$fast" = 1 ] && return 0
     steps=$((steps + 1))
-    if "$@" > "$out" 2>&1; then
+    code=0
+    "$@" > "$out" 2>&1 || code=$?
+    if [ "$code" = 0 ]; then
         echo "ok    $name"
+    elif [ "$code" = 77 ]; then
+        echo "SKIP  $name"
+        sed 's/^/      /' "$out"
+        skipped=$((skipped + 1))
     else
         echo "FAIL  $name"
         sed 's/^/      /' "$out"
@@ -58,8 +67,9 @@ step "Lint" fast pnpm -s lint
 step "Contrast and apps" fast pnpm -s check
 step "Build library" full pnpm -s build
 step "Build demos" full pnpm -s build:demo
+step "Screens in ${SCREENS:-chromium}" full node scripts/check-a11y.mjs "${SCREENS:-chromium}"
 
 rm -f "$out"
 mode=$([ "$fast" = 1 ] && echo "fast" || echo "full")
-echo "check.sh ($mode): $steps steps, $failed failed. Log: $log"
+echo "check.sh ($mode): $steps steps, $failed failed, $skipped skipped. Log: $log"
 [ "$failed" -eq 0 ]

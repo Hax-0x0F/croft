@@ -10,7 +10,8 @@ Instructions for every coding agent and person working in this repo. `CLAUDE.md`
 - Read [HIG.md](HIG.md) before you build or change a screen, and [README.md](README.md) before you change the library.
 - Start at [docs/roadmap.md](docs/roadmap.md). Decisions: [docs/adr/](docs/adr/). Findings: [docs/findings/](docs/findings/).
 - Tracker: GitHub issues of `Hax-0x0F/croft` (`gh issue list`).
-- Checks: `scripts/check.sh` (`--fast` for the quick steps). Narrow: `pnpm typecheck`, `pnpm lint`, `pnpm check`.
+- Checks: `scripts/check.sh` (`--fast` for the quick steps). Narrow: `pnpm typecheck`, `pnpm lint`, `pnpm check`,
+  `pnpm check:screens`.
 - User-facing strings: PL and EN. The library's own words are in `src/texts.tsx`. The demos are in Polish.
 
 ## Layout
@@ -19,7 +20,7 @@ Instructions for every coding agent and person working in this repo. `CLAUDE.md`
 src/        the library: tokens.css and croft.css, one file per area
 demo/       demo apps: backups and catalog, vacuum, tasks (timed trials), soc
 tests/      rules.tsx: code that must not compile, check-app.mjs: code that croft-check must report
-scripts/    check.sh, contrast check, croft-check for apps
+scripts/    check.sh, contrast check, croft-check for apps, the screen test without a person
 docs/       roadmap, ADRs, findings, research, picture questions
 .baseline/  managed checks (do not edit)
 ```
@@ -31,8 +32,9 @@ docs/       roadmap, ADRs, findings, research, picture questions
 - A rule that the compiler can hold goes into types, with a case in `tests/rules.tsx`.
 - A new component takes no `className` or `style` and gets an example in `demo/catalog.tsx`. A new screen or
   state goes into the list in `a11y.html`.
-- A visual change is done when `/a11y.html` under `pnpm dev` reports no problems and you looked at the changed
-  screens at 1200 and 390 px, light and dark. This check needs a browser and does not run in CI yet.
+- A visual change is done when `scripts/check.sh` passes and you looked at the changed screens at 1200 and 390 px,
+  light and dark. The full check runs `/a11y.html` in Chromium, and CI also in Firefox and WebKit
+  ([README](README.md#the-screen-test)).
 - Ask the owner about looks with pictures of one area in several versions, not with words ([ADR 0002](docs/adr/0002-the-look-is-chosen-with-pictures.md)).
 - All data in the demos is made up.
 

@@ -26,6 +26,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src demo scripts",
     "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs && node scripts/check-app.mjs demo && node scripts/third-party.mjs",
+    "check:screens": "node scripts/check-a11y.mjs",
     "notices": "node scripts/third-party.mjs --write"
   },
   "peerDependencies": {
@@ -38,6 +39,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "^4.14.1",
     "oxlint": "^1.98.0",
+    "playwright": "1.66.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.1.2",

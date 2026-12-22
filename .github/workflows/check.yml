@@ -1,5 +1,5 @@
 # Thin wrapper: scripts/check.sh holds every check, so moving between Gitea and
-# GitHub only replaces this file.
+# GitHub only replaces this file. After the checks, the demos of main go to GitHub Pages.
 name: check
 
 on:
@@ -13,15 +13,24 @@ permissions:
 
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces the run of a pull request. A run on main finishes, so a deployment is never cut off.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
+    name: check (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container:
       image: node:24-trixie
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Pull requests: check the branch itself, not the merge preview.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -34,9 +43,53 @@ jobs:
           if grep -q '"ops"' .baseline.json; then apt-get install -y --no-install-recommends gitleaks; fi
           npm install --global pnpm@12.30.1
           pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Check
         env:
           CHECK_COMMITS: ${{ github.event_name == 'pull_request' && format('origin/{0}..HEAD', github.base_ref) || '' }}
+          SCREENS: ${{ matrix.browser }}
+          # Firefox does not start as root when another user owns the home directory.
+          HOME: /root
         run: |
           git config --global --add safe.directory "$PWD"
           scripts/check.sh
+
+  # Builds what gets published, with read permission only: the packages run here, not in the job that may write.
+  demos:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build
+        run: |
+          npm install --global pnpm@12.30.1
+          pnpm install --frozen-lockfile
+          pnpm build:demo
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist-demo
+
+  pages:
+    needs: demos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

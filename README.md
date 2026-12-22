@@ -23,10 +23,13 @@ of its own, so test the policy on a build.
 
 ## Commands
 
-First time in a clone: `pnpm install` and `git config core.hooksPath .githooks`.
+First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,
+`pnpm exec playwright install chromium`.
 
 - `pnpm dev`: the demos and the accessibility test, listed below.
-- `scripts/check.sh`: every check that CI runs. `pnpm typecheck`, `pnpm lint` and `pnpm check` are its parts.
+- `scripts/check.sh`: every check that CI runs. `pnpm typecheck`, `pnpm lint`, `pnpm check` and `pnpm check:screens`
+  are its parts.
+- `pnpm check:screens`: the accessibility test without a person ([below](#the-screen-test)).
 - `pnpm build`: the library, into `dist/`.
 - `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours, own stylesheets, other
   UI libraries, and a `Page action` next to a `Form`. It exits with 1 when it finds something, so run it in the app's CI.
@@ -41,7 +44,29 @@ knows only the common UI libraries by name.
 | `/vacuum.html` | a robot vacuum: map, plans, history, parts |
 | `/tasks.html` | tasks of a small team, and the timed trials under `Próby` |
 | `/soc.html` | mock-up of a large SOC panel. It tests size, so take examples from the other three |
-| `/a11y.html` | axe (WCAG 2.2 AA) on every demo screen: light and dark, 1200 and 390 px. `window.a11y` holds the result. `?part=1/3`, `2/3` and `3/3` share the work between three tabs |
+| `/a11y.html` | the screen test by hand: it takes several minutes in one tab. `?part=1/3`, `2/3` and `3/3` split the work, and `window.a11y` holds the result |
+
+After each change of `main` that passes the checks, CI publishes the demos, without the test, to GitHub Pages:
+[backups](https://hax-0x0f.github.io/croft/), [vacuum](https://hax-0x0f.github.io/croft/vacuum.html),
+[tasks](https://hax-0x0f.github.io/croft/tasks.html) and [SOC](https://hax-0x0f.github.io/croft/soc.html).
+This needs GitHub Actions as the source of Pages in the settings of the repo.
+
+## The screen test
+
+`pnpm check:screens` opens `/a11y.html` in a headless browser and fails on any finding. It checks every demo screen
+and its states, light and dark, at 1200 and 390 px: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
+parts, the phone menu and a few more. A finding names the rule, the screen, the theme and the width:
+
+```text
+chromium: button-name: Buttons must have discernible text (1), /index.html#/catalog, light, 390 px. …
+```
+
+`scripts/check.sh` runs it in Chromium, and CI runs `check.sh` once for each of Chromium, Firefox and WebKit. To do
+the same here, install that browser and name it: `SCREENS=webkit scripts/check.sh`, or `pnpm check:screens webkit`.
+Without the browser, the step of `check.sh` says `SKIP` on your machine and fails in CI.
+
+Limits: the WebKit of Playwright is not Safari, so a pass says nothing sure about Safari or an iPhone. CI runs on
+Linux, whose fonts differ from those of a Mac, so a layout can pass in one place and fail in the other.
 
 ## Why it is like this
 
