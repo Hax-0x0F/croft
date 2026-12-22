@@ -203,8 +203,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **On a phone** the main button stands next to the title. It goes under the title only when it does not
   fit. After a `state` sentence, it is always under the sentence. (types)
 - **A dense list on a phone** has two lines for each entry: the name and one value, and the rest in gray below. The
-  first column is the name unless another one says so. There is no "select all". The project gives: `phone` on a
-  column of `DataGrid`: `'name'`, `'end'` for the value beside the name, or `'hide'`. (types)
+  first column is the name unless another one says so. A phone list has no header, so "Select all" is in the bar of
+  selected rows, from the first tick. It selects the rows in the list as filtered now, and leaves the bar when all
+  are selected. The project gives: `phone` on a column of `DataGrid`: `'name'`, `'end'` for the value beside the name,
+  or `'hide'`. (types)
 - **Filters on a phone:** the search stays in view. A "Filters" button opens a sheet from the bottom with the `tools`,
   the filters and the order. The button says how many values are chosen, as in "Filters: 2". There are no pills. The
   add button is only its icon. `Workbench` does this from `search`, `add`, `tools` and `filters`. (types)

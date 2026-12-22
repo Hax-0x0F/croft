@@ -109,6 +109,7 @@ The coordinator chose these, not the owner:
 - The library writes the sign-in errors, so that an app cannot reveal who has an account.
 - On a phone, new entries wait behind a button at the bottom centre. At the top it covered the first entry.
 - A range of dates shows in the filter itself and gets no pill.
+- A phone list has no header, so "Select all" is in the bar of selected rows. It selects the rows as filtered now.
 
 ## Consequences
 

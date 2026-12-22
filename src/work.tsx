@@ -19,6 +19,8 @@ const useNarrow = () => useMedia(NARROW)
 const SortPlace = createContext<HTMLElement | null>(null)
 /** Tells the Workbench that its list can sort. */
 const Sorts = createContext<(yes: boolean) => void>(() => {})
+/** The place in the bar of selected rows where a list without a header puts "Select all". */
+const AllPlace = createContext<HTMLElement | null>(null)
 
 /** Internal: the top of a queue and of a map. The title shares its row with the corner of the panel. What works on
  *  the list or the map has a row of its own below. */
@@ -35,7 +37,7 @@ export function BenchHead({ title, count, back, inert, children }: { title: stri
 
 /** What can be done with the selected rows. The bar lies over the list, which does not move. */
 export type Selection = { count: number; onClear: () => void; actions: ReactNode }
-function SelectionBar({ count, onClear, actions }: Selection) {
+function SelectionBar({ count, onClear, actions, setAll }: Selection & { setAll: (el: HTMLElement | null) => void }) {
   const t = useTexts()
   const bar = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
@@ -45,6 +47,7 @@ function SelectionBar({ count, onClear, actions }: Selection) {
     <div className="croft-bar" ref={bar} role="group" aria-label={`${t.selected}: ${count}`}>
       <span className="croft-status" ref={label} data-tone="off">{t.selected}: {count}</span>
       {actions}
+      <span className="croft-bar-all" ref={setAll} />
       <ActionButton action={{ label: t.deselect, onPress: onClear }} />
     </div>
   )
@@ -118,6 +121,7 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
   const phone = usePhone()
   const [place, setPlace] = useState<HTMLElement | null>(null)
   const [sorts, setSorts] = useState(false)
+  const [allPlace, setAllPlace] = useState<HTMLElement | null>(null)
   const pane = useRef<HTMLDivElement>(null)
   const covered = over && !!detail
   const bench = useRef<HTMLDivElement>(null)
@@ -149,9 +153,9 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
       <div className="croft-bench-body">
         {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
-        {picking && <SelectionBar {...selection} />}
+        {picking && <SelectionBar {...selection} setAll={setAllPlace} />}
         {phone && show && fresh.count > 0 && !covered && <Fresh action={show} />}
-        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}><Sorts value={setSorts}><SortPlace value={place}>{children}</SortPlace></Sorts></div>
+        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}><Sorts value={setSorts}><SortPlace value={place}><AllPlace value={allPlace}>{children}</AllPlace></SortPlace></Sorts></div>
         {detail && <div className="croft-bench-detail" ref={pane} tabIndex={-1}>{detail}</div>}
       </div>
     </div>
@@ -215,6 +219,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   const phone = usePhone()
   const place = useContext(SortPlace)
   const tellSorts = useContext(Sorts)
+  const allPlace = useContext(AllPlace)
   const sorts = !!sort && allColumns.some((c) => c.sort)
   useEffect(() => { tellSorts(sorts); return () => tellSorts(false) }, [tellSorts, sorts])
   const order = sort && place && createPortal(<InSheet value={true}><SortFields columns={allColumns} rows={rows} sort={sort} onSort={onSort} /></InSheet>, place)
@@ -244,9 +249,15 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
     const end = allColumns.find((c) => c.phone === 'end')
     const under = allColumns.filter((c) => c !== main && !c.phone)
+    const selectAll = () => {
+      // The button leaves, and the focus must not fall out of the page.
+      if (allPlace!.contains(document.activeElement)) allPlace!.parentElement!.querySelector<HTMLElement>(':scope > :last-child')!.focus()
+      onCheck?.(new Set(rows!.map(rowKey)))
+    }
     return (
       <>
         {order}
+        {allPlace && checked && rows && !all && createPortal(<ActionButton action={{ label: t.selectAll, onPress: selectAll }} />, allPlace)}
         <table className="croft-grid croft-lines" aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>
           <tbody ref={body} onKeyDown={move}>
             {!rows && <BoneRows columns={1} rows={8} />}

@@ -419,6 +419,7 @@
     grid-area: 1 / 1; place-self: end center; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2) var(--s-3);
     max-width: calc(100% - 2 * var(--s-5)); margin-bottom: 28px; padding: 10px var(--s-3); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 12px 32px -10px var(--shadow);
   }
+  .croft-bar-all { display: contents; }
   .croft-pill, .croft-clear { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-control); font: 600 var(--t-s) / 1.3 var(--font); cursor: pointer; }
   .croft-pill { background: var(--accent-soft); color: var(--ink); }
   .croft-pill:hover { background: color-mix(in oklab, var(--accent) 24%, var(--sheet)); }
