@@ -40,7 +40,7 @@ knows only the common UI libraries by name.
 
 | Page | What it is |
 |---|---|
-| `/` | backups: devices, copies and their files, a disk with charts, sign-in at `#/sign-in`, and the component catalog under `Komponenty` |
+| `/` | backups: devices, copies and their files, a disk with charts, sign-in at `#/sign-in`, the first run at `#/first`, and the component catalog under `Komponenty` |
 | `/vacuum.html` | a robot vacuum: map, plans, history, parts |
 | `/tasks.html` | tasks of a small team, and the timed trials under `Próby` |
 | `/soc.html` | mock-up of a large SOC panel. It tests size, so take examples from the other three |

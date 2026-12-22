@@ -162,7 +162,7 @@ function Waiting({ changes, busy, error, onSave, onDiscard, onLeft }: Save & { o
     <div className="croft-toast croft-save" ref={bar} role="group" aria-label={t.unsaved}>
       <p role={error ? 'alert' : undefined}>{error ?? `${t.unsaved}: ${changes}`}</p>
       <ActionButton action={{ label: t.save, onPress: onSave, busy }} kind="primary" />
-      <ActionButton action={{ label: t.discard, onPress: onDiscard, disabled: busy }} />
+      <ActionButton action={{ label: t.discard, onPress: onDiscard, disabled: busy && t.saving }} />
     </div>
   )
 }

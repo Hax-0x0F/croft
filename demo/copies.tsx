@@ -1,10 +1,11 @@
 import { FileText, Folder, FolderOpen, Pin, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Code, ConfirmButton, DataGrid, Facts, More, Page, Pane, Raw, Row, Rows, Section, Status, Timeline, Toast, useDateFilter, useFilter, useSorted, Workbench,
+  Button, Code, ConfirmButton, DataGrid, Facts, MissingPage, More, Pane, Raw, Row, Rows, Section, Status, Timeline, Toast, useDateFilter, useFilter, useSorted, Workbench,
   type Failure, type GridColumn,
 } from '../src'
 import { find, gb, mb, STATES, type Copy, type Device, type Entry } from './backups'
+import { OFFLINE } from './faults'
 import { clock, go, NOW, plural, upper, when } from './shared'
 
 const state = (c: Copy) => <Status tone={STATES[c.state].tone}>{STATES[c.state].label}</Status>
@@ -46,19 +47,19 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
         title="Kopie" count={String(sorted.rows.length)} filters={[states, device, days]}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
           <>
-            <Button label="Zachowaj" disabled={offline} onPress={() => change('Zachowane kopie', copies.map((c) => (picked.has(c.id) ? { ...c, kept: true } : c)))} />
-            <Button label="Usuń" danger disabled={offline} onPress={() => change('Usunięte kopie', copies.filter((c) => !picked.has(c.id)))} />
+            <Button label="Zachowaj" disabled={offline && OFFLINE} onPress={() => change('Zachowane kopie', copies.map((c) => (picked.has(c.id) ? { ...c, kept: true } : c)))} />
+            <Button label="Usuń" danger disabled={offline && OFFLINE} onPress={() => change('Usunięte kopie', copies.filter((c) => !picked.has(c.id)))} />
           </>
         ) }}
         detail={open && (
           <Pane
             title={nameOf(open.device)} status={state(open)} onClose={() => close(open)}
             actions={[
-              { label: 'Pokaż pliki', icon: <FolderOpen size={18} aria-hidden />, ...(failed ? { disabled: true, onPress: () => {} } : { href: filesOf(open.id, []) }) },
-              { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, disabled: failed || offline, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${nameOf(open.device)}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },
-              { label: 'Opisz…', disabled: offline, note: { title: `Opis kopii ${open.id}`, field: 'Opis', confirm: 'Zapisz', onConfirm: (note) => changeOne(open, 'Opisana kopia', { note }) } },
-              { label: 'Zachowaj', icon: <Pin size={18} aria-hidden />, disabled: open.kept || failed || offline, onPress: () => changeOne(open, 'Zachowana kopia', { kept: true }) },
-              { label: 'Usuń', danger: true, disabled: offline, onPress: () => remove(open) },
+              { label: 'Pokaż pliki', icon: <FolderOpen size={18} aria-hidden />, ...(failed ? { disabled: 'Nieudana kopia nie ma plików.', onPress: () => {} } : { href: filesOf(open.id, []) }) },
+              { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, disabled: failed ? 'Nieudanej kopii nie da się przywrócić.' : offline && OFFLINE, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${nameOf(open.device)}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },
+              { label: 'Opisz…', disabled: offline && OFFLINE, note: { title: `Opis kopii ${open.id}`, field: 'Opis', confirm: 'Zapisz', onConfirm: (note) => changeOne(open, 'Opisana kopia', { note }) } },
+              { label: 'Zachowaj', icon: <Pin size={18} aria-hidden />, disabled: open.kept ? 'Ta kopia jest już zachowana.' : failed ? 'Nieudanej kopii nie ma po co zachować.' : offline && OFFLINE, onPress: () => changeOne(open, 'Zachowana kopia', { kept: true }) },
+              { label: 'Usuń', danger: true, disabled: offline && OFFLINE, onPress: () => remove(open) },
             ]}
           >
             <Section title="Kopia">
@@ -74,7 +75,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
           </Pane>
         )}
       >
-        <DataGrid label="Kopie" failed={unread} {...sorted} columns={columns} rowKey={(c) => c.id} selected={open?.id} onSelect={(c) => setOpenId(c.id)} focus={focus} checked={checked} onCheck={setChecked} empty="Żadna kopia nie pasuje do filtrów." />
+        <DataGrid label="Kopie" failed={unread} {...sorted} columns={columns} rowKey={(c) => c.id} selected={open?.id} onSelect={(c) => setOpenId(c.id)} focus={focus} checked={checked} onCheck={setChecked} empty={copies.length ? 'Żadna kopia nie pasuje do filtrów.' : 'Nie ma jeszcze żadnej kopii.'} />
       </Workbench>
       {undo && <Toast onClose={() => setUndo(undefined)} action={undo.before && { label: 'Cofnij', onPress: () => { if (undo.before) setCopies(undo.before); setUndo(undefined) } }}>{undo.text}</Toast>}
     </>
@@ -105,7 +106,7 @@ export function Files({ copy, device, older, path }: { copy: Copy; device: strin
   const back = path.length
     ? { href: filesOf(copy.id, path.slice(0, -1)), label: path.length > 1 ? path[path.length - 2] : `${device}, ${when(copy.at)}` }
     : { href: `#/copies/${copy.id}`, label: `Kopia ${copy.id}` }
-  if (!here?.items) return <Page title="Nie ma takiego folderu" back={{ href: filesOf(copy.id, []), label: 'Pliki' }}>{null}</Page>
+  if (!here?.items) return <MissingPage text="Nie ma takiego folderu" list={{ href: filesOf(copy.id, []), label: 'Pokaż pliki' }} />
   const restore = (what: string) => `Zastąpi obecny stan na urządzeniu „${device}”: ${what}. Tego nie da się cofnąć.`
   return (
     <>

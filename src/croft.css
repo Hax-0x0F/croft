@@ -104,6 +104,8 @@
 
   .croft-facts { margin: 0; display: grid; gap: 6px; }
   .croft-facts > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--s-3); }
+  /* A tip makes its line a little taller, and the name and the value still stand on one line. */
+  .croft-facts > div:has(.croft-tipped) { align-items: baseline; }
   .croft-facts dt { color: var(--ink-2); }
   .croft-facts dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .croft-more > summary { width: fit-content; min-height: 24px; color: var(--accent); cursor: pointer; }
@@ -167,7 +169,9 @@
   .croft-account:is(:hover, [data-popup-open]) small { color: inherit; }
   .croft-who { display: grid; padding: var(--s-2) var(--s-3) var(--s-3); margin-bottom: var(--s-1); border-bottom: 1px solid var(--line); }
   .croft-who span { color: var(--ink-2); font-size: var(--t-s); }
-  .croft-tip { padding: 5px 9px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: var(--t-s); }
+  .croft-tip { max-width: min(280px, var(--available-width)); padding: 5px 9px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: var(--t-s); }
+  /* A name or a value with a tip: the dotted line says that there is something to read. */
+  .croft-tipped { min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: underline dotted var(--edge) 2px; text-underline-offset: 4px; cursor: help; }
 
   /* ---- right column: details, the side of a map and help. White to the edge of the window, lines instead of boxes */
   .croft-panel { container: main / inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); background: var(--sheet); }
@@ -282,6 +286,10 @@
   .croft-empty strong { font-size: var(--t-l); font-weight: 600; }
   .croft-empty p { color: var(--ink-2); max-width: 52ch; text-wrap: balance; }
   .croft-empty .croft-button { margin-top: var(--s-2); }
+  /* A screen that failed, or an entry that is not there: the mark in the centre, so that it never looks like a list. */
+  .croft-lone { display: grid; justify-items: center; gap: var(--s-4); padding: 14dvh 0 var(--s-6); text-align: center; }
+  .croft-lone > .croft-glyph { width: 56px; height: 56px; }
+  .croft-lone h1 { max-width: 28ch; font-size: var(--t-l); font-weight: 650; line-height: 1.3; text-wrap: balance; }
 
   /* ---- buttons */
   .croft-button {
@@ -290,16 +298,16 @@
     background: var(--press); color: var(--ink); box-shadow: 0 1px 0 color-mix(in oklab, var(--shadow) 25%, transparent);
     font: 500 var(--t-button) / 1 var(--font); text-decoration: none; cursor: pointer;
   }
-  .croft-button:is(:hover, [data-popup-open]):where(:not(:disabled)) { background: var(--press-hover); }
+  .croft-button:is(:hover, [data-popup-open]):where(:not(:disabled, [aria-disabled="true"])) { background: var(--press-hover); }
   /* One main button at a time: while fields are open in the right column, their "Save" is it, and one outside them
      looks like a usual button. */
   .croft-button[data-kind="primary"]:where(:not(.croft-shell[data-edit] .croft-main *)) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: none; }
-  .croft-button[data-kind="primary"]:hover:where(:not(:disabled, .croft-shell[data-edit] .croft-main *)) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+  .croft-button[data-kind="primary"]:hover:where(:not(:disabled, [aria-disabled="true"], .croft-shell[data-edit] .croft-main *)) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
   /* The same fill as the others: white with a red edge is a field with an error. */
   .croft-button[data-kind="danger"] { border-color: var(--bad); color: var(--bad); }
   .croft-button[data-kind="destroy"] { background: var(--bad); border-color: var(--bad); color: var(--on-tone); box-shadow: none; }
   /* A busy button is off too, but it keeps its look, so that the person sees it work. */
-  .croft-button:disabled:not([data-busy]) { border-color: var(--line); background: none; color: color-mix(in oklab, var(--ink) 45%, transparent); box-shadow: none; cursor: not-allowed; }
+  .croft-button:is(:disabled, [aria-disabled="true"]):not([data-busy]) { border-color: var(--line); background: none; color: color-mix(in oklab, var(--ink) 45%, transparent); box-shadow: none; cursor: not-allowed; }
   .croft-button[data-busy] { cursor: progress; }
   :is(.croft-button, .croft-input, .croft-search) > svg { width: 16px; height: 16px; flex: none; }
   .croft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
@@ -346,7 +354,7 @@
   .croft-either > [data-off] { visibility: hidden; }
   .croft-switch { width: 42px; height: 26px; flex: none; padding: 0; border: 1px solid var(--edge); border-radius: 13px; background: var(--ground); cursor: pointer; display: flex; align-items: center; }
   .croft-switch[data-checked] { background: var(--accent); border-color: var(--accent); }
-  .croft-switch[data-disabled] { opacity: 0.5; cursor: not-allowed; }
+  .croft-switch[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .croft-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--edge); transform: translateX(3px); transition: transform 140ms ease-out; }
   .croft-thumb[data-checked] { background: var(--accent-ink); transform: translateX(19px); }
 
@@ -368,7 +376,7 @@
   @media (pointer: coarse) { .croft-item { min-height: var(--control); } }
   .croft-item-name { display: flex; align-items: center; gap: var(--s-2); }
   a.croft-item { color: inherit; text-decoration: none; }
-  .croft-item[data-disabled] { color: var(--ink-2); opacity: 0.6; cursor: not-allowed; }
+  .croft-item[aria-disabled="true"] { color: var(--ink-2); opacity: 0.6; cursor: not-allowed; }
   .croft-item[data-highlighted] { background: var(--ground); }
   .croft-item[data-danger] { color: var(--bad); }
   /* What the bell opens. It lies over white lists, so its edge is as strong as that of a field. */
@@ -558,6 +566,21 @@
   .croft-gate h1 { font-size: var(--t-xl); font-weight: 650; line-height: 1.15; letter-spacing: -0.015em; }
   .croft-or { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-3); align-items: center; color: var(--ink-2); font-size: var(--t-s); }
   .croft-or::before, .croft-or::after { content: ""; border-top: 1px solid var(--line); }
+  /* A one-time code: the real field lies unseen over six boxes, which draw what it holds. */
+  .croft-lead { color: var(--ink-2); overflow-wrap: anywhere; }
+  .croft-otp { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-2); margin-block: var(--s-2) var(--s-1); }
+  .croft-otp input { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent; font-size: 16px; forced-color-adjust: none; }
+  .croft-otp input::selection { background: transparent; color: transparent; }
+  .croft-otp input:autofill { background-clip: text; -webkit-text-fill-color: transparent; }
+  .croft-otp span { display: grid; place-items: center; height: 48px; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--sheet); font: 600 var(--t-xl) / 1 var(--mono); }
+  .croft-otp input:focus ~ span[data-at] { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .croft-field[data-invalid] .croft-otp span { border-color: var(--bad); }
+  .croft-resend { display: grid; justify-items: start; gap: var(--s-1); margin-top: calc(-1 * var(--s-2)); font-size: var(--t-s); }
+  .croft-resend p { color: var(--ink-2); }
+  .croft-resend p:empty { display: none; }
+  .croft-link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .croft-link-button[aria-disabled] { cursor: progress; }
+  @media (pointer: coarse) { .croft-link-button { min-height: var(--control); } }
 
   /* ---- map */
   .croft-map { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--column); height: 100dvh; }
@@ -571,7 +594,7 @@
   .croft-canvas-tools { position: absolute; right: var(--s-4); bottom: var(--s-4); display: grid; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--sheet); }
   .croft-canvas-tools .croft-icon { width: var(--target); height: var(--target); border-radius: 0; }
   .croft-canvas-tools .croft-icon + .croft-icon { border-top: 1px solid var(--line); }
-  .croft-canvas-tools .croft-icon:disabled { opacity: 0.4; cursor: default; }
+  .croft-canvas-tools .croft-icon[aria-disabled="true"] { opacity: 0.4; cursor: default; }
   .croft-canvas-tools .croft-icon:focus-visible { outline-offset: -3px; }
   .croft-map-label { fill: var(--ink); stroke: var(--sheet); stroke-width: 3px; paint-order: stroke; font: 600 0.8125rem / 1 var(--font); text-anchor: middle; pointer-events: none; }
   .croft-area { outline: none; }
@@ -623,7 +646,7 @@
 
   /* ---- motion: it answers a press or shows what changed; nothing moves just to be seen */
   .croft-button, .croft-icon, .croft-segment, .croft-input, .croft-box, .croft-switch { transition: background var(--fast), color var(--fast), border-color var(--fast), transform var(--fast); }
-  .croft-button:active:where(:not(:disabled)) { transform: scale(0.97); }
+  .croft-button:active:where(:not(:disabled, [aria-disabled="true"])) { transform: scale(0.97); }
   .croft-turning { animation: croft-turn 0.9s linear infinite; }
   :is(a, button).croft-row .croft-row-value > svg { transition: transform var(--fast) var(--ease); }
   :is(a, button).croft-row:hover .croft-row-value > svg { transform: translateX(3px); }

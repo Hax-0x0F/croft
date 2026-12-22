@@ -93,7 +93,7 @@ export function SideFoot({ primary, actions }: { primary?: Action; actions: read
   // A pressed button can leave or switch off. The focus then goes to the next one, unless the app has moved it.
   const settle = () => requestAnimationFrame(() => {
     const at = document.activeElement
-    if (at === document.body || at?.matches('.croft-panel-foot :disabled')) foot.current?.querySelector<HTMLElement>('button:enabled, a')?.focus({ preventScroll: true })
+    if (at === document.body || at?.matches('.croft-panel-foot :disabled')) foot.current?.querySelector<HTMLElement>('button:enabled:not([aria-disabled]), a')?.focus({ preventScroll: true })
   })
   const run = (action: Action) => (action.onPress ? { ...action, onPress: () => { action.onPress(); settle() } } : action)
   // The newest action of that name, because the app may have drawn it again since the press.
@@ -114,7 +114,7 @@ export function SideFoot({ primary, actions }: { primary?: Action; actions: read
           <MenuList align="end" items={rest.map((a) => {
             const danger = kind(a, false) === 'danger'
             if (a.note || a.question) return { label: a.label, icon: a.icon, disabled: a.disabled, danger, onPress: () => setAsked({ action: a, open: true }) }
-            return { ...run(a), disabled: a.disabled || a.busy, danger }
+            return { ...run(a), danger }
           })} />
         </BaseMenu.Root>
       )}

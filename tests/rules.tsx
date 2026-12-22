@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, EditPane, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Timeline, Workbench } from '../src'
+import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, EditPane, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Switch, Timeline, Workbench } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -16,6 +16,14 @@ export const broken = [
   <Button label="A" onPress={() => {}} className="x" />,
   // @ts-expect-error a button cannot claim to be primary
   <Button label="A" onPress={() => {}} kind="primary" />,
+  // @ts-expect-error a button that cannot be used says why
+  <Button label="A" onPress={() => {}} disabled />,
+  // @ts-expect-error the same when a condition switches it off
+  <Button label="A" onPress={() => {}} disabled={Math.random() > 0.5} />,
+  // @ts-expect-error the same for a switch
+  <Switch label="A" checked onChange={() => {}} disabled />,
+  // @ts-expect-error the same for an action beside an entry
+  <Pane {...pane} actions={[{ label: 'A', disabled: true, note }]} />,
   // @ts-expect-error a table needs an empty state
   <DataTable {...table} columns={[c]} />,
   // @ts-expect-error six columns
@@ -26,6 +34,8 @@ export const broken = [
   <DataGrid {...table} columns={[c]} onSelect={() => {}} empty="A" sort={{ by: 'A' }} />,
   // @ts-expect-error a value or a control, not both
   <Row label="A" value="1" control={null} />,
+  // @ts-expect-error a row that opens something has no tip: a button cannot lie in a link
+  <Row label="A" href="#" tip="A" />,
   // @ts-expect-error the first sentence says whether it is about a state
   <Page state={{ title: 'A' }}>A</Page>,
   // @ts-expect-error a title or a state, not both

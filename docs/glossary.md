@@ -64,6 +64,22 @@ For example (examples in code blocks are not rules):
   that change a thing.
 - **Is not:** the second column of a page, which lies on the ground and holds boxes.
 
+### Tip
+
+- **Status:** in use
+- **PL:** `Dymek`
+- **Is:** a short text on one thing, shown on hover, focus and tap: one sentence about a name or a value, or why a
+  button cannot be used.
+- **Is not:** help, which is longer or about the whole screen and lies in the right column. An error is not a tip
+  either: it stays on the screen.
+
+### One-time code
+
+- **Status:** in use
+- **PL:** `Kod`
+- **Is:** six digits that the panel sends to a person, as the second step of signing in.
+- **Is not:** a passkey or a password, and not the `Code` component, which shows an address or a number.
+
 ### Notice
 
 - **Status:** decided

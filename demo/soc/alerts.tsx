@@ -60,7 +60,7 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
         filters={[level, client]}
         selection={{ count: picked.length, onClear: () => setChecked(new Set()), actions: (
           <>
-            <Button label="Przejmij" icon={<UserCheck size={18} aria-hidden />} disabled={!picked.some((a) => a.state === 'new')} onPress={() => change(picked.filter((a) => a.state === 'new'), 'progress', 'przejęto')} />
+            <Button label="Przejmij" icon={<UserCheck size={18} aria-hidden />} disabled={!picked.some((a) => a.state === 'new') && 'Wśród zaznaczonych nie ma nowych alertów.'} onPress={() => change(picked.filter((a) => a.state === 'new'), 'progress', 'przejęto')} />
             <NoteButton {...close} {...closing(picked)} />
           </>
         ) }}
@@ -69,7 +69,7 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
             title={open.title} status={severity(open)} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
             actions={open.state === 'closed' ? [] : [
               // It stays when it is done, so that "Zamknij" does not jump under the hand.
-              { label: 'Przejmij', icon: <UserCheck size={18} aria-hidden />, disabled: open.state !== 'new', onPress: () => change([open], 'progress', 'przejęto') },
+              { label: 'Przejmij', icon: <UserCheck size={18} aria-hidden />, disabled: open.state !== 'new' && 'Przejąć można tylko nowy alert.', onPress: () => change([open], 'progress', 'przejęto') },
               { ...close, note: closing([open]) },
               ...(open.incident ? [] : [{ label: 'Incydent', icon: <Flame size={18} aria-hidden />, onPress: () => { const id = onIncident(open); setUndo({ text: `Otwarto ${id}` }) } }]),
             ]}

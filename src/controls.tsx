@@ -6,17 +6,21 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { Check, ChevronDown } from 'lucide-react'
-import { createContext, useContext, useId, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Tipped } from './tip'
+import type { Reason } from './types'
 
 export type Option<V extends string> = { value: V; label: string }
 
 /** On a page of settings it waits for the bar with "Save" (`Page save`). Elsewhere it takes effect at once. In a form, use
  *  Checkbox. */
-export function Switch({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
+export function Switch({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; disabled?: Reason }) {
   return (
-    <BaseSwitch.Root className="croft-switch" aria-label={label} checked={checked} onCheckedChange={(on) => onChange(on)} disabled={disabled}>
-      <BaseSwitch.Thumb className="croft-thumb" />
-    </BaseSwitch.Root>
+    <Tipped text={disabled}>
+      <BaseSwitch.Root className="croft-switch" aria-label={label} checked={checked} onCheckedChange={(on) => onChange(on)} readOnly={!!disabled} aria-disabled={disabled ? true : undefined}>
+        <BaseSwitch.Thumb className="croft-thumb" />
+      </BaseSwitch.Root>
+    </Tipped>
   )
 }
 
@@ -97,6 +101,38 @@ export function TextField({ value, onChange, type = 'text', long, placeholder, a
     <FieldFrame {...frame}>
       <Field.Control className="croft-input" {...(long ? { render: <textarea rows={4} /> } : { type })} value={value} placeholder={placeholder} autoComplete={autoComplete} onValueChange={(v) => onChange(v)} />
     </FieldFrame>
+  )
+}
+/** Internal: the field of a one-time code. One real field under six drawn boxes, so that paste, password managers and
+ *  the code from a message work, and a screen reader meets one field with a name. */
+export function CodeField({ label, lead, error, value, onChange }: { label: string; lead: string; error?: string; value: string; onChange: (value: string) => void }) {
+  // Where the next digit goes, or what it replaces: the boxes draw what the field itself does not show.
+  const [[from, to], setMarked] = useState([0, 0])
+  const boxes = useRef<HTMLDivElement>(null)
+  // Not `onSelect`: React does not report a selection that the code made, such as after a refused code.
+  useEffect(() => {
+    const field = boxes.current!.querySelector('input')!
+    const mark = () => setMarked([field.selectionStart ?? 0, field.selectionEnd ?? 0])
+    field.addEventListener('select', mark)
+    document.addEventListener('selectionchange', mark)
+    return () => { field.removeEventListener('select', mark); document.removeEventListener('selectionchange', mark) }
+  }, [])
+  const digits = (text: string) => text.replace(/\D/g, '').slice(0, 6)
+  const caret = Math.min(from, value.length, 5)
+  return (
+    <Field.Root className="croft-field" invalid={!!error}>
+      <Field.Label className="croft-only">{label}</Field.Label>
+      <Field.Description className="croft-lead">{lead}</Field.Description>
+      <div className="croft-otp" ref={boxes}>
+        <Field.Control
+          inputMode="numeric" autoComplete="one-time-code" value={value} onValueChange={(text) => onChange(digits(text))}
+          // A whole code takes the place of what was typed, wherever the caret stands.
+          onPaste={(e) => { const pasted = digits(e.clipboardData.getData('text')); if (pasted.length === 6) { e.preventDefault(); onChange(pasted) } }}
+        />
+        {Array.from({ length: 6 }, (_, i) => <span key={i} aria-hidden="true" data-at={(from === to ? i === caret : i >= from && i < to) || undefined}>{value[i]}</span>)}
+      </div>
+      {error && <Field.Error className="croft-error" role="alert" match>{error}</Field.Error>}
+    </Field.Root>
   )
 }
 export function SelectField<V extends string>({ value, onChange, options, ...frame }: FieldProps & { value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {

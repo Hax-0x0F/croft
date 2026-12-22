@@ -23,7 +23,7 @@ export function Trials({ results, onStart, onClear }: { results: Result[]; onSta
     return () => removeEventListener('resize', update)
   }, [])
   return (
-    <Page title="Próby" action={{ label: results.length ? 'Rozpocznij następną próbę' : 'Rozpocznij rozgrzewkę', onPress: onStart, disabled: !wide }}>
+    <Page title="Próby" action={{ label: results.length ? 'Rozpocznij następną próbę' : 'Rozpocznij rozgrzewkę', onPress: onStart, disabled: !wide && 'Poszerz okno, żeby rozpocząć próbę.' }}>
       {!wide && <Message tone="warn">Poszerz okno do co najmniej 1160 px. W węższym układy się nie różnią.</Message>}
       <Section title="Zadanie">
         <p>Rozpatrz 10 zgłoszeń najszybciej, jak umiesz bez błędów. {RULE}</p>

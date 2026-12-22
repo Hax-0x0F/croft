@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Foc
 import { GiveWay } from './screen'
 import { SideFoot, SidePanel, useColumn, type SideAction } from './side'
 import { useTexts } from './texts'
+import { Tipped } from './tip'
 import type { Action, Tone } from './types'
 import { BenchHead } from './work'
 
@@ -122,7 +123,9 @@ export function MapCanvas({ label, width, height, children }: {
         ))}
         <button type="button" className="croft-icon" aria-label={t.zoomIn} onClick={() => zoom(1.4)}><Plus size={18} aria-hidden /></button>
         <button type="button" className="croft-icon" aria-label={t.zoomOut} onClick={() => zoom(1 / 1.4)}><Minus size={18} aria-hidden /></button>
-        <button type="button" className="croft-icon" aria-label={t.fit} disabled={!moved} onClick={() => setMoved(undefined)}><Maximize size={18} aria-hidden /></button>
+        <Tipped text={!moved && t.wholeMap} side="left">
+          <button type="button" className="croft-icon" aria-label={t.fit} aria-disabled={!moved || undefined} onClick={() => setMoved(undefined)}><Maximize size={18} aria-hidden /></button>
+        </Tipped>
       </div>
     </div>
   )

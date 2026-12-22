@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataTable, DateField, EditPane, Failed, Form, Menu, Message, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
+  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataTable, DateField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline, Tip,
 } from '../src'
 import { at, NOW } from './shared'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
 const gb = (n: number) => `${n} GB`
+const ADMIN = 'Może to tylko administrator. Poproś: Anna Lis.'
+
+const BACK = { href: '#/catalog', label: 'Komponenty' }
+export function CatalogFailed() {
+  const [busy, setBusy] = useState(false)
+  return <FailedPage text="Nie udało się wczytać urządzenia" back={BACK} busy={busy} onRetry={() => { setBusy(true); setTimeout(() => setBusy(false), 1200) }} />
+}
+export const CatalogMissing = () => <MissingPage text="Nie ma takiego urządzenia" list={{ href: BACK.href, label: 'Pokaż komponenty' }} />
 
 function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(name)
@@ -40,16 +48,20 @@ export function Catalog() {
       </Section>
       <Section title="Przyciski">
         <Actions>
-          <Button label="Zmień" onPress={() => {}} /><Button label="Wysyłam…" onPress={() => {}} busy /><Button label="Niedostępny" onPress={() => {}} disabled />
+          <Button label="Zmień" onPress={() => {}} /><Button label="Wysyłam…" onPress={() => {}} busy /><Button label="Niedostępny" onPress={() => {}} disabled={ADMIN} />
           <Menu label="Więcej" items={[{ label: 'Zmień nazwę', onPress: () => setPicked('Zmień nazwę') }, { label: 'Odłącz', onPress: () => setPicked('Odłącz') }, { label: 'Usuń dziennik', danger: true, onPress: () => setPicked('Usuń dziennik') }]} />
           <ConfirmButton label="Wstrzymaj kopie" danger={false} title="Wstrzymać kopie wszystkich urządzeń?" detail="Nowe kopie nie powstaną, dopóki ich nie wznowisz." confirm="Wstrzymaj" onConfirm={() => setPicked('Wstrzymaj kopie')} />
           <ConfirmButton label="Usuń" danger title="Usunąć kopię z 4 grudnia?" detail="Tego nie da się cofnąć." confirm="Usuń kopię" onConfirm={() => setPicked('Usuń')} />
         </Actions>
         {picked && <p>Wybrano: {picked}</p>}
       </Section>
+      <Section title="Dymek na rzeczy">
+        <Facts items={[[<Tip key="kept" text="Ta kopia nie zniknie, gdy skończy się miejsce.">Zachowana</Tip>, 'Tak'], ['Rozmiar', <Tip key="size" text="Tyle miejsca zajęły nowe i zmienione pliki.">412 GB</Tip>]]} />
+      </Section>
       <Section title="Wybór">
         <Actions>
           <Switch label="Przełącznik" checked={on} onChange={setOn} />
+          <Switch label="Przełącznik bez uprawnień" checked={false} onChange={() => {}} disabled={ADMIN} />
           <Segmented label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
           <Select label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
         </Actions>
@@ -63,6 +75,10 @@ export function Catalog() {
           <Row label="Lista" href="#/devices" />
           <Row label="Formularz" href="#/devices/new" />
           <Row label="Logowanie" href="#/sign-in" />
+          <Row label="Logowanie z kodem" href="#/sign-in/code" />
+          <Row label="Strona, która się nie wczytała" href="#/catalog/failed" />
+          <Row label="Wpis, którego nie ma" href="#/catalog/missing" />
+          <Row label="Pierwsze uruchomienie" href="#/first" />
         </Rows>
       </Section>
       <Section title="Pola">

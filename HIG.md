@@ -143,16 +143,20 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Start opens with a sentence** about what matters most now, and the button leads there. When nothing waits, the
   sentence says that too. The project gives: what matters most. In a panel that watches something it is the worst
   problem, in a task panel the next thing to do. A mark stands beside the sentence only when it is about a state:
-  `Page state` asks for a `tone`, or for `false`. (types for the mark, person for the sentence)
+  `Page state` asks for a `tone`, or for `false`. A new panel, with no data yet, opens with one sentence and one
+  button for the first step, and nothing else. Each next step takes its place. (types for the mark, person for the
+  sentence)
 - **Notices** from the whole panel collect in the bell in the corner, worst first. Among equally
   serious ones, the order of the project stays. The project gives: the notices, and how serious each is. They open in a
   list under the bell, over the page, and the bell stays marked. The list closes with Escape, with a click
   beside it and when you follow a notice. Each one leads to the place where you can solve it. A page shows at
   most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
-- **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the screen.
-  Help opens in the right column, because people read it while they work. It takes the place of the details or the
-  fields, and they come back when help closes or when the person opens an entry or starts to edit. The project
-  gives: the explanations for each screen. (types, person)
+- **Help has its own place.** One short sentence about one thing is a tip on that thing (`Tip`, or `tip` on a
+  `Row`), and a dotted line under the name or the value says that it is there. Longer text, and text about the
+  whole screen, is only in `Shell help`, separate for each screen. Errors and data for a decision stay on the
+  screen. Help opens in the right column, because people read it while they work. It takes the place of the details
+  or the fields, and they come back when help closes or when the person opens an entry or starts to edit. The
+  project gives: the sentence of a tip, and the explanations for each screen. (types, person)
 - **Actions in the right column** take one row at the bottom. Two stay in view. The rest go into the "More" menu, also
   when they ask for a reason or a confirmation. When the row is too narrow, the icons go first, then the second
   button. The project gives: the actions in the order of use, to `Pane actions` or `MapScreen side`. (types for the
@@ -162,6 +166,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   column, their "Save" is the main button. Any other one, such as the `action` of the page or the "Save" of the bar,
   turns gray like a usual button and still works. It has the accent again when the fields close. The project gives:
   the one action that matters most on each screen. (types for `Button`, `save` and the gray, test for the form)
+- **What cannot be used says why.** A button, a menu item or a switch that cannot be used stays in the order of the
+  keyboard, and a tip says why on hover, on focus and on tap. When it is about permission, the tip also says who can
+  do it. `disabled` takes that sentence and not `true`. A button that works (`busy`) needs no reason. The project
+  gives: why, and who can. (types for the reason, person for the right words)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)
@@ -175,6 +183,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
   (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
   there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)
+- **A whole page that did not load** (`FailedPage`) and **an entry that is not there** (`MissingPage`) have a large
+  mark in the center, one sentence and the way out: "Try again", or a link to the list. The mark is red for a
+  failure and gray for a missing entry. The menu stays. The project gives: the sentence, how to try again and the
+  way back, and the words of the link. (types for the look, person for using it)
 - **Settings are saved together.** On a page of settings nothing is in force before "Save" (`Page save`). One bar at
   the bottom center collects the changes of the whole page and says how many wait. When a save fails, the bar keeps
   them and gives the reason. A page with `save` takes no `action`. The look, such as the theme, may show at once as a
@@ -197,10 +209,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **History** of one thing is marks on a line, newest first, with who did it (`Timeline`). The project gives: the
   entries in this order, who did each when it is known, and whether it was good or bad: `tone` is required. (types
   for the look and for the answer, person for the order and the right answer)
-- **Sign-in** asks for the password, with the passkey below it when the panel has one (`SignIn`). The library writes
-  the errors, so that an app cannot reveal who has an account. After signing in, the app returns to the address that
-  the person came from. The project gives: whether it was refused or the server did not answer, the passkey, and the
-  way back. (types for the order and the errors, person for the way back)
+- **Sign-in** asks for the password, with the passkey below it when the panel has one (`SignIn`). A one-time code
+  is a second step (`code`): six boxes over one field, "Send a new code" below them and another way to sign in under
+  the button. Six digits do not send by themselves. The library writes the errors, so that an app cannot reveal who
+  has an account. After signing in, the app returns to the address that the person came from. The project gives:
+  whether it was refused or the server did not answer, the passkey, the way back, and for a code where it went, how
+  to send a new one and the other way in. (types for the order and the errors, person for the way back)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
 - An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The empty
   state of `DataGrid` takes only the sentence. The project gives: the sentence and the next step. (types)
@@ -262,7 +276,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 
 ## Text
 
-- A name says what the thing is. Help goes into `note` or `hint`, and only when the name is not enough.
+- A name says what the thing is. Help goes into `note`, `hint` or a tip, and only when the name is not enough.
 - **Order:** remove repeats, put in order, and hide only at the end. Cut explanations, not the data that a decision
   needs. The project gives: which data a decision needs. (person)
 - Text does not describe the app or its functions. Before you finish, do a separate step: what can you
@@ -281,6 +295,7 @@ The library does these by itself:
 | 1.4.1 Color | a label has a word, map marks have different shapes, a selected room has an outline and a number |
 | 1.4.3, 1.4.11 Contrast | `pnpm check` computes all color pairs, `defineBrand` rejects an unreadable accent |
 | 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a map. A `DataGrid` has two lines for each entry there |
+| 1.4.13 Content on hover or focus | a tip stays while the pointer is over it, and Escape closes it |
 | 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing |
 | 2.4.1, 2.4.2 Navigation | "Skip to content", the tab title |
 | 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, and a removed pill or bar passes the focus on |

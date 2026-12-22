@@ -5,12 +5,13 @@ import { ChevronDown } from 'lucide-react'
 import { useState, type ReactNode, type RefObject } from 'react'
 import { TextField } from './controls'
 import { useTexts } from './texts'
-import type { Action } from './types'
+import { Tipped } from './tip'
+import type { Action, Reason } from './types'
 
 export type MenuItem = Omit<Action, 'busy' | 'href' | 'onPress'> & { danger?: boolean } & ({ onPress: () => void; href?: never } | { href: string; onPress?: never })
 /** Internal: the open list of a menu, for every menu of the library. */
 export function MenuList({ items, head, side, align, offset = 4 }: {
-  items: readonly MenuItem[]; head?: ReactNode; side?: 'top' | 'bottom' | 'right'; align: 'start' | 'end'; offset?: number
+  items: readonly (MenuItem & { busy?: boolean })[]; head?: ReactNode; side?: 'top' | 'bottom' | 'right'; align: 'start' | 'end'; offset?: number
 }) {
   return (
     <BaseMenu.Portal>
@@ -19,9 +20,13 @@ export function MenuList({ items, head, side, align, offset = 4 }: {
           {head}
           {items.map((i) => {
             const body = <span className="croft-item-name">{i.icon}{i.label}</span>
-            return i.href !== undefined && !i.disabled
-              ? <BaseMenu.LinkItem key={i.label} className="croft-item" href={i.href} closeOnClick data-danger={i.danger || undefined}>{body}</BaseMenu.LinkItem>
-              : <BaseMenu.Item key={i.label} className="croft-item" disabled={i.disabled} data-danger={i.danger || undefined} onClick={i.onPress}>{body}</BaseMenu.Item>
+            if (i.href !== undefined && !i.disabled) return <BaseMenu.LinkItem key={i.label} className="croft-item" href={i.href} closeOnClick data-danger={i.danger || undefined}>{body}</BaseMenu.LinkItem>
+            // An item that cannot be used stays in the order of the arrows, and says why beside the menu, over no other item.
+            return (
+              <Tipped key={i.label} text={!i.busy && i.disabled} side="left">
+                <BaseMenu.Item className="croft-item" disabled={i.busy} aria-disabled={i.disabled || i.busy ? true : undefined} closeOnClick={!i.disabled} data-danger={i.danger || undefined} onClick={i.disabled ? undefined : i.onPress}>{body}</BaseMenu.Item>
+              </Tipped>
+            )
           })}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
@@ -38,7 +43,7 @@ export function Menu({ label, items }: { label: string; items: readonly MenuItem
   )
 }
 
-type Face = { label: string; icon?: ReactNode; disabled?: boolean }
+type Face = { label: string; icon?: ReactNode; disabled?: Reason }
 export type Note = { title: string; field: string; hint?: string; confirm: string; onConfirm: (note: string) => void }
 export type Question = { title: string; detail: string; confirm: string; typeToConfirm?: { label: string; text: string }; onConfirm: () => void }
 /** With a `face` the dialog has its own button. Without one, a menu opens it, and `back` gets the focus afterwards. */
@@ -49,17 +54,27 @@ type Opened = { face: Face; open?: never; onOpenChange?: never; back?: never }
 export function AskNote({ face, open, onOpenChange, back, title, field, hint, confirm, onConfirm }: Note & Opened) {
   const t = useTexts()
   const [note, setNote] = useState('')
+  const [empty, setEmpty] = useState(false)
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => { setNote(''); onOpenChange?.(next) }}>
-      {face && <Dialog.Trigger className="croft-button" disabled={face.disabled}>{face.icon}{face.label}</Dialog.Trigger>}
+    <Dialog.Root open={open} onOpenChange={(next) => { setNote(''); setEmpty(false); onOpenChange?.(next) }}>
+      {face && (
+        <Tipped text={face.disabled}>
+          <Dialog.Trigger className="croft-button" aria-disabled={face.disabled ? true : undefined} onClick={(e) => { if (face.disabled) e.preventBaseUIHandler() }}>{face.icon}{face.label}</Dialog.Trigger>
+        </Tipped>
+      )}
       <Dialog.Portal>
         <Dialog.Backdrop className="croft-backdrop" />
         <Dialog.Popup className="croft-dialog" finalFocus={back}>
           <Dialog.Title>{title}</Dialog.Title>
-          <TextField label={field} hint={hint} value={note} onChange={setNote} />
+          <TextField label={field} hint={hint} value={note} onChange={setNote} error={empty && !note.trim() ? t.noText : undefined} />
           <div className="croft-actions">
             <Dialog.Close className="croft-button">{t.cancel}</Dialog.Close>
-            <Dialog.Close className="croft-button" data-kind="primary" disabled={!note.trim()} onClick={() => onConfirm(note.trim())}>{confirm}</Dialog.Close>
+            <Dialog.Close className="croft-button" data-kind="primary" onClick={(e) => {
+              if (note.trim()) return onConfirm(note.trim())
+              e.preventBaseUIHandler()
+              setEmpty(true)
+              e.currentTarget.closest('.croft-dialog')?.querySelector('input')?.focus()
+            }}>{confirm}</Dialog.Close>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>
@@ -75,7 +90,11 @@ export function AskConfirm({ face, open, onOpenChange, back, danger, title, deta
   const locked = typeToConfirm !== undefined && typed !== typeToConfirm.text
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => { setTyped(''); onOpenChange?.(next) }}>
-      {face && <AlertDialog.Trigger className="croft-button" data-kind={danger ? 'danger' : 'secondary'} disabled={face.disabled}>{face.icon}{face.label}</AlertDialog.Trigger>}
+      {face && (
+        <Tipped text={face.disabled}>
+          <AlertDialog.Trigger className="croft-button" data-kind={danger ? 'danger' : 'secondary'} aria-disabled={face.disabled ? true : undefined} onClick={(e) => { if (face.disabled) e.preventBaseUIHandler() }}>{face.icon}{face.label}</AlertDialog.Trigger>
+        </Tipped>
+      )}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="croft-backdrop" />
         <AlertDialog.Popup className="croft-dialog" finalFocus={back}>
@@ -84,7 +103,9 @@ export function AskConfirm({ face, open, onOpenChange, back, danger, title, deta
           {typeToConfirm && <TextField label={typeToConfirm.label} value={typed} onChange={setTyped} />}
           <div className="croft-actions">
             <AlertDialog.Close className="croft-button">{t.cancel}</AlertDialog.Close>
-            <AlertDialog.Close className="croft-button" data-kind={danger ? 'destroy' : 'primary'} disabled={locked} onClick={onConfirm}>{confirm}</AlertDialog.Close>
+            <Tipped text={locked && `${t.typeFirst} ${typeToConfirm.text}`}>
+              <AlertDialog.Close className="croft-button" data-kind={danger ? 'destroy' : 'primary'} aria-disabled={locked || undefined} onClick={(e) => { if (locked) e.preventBaseUIHandler(); else onConfirm() }}>{confirm}</AlertDialog.Close>
+            </Tipped>
           </div>
         </AlertDialog.Popup>
       </AlertDialog.Portal>

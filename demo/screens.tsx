@@ -1,10 +1,11 @@
 import { CalendarClock, ChartColumn, HardDrive, Laptop, Monitor, Pencil, Plus, RefreshCw, Server, Smartphone, Tablet } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
+  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
   type Failure, type Theme,
 } from '../src'
 import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
+import { OFFLINE } from './faults'
 import type { BrandName } from './main'
 import { at, changesIn, day, daysTo, HOURS, plural, upper, weekday, when } from './shared'
 
@@ -15,21 +16,37 @@ export type Data = { devices: readonly Device[]; copies: readonly Copy[]; runnin
 const stateLabel = (d: Device, { copies, running }: Pick<Data, 'copies' | 'running'>) => { const s = stateOf(d, copies, running); return <Status tone={s.tone}>{s.label}</Status> }
 const last = (d: Device, copies: readonly Copy[]) => { const x = lastGood(copies, d.id); return x ? upper(when(x)) : 'Nigdy' }
 
-export function Overview(data: Data) {
+/** A new panel: one sentence and one button. Each is the next step on the way to the first copy. */
+function FirstRun({ devices, running, offline, onCopy }: Data & { onCopy: (device: string) => void }) {
+  const device = devices[0]
+  const busy = !!device && running[device.id] !== undefined
+  return (
+    <Page
+      state={{ tone: false, title: !device ? 'Dodaj pierwsze urządzenie' : busy ? `Trwa pierwsza kopia: ${device.name}` : `Zrób pierwszą kopię: ${device.name}` }}
+      action={!device
+        ? { label: 'Dodaj urządzenie', icon: <Plus size={18} aria-hidden />, href: '#/devices/new' }
+        : { label: busy ? 'Kopiowanie…' : 'Zrób kopię', icon: <RefreshCw size={18} aria-hidden />, busy, disabled: offline && OFFLINE, onPress: () => onCopy(device.id) }}
+    >{null}</Page>
+  )
+}
+
+export function Overview(data: Data & { onCopy: (device: string) => void }) {
   const { devices, copies } = data
+  if (!copies.length) return <FirstRun {...data} />
   const active = devices.filter((d) => d.repeat !== 'off')
   const late = active.find((d) => isLate(d, copies))
   const used = devices.reduce((s, d) => s + d.size, 0)
   const next = active.map((d) => ({ d, at: nextCopy(d)! })).toSorted((a, b) => a.at.getTime() - b.at.getTime())[0]
   const good = copies.filter((c) => c.state !== 'failed')
-  const week = Array.from({ length: 7 }, (_, i) => i - 7).map((n) => ({ label: weekday(at(n)), value: good.filter((c) => daysTo(c.at) === n).length }))
+  const week = Array.from({ length: 7 }, (_, i) => i - 6).map((n) => ({ label: weekday(at(n)), value: good.filter((c) => daysTo(c.at) === n).length }))
   const fresh = devices.filter((d) => isFresh(copies, d.id)).length
+  const made = week.reduce((s, p) => s + p.value, 0)
   return (
     <Page
       state={late ? { tone: 'warn', title: `${late.name} nie ma świeżej kopii` } : { tone: 'ok', title: 'Kopie są aktualne' }}
       action={late && { label: 'Pokaż urządzenie', href: `#/devices/${late.id}` }}
       highlights={[
-        { label: 'udanych kopii', value: String(week.reduce((s, p) => s + p.value, 0)), href: '#/copies', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
+        { label: plural(made, 'udana kopia', 'udane kopie', 'udanych kopii'), value: String(made), href: '#/copies', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
         { label: plural(fresh, 'urządzenie ma świeżą kopię', 'urządzenia mają świeżą kopię', 'urządzeń ma świeżą kopię'), value: `${fresh} z ${devices.length}`, href: '#/devices', chart: { kind: 'share', part: fresh, whole: devices.length } },
         { label: 'zajęte na dysku z kopiami', value: `${gb(used).replace(' TB', '')} z ${gb(DISK)}`, href: '#/disk', chart: { kind: 'share', part: used, whole: DISK } },
       ]}
@@ -66,7 +83,7 @@ export function Devices(data: Data) {
 }
 
 const BACK = { href: '#/devices', label: 'Urządzenia' }
-export const NoDevice = () => <Page title="Nie ma takiego urządzenia" back={BACK}>{null}</Page>
+export const NoDevice = () => <MissingPage text="Nie ma takiego urządzenia" list={{ href: BACK.href, label: 'Pokaż urządzenia' }} />
 
 const KEEPS = (k: Keep) => KEEP.find((x) => x.value === k)!.label
 /** The same fields on the page of a new device and in the column that changes one. */
@@ -110,9 +127,9 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
   const good = lastGood(copies, device.id)
   const late = isLate(device, copies)
   const next = nextCopy(device)
-  const edit = (what: 'plan' | 'name') => <Button label="Zmień" icon={<Pencil size={16} aria-hidden />} disabled={offline} onPress={() => setEditing(what)} />
+  const edit = (what: 'plan' | 'name') => <Button label="Zmień" icon={<Pencil size={16} aria-hidden />} disabled={offline && OFFLINE} onPress={() => setEditing(what)} />
   return (
-    <Page title={device.name} back={BACK} action={{ label: share === undefined ? 'Zrób kopię' : 'Kopiowanie…', icon: <RefreshCw size={18} aria-hidden />, onPress: onCopy, busy: share !== undefined, disabled: offline }}
+    <Page title={device.name} back={BACK} action={{ label: share === undefined ? 'Zrób kopię' : 'Kopiowanie…', icon: <RefreshCw size={18} aria-hidden />, onPress: onCopy, busy: share !== undefined, disabled: offline && OFFLINE }}
       status={late ? { tone: 'warn', text: good ? `Brak świeżej kopii od ${-daysTo(good)} dni` : 'Nie ma jeszcze żadnej kopii' } : undefined}
       aside={
         <>
@@ -121,13 +138,13 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
             {edit('plan')}
           </Section>
           <Section title="Połączenie">
-            <Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
+            <Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : !good ? 'Jeszcze nie było' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
             {edit('name')}
           </Section>
           <Section title="Zmiany"><Timeline items={changes.filter((c) => c.device === device.id).map((c) => ({ text: c.text, who: c.who, when: upper(day(c.at)), tone: 'off' }))} /></Section>
           <Section title="Usuwanie">
             <ConfirmButton
-              label="Usuń urządzenie" danger disabled={offline} title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
+              label="Usuń urządzenie" danger disabled={offline && OFFLINE} title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
               confirm="Usuń z kopiami" typeToConfirm={{ label: `Wpisz: ${device.name}`, text: device.name }} onConfirm={onRemove}
             />
           </Section>
@@ -166,9 +183,10 @@ export function DeviceForm({ onSave }: { onSave: (d: Device) => void }) {
   )
 }
 
-export function Disk({ devices }: Data) {
+export function Disk({ devices, copies }: Data) {
   const used = devices.reduce((s, d) => s + d.size, 0)
   const bySize = devices.filter((d) => d.size).toSorted((a, b) => b.size - a.size)
+  if (!copies.length) return <Page title="Dysk w szafie"><Empty title="Nie ma jeszcze żadnej kopii" /></Page>
   return (
     <Page
       title="Dysk w szafie"
@@ -210,7 +228,7 @@ export function Settings({ saved, onSave, onLook }: { saved: Settled; onSave: (s
     <Page title="Ustawienia" save={{ changes: changesIn(draft, saved), busy, onSave: save, onDiscard: () => set(saved) }}>
       <Section title="Kopie">
         <Rows>
-          <Row label="Tylko przy ładowaniu" control={<Switch label="Tylko przy ładowaniu" checked={draft.power} onChange={(power) => set({ power })} />} />
+          <Row label="Tylko przy ładowaniu" tip="Laptop na baterii poczeka z kopią, aż podłączysz zasilanie." control={<Switch label="Tylko przy ładowaniu" checked={draft.power} onChange={(power) => set({ power })} />} />
           <Row label="Nowe urządzenia przechowują kopie" control={<Select label="Nowe urządzenia przechowują kopie" value={draft.keep} onChange={(keep) => set({ keep })} options={KEEP} />} />
         </Rows>
       </Section>

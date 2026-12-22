@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Page, Row, Rows, Section, Select, type Failure, type Lost } from '../src'
 
 export type Fault = 'none' | 'short' | 'long'
+/** Why a button that sends something is off while the connection is broken. */
+export const OFFLINE = 'Nie ma połączenia z serwerem.'
 /** A pretend break in the connection. Each try takes a moment. A short break ends by itself. */
 export function useFault() {
   const [fault, setFault] = useState<Fault>('none')

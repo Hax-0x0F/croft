@@ -98,9 +98,7 @@ function PhoneTools({ search, add, tools, filters = [], count, sorts, setPlace }
           </Dialog.Portal>
         </Dialog.Root>
       )}
-      {add && (add.href !== undefined && !add.disabled
-        ? <a className="croft-button" href={add.href} aria-label={add.label}>{add.icon}</a>
-        : <button type="button" className="croft-button" aria-label={add.label} disabled={add.disabled || add.busy} onClick={add.onPress}>{add.icon}</button>)}
+      {add && <ActionButton action={add} iconOnly />}
     </>
   )
 }
@@ -142,7 +140,7 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
     const el = list.current
     return () => { setTimeout(() => { if (!pane.current && document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
   }, [shown])
-  const show = fresh && { label: `${t.showNew}: ${fresh.count}`, onPress: fresh.onShow, disabled: fresh.count === 0 }
+  const show = fresh && { label: `${t.showNew}: ${fresh.count}`, onPress: fresh.onShow, disabled: fresh.count === 0 && t.nothing }
   const row = phone
     ? (search || add || tools || filters || sorts) && <PhoneTools {...{ search, add, tools, filters, count, sorts, setPlace }} />
     // Always there, so that the first new entry does not push the filters aside.

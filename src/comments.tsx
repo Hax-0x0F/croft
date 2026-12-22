@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { ActionButton } from './button'
 import { useTexts } from './texts'
 
@@ -11,6 +11,8 @@ export function Comments({ items, draft, onDraft, onAdd }: {
 }) {
   const t = useTexts()
   const field = useRef<HTMLTextAreaElement>(null)
+  const id = useId()
+  const [tried, setTried] = useState(false)
   // For browsers in which the CSS (`field-sizing`) does not do it.
   useLayoutEffect(() => {
     const el = field.current!
@@ -19,8 +21,9 @@ export function Comments({ items, draft, onDraft, onAdd }: {
     el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
   }, [draft])
   const text = draft.trim()
-  // The focus stays in the field: the button switches off, and the next comment may follow.
-  const add = () => { if (!text) return; onAdd(text); onDraft(''); field.current?.focus() }
+  const empty = tried && !text
+  // The focus stays in the field, also after an error: the next comment may follow.
+  const add = () => { setTried(!text); field.current?.focus(); if (!text) return; onAdd(text); onDraft('') }
   return (
     <div className="croft-comments">
       {items.length > 0 && (
@@ -29,10 +32,11 @@ export function Comments({ items, draft, onDraft, onAdd }: {
         </ul>
       )}
       <textarea
-        ref={field} className="croft-input" rows={1} aria-label={t.comment} placeholder={t.comment} value={draft} onChange={(e) => onDraft(e.target.value)}
+        ref={field} className="croft-input" rows={1} aria-label={t.comment} placeholder={t.comment} value={draft} aria-invalid={empty || undefined} aria-describedby={empty ? id : undefined} onChange={(e) => { setTried(false); onDraft(e.target.value) }}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); add() } }}
       />
-      <ActionButton action={{ label: t.addComment, onPress: add, disabled: !text }} />
+      {empty && <p id={id} className="croft-error" role="alert">{t.noComment}</p>}
+      <ActionButton action={{ label: t.addComment, onPress: add }} />
     </div>
   )
 }

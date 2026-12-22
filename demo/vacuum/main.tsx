@@ -46,7 +46,7 @@ function Cleaning({ robot, plan, last, picked, setPicked }: { robot: ReturnType<
 
   const button = (command: Command, label: string): Action => ({
     label: pending?.command === command && busy ? (pending.phase === 'sent' ? 'Wysyłam…' : 'Czekam na robota…') : label,
-    disabled: busy, busy: pending?.command === command && busy, onPress: () => robot.send(command, rooms.map((r) => r.id)),
+    disabled: busy && 'Robot nie odpowiedział jeszcze na poprzednie polecenie.', busy: pending?.command === command && busy, onPress: () => robot.send(command, rooms.map((r) => r.id)),
   })
   const scope = picked.length === 0 ? 'Sprzątaj cały dom' : `Sprzątaj wybrane (${picked.length})`
   return (

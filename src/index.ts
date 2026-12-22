@@ -5,7 +5,7 @@ export { Chart, type ChartPoint } from './chart'
 export { Comments, type Comment } from './comments'
 export type { Highlight, Highlights, Share, Trend } from './charts'
 export {
-  Code, DataTable, Empty, Facts, Failed, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure,
+  Code, DataTable, Empty, Facts, Failed, FailedPage, MissingPage, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure,
 } from './content'
 export { Checkbox, CheckboxField, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
 export { DateField, useDateFilter, type DateFilter, type Range } from './dates'
@@ -17,8 +17,9 @@ export { DataGrid, Pane, SearchField, Toast, Workbench, type GridColumn, type Se
 export type { SideAction } from './side'
 export { useSorted, type Sort } from './sort'
 export { Shell, type Account, type HelpItem, type NavGroup, type Lost, type NavItem, type Notice, type Work } from './shell'
-export { SignIn } from './signin'
+export { SignIn, type OneTimeCode } from './signin'
+export { Tip } from './tip'
 export { Timeline, type Happened } from './timeline'
 export { defineBrand, CroftProvider, type Brand, type Theme } from './theme'
 export type { Lang } from './texts'
-export type { Action, Tone, UpTo5 } from './types'
+export type { Action, Reason, Tone, UpTo5 } from './types'

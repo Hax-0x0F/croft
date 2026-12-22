@@ -101,7 +101,7 @@ export function RunPage({ run, busy, onRepeat }: { run?: Run; busy: boolean; onR
   return (
     <Page
       title={`${roomNames(run.rooms)}, ${when(run.at)}`} back={back} status={run.result === 'stuck' ? { tone: 'warn', text: 'Robot utknął przy pralce i nie skończył' } : undefined}
-      action={{ label: 'Sprzątaj ponownie', icon: <RotateCcw size={18} aria-hidden />, disabled: busy, onPress: () => { onRepeat(run.rooms); go('#/') } }}
+      action={{ label: 'Sprzątaj ponownie', icon: <RotateCcw size={18} aria-hidden />, disabled: busy && 'Robot jest zajęty. Poczekaj, aż wróci do stacji.', onPress: () => { onRepeat(run.rooms); go('#/') } }}
       aside={
         <Section title="Szczegóły">
           <Facts items={[['Uruchomił', run.by], ['Czas', `${run.minutes} min`], ['Pokoje', roomNames(run.rooms)]]} />

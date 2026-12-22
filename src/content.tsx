@@ -6,6 +6,7 @@ import { SaveBar, type Save } from './edit'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
 import { useTexts } from './texts'
+import { Tip } from './tip'
 import type { Action, Tone, UpTo5 } from './types'
 
 const SHAPES: Record<Tone, ReactNode> = {
@@ -84,10 +85,12 @@ export function Rows({ children }: { children: ReactNode }) {
   return <div className="croft-rows">{children}</div>
 }
 type RowProps = { label: string; note?: string; icon?: ReactNode } & (
-  | { value?: ReactNode; href?: string; onPress?: never; control?: never }
+  /** `tip`: one short sentence about this row, on its name. Not on a row that opens something. */
+  | { value?: ReactNode; href?: never; onPress?: never; control?: never; tip?: string }
+  | { value?: ReactNode; href: string | undefined; onPress?: never; control?: never; tip?: never }
   /** The whole row opens something on this screen. */
-  | { value?: ReactNode; onPress: () => void; href?: never; control?: never }
-  | { control: ReactNode; value?: never; href?: never; onPress?: never }
+  | { value?: ReactNode; onPress: () => void; href?: never; control?: never; tip?: never }
+  | { control: ReactNode; value?: never; href?: never; onPress?: never; tip?: string }
 )
 /** An icon on a tint of the accent. It decorates a name beside it, so screen readers skip it. */
 export function Tile({ children }: { children: ReactNode }) {
@@ -95,11 +98,11 @@ export function Tile({ children }: { children: ReactNode }) {
 }
 
 /** Name on the left, one value or one control on the right. */
-export function Row({ label, note, icon, value, href, onPress, control }: RowProps) {
+export function Row({ label, note, icon, value, href, onPress, control, tip }: RowProps) {
   const body = (
     <>
       {icon && <Tile>{icon}</Tile>}
-      <div className="croft-row-name">{label}{note && <small>{note}</small>}</div>
+      <div className="croft-row-name">{tip ? <Tip text={tip}>{label}</Tip> : label}{note && <small>{note}</small>}</div>
       <div className="croft-row-value" data-control={control ? '' : undefined}>{control ?? value}{(href || onPress) && <ChevronRight size={18} aria-hidden />}</div>
     </>
   )
@@ -108,7 +111,7 @@ export function Row({ label, note, icon, value, href, onPress, control }: RowPro
 }
 
 /** Many facts at once, close together. For values that are read, not changed; otherwise use Rows. */
-export function Facts({ items }: { items: readonly (readonly [label: string, value: ReactNode])[] }) {
+export function Facts({ items }: { items: readonly (readonly [label: ReactNode, value: ReactNode])[] }) {
   return <dl className="croft-facts">{items.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 }
 
@@ -134,6 +137,30 @@ export type Failure = { text: string; onRetry: () => void
 export function Failed({ text, onRetry, busy }: Failure) {
   const t = useTexts()
   return <Message tone="bad" action={{ label: t.retry, onPress: onRetry, busy }}>{text}</Message>
+}
+
+/** Internal: a screen with nothing but a large mark, one sentence and the way out. The sentence is its title. */
+function Lone({ tone, title, back, children }: { tone: 'bad' | 'off'; title: string; back?: { href: string; label: string }; children: ReactNode }) {
+  const heading = useScreen(title)
+  return (
+    <div className="croft-page">
+      {back && <a className="croft-back" href={back.href}><ChevronLeft size={18} aria-hidden />{back.label}</a>}
+      <div className="croft-lone" data-tone={tone}>
+        <Glyph tone={tone} />
+        <div role={tone === 'bad' ? 'alert' : undefined}><h1 ref={heading} tabIndex={-1}>{title}</h1></div>
+        {children}
+      </div>
+    </div>
+  )
+}
+/** A whole screen that did not load, in place of its `Page`. `back` is where it was reached from. */
+export function FailedPage({ text, onRetry, busy, back }: Failure & { back?: { href: string; label: string } }) {
+  const t = useTexts()
+  return <Lone tone="bad" title={text} back={back}><ActionButton action={{ label: t.retry, onPress: onRetry, busy }} /></Lone>
+}
+/** The entry of this address is not there, in place of its `Page`. `list` leads to the others, and its words say so. */
+export function MissingPage({ text, list }: { text: string; list: { href: string; label: string } }) {
+  return <Lone tone="off" title={text}><ActionButton action={list} /></Lone>
 }
 
 /** A message about one group, inside it. Messages about the app go to `Shell notices`. */
