@@ -126,6 +126,24 @@ All five fit in one row at 390 px.
 meantime. The owner found this question unclear on the page and agreed after an example in the chat. Two people who
 change the same field are a separate matter, and it is not settled.
 
+Later that day the owner saw eleven choices that agents had made while they built round 8, or that were agreed only
+in words. They do not want to accept what they have not seen. They kept six as built or proposed:
+
+- A dotted line marks a name or a value with a tip.
+- The end of a long list says how many rows are drawn, out of how many.
+- The order of a table on a phone is named by column and direction.
+- Back closes the open entry and also undoes the filters that were changed after it was opened.
+- "Sign in another way" leads back to the password and the passkey. There is no backup code.
+- A list on Start has at most five rows.
+
+They changed five:
+
+- The mark of running work has no empty place while nothing runs. The magnifier moves when work starts and ends.
+- On a phone the main button is always under the opening sentence, with or without a mark.
+- On a narrow phone the title stays beside the buttons of the corner, not below them.
+- A cell of a table has only its value. A gray line below it was proposed and rejected.
+- An entry of the menu that searches one kind of data has its own name and icon, not a second magnifier.
+
 The coordinator chose these, not the owner:
 
 - A link, Back or closing the tab asks before unsaved changes are lost. Cancel and Discard do not ask. Back asks
