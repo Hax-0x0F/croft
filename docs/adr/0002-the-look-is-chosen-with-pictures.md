@@ -24,7 +24,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Explanations | only in the help column, screens keep short full names |
 | Corners | 7 px for controls |
 | State | a filled label under one word, a coloured mark beside a sentence, grey text for what is fine |
-| Overview | opens with a sentence about the worst problem |
+| Overview | opens with a sentence about the worst problem, then three numbers with charts, then the lists |
 | Numbers | the number first, a chart only where it adds something |
 | Icons | beside a name, in the accent colour |
 | Loading and empty | a grey outline of the layout, an icon in the centre |
@@ -34,6 +34,12 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Map rooms | pastel |
 | Font | system, fixed width for addresses, numbers and versions |
 | Ground | cool grey, slightly green in the dark theme |
+| Map and its column | the map lies in a white box, like a queue, and the column beside it on the ground |
+| Severity in a long list | a filled label on every row |
+| Density of a queue | loose: rows of 42 px, so 16 alerts on a 1280 x 800 laptop |
+| Sorting | arrows on every column that sorts, the current one in the accent |
+| Several values in a filter | a pill for each under the filters, each with its own close button |
+| Actions on selected rows | a bar at the bottom centre, over the list, which does not move |
 
 Corrections after the owner saw real screens: no colour fill under a sentence, no two different kinds of control
 side by side, icons and motion against a sterile look.
@@ -41,5 +47,6 @@ side by side, icons and motion against a sterile look.
 ## Consequences
 
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
-- Pages, queues and maps share one ground without bars or lines. The agent proposed this for the map and the
-  owner has not confirmed it yet.
+- Pages, queues and maps share one ground without bars or lines. The map had no box of its own at first. In round 4
+  the owner chose the white box instead.
+- The bar for selected rows and the confirmation both belong at the bottom centre, so they must not cover each other.
