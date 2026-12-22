@@ -4,6 +4,7 @@
     "commit": "",
     "pr": ""
   },
+  "enabledMcpjsonServers": ["firefox-devtools", "safari", "chrome-devtools"],
   "hooks": {
     "SessionStart": [
       {
