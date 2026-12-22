@@ -57,30 +57,3 @@ export function useCurrentPlace(menu: RefObject<HTMLElement | null>, current: st
   }, [menu, current])
   return place
 }
-
-function bringIn(menu: HTMLElement | null, moving: boolean) {
-  const item = menu?.querySelector<HTMLElement>('[aria-current]')
-  if (!menu || !item) return
-  const [room, at] = [menu.getBoundingClientRect(), item.getBoundingClientRect()]
-  const by = at.left < room.left ? at.left - room.left : at.right > room.right ? at.right - room.right : 0
-  // Not `scrollIntoView`, which also moves the page.
-  if (by) menu.scrollBy({ left: by, behavior: moving ? 'smooth' : 'instant' })
-}
-/** A menu that scrolls sideways, as the one at the bottom of a phone can, shows its current item: on load and on each
- *  new screen it is wholly in view. A menu that the person has scrolled stays there until the screen changes. */
-export function useCurrentInView(menu: RefObject<HTMLElement | null>, current: string) {
-  const shown = useRef<string>(undefined)
-  // Looked at after every drawing, because two screens can share their current item.
-  useLayoutEffect(() => {
-    const screen = `${current} ${location.href}`
-    if (shown.current === screen) return
-    bringIn(menu.current, shown.current !== undefined && !still())
-    shown.current = screen
-  })
-  // A phone that is turned, or a window that becomes as narrow as one.
-  useLayoutEffect(() => {
-    const observer = new ResizeObserver(() => bringIn(menu.current, false))
-    observer.observe(menu.current!)
-    return () => observer.disconnect()
-  }, [menu])
-}

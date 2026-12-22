@@ -31,21 +31,23 @@
   }
   .croft-brand { min-height: 32px; padding: 0 0 0 var(--s-3); font-size: var(--t-l); font-weight: 700; display: flex; align-items: center; gap: var(--s-2); }
   .croft-nav { display: flex; flex-direction: column; gap: 2px; }
-  .croft-nav a {
+  .croft-nav :is(a, button) {
     display: flex; align-items: center; gap: var(--s-3); min-height: var(--target);
     padding: 0 var(--s-3); border-radius: var(--r-control); color: var(--side-ink); font-weight: 500; text-decoration: none;
   }
-  .croft-nav a svg, .croft-brand svg { color: var(--side-icon); }
-  .croft-nav a:not([aria-current]):hover { background: color-mix(in oklab, var(--side-ink) 8%, transparent); }
+  /* The last place of a phone menu opens a sheet: a button that looks like the links beside it. */
+  .croft-nav button { border: 0; background: none; font-family: inherit; cursor: pointer; }
+  .croft-nav :is(a, button) svg, .croft-brand svg { color: var(--side-icon); }
+  .croft-nav :is(a, button):not([aria-current]):hover { background: color-mix(in oklab, var(--side-ink) 8%, transparent); }
   .croft-side :focus-visible { outline-color: var(--side-ink); }
   .croft-nav { position: relative; }
   .croft-nav-mark { position: absolute; left: 0; top: 0; border-radius: var(--r-control); background: var(--sheet); transition: transform var(--move) var(--ease), width var(--move) var(--ease), height var(--move) var(--ease); }
-  .croft-nav a { position: relative; transition: color var(--fast), background var(--fast); }
-  .croft-nav a[aria-current] { color: var(--ink); font-weight: 600; }
+  .croft-nav :is(a, button) { position: relative; transition: color var(--fast), background var(--fast); }
+  .croft-nav :is(a, button)[aria-current] { color: var(--ink); font-weight: 600; }
   .croft-skip { position: fixed; z-index: 20; left: var(--s-3); top: -100px; }
   .croft-skip:focus { top: var(--s-3); }
   .croft-main:focus, h1[tabindex="-1"]:focus { outline: none; }
-  .croft-nav a[aria-current] svg { color: var(--accent); }
+  .croft-nav :is(a, button)[aria-current] svg { color: var(--accent); }
   .croft-nav-group { margin-top: var(--s-4); display: flex; flex-direction: column; gap: 2px; }
   .croft-nav-group p { padding: 0 var(--s-3) var(--s-1); font-size: var(--t-s); color: var(--side-ink-2); }
   .croft-main { container: main / inline-size; min-width: 0; }
@@ -593,6 +595,14 @@
   .croft-fresh { grid-area: 1 / 1; place-self: end center; z-index: 2; margin-bottom: calc(var(--s-2) + var(--bar, 0px) + var(--lost, 0px)); }
   .croft-fresh .croft-button { box-shadow: 0 6px 18px -6px var(--shadow); }
 
+  /* ---- the rest of a phone menu, in a sheet of the same kind */
+  .croft-places > div { gap: var(--s-3); padding: var(--s-2) var(--s-2) max(var(--s-3), env(safe-area-inset-bottom)); }
+  .croft-places [role="group"] > p { padding: var(--s-2) var(--s-3) var(--s-1); color: var(--ink-2); font-size: var(--t-s); }
+  .croft-places a { display: flex; align-items: center; gap: var(--s-3); min-height: var(--target); padding: 0 var(--s-3); border-radius: var(--r-control); color: var(--ink); font-weight: 500; text-decoration: none; }
+  .croft-places a svg { flex: none; color: var(--accent); }
+  .croft-places a:not([aria-current]):hover { background: var(--ground); }
+  .croft-places a[aria-current] { background: var(--accent-soft); font-weight: 600; }
+
   /* ---- sign-in: the name on the accent, the fields on white */
   .croft-gate { display: grid; grid-template-columns: 2fr 3fr; min-height: 100dvh; background: var(--sheet); }
   .croft-gate-side { display: grid; grid-template-rows: auto 1fr; padding: var(--s-6); background: var(--accent); color: var(--accent-ink); }
@@ -751,16 +761,14 @@
     .croft-side { position: fixed; inset: auto 0 0; z-index: 5; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
     .croft-brand { display: none; }
     /* An item is as wide as a thumb needs, never wider: a share of the window would make three items into slabs. The
-       row stays in the middle of a wide window, and grows past 480px only for items that then all fit. */
-    .croft-nav { flex-direction: row; justify-content: space-evenly; align-self: center; gap: 0; width: max-content; min-width: min(480px, 100%); max-width: 100%; }
-    .croft-nav[data-many] { overflow-x: auto; }
-    .croft-nav[data-many] a { flex-shrink: 0; }
-    /* The row that scrolls would cut an outline round an item. */
-    .croft-nav a:focus-visible { outline-offset: -3px; }
-    /* The items of a group stand in the same row as the rest, with the same room between them. */
+       row stays in the middle of a wide window. It has at most five places, which share a narrow one equally, except
+       that a long word takes what it needs from the others. Words too long for all five make a second row: a row that
+       ran past the edge could not be reached. */
+    .croft-nav { flex-direction: row; flex-wrap: wrap; justify-content: space-evenly; align-self: center; gap: 0; width: min(480px, 100%); }
+    /* In a menu of five entries or fewer, those of a group stand in the same row as the rest. */
     .croft-nav-group { display: contents; }
     .croft-nav-group p { display: none; }
-    .croft-nav a { flex: 0 1 84px; width: 84px; min-width: 0; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px; font-size: 0.75rem; line-height: 1.1; text-align: center; }
+    .croft-nav :is(a, button) { flex: 1 1 0; max-width: 84px; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px; font-size: 0.75rem; line-height: 1.1; text-align: center; overflow-wrap: break-word; }
   }
   @media (width >= 720px) {
     /* A long menu scrolls between the name and the account. Its padding leaves room for the focus outline. */

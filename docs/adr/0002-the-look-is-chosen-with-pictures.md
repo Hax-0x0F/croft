@@ -23,6 +23,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Button that destroys or overwrites | red border and red words on the same light grey |
 | Filters above a list | grey without a border, lighter than a button. In a form the same choice is a white field |
 | Current menu item | white pill on a light tint of the accent, full-contrast letters |
+| Phone menu | a bar of at most five places that never scrolls. With more entries the last place is "More", which opens a sheet from the bottom with the rest |
 | Sidebar | folds to icons, by hand or in a medium-wide window |
 | Top right corner | icons for notices and help, no bar |
 | Account | bottom of the sidebar, on a phone in the top right corner |
@@ -111,7 +112,7 @@ between columns.
 After round 7 the owner decided that there is one main button at a time. While fields are open in the right column,
 their "Save" has the accent, and the main button of the page or of the details turns grey and still works.
 The owner also decided that a phone menu that scrolls shows its current item, on load and after each change of
-screen. Only the menu moves.
+screen. Only the menu moves. The bar that never scrolls replaced this, see below.
 
 Round 8 replaced the ring around the bell, which looked off centre because the number pulls the bell to one side.
 For a button that cannot be used the owner took none of the versions. They wanted the faded button as it is, with a tip
@@ -162,6 +163,15 @@ The coordinator chose these, not the owner:
 - A range of dates shows in the filter itself and gets no pill.
 - A tip also opens on focus and on tap, because a phone has no hover and a keyboard has no pointer.
 - A phone list has no header, so "Select all" is in the bar of selected rows. It selects the rows as filtered now.
+
+On a real phone the owner then found that the bottom bar could be pushed to the right, which mobile apps do not
+do. The entries of the groups stood in the same row as the main ones, so at 390 px a bar of 378 px held rows of 504
+to 840 px in three of the four demos. This replaces the decision that a phone menu that scrolls shows its current
+item. The bar does not scroll, so there is nothing to bring into view, and that code and its check are gone. The bar
+now has at most five places, and "More" opens a sheet with the rest, like the sheet of filters.
+
+The owner decided that the bar does not scroll. The coordinator chose the shape: four places and "More", and a sheet
+under the names of the groups. The owner has not seen pictures of it yet.
 
 ## Consequences
 

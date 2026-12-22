@@ -1,10 +1,11 @@
+import { Dialog } from '@base-ui/react/dialog'
 import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
-import { Bell, ChevronRight, CircleHelp, LoaderCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { Bell, ChevronRight, CircleHelp, Ellipsis, LoaderCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph, Meter } from './content'
-import { useCurrentInView, useCurrentPlace, useNoticed } from './motion'
+import { useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
 import { ActionButton } from './button'
 import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen'
@@ -35,6 +36,8 @@ export type HelpItem = { title: string; text: string }
 export type Account = { name: string; role?: string; items: readonly MenuItem[] }
 
 const WEIGHT = { bad: 0, warn: 1, off: 2 }
+/** The most places of the bar at the bottom of a phone, so that it never scrolls sideways. */
+const PLACES = 5
 function useStored(key: string, initial: string) {
   const [value, setValue] = useState(() => { try { return localStorage.getItem(key) ?? initial } catch { return initial } })
   return [value, (next: string) => { setValue(next); try { localStorage.setItem(key, next) } catch { /* storage off: this visit only */ } }] as const
@@ -86,6 +89,38 @@ function useTabBack(button: RefObject<HTMLButtonElement | null>) {
     // After the library has moved the focus on. A list that closes for another reason keeps its own way back.
     closed: (reason: string) => { if (tabbed.current && reason === 'focus-out') setTimeout(() => button.current?.focus()); tabbed.current = false },
   }
+}
+
+/** The last place of the bar when the menu has more entries than it takes: the rest, in a sheet from the bottom. */
+function MorePlaces({ first, groups, current, main }: {
+  first: readonly NavItem[]; groups: readonly NavGroup[]; current: string; main: RefObject<HTMLElement | null>
+}) {
+  const t = useTexts()
+  const [open, setOpen] = useState(false)
+  const [left, follow] = useFollow(() => setOpen(false))
+  const here = [...first, ...groups.flatMap((g) => g.items)].some((n) => n.href === current)
+  const link = (n: NavItem) => <a key={n.href} href={n.href} aria-current={n.href === current ? 'page' : undefined} onClick={() => follow(n.href)}>{n.icon}{n.label}</a>
+  // A question about unsaved fields gives the focus back to the entry that was pressed, which has left with the sheet.
+  // Then the new screen takes it. The wait is for the sheet to leave the page.
+  const settle = (shown: boolean) => {
+    if (shown || !left.current) return
+    setTimeout(() => { if (document.activeElement === document.body) (main.current?.querySelector<HTMLElement>('h1[tabindex]') ?? main.current)?.focus({ preventScroll: true }) }, 200)
+  }
+  return (
+    <Dialog.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }} onOpenChangeComplete={settle}>
+      <Dialog.Trigger aria-current={here || undefined}><Ellipsis size={20} aria-hidden />{t.more}</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="croft-backdrop" />
+        <Dialog.Popup className="croft-sheet croft-places" finalFocus={() => !left.current}>
+          <header><Dialog.Title>{t.more}</Dialog.Title><Dialog.Close className="croft-icon" aria-label={t.close}><X size={18} aria-hidden /></Dialog.Close></header>
+          <div>
+            {first.map(link)}
+            {groups.map((g) => <div key={g.title} role="group" aria-label={g.title}><p aria-hidden="true">{g.title}</p>{g.items.map(link)}</div>)}
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
 }
 
 /** The turning mark beside the bell, there only while something runs, and the list it opens. */
@@ -186,10 +221,11 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
   const main = useRef<HTMLElement>(null)
   const menu = useRef<HTMLElement>(null)
   const place = useCurrentPlace(menu, current)
-  useCurrentInView(menu, current)
   useEffect(() => { addEventListener('hashchange', markMoved); return () => removeEventListener('hashchange', markMoved) }, [])
 
   const phone = usePhone()
+  // Five entries or fewer, those of the groups counted, all stand in the bar.
+  const tucked = phone && nav.length + more.reduce((n, g) => n + g.items.length, 0) > PLACES
   const [frame, setFrame] = useState<HTMLElement | null>(null)
   const bell = !!notices || !!work?.length
   const bellButton = useRef<HTMLButtonElement>(null)
@@ -257,10 +293,10 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
               <button type="button" className="croft-icon" aria-label={icons ? t.unfold : t.fold} onClick={flip}>{icons ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}</button>
             </Named>
           </div>
-          <nav className="croft-nav" ref={menu} aria-label={name} data-many={more.length > 0 || undefined}>
+          <nav className="croft-nav" ref={menu} aria-label={name}>
             {place && <span className="croft-nav-mark" style={{ width: place.w, height: place.h, transform: `translate(${place.x}px, ${place.y}px)` }} />}
-            {nav.map(link)}
-            {more.map((g) => (
+            {(tucked ? nav.slice(0, PLACES - 1) : nav).map(link)}
+            {tucked ? <MorePlaces first={nav.slice(PLACES - 1)} groups={more} current={current} main={main} /> : more.map((g) => (
               <div key={g.title} className="croft-nav-group" role="group" aria-label={g.title}><p aria-hidden="true">{g.title}</p>{g.items.map(link)}</div>
             ))}
           </nav>

@@ -283,10 +283,16 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
   lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons
   between the tools. (types for the place, person for the use)
-- **Menu:** up to 5 main items, because they must fit the bottom bar of a phone. An item there is at most 84 px wide,
-  not a share of the window. The gaps are equal, and in a wider window the row stays in the middle. The rest go in named groups. A phone menu that scrolls shows its current item: on load and after each change of
-  screen it is wholly in view. Only the menu moves, never the page. The project gives: which items are the main
-  ones. (types)
+- **Menu:** up to 5 main items. The rest go in named groups. On a phone the menu is a bar at the bottom that never
+  scrolls and has at most five places. A menu of up to five entries, those of the groups counted, stands in the bar
+  whole. A longer one has the first four main items there and then "More". "More" opens a sheet from the bottom with
+  the fifth main item and then the groups under their names. Escape, a press beside the sheet or a choice closes it.
+  If the choice leads to a new screen, that screen takes the focus. Otherwise "More" gets it back. On a screen from
+  the sheet, "More" is marked as current, and so is the entry in the sheet. A place is at most 84 px wide, not a
+  share of the window. The gaps are equal, and in a wider window the row stays in the middle. Places are equally
+  wide, except that a long name takes room from short ones. At 320 px five places share 312 px, and names too long
+  for that make a second row, so keep them short. The project gives: which items are the main ones, the most used
+  first, and their names. (types for the bar and the sheet, person for the order and the names)
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
   the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
   its columns. The project gives: the columns that help a person to decide. (types)
