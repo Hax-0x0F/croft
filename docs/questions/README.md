@@ -1,8 +1,8 @@
 # Picture questions
 
-Six rounds of questions about the look, asked on 2026-12-22. Open a round's `index.html` from disk to see what
-was asked. The answers are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 6,
-about buttons, shows live buttons and needs `pnpm dev`. The pages are in Polish
+Seven rounds of questions about the look, asked on 2026-12-22. Open a round's `index.html` from disk to see what
+was asked. The answers are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 7 still waits for
+its answers. Rounds 6 and 7 show live samples and need `pnpm dev`. The pages are in Polish
 because the owner answers them, and they show the names that the demos had at that time. A `shots.html` works only
 with the library of its round.
 
@@ -20,6 +20,9 @@ with the library of its round.
    number. The owner opens it under `pnpm dev`: `/docs/questions/round-N/index.html`. Do not publish it.
    The page must not look like the samples: `round-6` has a dark page of its own, one question at a time, and no box
    around a box. Its first version used the look of Croft for both, and the owner could not tell them apart.
+   When a version has to be tried and not only seen, skip steps 2 to 4 and build it live, as `round-7` does: `sample.tsx`
+   draws one version of one question from the real library, and the page shows the versions in frames. Every question
+   has two ordinary panels to compare.
 6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
    could also save to a Claude page, so opened locally they show a red message that saving does not work.
 7. Build the answers, then look at the real screen together. A picture has misled us once.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Runda 7</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Live samples from the library: open under `pnpm dev`, /docs/questions/round-7/index.html -->
+<style>
+/* The page keeps one dark grey and never looks like a sample. It does not load Croft. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#39423f;color:#fff;font:400 16px/1.45 var(--font)}
+h1,h2,p{margin:0}
+.page{max-width:1520px;margin:auto;padding:24px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own:disabled{visibility:hidden}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+:is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+h2:focus{outline:none}
+#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
+#steps button{min-height:56px;padding:7px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;vertical-align:top;display:flex;flex-direction:column;cursor:pointer}
+#steps span{font-size:13px;font-weight:400}
+#steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
+#note{max-width:72ch;color:#d5dcda}
+.panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.panels label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a;color-scheme:dark}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:40px 32px;margin-top:20px}
+.set[data-kind=phone]{grid-template-columns:repeat(auto-fit,390px)}
+.v{display:grid;align-content:start;gap:10px;min-width:0}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;font-size:15px;color:#d5dcda}
+.set[data-kind=phone] .pick small{min-height:44px}
+.frame{overflow:hidden;border-radius:4px;background:#e6ebea}
+.frame iframe{display:block;border:0;transform-origin:0 0}
+.v:has(.pick input:checked) .frame{outline:5px solid #ffd54a}
+.more{display:flex;gap:20px}
+.more :is(a,button){min-height:32px;padding:0;border:0;background:none;color:#d5dcda;font:400 15px/32px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:28px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+#said{white-space:pre-line}
+@media(max-width:720px){#steps{grid-template-columns:repeat(4,minmax(0,1fr))}#steps button{font-size:13px}#steps span{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Runda 7: gdy coś trwa, zawodzi albo się zmienia</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<nav id="steps" aria-label="Pytania"></nav>
+<main id="here"></main>
+<div class="end"><button type="button" class="own go" id="next">Dalej</button><button type="button" class="own" id="back">Wstecz</button><p id="said" role="status"></p></div>
+</div>
+<script>
+{
+// kind: part is drawn 1:1, wide is a whole window made smaller, phone is 390 px wide.
+const HOME=['Kopie zapasowe','Odkurzacz'],WORK=['Zadania','Kopie zapasowe'];
+// id, short name, question, note, kind, height, panels, versions [name, note], index of my pick
+const Q=[
+['old','Brak połączenia','Co widać, gdy panel stracił połączenie?','Dane są z 09:42 i mogą być już nieprawdziwe. Panel łączy się sam w każdej wersji.','part',330,HOME,[
+ ['Nic','Tak jest teraz. Stare dane wyglądają jak aktualne.'],
+ ['Zdanie pod tytułem','Mówi, z kiedy są dane. Przycisk nie działa.'],
+ ['Pasek na dole','Taki sam na każdym ekranie. „Połącz teraz” działa.'],
+ ['Przy każdej grupie','Dane blakną, a godzina stoi obok nazwy grupy.']],1],
+['failed','Błąd wczytania','Co widać, gdy jedna grupa się nie wczytała?','Reszta strony działa. Kliknij „Spróbuj ponownie”, a lista się pojawi.','part',510,HOME,[
+ ['Czerwone tło','Tak wygląda dziś komunikat w grupie.'],
+ ['Znak na środku','Widać od razu, ale przypomina pustą listę.'],
+ ['Zdanie ze znakiem','Najspokojniej. Zajmuje jedną linię.']],2],
+['save','Zapis ustawień','Kiedy zapisuje się zmiana w ustawieniach?','Przełącz coś i zobacz, co się stanie.','part',350,HOME,[
+ ['Od razu, bez śladu','Tak jest teraz.'],
+ ['Od razu, z „Zapisano”','Znak pojawia się przy tym, co zmieniasz.'],
+ ['Przycisk w grupie','Nic nie działa, dopóki nie klikniesz „Zapisz”.'],
+ ['Jeden pasek na dole','Zbiera zmiany z całej strony.']],1],
+['edit','Edycja','Gdzie zmienia się kilka wartości?','Tu są trzy pola. Długi formularz i tak zostanie osobną stroną. „Anuluj” pokazuje widok przed zmianą.','wide',750,HOME,[
+ ['Osobna strona','Tak jest teraz. Reszta znika z oczu.'],
+ ['W tym samym miejscu','Wartości zamieniają się w pola, nic nie zasłaniają.'],
+ ['Okno','Skupia uwagę, ale zasłania stronę.'],
+ ['Prawa kolumna','Strona zostaje widoczna, ale się zwęża.']],1],
+['long','Długa praca','Gdzie widać długą pracę, gdy przejdziesz na inny ekran?','Na stronie samego urządzenia postęp widać zawsze. Tu jesteś w ustawieniach.','wide',640,HOME,[
+ ['Nigdzie','Tak jest teraz. Trzeba wrócić na stronę urządzenia.'],
+ ['Pod dzwonkiem','Pierścień się kręci, szczegóły są na liście. Kliknij dzwonek, żeby ją zamknąć.'],
+ ['Pudełko w rogu','Zawsze widać i można zatrzymać, ale coś zasłania.'],
+ ['W menu po lewej','Zawsze widać i nic nie zasłania. Na telefonie nie ma na to miejsca.']],1],
+['dates','Zakres dat','Jak wybiera się zakres dat?','Wszystko działa: kliknij gotowy zakres, wpisz datę albo wybierz dni. Pojedynczy termin będzie wyglądał tak samo.','part',540,HOME,[
+ ['Tylko gotowe zakresy','Tak jest teraz. Najszybciej, ale bez własnych dat.'],
+ ['Gotowe i pola do wpisania','Mało miejsca, trzeba znać datę.'],
+ ['Gotowe, pola i kalendarz','Widać dni tygodnia. Zajmuje najwięcej miejsca.'],
+ ['Dwa pola przeglądarki','Kalendarz wygląda inaczej w każdej przeglądarce.']],2],
+['chart','Wykres','Jak ma wyglądać duży wykres?','Najedź na wykres, żeby zobaczyć wartości. Porównaj go na obu panelach.','part',410,HOME,[
+ ['Słupki i skala','Tak jest teraz. Pasuje do sumy z dnia i do stanu.'],
+ ['Linia','Dobra dla zajętego miejsca. Przy dniach bez sprzątania skacze.'],
+ ['Słupki bez skali','Podpisane są tylko najważniejsze. Lżej, ale trudniej porównać resztę.']],0],
+['past','Historia','Jak pokazać, co się działo i kto to zrobił?','','part',400,HOME,[
+ ['Dwie kolumny','Tak jest teraz. Zwykłe dane, bez znaków.'],
+ ['Linia ze znakami','Kolejność i kłopoty widać od razu.'],
+ ['Dni','Najłatwiej znaleźć konkretny dzień.']],1],
+['dense','Lista na telefonie','Jak wygląda gęsta lista na telefonie?','Chodzi o same wiersze. Filtry są w następnym pytaniu.','phone',640,WORK,[
+ ['Przewijana w bok','Tak jest teraz. Większość kolumn jest poza ekranem.'],
+ ['Dwie linie','Nazwa, termin albo stan, reszta szaro pod spodem.'],
+ ['Wszystko z podpisami','Nic nie ginie, ale mieszczą się trzy albo cztery wpisy.'],
+ ['Jedna linia','Najwięcej wpisów. Reszta dopiero po kliknięciu.']],1],
+['tools','Filtry na telefonie','Gdzie są filtry na telefonie?','Jeden filtr jest już włączony.','phone',640,WORK,[
+ ['Wszystko nad listą','Tak jest teraz. Lista zaczyna się nisko.'],
+ ['Przycisk „Filtry”','Pole szukania zostaje, reszta wysuwa się z dołu. Kliknij.'],
+ ['Rząd przewijany w bok','Jedna linia, ale końca rzędu nie widać.']],1],
+['gate','Logowanie: wygląd','Jak wygląda ekran logowania?','Croft nie ma jeszcze takiego ekranu.','wide',620,HOME,[
+ ['Pudełko na szarym tle','Wygląda jak grupa w panelu.'],
+ ['Kolor po lewej','Najwięcej charakteru, ale duża część ekranu jest pusta.'],
+ ['Bez pudełka','Najlżej, samo tło.']],0],
+['ways','Logowanie: kolejność','Co jest pierwsze przy logowaniu?','Klucz dostępu to logowanie odciskiem palca albo twarzą. Panel, który go nie ma, pokaże samo hasło.','part',560,HOME,[
+ ['Hasło, niżej klucz','Wszystko widać od razu. Menedżer haseł wypełni oba pola.'],
+ ['Klucz, niżej hasło','Najszybciej, jeśli klucz jest ustawiony. Kliknij „Użyj hasła”.'],
+ ['Najpierw e-mail','Dwa kroki. Kliknij „Dalej”.']],0],
+];
+const WIDE=960,PHONE=390,KEY='answers-7',$=(s)=>document.querySelector(s);
+let state={},at=0,panel='a',dark=false;
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const src=(id,v)=>`sample.html#${id}/${v}/${panel}/${dark?'dark':'light'}`;
+const nameOf=(q)=>{const c=state[q[0]]?.choice;return c==='none'?'Żadna z tych':c?q[7][c-1][0]:''};
+$('#steps').innerHTML=Q.map((q,i)=>`<button type="button" data-at="${i}">${q[1]}<span></span></button>`).join('');
+const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.lastChild.textContent=nameOf(Q[i])}
+ $('#next').textContent=at===Q.length-1?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
+const fit=()=>{const [,,,,kind,height]=Q[at];for(const f of document.querySelectorAll('.frame')){const w=f.clientWidth,natural=kind==='wide'?WIDE:kind==='phone'?Math.min(PHONE,w):w,k=w/natural,i=f.firstElementChild;
+ i.style.width=natural+'px';i.style.height=height+'px';i.style.transform=k===1?'':`scale(${k})`;f.style.height=height*k+'px'}};
+const show=()=>{const [id,,ask,note,kind,,panels,opts,pick]=Q[at],mine=state[id]??{};
+ $('#here').innerHTML=`<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p><div class="panels" role="radiogroup" aria-label="Panel">${panels.map((n,i)=>`<label><input type="radio" name="panel" value="${'ab'[i]}" ${'ab'[i]===panel?'checked':''}>${n}</label>`).join('')}</div><div class="set" data-kind="${kind}" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}</b><small>${d}${i===pick?' Mój typ.':''}</small></label><div class="frame"><iframe title="${n}" src="${src(id,i+1)}"></iframe></div><div class="more"><button type="button" data-again="${i+1}" aria-label="Od nowa: ${n}">Od nowa</button><a href="${src(id,i+1)}" target="_blank" aria-label="Duże okno: ${n}">Duże okno</a></div></div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label><textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${ask}"></textarea>`;
+ $('#here textarea').value=mine.note??'';fit();steps()};
+// A new hash alone does not load the frame again, and the sample listens to it.
+const turn=()=>{const id=Q[at][0];document.querySelectorAll('.v').forEach((v,i)=>{v.querySelector('iframe').contentWindow.location.replace(src(id,i+1));v.querySelector('a').href=src(id,i+1)})};
+const go=(i)=>{at=i;$('#said').textContent='';show();scrollTo(0,0);$('#ask').focus({preventScroll:true})};
+$('#here').addEventListener('change',(e)=>{if(e.target.name==='panel'){panel=e.target.value;turn()}if(e.target.name==='choice'){const id=Q[at][0];state[id]={...state[id],choice:e.target.value};keep();steps()}});
+$('#here').addEventListener('input',(e)=>{if(e.target.tagName==='TEXTAREA'){const id=Q[at][0];state[id]={...state[id],note:e.target.value};keep()}});
+$('#here').addEventListener('click',(e)=>{const v=e.target.dataset.again;if(v)e.target.closest('.v').querySelector('iframe').contentWindow.location.reload()});
+$('#theme').addEventListener('click',(e)=>{dark=!dark;e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark);turn()});
+$('#steps').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(+b.dataset.at)});
+$('#back').addEventListener('click',()=>go(at-1));
+$('#next').addEventListener('click',async()=>{if(at<Q.length-1){go(at+1);return}
+ const text='Runda 7\n'+Q.map((q)=>`${q[1]}: ${nameOf(q)||'brak odpowiedzi'}${state[q[0]]?.note?` (${state[q[0]].note})`:''}`).join('\n');
+ // The text is on the page in any case: the browser may refuse the clipboard, or wait for a permission.
+ $('#said').textContent=text;
+ try{await navigator.clipboard.writeText(text);$('#said').textContent='Skopiowane. Wklej w rozmowie.\n\n'+text}catch{}});
+addEventListener('resize',fit);
+show();
+}
+</script>
+</body>
+</html>
