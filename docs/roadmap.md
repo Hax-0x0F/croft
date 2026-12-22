@@ -27,4 +27,4 @@ Croft is for web panels of any kind: devices, backups, orders, bookings, a home.
 
 ## Open decisions
 
-- When the repo becomes public. It will be under MIT ([ADR 0004](adr/0004-mit-licence.md)), after a review (owner).
+None. The repo is public since 2026-12-22, under MIT ([ADR 0004](adr/0004-mit-licence.md)).
