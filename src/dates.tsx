@@ -2,6 +2,7 @@ import { Popover } from '@base-ui/react/popover'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useContext, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { FieldFrame, Labelled, TextField, type FieldProps } from './controls'
+import { usePhone } from './screen'
 import { LangContext, useTexts, type Lang } from './texts'
 
 const two = (n: number) => String(n).padStart(2, '0')
@@ -103,9 +104,12 @@ function Typed({ label, value, onType, ...limits }: Limits & { label: string; va
 
 /** What the button opens: ready choices, fields and a calendar. */
 function DatePopup({ label, ready, children }: { label: string; ready: readonly { label: string; on: boolean; onPick: () => void }[]; children: ReactNode }) {
+  // A phone has room for the whole month on neither side of most fields. It moves over the field rather than lose its
+  // last weeks, and with them today.
+  const phone = usePhone()
   return (
     <Popover.Portal>
-      <Popover.Positioner sideOffset={4} align="start" collisionPadding={8}>
+      <Popover.Positioner sideOffset={4} align="start" collisionPadding={8} collisionAvoidance={phone ? { side: 'shift' } : undefined}>
         <Popover.Popup className="croft-popup croft-dates" aria-label={label}>
           {ready.length > 0 && (
             <div>{ready.map((r) => <button type="button" key={r.label} className="croft-item" aria-pressed={r.on} onClick={r.onPick}>{r.label}{r.on && <Check size={16} aria-hidden />}</button>)}</div>

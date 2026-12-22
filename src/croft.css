@@ -316,6 +316,8 @@
   .croft-input[aria-invalid="true"], .croft-input[data-invalid] { border-color: var(--bad); }
   button.croft-input { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--s-3); cursor: pointer; text-align: left; }
   :is(.croft-row, .croft-actions) .croft-input { width: auto; }
+  /* In a row the name gives way, not the value: "90 days" stays on one line. */
+  .croft-row-value .croft-input { white-space: nowrap; }
 
   .croft-comments { display: grid; gap: var(--s-3); }
   .croft-comments ul { display: grid; gap: var(--s-4); list-style: none; }
