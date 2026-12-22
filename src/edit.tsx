@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton, Submit } from './button'
+import { Sends } from './checked'
 import { AskConfirm } from './overlays'
 import { Frame, GiveWay, usePhone } from './screen'
 import { SidePanel, useRoomBelow } from './side'
@@ -69,8 +70,10 @@ const firstRefused = (form: HTMLElement | null) => [...(form?.querySelectorAll<H
 const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFrame(() => firstRefused(form.current)?.focus())
 
 /** "Save" of a form. While it is on its way, neither the button nor Enter sends again. When it comes back, the focus
- *  goes to the first field that has an error by then, and returns to where it was when the faded button lost it. */
+ *  goes to the first field that has an error by then, and returns to where it was when the faded button lost it. A
+ *  field that holds what cannot be read as a value stops it. Returns how often it was pressed, for the fields. */
 function useSending(form: RefObject<HTMLFormElement | null>, busy: boolean | undefined, onSend: () => void) {
+  const [sends, setSends] = useState(0)
   const from = useRef<HTMLElement>(null)
   const was = useRef(busy)
   useEffect(() => {
@@ -86,12 +89,15 @@ function useSending(form: RefObject<HTMLFormElement | null>, busy: boolean | und
       else if (at === document.body) from.current?.focus()
     })
   }, [busy, form])
-  return () => {
+  const send = () => {
     if (busy) return
     from.current = document.activeElement as HTMLElement | null
-    onSend()
+    setSends((n) => n + 1)
+    // The app would send without it, and the person would not know.
+    if (!form.current?.querySelector('[data-unreadable]')) onSend()
     toFirstError(form)
   }
+  return [sends, send] as const
 }
 
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
@@ -107,10 +113,10 @@ export function Form({ submit, cancelHref, cancelLabel, changed, busy, onSubmit,
   const t = useTexts()
   const form = useRef<HTMLFormElement>(null)
   const { dialog } = useUnsaved(changed)
-  const send = useSending(form, busy, onSubmit)
+  const [sends, send] = useSending(form, busy, onSubmit)
   return (
     <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
-      {children}
+      <Sends.Provider value={sends}>{children}</Sends.Provider>
       <div className="croft-actions" data-leave>
         <Submit label={submit} busy={busy} />
         <ActionButton action={{ label: cancelLabel ?? t.cancel, href: cancelHref }} />
@@ -172,7 +178,7 @@ export function EditPane<T extends object>({ title, busy, onClose, children, ...
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
   const { ask, dialog } = useUnsaved(changed, true)
-  const send = useSending(form, busy, save)
+  const [sends, send] = useSending(form, busy, save)
   const ready = !!frame
   const opener = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -209,7 +215,7 @@ export function EditPane<T extends object>({ title, busy, onClose, children, ...
         </footer>
       }
     >
-      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>{children}</form>
+      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={sends}>{children}</Sends.Provider></form>
       {dialog}
     </SidePanel>, frame,
   )

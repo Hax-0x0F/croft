@@ -1,13 +1,13 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, Timeline, type Happened, type Point,
+  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point,
 } from '../../src'
-import { at, changesIn, day, daysTo, go, HOURS, plural, upper, WEEK, when } from '../shared'
+import { at, changesIn, day, daysTo, go, plural, upper, WEEK, when } from '../shared'
 import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, WORK, type Part, type Plan, type Run, type Settled } from './data'
 import { OUTER, ROOMS, route, WALLS } from './home'
 
-const how = (p: Plan) => `${p.repeat === 'chosen' ? upper(WEEK.filter((d) => p.days.includes(d.value)).map((d) => d.label).join(', ')) : REPEAT.find((r) => r.value === p.repeat)!.label}, ${HOURS[Number(p.hour)].label}`
+const how = (p: Plan) => `${p.repeat === 'chosen' ? upper(WEEK.filter((d) => p.days.includes(d.value)).map((d) => d.label).join(', ')) : REPEAT.find((r) => r.value === p.repeat)!.label}, ${p.hour}`
 
 export function Plans({ plans }: { plans: readonly Plan[] }) {
   return (
@@ -24,7 +24,7 @@ export function Plans({ plans }: { plans: readonly Plan[] }) {
   )
 }
 
-const EMPTY: Plan = { id: '', name: '', repeat: 'daily', days: [], hour: '10', rooms: [], work: 'vacuum', on: true }
+const EMPTY: Plan = { id: '', name: '', repeat: 'daily', days: [], hour: '10:00', rooms: [], work: 'vacuum', on: true }
 export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: Plan) => void; onDelete?: () => void }) {
   const [draft, setDraft] = useState(plan ?? EMPTY)
   const [sent, setSent] = useState(false)
@@ -33,7 +33,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
   const run = next(draft)
   const save = () => {
     setSent(true)
-    if (draft.name.trim() && draft.rooms.length && !noDays) onSave({ ...draft, name: draft.name.trim() })
+    if (draft.name.trim() && draft.hour && draft.rooms.length && !noDays) onSave({ ...draft, name: draft.name.trim() })
   }
   return (
     <Page title={plan?.name ?? 'Nowy plan'} back={{ href: '#/plans', label: 'Plany' }}>
@@ -41,7 +41,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
         <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={sent && !draft.name.trim() ? 'Wpisz nazwę planu.' : undefined} />
         <SelectField label="Powtarzaj" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
         {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={sent && noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
-        <SelectField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour} onChange={(hour) => set({ hour })} options={HOURS} />
+        <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={sent && !draft.hour ? 'Wpisz godzinę.' : undefined} />
         <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={sent && !draft.rooms.length ? 'Wybierz co najmniej jeden pokój.' : undefined} />
         <SelectField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={WORK} />
         <Checkbox label="Plan włączony" checked={draft.on} onChange={(on) => set({ on })} />

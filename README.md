@@ -81,6 +81,13 @@ Give `busy` to `Form` and `EditPane` from the press until the answer, and set it
 anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
 keep the values and say why, for example with `Message` inside the `Form`.
 
+`TimeField` gives an hour as text, `"09:30"`. `DateTimeField` gives a `Date`, and `DateTimeRangeField`
+`{ from, to }` with `to` after `from`. Each gives `undefined` while it is empty or cannot be read. With `zone`, a name
+such as `America/New_York`, the hours are shown and read in that zone.
+
+Limits: `TimeField` has no day, so it does not know the two nights when the clocks change. An app that sets the value
+to `undefined` cannot empty a field that is only half filled: give the form a new `key`.
+
 ## Commands
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,

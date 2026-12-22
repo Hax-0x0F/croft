@@ -12,14 +12,16 @@ const DAYS: Record<Exclude<Repeat, 'chosen'>, readonly string[]> = { daily: ['0'
 
 export type Plan = { id: string; name: string; repeat: Repeat; days: readonly string[]; hour: string; rooms: readonly string[]; work: Work; on: boolean }
 export const PLANS: readonly Plan[] = [
-  { id: 'dom', name: 'Cały dom', repeat: 'chosen', days: ['1', '4'], hour: '9', rooms: ROOMS.map((r) => r.id), work: 'vacuum', on: true },
-  { id: 'kuchnia', name: 'Kuchnia po obiedzie', repeat: 'daily', days: [], hour: '14', rooms: ['kuchnia'], work: 'both', on: true },
-  { id: 'sypialnia', name: 'Sypialnia w weekend', repeat: 'weekend', days: [], hour: '11', rooms: ['sypialnia'], work: 'vacuum', on: false },
+  { id: 'dom', name: 'Cały dom', repeat: 'chosen', days: ['1', '4'], hour: '09:00', rooms: ROOMS.map((r) => r.id), work: 'vacuum', on: true },
+  { id: 'kuchnia', name: 'Kuchnia po obiedzie', repeat: 'daily', days: [], hour: '14:00', rooms: ['kuchnia'], work: 'both', on: true },
+  { id: 'sypialnia', name: 'Sypialnia w weekend', repeat: 'weekend', days: [], hour: '11:00', rooms: ['sypialnia'], work: 'vacuum', on: false },
 ]
+/** The hour of a plan, "09:30", on a day. */
+const atHour = (days: number, hour: string) => at(days, Number(hour.slice(0, 2)), Number(hour.slice(3)))
 const runsOn = (p: Plan, d: Date) => (p.repeat === 'chosen' ? p.days : DAYS[p.repeat]).includes(String(d.getDay()))
 export function next(p: Plan): Date | undefined {
-  if (!p.on) return undefined
-  return Array.from({ length: 8 }, (_, i) => at(i, Number(p.hour))).find((d) => d > NOW && runsOn(p, d))
+  if (!p.on || !p.hour) return undefined
+  return Array.from({ length: 8 }, (_, i) => atHour(i, p.hour)).find((d) => d > NOW && runsOn(p, d))
 }
 export const roomNames = (ids: readonly string[]) => (ids.length === ROOMS.length ? 'Cały dom' : ROOMS.filter((r) => ids.includes(r.id)).map((r) => r.name).join(', '))
 export const square = (ids: readonly string[]) => ROOMS.filter((r) => ids.includes(r.id)).reduce((s, r) => s + area(r), 0)
@@ -41,9 +43,9 @@ function run(id: string, start: Date, rooms: readonly string[], by: string, resu
   return { id, at: start, rooms, by, result, cleaned, minutes, log: [...log, { text: 'Start', when: clock(start), who: by, tone: 'off' }] }
 }
 /** Thirty days, newest first, as the plans above would have made them. */
-export const RUNS: readonly Run[] = Array.from({ length: 30 }, (_, i) => -i).flatMap((days) => PLANS.filter((p) => p.id !== 'sypialnia' && runsOn(p, at(days)) && at(days, Number(p.hour)) < NOW)
+export const RUNS: readonly Run[] = Array.from({ length: 30 }, (_, i) => -i).flatMap((days) => PLANS.filter((p) => p.id !== 'sypialnia' && runsOn(p, at(days)) && atHour(days, p.hour) < NOW)
   .toReversed().map((p) => {
-    const start = at(days, Number(p.hour))
+    const start = atHour(days, p.hour)
     const id = `${p.id}${-days}`
     return id === 'dom1' ? run(id, start, p.rooms, `Plan „${p.name}”`, 'stuck', 0.72) : id === 'kuchnia12' ? run(id, start, p.rooms, `Plan „${p.name}”`, 'stopped', 0.4) : run(id, start, p.rooms, `Plan „${p.name}”`)
   }))

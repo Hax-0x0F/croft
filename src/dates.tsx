@@ -10,7 +10,7 @@ const two = (n: number) => String(n).padStart(2, '0')
 /** Midnight, `days` later. By the calendar, because a day with a change of the clock does not have 24 hours. */
 const move = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days)
 const dayOf = (d: Date) => move(d, 0).getTime()
-const write = (d: Date, lang: Lang) => (lang === 'pl' ? `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`)
+export const write = (d: Date, lang: Lang) => (lang === 'pl' ? `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`)
 /** Both ways of writing are read in both languages, because neither can be mistaken for the other. */
 function read(text: string): Date | undefined {
   const local = /^\s*(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})\s*$/.exec(text)
@@ -23,7 +23,7 @@ function read(text: string): Date | undefined {
 
 const same = (a?: Date, b?: Date) => (a && b ? dayOf(a) === dayOf(b) : a === b)
 
-type Limits = { min?: Date; max?: Date }
+export type Limits = { min?: Date; max?: Date }
 const allowed = (d: Date, { min, max }: Limits) => (!min || dayOf(d) >= dayOf(min)) && (!max || dayOf(d) <= dayOf(max))
 
 /** One month. Arrow keys go by days and weeks, Page Up and Page Down by months, Home and End to the ends of a week. */
@@ -122,14 +122,18 @@ function DatePopup({ label, ready, children }: { label: string; ready: readonly 
   )
 }
 
-/** One day in a form. `ready` are the usual answers, such as tomorrow, and one of them can be no date at all. */
-export function DateField({ value, onChange, today, ready = [], empty, min, max, ...frame }: FieldProps & Limits & {
+/** Internal: a button that says the chosen day and opens the ways to choose one. */
+export function DayPicker({ label, name, value, onChange, today, ready = [], empty, min, max, invalid, describedBy }: Limits & {
+  label: string
+  /** What the button is called: it begins with what the field is and says the day. */
+  name: string
   value: Date | undefined; onChange: (d: Date | undefined) => void
   /** Where the calendar opens while there is no date. */
   today: Date
   ready?: readonly { label: string; date: Date | undefined }[]
-  /** What the field says while there is no date, such as "No due date". */
+  /** What the button says while there is no date. */
   empty: string
+  invalid?: boolean; describedBy?: string
 }) {
   const t = useTexts()
   const lang = useContext(LangContext)
@@ -137,16 +141,32 @@ export function DateField({ value, onChange, today, ready = [], empty, min, max,
   // `value` is new after a press on a ready choice, and then the calendar has to turn to it.
   const start = value ?? today
   return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger className="croft-input" aria-label={name} aria-describedby={describedBy} data-invalid={invalid ? '' : undefined}>
+        <span>{value ? write(value, lang) : empty}</span><CalendarDays size={16} aria-hidden />
+      </Popover.Trigger>
+      <DatePopup label={label} ready={ready.map((r) => ({ label: r.label, on: same(r.date, value), onPick: () => { onChange(r.date); setOpen(false) } }))}>
+        <Typed label={t.date} value={value} onType={onChange} min={min} max={max} />
+        <Calendar key={dayOf(start)} from={value} to={value} start={start} min={min} max={max} onPick={(d) => { onChange(d); setOpen(false) }} />
+      </DatePopup>
+    </Popover.Root>
+  )
+}
+
+/** One day in a form. `ready` are the usual answers, such as tomorrow, and one of them can be no date at all. */
+export function DateField({ value, onChange, today, ready, empty, min, max, ...frame }: FieldProps & Limits & {
+  value: Date | undefined; onChange: (d: Date | undefined) => void
+  /** Where the calendar opens while there is no date. */
+  today: Date
+  ready?: readonly { label: string; date: Date | undefined }[]
+  /** What the field says while there is no date, such as "No due date". */
+  empty: string
+}) {
+  const lang = useContext(LangContext)
+  return (
     <FieldFrame {...frame}>
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger className="croft-input" aria-label={`${frame.label}: ${value ? write(value, lang) : empty}${frame.error ? `. ${frame.error}` : ''}`} data-invalid={frame.error ? '' : undefined}>
-          <span>{value ? write(value, lang) : empty}</span><CalendarDays size={16} aria-hidden />
-        </Popover.Trigger>
-        <DatePopup label={frame.label} ready={ready.map((r) => ({ label: r.label, on: same(r.date, value), onPick: () => { onChange(r.date); setOpen(false) } }))}>
-          <Typed label={t.date} value={value} onType={onChange} min={min} max={max} />
-          <Calendar key={dayOf(start)} from={value} to={value} start={start} min={min} max={max} onPick={(d) => { onChange(d); setOpen(false) }} />
-        </DatePopup>
-      </Popover.Root>
+      <DayPicker label={frame.label} name={`${frame.label}: ${value ? write(value, lang) : empty}${frame.error ? `. ${frame.error}` : ''}`} invalid={!!frame.error}
+        value={value} onChange={onChange} today={today} ready={ready} empty={empty} min={min} max={max} />
     </FieldFrame>
   )
 }

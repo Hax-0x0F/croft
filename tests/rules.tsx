@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Switch, Timeline, Workbench } from '../src'
+import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, Page, Pane, Row, Select, Shell, SignIn, Switch, TimeField, Timeline, Workbench } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -101,4 +101,10 @@ export const broken = [
   <DataTable {...table} columns={[{ ...c, note: (r: string) => r }]} empty={{ title: 'A' }} />,
   // @ts-expect-error the link of the first column is rowHref
   <DataTable {...table} columns={[{ ...c, href: () => '#' }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error an hour of the day is text such as "09:30", not a moment
+  <TimeField label="A" value={new Date()} onChange={() => {}} />,
+  // @ts-expect-error a range has both of its ends
+  <DateTimeRangeField label="A" value={{ from: new Date() }} onChange={() => {}} today={new Date()} />,
+  // @ts-expect-error the calendar needs to know what today is
+  <DateTimeField label="A" value={undefined} onChange={() => {}} />,
 ]

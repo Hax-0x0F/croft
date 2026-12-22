@@ -17,6 +17,19 @@ what somebody else changed in the others. A field that the person did not touch 
 fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
 (types for what `onSave` gets with `edit`, person for using `edit`)
 
+## Time
+
+- **An hour is typed or chosen.** `TimeField`, `DateTimeField` and `DateTimeRangeField` read `9`, `930` and `9:30`,
+  and a button offers the hours and the minutes in fives. An hour is written as `14:05`. A range ends later than it
+  begins. The project gives: the names of the fields and today. (types)
+- **The clocks change twice a year.** A day with an hour that does not exist is an error. An hour that comes twice is
+  a question, and until the person answers it the field has no value. Nothing is guessed. (types for the fields, test
+  for the two nights in Warsaw)
+- **The zone is named only when it is not the person's own.** The project gives `zone` when the hours are meant in
+  another place, such as the office where the work happens. (types for the naming, person for giving the zone)
+- **Text that cannot be read as a value stops "Save"**, so that nothing is sent without it. The field says what is
+  wrong. (types)
+
 ## Sending
 
 - **A form is not sent twice.** While what was sent waits for an answer, the button of a `Form` or an `EditPane` turns,

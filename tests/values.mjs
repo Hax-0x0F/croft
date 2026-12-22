@@ -1,0 +1,40 @@
+// How fields read what a person types, and what the clocks do on the two nights when they change in Warsaw.
+// Loaded by check-app.mjs, so that `pnpm check` runs it.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { moments, readTime, sameClock, wallOf } from '../src/time.ts'
+
+const WARSAW = 'Europe/Warsaw'
+const wall = (year, month, day, hour, minute = 0) => ({ year, month: month - 1, day, hour, minute })
+const utc = (list) => list.map((d) => d.toISOString())
+
+test('reads an hour as a person types it', () => {
+  for (const [text, time] of [['9', '09:00'], ['930', '09:30'], ['0930', '09:30'], ['9:30', '09:30'], ['9.30', '09:30'], ['21', '21:00'], ['2105', '21:05'], [' 0:00 ', '00:00']]) assert.equal(readTime(text), time, text)
+  for (const text of ['', '24', '24:00', '9:3', '9:60', '12345', 'dziewiąta', '-9']) assert.equal(readTime(text), undefined, text)
+})
+
+test('an ordinary hour comes once', () => {
+  assert.deepEqual(utc(moments(wall(2026, 12, 22, 14, 5), WARSAW)), ['2026-12-22T13:05:00.000Z'])
+})
+
+test('on the night to 28 March 2027 the hour from 2 to 3 does not exist', () => {
+  assert.deepEqual(utc(moments(wall(2027, 3, 28, 1, 59), WARSAW)), ['2027-03-28T00:59:00.000Z'])
+  assert.deepEqual(moments(wall(2027, 3, 28, 2), WARSAW), [])
+  assert.deepEqual(moments(wall(2027, 3, 28, 2, 30), WARSAW), [])
+  assert.deepEqual(utc(moments(wall(2027, 3, 28, 3), WARSAW)), ['2027-03-28T01:00:00.000Z'])
+})
+
+test('on the night to 31 October 2027 the hour from 2 to 3 comes twice', () => {
+  assert.deepEqual(utc(moments(wall(2027, 10, 31, 1, 59), WARSAW)), ['2027-10-30T23:59:00.000Z'])
+  assert.deepEqual(utc(moments(wall(2027, 10, 31, 2), WARSAW)), ['2027-10-31T00:00:00.000Z', '2027-10-31T01:00:00.000Z'])
+  assert.deepEqual(utc(moments(wall(2027, 10, 31, 2, 30), WARSAW)), ['2027-10-31T00:30:00.000Z', '2027-10-31T01:30:00.000Z'])
+  assert.deepEqual(utc(moments(wall(2027, 10, 31, 3), WARSAW)), ['2027-10-31T02:00:00.000Z'])
+  // Both moments read back as the same hour on the wall.
+  for (const at of moments(wall(2027, 10, 31, 2, 30), WARSAW)) assert.deepEqual(wallOf(at, WARSAW), wall(2027, 10, 31, 2, 30))
+})
+
+test('a zone is named only when its clock differs', () => {
+  assert.ok(sameClock(WARSAW, 'Europe/Berlin', 2026))
+  assert.ok(!sameClock(WARSAW, 'Europe/London', 2026))
+  assert.ok(!sameClock('UTC', 'Europe/London', 2026))
+})

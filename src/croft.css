@@ -583,6 +583,33 @@
   .croft-calendar td button[data-end] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .croft-calendar td button:focus-visible { position: relative; z-index: 1; }
 
+  /* ---- an hour, and a day with an hour */
+  .croft-time { justify-self: start; }
+  .croft-timebox { position: relative; display: flex; width: 120px; flex: none; }
+  .croft-timebox > .croft-input { padding-right: var(--control); font-variant-numeric: tabular-nums; }
+  .croft-clock { position: absolute; top: 0; right: 0; }
+  .croft-moments { margin: 0; padding: 0; border: 0; }
+  .croft-moment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  .croft-moment > button.croft-input { flex: 0 1 168px; width: 168px; font-variant-numeric: tabular-nums; }
+  /* "From" and "to" take the same room, so that the fields of a range stand in two columns. */
+  .croft-moment-end { width: 24px; flex: none; color: var(--ink-2); }
+  .croft-times { display: grid; gap: var(--s-3); padding: var(--s-3); }
+  .croft-times span { display: block; padding-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); }
+  .croft-cells { display: grid; grid-template-columns: repeat(6, var(--control)); gap: 2px; }
+  .croft-cells button { height: var(--control); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .croft-cells button:hover { background: var(--ground); }
+  .croft-cells button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .croft-cells button[aria-disabled] { color: color-mix(in oklab, var(--ink) 45%, transparent); background: none; cursor: not-allowed; }
+  .croft-which p { margin-top: var(--s-1); font-size: var(--t-s); }
+
+  /* ---- round marks: one of a few, one under another */
+  .croft-radios { display: grid; gap: var(--s-3); padding-top: var(--s-2); }
+  .croft-radio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-3); align-items: start; justify-self: start; cursor: pointer; }
+  .croft-radio small { grid-column: 2; font-size: var(--t-s); color: var(--ink-2); }
+  .croft-circle { width: 20px; height: 20px; margin-top: 1px; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: var(--sheet); }
+  .croft-circle[data-checked] { border: 6px solid var(--accent); }
+  [data-refused] .croft-circle:not([data-checked]) { border-color: var(--bad); }
+
   /* ---- sheet of filters on a phone */
   /* No z-index: the lists and the calendar that it opens are drawn after it, and so lie on top. */
   .croft-sheet { position: fixed; inset: auto 0 0; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); border-radius: 16px 16px 0 0; background: var(--sheet); color: var(--ink); box-shadow: 0 -6px 24px -12px var(--shadow); outline: none; }
@@ -703,7 +730,7 @@
   }
 
   /* ---- motion: it answers a press or shows what changed; nothing moves just to be seen */
-  .croft-button, .croft-icon, .croft-segment, .croft-input, .croft-box, .croft-switch { transition: background var(--fast), color var(--fast), border-color var(--fast), transform var(--fast); }
+  .croft-button, .croft-icon, .croft-segment, .croft-input, .croft-box, .croft-circle, .croft-switch { transition: background var(--fast), color var(--fast), border-color var(--fast), transform var(--fast); }
   .croft-button:active:where(:not(:disabled, [aria-disabled="true"])) { transform: scale(0.97); }
   .croft-turning { animation: croft-turn 0.9s linear infinite; }
   :is(a, button).croft-row .croft-row-value > svg { transition: transform var(--fast) var(--ease); }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline, Tip,
-  useSorted, type CellState,
+  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
 import { at, NOW } from './shared'
@@ -52,6 +52,43 @@ export const CatalogList = () => (
 function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(name)
   return <EditPane title="Zmień nazwę" changed={draft !== name} onSave={() => { if (draft) onSave(draft) }} onClose={onClose}><TextField label="Nazwa" value={draft} onChange={setDraft} error={draft ? undefined : 'Wpisz nazwę.'} /></EditPane>
+}
+
+/** Each field of time: empty, filled and with an error. */
+function Times() {
+  const [backup, setBackup] = useState<string>()
+  const [test, setTest] = useState<string | undefined>('14:05')
+  const [quiet, setQuiet] = useState<string | undefined>('07:00')
+  const [abroad, setAbroad] = useState<string | undefined>('09:00')
+  const [check, setCheck] = useState<Date>()
+  const [meeting, setMeeting] = useState<Date | undefined>(at(1, 9, 30))
+  const [past, setPast] = useState<Date | undefined>(at(-1, 12))
+  // An hour before the hour that comes twice in Warsaw: type 2:30 to be asked which one.
+  const [night, setNight] = useState<Date | undefined>(new Date(Date.UTC(2027, 9, 30, 23)))
+  const [pause, setPause] = useState<Range>()
+  const [away, setAway] = useState<Range | undefined>({ from: at(2, 14), to: at(2, 16) })
+  const [works, setWorks] = useState<Range | undefined>({ from: at(3, 8), to: at(3, 9) })
+  return (
+    <>
+      <Section title="Godzina">
+        <TimeField label="Godzina kopii" value={backup} onChange={setBackup} />
+        <TimeField label="Godzina testu dysku" hint="Test trwa około godziny" value={test} onChange={setTest} />
+        <TimeField label="Cisza do" value={quiet} onChange={setQuiet} error="Biuro otwiera o 08:00." />
+        <TimeField label="Godzina w biurze w Nowym Jorku" zone="America/New_York" value={abroad} onChange={setAbroad} />
+      </Section>
+      <Section title="Dzień z godziną">
+        <DateTimeField label="Przegląd dysku" value={check} onChange={setCheck} today={NOW} />
+        <DateTimeField label="Spotkanie" value={meeting} onChange={setMeeting} today={NOW} />
+        <DateTimeField label="Przypomnienie" value={past} onChange={setPast} today={NOW} error="Ten termin już minął." />
+        <DateTimeField label="Kopia w noc zmiany czasu" zone="Europe/Warsaw" value={night} onChange={setNight} today={NOW} />
+      </Section>
+      <Section title="Od do, z godzinami">
+        <DateTimeRangeField label="Przerwa w kopiach" value={pause} onChange={setPause} today={NOW} />
+        <DateTimeRangeField label="Wyjazd" value={away} onChange={setAway} today={NOW} />
+        <DateTimeRangeField label="Prace w serwerowni" value={works} onChange={setWorks} today={NOW} error="W tym czasie trwa kopia serwera." />
+      </Section>
+    </>
+  )
 }
 
 export function Catalog() {
@@ -140,6 +177,7 @@ export function Catalog() {
         <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
         <CheckboxField label="Foldery" values={[]} onChange={() => {}} options={[{ value: 'docs', label: 'Dokumenty' }, { value: 'photos', label: 'Zdjęcia' }]} error="Wybierz co najmniej jeden folder." />
       </Section>
+      <Times />
       <Section title="Komentarze">
         <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: 'teraz', text }])} />
       </Section>

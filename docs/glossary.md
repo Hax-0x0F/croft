@@ -174,6 +174,13 @@ For example (examples in code blocks are not rules):
 - **Is:** marks on a line that show what happened to one thing and who did it, newest first.
 - **Is not:** comments, which people write.
 
+### Time zone
+
+- **Status:** in use
+- **PL:** `Strefa`
+- **Is:** the place by whose clock an hour is meant. A field names it only when its clock differs from the person's own.
+- **Is not:** the offset alone, such as `GMT+2`, which changes twice a year.
+
 ### Sheet
 
 - **Status:** not shown
