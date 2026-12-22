@@ -1,6 +1,6 @@
 # What a HIG for web panels consists of, and what Croft covers
 
-Report of a research agent, dated 2026-12-22. It compares 13 design systems with [HIG.md](../../HIG.md) and `src/` at commit 79a6d2c, plus the changes that another agent was making that day. The [earlier report](building-a-hig.md) says in what order to build a HIG.
+Report of a research agent, dated 2026-12-22. It compares 13 design systems with [HIG.md](../../HIG.md) and `src/` at commit 712db1d, plus the changes that another agent was making that day. The [earlier report](building-a-hig.md) says in what order to build a HIG.
 
 The table shows one day. The current state is in issue 48, which has an issue for each gap.
 
