@@ -19,7 +19,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Choice of a few options | joined fields, the chosen one in the accent |
 | Usual button | light border on a light grey fill, so that it never looks like a field |
 | Size of buttons and fields | 32 px high, buttons with 14 px letters of weight 500 and 12 px at the sides. On touch 44 px |
-| Button that cannot be used | the same shape, faded |
+| Button that cannot be used | the same shape, faded. On hover, focus or tap a tip says why, and who can do it |
 | Button that destroys or overwrites | red border and red words on the same light grey |
 | Filters above a list | grey without a border, lighter than a button. In a form the same choice is a white field |
 | Current menu item | white pill on a light tint of the accent, full-contrast letters |
@@ -27,7 +27,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Top right corner | icons for notices and help, no bar |
 | Account | bottom of the sidebar, on a phone in the top right corner |
 | Notices | collected from the whole panel, in a floating list that opens from the bell |
-| Explanations | only in the help column, screens keep short full names |
+| Explanations | in the help column, or in a tip on the thing itself. Screens keep short full names |
 | Corners | 7 px for controls |
 | State | a filled label under one word, a coloured mark beside a sentence, grey text for what is fine |
 | Overview | opens with a sentence about what matters most now, which is the worst problem in a panel that watches something, then three numbers with charts, then the lists |
@@ -54,7 +54,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | A group that did not load | a sentence with the red mark and "Try again", without a colour fill. It never looks like an empty list |
 | Saving settings | nothing is in force before "Save". One bar at the bottom collects the changes of the whole page |
 | Editing a few values | in the right column, while the page or list stays in view |
-| Long work | a ring around the bell and the progress at the top of its list, on every screen, with "Stop" |
+| Long work | a turning mark beside the bell, there only while something runs. It opens its own list with the progress and "Stop" |
 | A range of dates | ready ranges, two typed fields and a calendar in one popup. A single date in a form looks the same |
 | Large chart | bars with an axis, as before |
 | History of one thing | marks on a line, newest first, with who did it |
@@ -62,6 +62,17 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Filters on a phone | the search stays, "Filters: 2" opens a sheet from the bottom, the add button is only its icon |
 | Sign-in, look | the accent on the left, with the name and room for a picture of what the panel is about |
 | Sign-in, order | the password, and below it the passkey |
+| One-time code | six boxes, "Send a new code" below them, another way to sign in under the button |
+| A page that failed, a missing entry | a large mark in the centre, one sentence and the way out |
+| Search in the whole panel | a magnifier in the top right corner, also Ctrl K. Results in a list below it, under a heading for each kind |
+| An entry with many groups | one long page with a list of its groups at the side, which shows where you are. On a phone the list is a button at the top |
+| First run | one sentence and one button, like the usual start screen |
+| A list with thousands of rows | more rows load while scrolling. The total is always shown, and sorting covers all rows |
+| Sorting an ordinary table | by its headers, like the dense list. On a phone the order is a choice above the table |
+| Time | minutes up to an hour ago, then "today, 14:05", "yesterday, 14:05", then the date. The full time on hover, focus or tap. The zone only when it is not the person's own |
+| Numbers | Polish comma, a space for thousands from 10 000, sizes with one decimal place at most, always a unit |
+| Address | holds filters, sorting, search and the open entry |
+| Empty lists | three kinds: nothing yet with the first step, nothing matches with "Clear filters", all done with a calm sentence |
 
 After seeing real screens, the owner moved the account from the top right corner to the bottom of the sidebar. This
 reverses the answer from round 3. The owner also found the filters and the corner icons mismatched in one line. The
@@ -102,6 +113,17 @@ their "Save" has the accent, and the main button of the page or of the details t
 The owner also decided that a phone menu that scrolls shows its current item, on load and after each change of
 screen. Only the menu moves.
 
+Round 8 replaced the ring around the bell, which looked off centre because the number pulls the bell to one side.
+For a button that cannot be used the owner took none of the versions. They wanted the faded button as it is, with a tip
+that says why it is not available and who can use it. The same day they said that many hints can move to the help
+column or to a tip on the thing itself. Before that, explanations were only in the help column.
+
+The mark, the magnifier, the bell and help were then tried together in a picture. On a phone the account joins them.
+All five fit in one row at 390 px.
+
+One question of round 8 is still open: whether "Save" in the right column sends only the changed fields. The owner
+found the question unclear.
+
 The coordinator chose these, not the owner:
 
 - A link, Back or closing the tab asks before unsaved changes are lost. Cancel and Discard do not ask. Back asks
@@ -109,6 +131,7 @@ The coordinator chose these, not the owner:
 - The library writes the sign-in errors, so that an app cannot reveal who has an account.
 - On a phone, new entries wait behind a button at the bottom centre. At the top it covered the first entry.
 - A range of dates shows in the filter itself and gets no pill.
+- A tip also opens on focus and on tap, because a phone has no hover and a keyboard has no pointer.
 - A phone list has no header, so "Select all" is in the bar of selected rows. It selects the rows as filtered now.
 
 ## Consequences
