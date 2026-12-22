@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { ActionButton } from './button'
+import { HighlightRow, type Highlights } from './charts'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
 import { useTexts } from './texts'
@@ -32,14 +33,19 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
   return <span ref={ref} className="croft-status" data-tone={tone} data-form={form}>{(tone === 'busy' || form === 'sentence') && <Glyph tone={tone} />}{children}</span>
 }
 
-type PageProps = { back?: { href: string; label: string }; action?: Action; children: ReactNode } & (
+type PageProps = { back?: { href: string; label: string }; action?: Action; children: ReactNode
+  /** What matters most here, one to three numbers, over the full width above the groups. */
+  highlights?: Highlights
+  /** Groups of less weight. They stand to the right of the others in a wide window and below them in a narrow one. */
+  aside?: ReactNode } & (
   /** `status`: the one thing that is wrong with the subject of the page. */
   | { title: string; status?: { tone: Tone; text: string }; state?: never }
   /** An overview opens with a sentence about the state instead of a title. */
   | { state: { tone: Tone; title: string }; title?: never; status?: never }
 )
-/** One screen. `action` is the only primary button a screen can have. */
-export function Page({ title, status, state, back, action, children }: PageProps) {
+/** One screen. `action` is the only primary button a screen can have. The width follows from the content: two columns
+ *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. */
+export function Page({ title, status, state, back, action, highlights, aside, children }: PageProps) {
   const heading = useScreen(title ?? state?.title ?? '')
   return (
     <div className="croft-page">
@@ -50,7 +56,8 @@ export function Page({ title, status, state, back, action, children }: PageProps
           : <div className="croft-title"><h1 ref={heading} tabIndex={-1}>{title}</h1>{status && <Status tone={status.tone}>{status.text}</Status>}</div>}
         {action && <ActionButton action={action} kind="primary" />}
       </header>
-      {children}
+      {highlights && <HighlightRow items={highlights} />}
+      {aside ? <div className="croft-columns"><div>{children}</div><div>{aside}</div></div> : children}
     </div>
   )
 }

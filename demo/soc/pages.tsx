@@ -1,7 +1,7 @@
 import { BellRing, Building2, CircleCheck, Droplets, Flame, GraduationCap, HeartPulse, Landmark, Library, Map as MapIcon, Package, ShieldAlert, Tags, VolumeX, Waypoints } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  Actions, Button, Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Highlights, Meter, Message, Page, Pane, Row, Rows, SearchField, Section, Select, SelectField, Status,
+  Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, SearchField, Section, Select, SelectField, Status,
   TextField, useSorted, Workbench, type GridColumn, type Notice,
 } from '../../src'
 import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, type Alert, type Blackbox, type Client, type Incident } from './data'
@@ -26,22 +26,29 @@ export function Start({ alerts, incidents }: { alerts: Alert[]; incidents: Incid
   const working = hosts - CLIENTS.reduce((n, c) => n + c.offline, 0)
   const linked = BLACKBOXES.filter((b) => b.link.tone === 'ok').length
   return (
-    <Page state={{ tone: 'bad', title: 'Wodociągi Olszyna są bez nadzoru od 14 minut' }} action={{ label: 'Pokaż zakład', href: '#/clients/olszyna' }}>
-      <Highlights items={[
+    <Page state={{ tone: 'bad', title: 'Wodociągi Olszyna są bez nadzoru od 14 minut' }} action={{ label: 'Pokaż zakład', href: '#/clients/olszyna' }}
+      highlights={[
         { label: plural(fresh.length, 'nowy alert', 'nowe alerty', 'nowych alertów'), value: String(fresh.length), href: '#/alerts', chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts) } },
         { label: 'hostów działa', value: `${working} z ${hosts}`, chart: { kind: 'share', part: working, whole: hosts } },
         { label: 'blackboxów połączonych', value: `${linked} z ${BLACKBOXES.length}`, tone: linked < BLACKBOXES.length ? 'bad' : undefined, chart: { kind: 'share', part: linked, whole: BLACKBOXES.length } },
-      ]} />
+      ]}
+      aside={
+        <Section title="Flota">
+          <Rows>
+            <Row icon={<Building2 />} label="Zakłady w porządku" value={String(CLIENTS.length - troubled.length)} href="#/clients" />
+            <Row icon={<Package />} label="Starszy pakiet reguł" value={String(drift)} href="#/packs" />
+          </Rows>
+        </Section>
+      }
+    >
       <Section title="Do zrobienia">
         <Rows>
           <Row icon={<ShieldAlert />} label="Nowe alerty krytyczne" value={<Status tone={critical ? 'bad' : 'ok'}>{String(critical)}</Status>} href="#/alerts" />
           <Row icon={<BellRing />} label="Pozostałe nowe alerty" value={String(fresh.length - critical)} href="#/alerts" />
           <Row icon={<Flame />} label="Incydenty bez prowadzącego" value={<Status tone={unowned ? 'warn' : 'ok'}>{String(unowned)}</Status>} href="#/incidents" />
-          <Row icon={<Package />} label="Blackboxy ze starszym pakietem reguł" value={String(drift)} href="#/packs" />
         </Rows>
       </Section>
       <Section title="Zakłady z problemem"><Rows>{troubled.map((c) => <Row key={c.id} icon={GROUP_ICON[c.group]} label={c.name} value={clientStatus(c)} href={`#/clients/${c.id}`} />)}</Rows></Section>
-      <Section title="Pozostałe"><Rows><Row icon={<Building2 />} label="Zakłady w porządku" value={String(CLIENTS.length - troubled.length)} href="#/clients" /></Rows></Section>
     </Page>
   )
 }
@@ -98,16 +105,21 @@ export function ClientPage({ id, alerts }: { id: string; alerts: Alert[] }) {
   const open = alerts.filter((a) => a.client === id && isOpen(a))
   const box = BLACKBOXES.find((b) => b.client === id)!
   return (
-    <Page title={client.name} back={back} status={box.disk >= DISK_FULL ? { tone: 'bad', text: 'Dysk zapełni się za około 3 dni' } : client.problem} action={{ label: 'Pokaż alerty', href: `#/alerts/${id}` }}>
-      <Highlights items={[
+    <Page title={client.name} back={back} status={box.disk >= DISK_FULL ? { tone: 'bad', text: 'Dysk zapełni się za około 3 dni' } : client.problem} action={{ label: 'Pokaż alerty', href: `#/alerts/${id}` }}
+      highlights={[
         { label: 'otwarte alerty', value: String(open.length), href: `#/alerts/${id}`, chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts.filter((a) => a.client === id)) } },
         { label: 'hosty działają', value: `${client.hosts - client.offline} z ${client.hosts}`, chart: { kind: 'share', part: client.hosts - client.offline, whole: client.hosts } },
         { label: 'dysku zajęte', value: `${box.disk} %`, tone: box.disk >= DISK_FULL ? 'bad' : undefined, chart: { kind: 'share', part: box.disk, whole: 100 } },
-      ]} />
-      <Section title="Blackbox">
-        <Facts items={[['Nazwa', <Code key="n">{box.id}</Code>], ['Połączenie', <Status key="l" tone={box.link.tone}>{box.link.label}</Status>], ['Ostatni kontakt', box.contact], ['Pakiet reguł', <Code key="p">{box.pack}</Code>]]} />
-      </Section>
-      <Section title="Sieć"><Rows><Row icon={<MapIcon />} label="Mapa sieci" value="14 urządzeń" href="#/map" /></Rows></Section>
+      ]}
+      aside={
+        <>
+          <Section title="Blackbox">
+            <Facts items={[['Nazwa', <Code key="n">{box.id}</Code>], ['Połączenie', <Status key="l" tone={box.link.tone}>{box.link.label}</Status>], ['Ostatni kontakt', box.contact], ['Pakiet reguł', <Code key="p">{box.pack}</Code>]]} />
+          </Section>
+          <Section title="Sieć"><Rows><Row icon={<MapIcon />} label="Mapa sieci" value="14 urządzeń" href="#/map" /></Rows></Section>
+        </>
+      }
+    >
       <Section title="Konfiguracja">
         <Rows>
           <Row icon={<BellRing />} label="Powiadomienia" value="2 zmiany względem domyślnych" href={`#/clients/${id}`} />
@@ -140,7 +152,7 @@ export function Blackboxes() {
       title="Blackboxy" count={String(rows.length)} tools={<SearchField label="Szukaj blackboxa" value={query} onChange={setQuery} />}
       detail={open && (
         <Pane title={open.id} status={<Status tone={open.link.tone}>{open.link.label}</Status>} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
-          actions={<Actions><Button label="Zmień konfigurację" href="#/blackboxes" /><Button label="Pokaż zakład" href={`#/clients/${open.client}`} /></Actions>}>
+          actions={[{ label: 'Zmień konfigurację', href: '#/blackboxes' }, { label: 'Pokaż zakład', href: `#/clients/${open.client}` }]}>
           <Section title="Połączenie"><Facts items={[['Ostatni kontakt', open.contact], ['Adres w tunelu', <Code key="t">{open.address}</Code>], ['Adres z internetu', <Code key="e">{open.endpoint}</Code>]]} /></Section>
           <Section title="Konfiguracja"><Facts items={[['Rewizja', <Code key="r">{revision(open)}</Code>], ['Pakiet reguł', <Code key="p">{open.pack}</Code>], ['Wersja agenta', <Code key="v">{open.agent}</Code>]]} /></Section>
           <Section title="Dysk"><Meter label="Zajęte" value={open.disk} max={100} text={`${open.disk} %`} limits={{ warn: 80, bad: 95 }} /></Section>

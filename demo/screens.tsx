@@ -1,7 +1,7 @@
 import { CalendarClock, HardDrive, Laptop, Monitor, Plus, RefreshCw, Server, Tablet } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
-  Checkbox, ConfirmButton, DataTable, Form, Meter, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField,
+  Checkbox, Code, ConfirmButton, DataTable, Facts, Form, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField,
   type Theme, type Tone,
 } from '../src'
 import type { BrandName } from './main'
@@ -16,20 +16,31 @@ const DEVICES: Item[] = [
 
 const ICONS: Record<string, ReactNode> = { laptop: <Laptop />, desktop: <Monitor />, server: <Server />, tablet: <Tablet /> }
 
+const MADE = [['śr.', 2], ['czw.', 3], ['pt.', 3], ['sob.', 1], ['niedz.', 2], ['pon.', 3], ['wt.', 3]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
+
 export function Overview() {
   return (
     <Page
       state={{ tone: 'warn', title: 'Komputer w biurze nie ma świeżej kopii' }}
       action={{ label: 'Pokaż komputer', href: '#/devices/desktop' }}
+      highlights={[
+        { label: 'kopie w tym tygodniu', value: '17', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: MADE } },
+        { label: 'urządzenia mają świeżą kopię', value: '2 z 4', chart: { kind: 'share', part: 2, whole: 4 } },
+        { label: 'zajęte na dysku z kopiami', value: '1,8 z 4 TB', chart: { kind: 'share', part: 1.8, whole: 4 } },
+      ]}
+      aside={
+        <>
+          <Section title="Następna kopia">
+            <Rows><Row icon={<CalendarClock />} label="Dziś, 22:00" value="3 urządzenia" /></Rows>
+          </Section>
+          <Section title="Dysk z kopiami" icon={<HardDrive />}>
+            <Facts items={[['Nazwa', 'Dysk w szafie'], ['Wolne', '2,2 TB'], ['Ostatni test', 'wczoraj, 03:00']]} />
+          </Section>
+        </>
+      }
     >
-      <Section title="Miejsce" icon={<HardDrive />}>
-        <Meter label="Dysk z kopiami" value={1.8} max={4} text="1,8 z 4 TB" limits={{ warn: 80, bad: 95 }} />
-      </Section>
       <Section title="Urządzenia">
         <Rows>{DEVICES.map((d) => <Row key={d.id} icon={ICONS[d.id]} label={d.name} value={<Status tone={d.tone}>{d.state}</Status>} href={`#/devices/${d.id}`} />)}</Rows>
-      </Section>
-      <Section title="Następna kopia">
-        <Rows><Row icon={<CalendarClock />} label="Dziś, 22:00" value="3 urządzenia" /></Rows>
       </Section>
     </Page>
   )
@@ -58,7 +69,20 @@ export function Device({ id }: { id: string }) {
   const back = { href: '#/devices', label: 'Urządzenia' }
   if (!device) return <Page title="Nie ma takiego urządzenia" back={back}>{null}</Page>
   return (
-    <Page title={device.name} back={back} action={{ label: 'Zrób kopię', icon: <RefreshCw size={18} aria-hidden />, onPress: () => {}, disabled: device.tone === 'busy' }}>
+    <Page title={device.name} back={back} action={{ label: 'Zrób kopię', icon: <RefreshCw size={18} aria-hidden />, onPress: () => {}, disabled: device.tone === 'busy' }}
+      aside={
+        <>
+          <Section title="Połączenie"><Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.tone === 'off' ? 'nigdy' : 'przed chwilą']]} /></Section>
+          <Section title="Usuwanie">
+            <ConfirmButton
+              label="Usuń urządzenie" title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
+              confirm="Usuń z kopiami" typeToConfirm={{ label: `Wpisz: ${device.name}`, text: device.name }}
+              onConfirm={() => { location.hash = '#/devices' }}
+            />
+          </Section>
+        </>
+      }
+    >
       <Section title="Kopia">
         <Rows>
           <Row label="Stan" value={<Status tone={device.tone}>{device.state}</Status>} />
@@ -66,14 +90,6 @@ export function Device({ id }: { id: string }) {
           <Row label="Rozmiar" value={device.size} />
           <Row label="Codziennie o 22:00" control={<Switch label="Codziennie o 22:00" checked={on} onChange={setOn} />} />
         </Rows>
-      </Section>
-      <Section title="Połączenie"><Rows><Row label="Adres" value={device.address} /></Rows></Section>
-      <Section title="Usuwanie">
-        <ConfirmButton
-          label="Usuń urządzenie" title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
-          confirm="Usuń z kopiami" typeToConfirm={{ label: `Wpisz: ${device.name}`, text: device.name }}
-          onConfirm={() => { location.hash = '#/devices' }}
-        />
       </Section>
     </Page>
   )

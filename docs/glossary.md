@@ -48,13 +48,20 @@ For example (examples in code blocks are not rules):
 ### Ground
 
 - **Status:** in use
-- **Is:** the cool grey surface that boxes and columns lie on.
+- **Is:** the cool grey surface that boxes lie on.
+- **Is not:** the right column, which is white.
+
+### Right column
+
+- **Status:** decided
+- **Is:** the white panel at the right edge of the window, with details, the state beside a map, or help.
+- **Is not:** the second column of a page, which lies on the ground and holds boxes.
 
 ### Notice
 
 - **Status:** decided
 - **PL:** `Komunikat`
-- **Is:** something that waits for a person, collected from the whole panel behind the bell.
+- **Is:** something that waits for a person, collected from the whole panel in the list that the bell opens.
 - **Is not:** a message, which belongs to one group and lies inside its box.
 
 ### Accent

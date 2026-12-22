@@ -2,7 +2,7 @@ import { Bot, Map as MapIcon, Wifi } from 'lucide-react'
 import { StrictMode, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Button, Checkbox, MapArea, MapCanvas, MapDevice, MapDock, MapScreen, MapTrail, MapWall, Meter, Message, Page, Row, Rows, Section, Segmented, Select, Shell,
+  Checkbox, MapArea, MapCanvas, MapDevice, MapDock, MapScreen, MapTrail, MapWall, Meter, Message, Page, Row, Rows, Section, Segmented, Select, Shell,
   Status, CroftProvider, type Action, type HelpItem, type Notice,
 } from '../../src'
 import { THEME } from '../theme'
@@ -41,7 +41,7 @@ function Cleaning({ robot, picked, setPicked }: { robot: ReturnType<typeof useRo
         title: TITLE[mode],
         status: idle ? <Status tone="ok">Bateria 100 %</Status> : <Status tone={mode === 'paused' ? 'off' : 'busy'}>{mode === 'returning' ? 'Koniec sprzątania' : `${metres(square * robot.progress)} z ${metres(square)}`}</Status>,
         action: idle ? button('start', scope) : mode === 'cleaning' ? button('pause', 'Pauza') : mode === 'paused' ? button('resume', 'Wznów') : undefined,
-        secondary: mode === 'cleaning' || mode === 'paused' ? <Button {...button('return', 'Wróć do stacji')} /> : undefined,
+        actions: mode === 'cleaning' || mode === 'paused' ? [button('return', 'Wróć do stacji')] : [],
         children: (
           <>
             {pending?.phase === 'failed' && <Message tone="bad" action={{ label: 'Zamknij', onPress: robot.dismiss }}>Robot nie odpowiedział. Nie wiadomo, czy odebrał polecenie. Sprawdź, co robi, zanim wyślesz je ponownie.</Message>}

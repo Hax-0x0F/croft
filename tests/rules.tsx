@@ -1,8 +1,11 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, DataGrid, DataTable, Page, Row, Shell } from '../src'
+import { Button, DataGrid, DataTable, Page, Pane, Row, Shell } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
+const big = { label: 'A', value: '1' }
+const pane = { title: 'A', onClose: () => {}, children: null }
+const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
 
 export const broken = [
@@ -22,4 +25,12 @@ export const broken = [
   <Row label="A" value="1" control={null} />,
   // @ts-expect-error a title or a state, not both
   <Page title="A" state={{ tone: 'ok', title: 'A' }}>A</Page>,
+  // @ts-expect-error four numbers
+  <Page title="A" highlights={[big, big, big, big]}>A</Page>,
+  // @ts-expect-error the width of a page follows from its content
+  <Page title="A" width="wide">A</Page>,
+  // @ts-expect-error actions are data, so that the library can keep them in one row
+  <Pane {...pane} actions={<Button label="A" onPress={() => {}} />} />,
+  // @ts-expect-error an action runs or first asks for a reason, not both
+  <Pane {...pane} actions={[{ label: 'A', onPress: () => {}, note }]} />,
 ]

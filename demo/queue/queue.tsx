@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import {
-  Actions, Button, DataGrid, Message, Pane, Row, Rows, SearchField, Section, Segmented, Status, Toast, useFilter, useSorted, Workbench,
+  Button, DataGrid, Message, Pane, Row, Rows, SearchField, Section, Segmented, Status, Toast, useFilter, useSorted, Workbench,
   type GridColumn, type Tone,
 } from '../../src'
 import { makeSet, ORDER, RULE, sortAlerts, truth, type Alert, type Severity, type Verdict } from './data'
@@ -122,7 +122,7 @@ export function Queue({ trial, onFinish, onCancel }: { trial?: { variant: Varian
         detail={open && (
           <Pane
             title={open.title} status={severity(open)} onClose={close}
-            actions={<Actions><Button label="Zagrożenie (1)" onPress={() => decide(open, 'threat')} /><Button label="Fałszywy alarm (2)" onPress={() => decide(open, 'false')} /></Actions>}
+            actions={[{ label: 'Zagrożenie (1)', onPress: () => decide(open, 'threat') }, { label: 'Fałszywy alarm (2)', onPress: () => decide(open, 'false') }]}
           >
             <Section title="Fakty">
               <Rows>

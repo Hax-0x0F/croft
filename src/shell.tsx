@@ -1,11 +1,13 @@
 import { Menu } from '@base-ui/react/menu'
+import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { Bell, ChevronRight, CircleHelp, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph } from './content'
 import { useCurrentPlace, useNoticed } from './motion'
-import type { MenuItem } from './overlays'
-import { AppName, markMoved } from './screen'
+import { MenuList, type MenuItem } from './overlays'
+import { AppName, GiveWay, markMoved } from './screen'
+import { SidePanel } from './side'
 import { useTexts } from './texts'
 import type { UpTo5 } from './types'
 
@@ -36,9 +38,50 @@ function Named({ name, side = 'bottom', children }: { name: string; side?: 'bott
   )
 }
 
+/** The bell and the list it opens: everything that waits for a person, worst first. */
+function Bells({ notices, corner }: { notices: readonly Notice[]; corner: RefObject<HTMLElement | null> }) {
+  const t = useTexts()
+  const sorted = notices.toSorted((a, b) => WEIGHT[a.tone] - WEIGHT[b.tone])
+  const waiting = sorted.filter((n) => n.tone !== 'off').length
+  const badge = useRef<HTMLSpanElement>(null)
+  useNoticed(badge, String(waiting), false)
+  const [open, setOpen] = useState(false)
+  // After a notice that leads elsewhere the new screen takes the focus, not the bell.
+  const left = useRef(false)
+  const follow = (href: string) => { left.current = new URL(href, location.href).href !== location.href; setOpen(false) }
+  return (
+    <Popover.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }}>
+      <Named name={t.notices}>
+        <Popover.Trigger className="croft-icon" aria-label={`${t.notices}: ${waiting}`}>
+          <Bell size={20} aria-hidden />
+          {waiting > 0 && <span ref={badge} className="croft-badge" data-tone={sorted[0].tone} aria-hidden="true">{waiting}</span>}
+        </Popover.Trigger>
+      </Named>
+      <Popover.Portal>
+        {/* In line with the end of the corner, not of the bell: a strip of the page's main button would show beside it. */}
+        <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={6} collisionPadding={8}>
+          <Popover.Popup className="croft-popup croft-notices" finalFocus={() => !left.current}>
+            <Popover.Title>{t.notices}</Popover.Title>
+            {sorted.length === 0 ? <p>{t.nothing}</p> : (
+              // Safari drops the list from what VoiceOver says when the list has no bullets, unless the role is given.
+              <ul role="list">
+                {sorted.map((n) => {
+                  const body = <><Glyph tone={n.tone} /><span>{n.text}{n.note && <small>{n.note}</small>}</span>{n.href && <ChevronRight size={18} aria-hidden />}</>
+                  return <li key={n.id}>{n.href ? <a href={n.href} data-tone={n.tone} onClick={() => follow(n.href!)}>{body}</a> : <div data-tone={n.tone}>{body}</div>}</li>
+                })}
+              </ul>
+            )}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
 /** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
- *  holds what belongs to the whole app: notices and help, which open in one column. The account is at the bottom of
- *  the sidebar, and on a phone, which has none, in the corner. */
+ *  holds what belongs to the whole app: notices, which open in a list under the bell, and help, which opens in the
+ *  right column in the place of the details. The account is at the bottom of the sidebar, and on a phone, which has
+ *  none, in the corner. */
 export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', notices, help, account, children }: {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */
@@ -61,19 +104,20 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
   const icons = !phone && (medium ? !openMedium : chosen === 'icons')
   const flip = () => (medium ? setOpenMedium(icons) : choose(icons ? 'open' : 'icons'))
 
-  const [panel, setPanel] = useState<'notices' | 'help'>()
+  const [helping, setHelping] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const back = useRef(false)
+  const corner = useRef<HTMLDivElement>(null)
   const covering = useMedia('(width < 1160px)')
-  useEffect(() => { if (panel) heading.current?.focus({ preventScroll: true }) }, [panel])
-  const close = () => { setPanel(undefined); opener.current?.focus() }
-  const toggle = (which: 'notices' | 'help', button: HTMLButtonElement) => { opener.current = button; setPanel(panel === which ? undefined : which) }
+  useEffect(() => {
+    if (helping) heading.current?.focus({ preventScroll: true })
+    else if (back.current) { back.current = false; opener.current?.focus() }
+  }, [helping])
+  const close = () => { back.current = true; setHelping(false) }
+  const giveWay = useCallback(() => setHelping(false), [])
 
   const initials = account?.name.split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-  const sorted = notices?.toSorted((a, b) => WEIGHT[a.tone] - WEIGHT[b.tone]) ?? []
-  const waiting = sorted.filter((n) => n.tone !== 'off').length
-  const badge = useRef<HTMLSpanElement>(null)
-  useNoticed(badge, String(waiting), false)
 
   const link = (n: NavItem) => {
     const props = { href: n.href, 'aria-current': n.href === current ? 'page' as const : undefined }
@@ -92,21 +136,22 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
   const accountMenu = account && person && (
     <Menu.Root>
       {icons ? <Named name={account.name} side="right">{person}</Named> : person}
-      <Menu.Portal>
-        <Menu.Positioner side={phone ? 'bottom' : icons ? 'right' : 'top'} sideOffset={8} align={phone || icons ? 'end' : 'start'}>
-          <Menu.Popup className="croft-popup">
-            {alone && <div className="croft-who"><strong>{account.name}</strong>{account.role && <span>{account.role}</span>}</div>}
-            {account.items.map((i) => <Menu.Item key={i.label} className="croft-item" data-danger={i.danger || undefined} onClick={i.onPress}>{i.label}</Menu.Item>)}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
+      <MenuList
+        items={account.items} side={phone ? 'bottom' : icons ? 'right' : 'top'} align={phone || icons ? 'end' : 'start'} offset={8}
+        head={alone && <div className="croft-who"><strong>{account.name}</strong>{account.role && <span>{account.role}</span>}</div>}
+      />
     </Menu.Root>
   )
   return (
     <Tooltip.Provider delay={250}>
       <div
-        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-panel={panel} style={{ '--corner': panel && !covering ? '0px' : `calc(${buttons} * (var(--control) + 4px) + 16px)` } as CSSProperties}
-        onClickCapture={(e) => { if ((e.target as Element).closest('a[href]')) { markMoved(); if (covering) setPanel(undefined) } }}
+        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-help={helping || undefined} style={{ '--corner': `calc(${buttons} * (var(--control) + 4px) + 16px)` } as CSSProperties}
+        onClickCapture={(e) => {
+          const link = (e.target as Element).closest<HTMLAnchorElement>('a[href]')
+          if (!link) return
+          if (link.href !== location.href) markMoved()
+          if (covering) setHelping(false)
+        }}
       >
         <button type="button" className="croft-button croft-skip" onClick={() => main.current?.focus()}>{t.skip}</button>
         <aside className="croft-side">
@@ -125,43 +170,29 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
           </nav>
           {!phone && accountMenu}
         </aside>
-        <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}>{children}</AppName></main>
+        <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}><GiveWay value={giveWay}>{children}</GiveWay></AppName></main>
 
         {buttons > 0 && (
-          <div className="croft-corner">
-            {notices && (
-              <Named name={t.notices}>
-                <button type="button" className="croft-icon" aria-label={`${t.notices}: ${waiting}`} aria-expanded={panel === 'notices'} onClick={(e) => toggle('notices', e.currentTarget)}>
-                  <Bell size={20} aria-hidden />
-                  {waiting > 0 && <span ref={badge} className="croft-badge" data-tone={sorted[0].tone} aria-hidden="true">{waiting}</span>}
-                </button>
-              </Named>
-            )}
+          // On a phone help lies over the corner.
+          <div className="croft-corner" ref={corner} inert={helping && phone}>
+            {notices && <Bells notices={notices} corner={corner} />}
             {help && (
               <Named name={t.help}>
-                <button type="button" className="croft-icon" aria-label={t.help} aria-expanded={panel === 'help'} onClick={(e) => toggle('help', e.currentTarget)}><CircleHelp size={20} aria-hidden /></button>
+                <button type="button" className="croft-icon" ref={opener} aria-label={t.help} aria-expanded={helping} onClick={() => (helping ? close() : setHelping(true))}><CircleHelp size={20} aria-hidden /></button>
               </Named>
             )}
             {phone && accountMenu}
           </div>
         )}
-        {panel && (
-          <aside className="croft-panel" aria-label={panel === 'help' ? t.help : t.notices} onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
-            <header>
-              <h2 ref={heading} tabIndex={-1}>{panel === 'help' ? t.help : t.notices}</h2>
-              <button type="button" className="croft-icon" aria-label={t.close} onClick={close}><X size={18} aria-hidden /></button>
-            </header>
-            {panel === 'help'
-              ? <dl className="croft-help">{help?.map((h) => <div key={h.title}><dt>{h.title}</dt><dd>{h.text}</dd></div>)}</dl>
-              : sorted.length === 0 ? <p className="croft-panel-none">{t.nothing}</p> : (
-                <ul className="croft-feed">
-                  {sorted.map((n) => {
-                    const body = <><Glyph tone={n.tone} /><span>{n.text}{n.note && <small>{n.note}</small>}</span>{n.href && <ChevronRight size={18} aria-hidden />}</>
-                    return <li key={n.id}>{n.href ? <a href={n.href} data-tone={n.tone}>{body}</a> : <div data-tone={n.tone}>{body}</div>}</li>
-                  })}
-                </ul>
-              )}
-          </aside>
+        {helping && help && (
+          <SidePanel
+            title={t.help} heading={heading}
+            // Only this layer closes: an app may close the entry under it with the same key.
+            onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }}
+            end={<button type="button" className="croft-icon" aria-label={t.close} onClick={close}><X size={18} aria-hidden /></button>}
+          >
+            <dl className="croft-help">{help.map((h) => <div key={h.title}><dt>{h.title}</dt><dd>{h.text}</dd></div>)}</dl>
+          </SidePanel>
         )}
       </div>
     </Tooltip.Provider>

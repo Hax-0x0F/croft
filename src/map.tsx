@@ -1,38 +1,34 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronLeft, ChevronUp, Maximize, Minus, Plus } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Maximize, Minus, Plus } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { ActionButton } from './button'
+import { GiveWay } from './screen'
+import { SideFoot, SidePanel, type SideAction } from './side'
 import { useTexts } from './texts'
 import type { Action, Tone } from './types'
 import { BenchHead } from './work'
 
-/** The live-object screen: a map in its box and one fixed column that says what is going on and what can be done.
- *  The column lies on the ground, like the details beside a queue.
- *  On a phone the column is a sheet at the bottom; its title and actions are always in view. */
+/** The live-object screen: a map in its box, and the right column that says what is going on and what can be done.
+ *  In a narrow window the column is a sheet at the bottom; its title and actions are always in view. */
 export function MapScreen({ title, tools, side, children }: {
   title: string; tools?: ReactNode; children: ReactNode
-  side: { title: string; status?: ReactNode; back?: { label: string; onPress: () => void }; action?: Action; secondary?: ReactNode; children: ReactNode }
+  side: { title: string; status?: ReactNode; back?: { label: string; onPress: () => void }; action?: Action
+    /** Beside the main button, in one row. What does not fit goes to a "More" menu. */
+    actions?: readonly SideAction[]; children: ReactNode }
 }) {
   const t = useTexts()
   const [open, setOpen] = useState(false)
+  const { action, actions = [] } = side
   return (
     <div className="croft-map">
       <BenchHead title={title}>{tools}</BenchHead>
       {children}
-      <aside className="croft-map-side" data-open={open || undefined} aria-label={side.title}>
-        <header className="croft-map-side-head">
-          <div>
-            {side.back && <button type="button" className="croft-back" onClick={side.back.onPress}><ChevronLeft size={18} aria-hidden />{side.back.label}</button>}
-            <h2>{side.title}</h2>{side.status}
-          </div>
-          <button type="button" className="croft-icon" aria-label={open ? t.collapse : t.expand} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <SidePanel
+        title={side.title} status={side.status} back={side.back} open={open} foot={(action || actions.length > 0) && <SideFoot primary={action} actions={actions} />}
+        end={(
+          <button type="button" className="croft-icon croft-panel-fold" aria-label={open ? t.collapse : t.expand} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <ChevronDown size={20} aria-hidden /> : <ChevronUp size={20} aria-hidden />}
           </button>
-        </header>
-        <div className="croft-map-side-body">{side.children}</div>
-        {(side.action || side.secondary) && (
-          <footer className="croft-map-side-foot">{side.action && <ActionButton action={side.action} kind="primary" />}{side.secondary}</footer>
         )}
-      </aside>
+      >{side.children}</SidePanel>
     </div>
   )
 }
@@ -189,9 +185,12 @@ export function MapNode({ at, label, icon, tone = 'ok', state, selected, onSelec
   const problem = tone === 'bad' || tone === 'warn'
   const scale = useContext(Scale)
   const named = scale > 0.55 || selected || problem
+  // The column says what the node is, so help gives it its place back.
+  const giveWay = useContext(GiveWay)
+  const select = () => { onSelect(); giveWay() }
   return (
     <Fixed at={at} size={Math.min(1, Math.max(0.6, scale / 0.5))}>
-      <g className="croft-node" role="button" aria-pressed={selected} aria-label={`${label}, ${state}`} data-tone={tone} tabIndex={0} onClick={onSelect} onKeyDown={press(onSelect)}>
+      <g className="croft-node" role="button" aria-pressed={selected} aria-label={`${label}, ${state}`} data-tone={tone} tabIndex={0} onClick={select} onKeyDown={press(select)}>
         <rect x="-20" y="-20" width="40" height="40" rx="9" />
         <g transform="translate(-10 -10)">{icon}</g>
         {problem && (tone === 'bad'

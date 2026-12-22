@@ -2,39 +2,59 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog } from '@base-ui/react/dialog'
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { ChevronDown } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type RefObject } from 'react'
 import { TextField } from './controls'
 import { useTexts } from './texts'
+import type { Action } from './types'
 
-export type MenuItem = { label: string; onPress: () => void; danger?: boolean }
+export type MenuItem = Omit<Action, 'busy' | 'href' | 'onPress'> & { danger?: boolean } & ({ onPress: () => void; href?: never } | { href: string; onPress?: never })
+/** Internal: the open list of a menu, for every menu of the library. */
+export function MenuList({ items, head, side, align, offset = 4 }: {
+  items: readonly MenuItem[]; head?: ReactNode; side?: 'top' | 'bottom' | 'right'; align: 'start' | 'end'; offset?: number
+}) {
+  return (
+    <BaseMenu.Portal>
+      <BaseMenu.Positioner side={side} sideOffset={offset} align={align}>
+        <BaseMenu.Popup className="croft-popup">
+          {head}
+          {items.map((i) => {
+            const body = <span className="croft-item-name">{i.icon}{i.label}</span>
+            return i.href !== undefined && !i.disabled
+              ? <BaseMenu.LinkItem key={i.label} className="croft-item" href={i.href} closeOnClick data-danger={i.danger || undefined}>{body}</BaseMenu.LinkItem>
+              : <BaseMenu.Item key={i.label} className="croft-item" disabled={i.disabled} data-danger={i.danger || undefined} onClick={i.onPress}>{body}</BaseMenu.Item>
+          })}
+        </BaseMenu.Popup>
+      </BaseMenu.Positioner>
+    </BaseMenu.Portal>
+  )
+}
 /** Actions used rarely. Frequent ones stay visible as buttons. */
 export function Menu({ label, items }: { label: string; items: readonly MenuItem[] }) {
   return (
     <BaseMenu.Root>
       <BaseMenu.Trigger className="croft-button">{label}<ChevronDown size={18} aria-hidden /></BaseMenu.Trigger>
-      <BaseMenu.Portal>
-        <BaseMenu.Positioner sideOffset={4} align="end">
-          <BaseMenu.Popup className="croft-popup">
-            {items.map((i) => <BaseMenu.Item key={i.label} className="croft-item" data-danger={i.danger || undefined} onClick={i.onPress}>{i.label}</BaseMenu.Item>)}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
+      <MenuList items={items} align="end" />
     </BaseMenu.Root>
   )
 }
 
-/** An action that has to say why: a dialog with one text field. */
-export function NoteButton({ label, icon, title, field, hint, confirm, onConfirm }: {
-  label: string; icon?: ReactNode; title: string; field: string; hint?: string; confirm: string; onConfirm: (note: string) => void
-}) {
+type Face = { label: string; icon?: ReactNode; disabled?: boolean }
+export type Note = { title: string; field: string; hint?: string; confirm: string; onConfirm: (note: string) => void }
+export type Question = { title: string; detail: string; confirm: string; typeToConfirm?: { label: string; text: string }; onConfirm: () => void }
+/** With a `face` the dialog has its own button. Without one, a menu opens it, and `back` gets the focus afterwards. */
+type Opened = { face: Face; open?: never; onOpenChange?: never; back?: never }
+  | { face?: never; open: boolean; onOpenChange: (open: boolean) => void; back: RefObject<HTMLElement | null> }
+
+/** Internal: a dialog that asks for a reason. */
+export function AskNote({ face, open, onOpenChange, back, title, field, hint, confirm, onConfirm }: Note & Opened) {
   const t = useTexts()
   const [note, setNote] = useState('')
   return (
-    <Dialog.Root onOpenChange={() => setNote('')}>
-      <Dialog.Trigger className="croft-button">{icon}{label}</Dialog.Trigger>
+    <Dialog.Root open={open} onOpenChange={(next) => { setNote(''); onOpenChange?.(next) }}>
+      {face && <Dialog.Trigger className="croft-button" disabled={face.disabled}>{face.icon}{face.label}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Backdrop className="croft-backdrop" />
-        <Dialog.Popup className="croft-dialog">
+        <Dialog.Popup className="croft-dialog" finalFocus={back}>
           <Dialog.Title>{title}</Dialog.Title>
           <TextField label={field} hint={hint} value={note} onChange={setNote} />
           <div className="croft-actions">
@@ -46,21 +66,17 @@ export function NoteButton({ label, icon, title, field, hint, confirm, onConfirm
     </Dialog.Root>
   )
 }
-
-/** For what cannot be undone, and only for that. `typeToConfirm` asks for the object's name. */
-export function ConfirmButton({ label, icon, title, detail, confirm, typeToConfirm, onConfirm }: {
-  label: string; icon?: ReactNode; title: string; detail: string; confirm: string
-  typeToConfirm?: { label: string; text: string }; onConfirm: () => void
-}) {
+/** Internal: a dialog that asks whether to go on. */
+export function AskConfirm({ face, open, onOpenChange, back, title, detail, confirm, typeToConfirm, onConfirm }: Question & Opened) {
   const t = useTexts()
   const [typed, setTyped] = useState('')
   const locked = typeToConfirm !== undefined && typed !== typeToConfirm.text
   return (
-    <AlertDialog.Root onOpenChange={() => setTyped('')}>
-      <AlertDialog.Trigger className="croft-button" data-kind="danger">{icon}{label}</AlertDialog.Trigger>
+    <AlertDialog.Root open={open} onOpenChange={(next) => { setTyped(''); onOpenChange?.(next) }}>
+      {face && <AlertDialog.Trigger className="croft-button" data-kind="danger" disabled={face.disabled}>{face.icon}{face.label}</AlertDialog.Trigger>}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="croft-backdrop" />
-        <AlertDialog.Popup className="croft-dialog">
+        <AlertDialog.Popup className="croft-dialog" finalFocus={back}>
           <AlertDialog.Title>{title}</AlertDialog.Title>
           <AlertDialog.Description>{detail}</AlertDialog.Description>
           {typeToConfirm && <TextField label={typeToConfirm.label} value={typed} onChange={setTyped} />}
@@ -72,4 +88,13 @@ export function ConfirmButton({ label, icon, title, detail, confirm, typeToConfi
       </AlertDialog.Portal>
     </AlertDialog.Root>
   )
+}
+
+/** An action that has to say why: a dialog with one text field. */
+export function NoteButton({ label, icon, disabled, ...note }: Face & Note) {
+  return <AskNote face={{ label, icon, disabled }} {...note} />
+}
+/** For what cannot be undone, and only for that. `typeToConfirm` asks for the object's name. */
+export function ConfirmButton({ label, icon, disabled, ...question }: Face & Question) {
+  return <AskConfirm face={{ label, icon, disabled }} {...question} />
 }

@@ -31,8 +31,9 @@ function Bars({ caption, points }: Trend) {
   )
 }
 
-/** What matters most on this screen, one to three things, above everything else. */
-export function Highlights({ items }: { items: readonly [Highlight] | readonly [Highlight, Highlight] | readonly [Highlight, Highlight, Highlight] }) {
+export type Highlights = readonly [Highlight] | readonly [Highlight, Highlight] | readonly [Highlight, Highlight, Highlight]
+/** Internal: the numbers at the top of a `Page`. */
+export function HighlightRow({ items }: { items: Highlights }) {
   return (
     <div className="croft-highlights">
       {items.map((h) => {

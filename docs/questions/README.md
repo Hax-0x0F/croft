@@ -3,7 +3,8 @@
 Six rounds of questions about the look, asked on 2026-12-22. Open a round's `index.html` from disk to see what
 was asked. The answers are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 6,
 about buttons, waits for its answers. It shows live buttons and needs `pnpm dev`. The pages are in Polish
-because the owner answers them, and they show the names that the demos had at that time.
+because the owner answers them, and they show the names that the demos had at that time. A `shots.html` works only
+with the library of its round.
 
 ## How to make a round
 

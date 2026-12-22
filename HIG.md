@@ -1,6 +1,7 @@
 # HIG: shared rules for panels
 
-All panels have one character. A project brings the content, the logo and the accent color. The `croft`
+These rules are for web panels of any kind: devices, backups, orders, bookings, a home. They are not for one
+trade. All panels have one character. A project brings the content, the logo and the accent color. The `croft`
 library decides the rest.
 
 Each rule says who holds it: **types**, **test** or **person**.
@@ -18,23 +19,37 @@ Each rule says who holds it: **types**, **test** or **person**.
 Write down three things: what the person does here, what they need for it, and what you remove. Then select
 the screen type.
 
-| Question of the person | Screen type | Built from | Example |
-|---|---|---|---|
-| Is everything all right? | Start | `Page state`, `Section` | `demo/soc/pages.tsx`, `Start` |
-| What do I have? | List | `Page`, `DataTable` | `demo/screens.tsx`, `Devices` |
-| What is known about this thing? | Details | `Page back`, `Section`, `Facts`, `Rows` | `demo/soc/pages.tsx`, `ClientPage` |
-| How do I add or change it? | Form | `Page back`, `Form` | `demo/screens.tsx`, `NewDevice` |
-| How must it work? | Settings | `Page`, `Section`, `Rows` | `demo/screens.tsx`, `Settings` |
-| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | `demo/soc/alerts.tsx` |
-| Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | `demo/vacuum/main.tsx` |
+| Question of the person | Screen type | Built from | Width | Example |
+|---|---|---|---|---|
+| Is everything all right? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview` |
+| What do I have? | List | `Page`, `DataTable` | as two columns | `demo/screens.tsx`, `Devices` |
+| What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | `demo/screens.tsx`, `Device` |
+| How do I add or change it? | Form | `Page back`, `Form` | narrow | `demo/screens.tsx`, `NewDevice` |
+| How must it work? | Settings | `Page`, `Section`, `Rows` | narrow | `demo/screens.tsx`, `Settings` |
+| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | `demo/catalog.tsx`, `CatalogQueue` |
+| Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | whole window | `demo/vacuum/main.tsx` |
+
+**The screen type sets the width.** The library reads it from the components, and there is no setting for it.
+Two columns take up to 1264 px, settings 864 px and a form 640 px, all centered beside the menu. The title, the
+main button and the boxes share both edges. (types)
+
+**Two columns:** put groups of less weight in `Page aside`. They stand on the right in a wide window and below
+the other groups in a narrow one. The numbers from `highlights` go over both columns. A page with data but
+without `aside` stays as narrow as settings, so that it does not look half empty. (types for the place, person
+for the choice)
 
 ## Look
 
 - A **group** has its name above a white box with a light shadow. A box is never inside a box. (person)
-- **One ground.** The page, the queue, the map and the side column lie on the same cool gray ground. No bars
-  or lines divide them. The content is in boxes: a map lies in a white box like the list of a queue, and the
-  column beside it lies on the ground. (types)
-- The **top right corner** belongs to the whole panel: bell and help. It has no bar. (types)
+- **One ground.** The page, the list of a queue and the map lie on the same cool gray ground, without bars.
+  The content is in white boxes. Only the right column is white itself. (types)
+- **The right column** holds the details of an entry, the state beside a map, or help. It is one white panel
+  from the top of the window to the bottom and to its right edge, with a line on its left. Lines divide its
+  parts, not boxes. The title and the close button stay at the top, the actions at the bottom. There is never a
+  second column. In a narrow window the details cover the list, and the column of a map is a sheet at the
+  bottom. (types)
+- The **top right corner** belongs to the whole panel: bell and help. It has no bar. When the right column is
+  open, the corner stands to the left of it and covers nothing. (types)
 - **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
   box, and the corner acts on the whole panel, so the two never share a row. (types)
 - The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
@@ -67,17 +82,24 @@ the screen type.
 
 - **Start opens with a sentence** about the worst problem, and the button leads to the solution. When
   everything works, the sentence says that too. (person)
-- **Notices** from the whole panel collect in the bell in the corner, worst first. They open in a column on the
-  right, which can stay while you work. Each one leads to the place where you can solve it. A page shows at
+- **Notices** from the whole panel collect in the bell in the corner, worst first. They open in a
+  list under the bell, over the page, and the bell stays marked. The list closes with Escape, with a click
+  beside it and when you follow a notice. Each one leads to the place where you can solve it. A page shows at
   most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
 - **Help has its own place.** Explanations are only in `Shell help`, separate for each screen, never on the
-  screen. (types, person)
+  screen. Help opens in the right column, because people read it while they work. It takes the place of the
+  details, and they come back when help closes or when the person opens an entry. (types, person)
+- **Actions in the right column** take one row at the bottom. Give them to `Pane actions` or `MapScreen side` in
+  the order of use. Two stay in view. The rest go into the "More" menu, also when they ask for a reason or a
+  confirmation. When the row is too narrow, the icons go first, then the second button. (types for the row,
+  person for the order)
 - **One primary button for each screen.** `Button` cannot be primary. A page with a form gets no
   `action`. (types for `Button`, test for the form)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the
   effect. Words name a missing answer. Nothing is sent again by itself. (person)
 - **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible,
-  or when the change touches many machines. Use `NoteButton` when the person must give a reason. (person)
+  or when the change touches many machines. Use `NoteButton` when the person must give a reason. In the
+  right column these two are the `question` and the `note` of an action. (person)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
 - An **empty list** has an icon in the center, one sentence and, if there is something to do, a button. The
   empty state of `DataGrid` takes only the sentence. (types)
@@ -151,7 +173,7 @@ call a screen done, a person checks:
 - Decisions: [docs/adr/](docs/adr/).
 - Structure and behavior: [how to build a HIG](docs/research/building-a-hig.md).
 - Text: [research on interface text](docs/research/interface-text.md).
-- Look: [docs/questions/](docs/questions/), four rounds of picture questions, 35 answers, 2026-12-22.
+- Look: [docs/questions/](docs/questions/), five rounds of picture questions, 41 answers, 2026-12-22.
 - **Unverified:** whether 8 columns are faster than 5. The timed trials at `/queue.html` measure this.
 - **Unverified:** whether details beside the list are faster than details on their own. The timed trials at
   `/queue.html` measure this.

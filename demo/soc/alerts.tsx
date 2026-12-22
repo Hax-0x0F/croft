@@ -1,6 +1,6 @@
 import { CircleCheck, Flame, UserCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Actions, Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, SearchField, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type GridColumn } from '../../src'
+import { Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, SearchField, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type GridColumn } from '../../src'
 import { CLIENTS, clientName, plural, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
 
 export const severity = (a: Alert) => <Status tone={SEVERITY[a.severity].tone}>{SEVERITY[a.severity].label}</Status>
@@ -46,12 +46,11 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
       if (next) setFocus({ key: next.id })
     }
   }
-  const closing = (list: Alert[], label: string) => (
-    <NoteButton
-      label={label} icon={<CircleCheck size={18} aria-hidden />} title={list.length === 1 ? 'Zamknąć alert?' : `Zamknąć ${count(list.length)}?`} field="Co sprawdzono" hint="Notatka zostaje w historii alertu."
-      confirm="Zamknij" onConfirm={(note) => change(list, 'closed', 'zamknięto', note)}
-    />
-  )
+  const close = { label: 'Zamknij…', icon: <CircleCheck size={18} aria-hidden /> }
+  const closing = (list: Alert[]) => ({
+    title: list.length === 1 ? 'Zamknąć alert?' : `Zamknąć ${count(list.length)}?`, field: 'Co sprawdzono', hint: 'Notatka zostaje w historii alertu.',
+    confirm: 'Zamknij', onConfirm: (note: string) => change(list, 'closed', 'zamknięto', note),
+  })
   return (
     <>
       <Workbench
@@ -66,19 +65,18 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
         selection={{ count: picked.length, onClear: () => setChecked(new Set()), actions: (
           <>
             <Button label="Przejmij" icon={<UserCheck size={18} aria-hidden />} disabled={!picked.some((a) => a.state === 'new')} onPress={() => change(picked.filter((a) => a.state === 'new'), 'progress', 'przejęto')} />
-            {closing(picked, 'Zamknij…')}
+            <NoteButton {...close} {...closing(picked)} />
           </>
         ) }}
         detail={open && (
           <Pane
             title={open.title} status={severity(open)} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
-            actions={open.state === 'closed' ? <Status tone="off">Zamknięty</Status> : (
-              <Actions>
-                {open.state === 'new' && <Button label="Przejmij" icon={<UserCheck size={18} aria-hidden />} onPress={() => change([open], 'progress', 'przejęto')} />}
-                {closing([open], 'Zamknij…')}
-                {!open.incident && <Button label="Incydent" icon={<Flame size={18} aria-hidden />} onPress={() => { const id = onIncident(open); setUndo({ text: `Otwarto ${id}` }) }} />}
-              </Actions>
-            )}
+            actions={open.state === 'closed' ? [] : [
+              // It stays when it is done, so that "Zamknij" does not jump under the hand.
+              { label: 'Przejmij', icon: <UserCheck size={18} aria-hidden />, disabled: open.state !== 'new', onPress: () => change([open], 'progress', 'przejęto') },
+              { ...close, note: closing([open]) },
+              ...(open.incident ? [] : [{ label: 'Incydent', icon: <Flame size={18} aria-hidden />, onPress: () => { const id = onIncident(open); setUndo({ text: `Otwarto ${id}` }) } }]),
+            ]}
           >
             <Section title="Najważniejsze">
               <Facts items={[

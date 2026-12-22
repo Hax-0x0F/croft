@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
 
 export const AppName = createContext('')
+/** Closes the help that lies in the place of the details. For a press that asks for the details. */
+export const GiveWay = createContext(() => {})
 // Set by Shell when the person follows a link. The first screen does not take the focus.
 let moved = false
 export const markMoved = () => { moved = true }
@@ -14,6 +16,6 @@ export function useScreen(title: string) {
     if (!moved) return
     moved = false
     heading.current?.focus({ preventScroll: true })
-  }, [])
+  }, [title])
   return heading
 }

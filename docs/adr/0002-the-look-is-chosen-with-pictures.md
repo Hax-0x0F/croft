@@ -59,7 +59,7 @@ sidebar.
 ## Consequences
 
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
-- Pages, queues and maps share one ground without bars or lines. The map had no box of its own at first. In round 4
+- Pages, queues and maps share one ground without bars. Only the right column has a line. The map had no box of its own at first. In round 4
   the owner chose the white box instead.
 - The bar for selected rows and the confirmation both belong at the bottom centre, so the confirmation lies above the bar.
 - The row for the tools costs one list row: 15 instead of 16 at 1280 x 800. The pills fit in it, so the list seldom moves.

@@ -1,10 +1,11 @@
-import { ChevronLeft, Search, SearchX, X } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { Search, SearchX, X } from 'lucide-react'
+import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { ActionButton } from './button'
 import { BoneRows, Empty } from './content'
 import { Filters, type Filter } from './filter'
 import { useNoticed, useSettlingRows } from './motion'
-import { useScreen } from './screen'
+import { GiveWay, useScreen } from './screen'
+import { SideFoot, SidePanel, useRoomBelow, type SideAction } from './side'
 import { SortButton, type Sort, type SortValue } from './sort'
 import { useTexts } from './texts'
 import type { Action } from './types'
@@ -25,18 +26,6 @@ export function BenchHead({ title, count, inert, children }: { title: string; co
       {children && <div className="croft-bench-tools">{children}</div>}
     </header>
   )
-}
-
-/** Tells the shell how much room something at the bottom takes, so that nothing else there covers it. */
-function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' | '--toast' | '--foot') {
-  useLayoutEffect(() => {
-    const el = ref.current!
-    const shell = el.closest<HTMLElement>('.croft-shell')
-    if (!shell) return
-    const observer = new ResizeObserver(() => shell.style.setProperty(name, `${el.offsetHeight + 16}px`))
-    observer.observe(el)
-    return () => { observer.disconnect(); shell.style.removeProperty(name) }
-  }, [ref, name])
 }
 
 /** What can be done with the selected rows. The bar lies over the list, which does not move. */
@@ -79,6 +68,13 @@ export function Workbench({ title, count, tools, filters, notice, selection, det
     const el = list.current
     return () => { if (document.activeElement === document.body) el?.focus({ preventScroll: true }) }
   }, [picking])
+  // So can the details, when their entry leaves the queue. This waits for a menu or a dialog that gives the focus back.
+  const shown = !!detail
+  useEffect(() => {
+    if (!shown) return
+    const el = list.current
+    return () => { setTimeout(() => { if (document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
+  }, [shown])
   return (
     <div className="croft-bench" data-over={over || undefined}>
       <BenchHead title={title} count={count} inert={covered}>{(tools || filters) && <>{tools}{filters && <Filters filters={filters} />}</>}</BenchHead>
@@ -93,23 +89,18 @@ export function Workbench({ title, count, tools, filters, notice, selection, det
   )
 }
 
-/** One entry of a queue. Its actions stay in view while the evidence scrolls. */
+/** One entry of a queue, in the right column. Its actions stay in view while the evidence scrolls. */
 export function Pane({ title, status, onClose, actions, children }: {
-  title: string; status?: ReactNode; onClose: () => void; actions: ReactNode; children: ReactNode
+  title: string; status?: ReactNode; onClose: () => void
+  /** The most used first. One or two stay in view, the rest go to a "More" menu, so they always take one row. */
+  actions: readonly SideAction[]; children: ReactNode
 }) {
   const t = useTexts()
-  const foot = useRef<HTMLElement>(null)
-  useRoomBelow(foot, '--foot')
   return (
-    <article className="croft-pane" aria-label={title}>
-      <header className="croft-pane-head">
-        <button type="button" className="croft-pane-back" onClick={onClose}><ChevronLeft size={18} aria-hidden />{t.back}</button>
-        <div><h2>{title}</h2>{status}</div>
-        <button type="button" className="croft-icon" aria-label={t.close} onClick={onClose}><X size={18} aria-hidden /></button>
-      </header>
-      <div className="croft-pane-body">{children}</div>
-      <footer className="croft-pane-foot" ref={foot}>{actions}</footer>
-    </article>
+    <SidePanel
+      title={title} status={status} back={{ label: t.back, onPress: onClose }} foot={actions.length > 0 && <SideFoot actions={actions} />}
+      end={<button type="button" className="croft-icon" aria-label={t.close} onClick={onClose}><X size={18} aria-hidden /></button>}
+    >{children}</SidePanel>
   )
 }
 
@@ -139,6 +130,12 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected
   useEffect(() => {
     if (focus) body.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(focus.key)}"]`)?.focus()
   }, [focus])
+  // A press on a row asks for its details, so help gives them their place back.
+  const giveWay = useContext(GiveWay)
+  const [asked, ask] = useState(0)
+  const chosen = selected !== undefined
+  useEffect(() => { if (asked && chosen) giveWay() }, [asked, chosen, giveWay])
+  const pick = (row: T) => { onSelect(row); ask((n) => n + 1) }
   if (rows?.length === 0) return <Empty title={empty} icon={<SearchX size={36} strokeWidth={1.5} />} />
   const all = checked !== undefined && !!rows?.every((r) => checked.has(rowKey(r)))
   const flip = (key: string) => {
@@ -154,7 +151,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected
     e.preventDefault()
     if (!buttons[next]) return
     buttons[next].focus()
-    if (selected !== undefined) onSelect(rows![next])
+    if (chosen) pick(rows![next])
   }
   return (
     <table className="croft-grid" aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows}>
@@ -168,7 +165,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected
         {rows?.map((row) => {
           const key = rowKey(row)
           return (
-            <tr key={key} data-selected={key === selected || undefined} onClick={() => onSelect(row)}>
+            <tr key={key} data-selected={key === selected || undefined} onClick={() => pick(row)}>
               {checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={`${id}-${key}`} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>}
               {columns.map((c, i) => (
                 <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
