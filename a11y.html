@@ -8,7 +8,8 @@
       :root { color-scheme: light dark; }
       body { margin: 24px; font: 16px/1.5 system-ui, sans-serif; }
       li { margin-bottom: 12px; }
-      iframe { position: fixed; left: 0; top: 200vh; border: 0; }
+      /* The frames lie on screen, unseen behind the text. Off screen, Firefox and WebKit report defects that are not there. */
+      iframe { position: fixed; left: 0; top: 0; border: 0; opacity: 0; z-index: -1; }
     </style>
   </head>
   <body>
@@ -16,7 +17,8 @@
     <p id="sum" role="status">Sprawdzam…</p>
     <ul id="out"></ul>
     <script type="module">
-      // Runs axe on every demo screen: light and dark, desktop and phone. Only under `pnpm dev`.
+      // Runs axe on every demo screen: light and dark, desktop and phone. Only under the dev server: `pnpm dev`, or
+      // `pnpm check:screens`, which runs it without a person.
       // axe finds a part of the problems; HIG.md lists what a person checks.
       const click = (sel, i = 0) => (d) => d.querySelectorAll(sel)[i]?.dispatchEvent(new d.defaultView.MouseEvent('click', { bubbles: true }))
       const button = (text, i = 0) => (d) => [...d.querySelectorAll('button')].filter((b) => b.textContent.trim().startsWith(text))[i]?.click()
@@ -58,13 +60,16 @@
         ['/vacuum.html#/plans'], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), () => wait(1000))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), () => wait(900), click('.croft-corner .croft-icon'))], ['/vacuum.html#/sign-in'],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-      // ?part=1/3 checks every third layout, so that three tabs side by side share the work.
+      // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,
+      // because the frames of a page share one focus and one load.
       const [part, parts] = (new URLSearchParams(location.search).get('part') ?? '1/1').split('/').map(Number)
       const jobs = S.flatMap((s) => ['light', 'dark'].flatMap((theme) => [1200, 390].map((width) => ({ s, theme, width })))).filter((_, i) => i % parts === part - 1)
       const found = []
       let done = 0
-      const run = async ({ s: [url, state = '', act], theme, width }) => {
-        const where = `${url}${state && `, ${state}`}, ${theme}, ${width} px`
+      const name = ({ s: [url, state = ''], theme, width }) => `${url}${state && `, ${state}`}, ${theme}, ${width} px`
+      const run = async (job) => {
+        const { s: [url, state = '', act], theme, width } = job
+        const where = name(job)
         const f = document.createElement('iframe')
         f.width = width; f.height = 900
         const [page, hash] = url.split('#')
@@ -74,7 +79,7 @@
         const d = f.contentDocument
         for (let i = 0; i < 60 && !d.querySelector('h1'); i++) await wait(50)
         await wait(150)
-        if (!d.querySelector('h1')) { found.push({ where, rule: 'pusty ekran', help: 'Ekran się nie wyświetlił', nodes: [], count: 1 }); f.remove(); done++; return }
+        if (!d.querySelector('h1')) { found.push({ where, rule: 'pusty ekran', help: 'Ekran się nie wyświetlił', nodes: [], count: 1 }); f.remove(); return }
         const calm = d.createElement('style')
         calm.textContent = '@layer croft { *, *::before, *::after { transition: none !important; animation: none !important } }'
         d.head.append(calm)
@@ -113,6 +118,17 @@
         const here = d.querySelector('.croft-nav [aria-current]')
         const room = here?.closest('.croft-nav').getBoundingClientRect(), at = here?.getBoundingClientRect()
         if (width < 720 && here && (at.left < room.left - 1 || at.right > room.right + 1)) found.push({ where, rule: 'menu', help: 'Bieżącej pozycji menu nie widać w całości', nodes: [here.textContent], count: 1 })
+        // The phone menu is even: the same room between the items, and at both ends of the bar unless the row scrolls.
+        const nav = d.querySelector('.croft-nav')
+        if (width < 720 && nav) {
+          const items = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect())
+          const gaps = items.slice(1).map((item, i) => item.left - items[i].right)
+          if (gaps.length && Math.max(...gaps) - Math.min(...gaps) > 1) found.push({ where, rule: 'menu', help: 'Odstępy między pozycjami menu nie są równe', nodes: [`${gaps.map(Math.round).join(', ')} px`], count: 1 })
+          const bar = nav.closest('.croft-side').getBoundingClientRect()
+          const ends = [items[0].left - bar.left, bar.right - items.at(-1).right]
+          const scrolls = nav.scrollWidth > nav.clientWidth && getComputedStyle(nav).overflowX !== 'visible'
+          if (!scrolls && Math.abs(ends[0] - ends[1]) > 1) found.push({ where, rule: 'menu', help: 'Miejsce na obu końcach menu nie jest równe', nodes: [`${ends.map(Math.round).join(' i ')} px`], count: 1 })
+        }
         // On a phone the bar selects the rest. On a desktop the header does, so there is no such button.
         if (state === 'zaznaczone wszystkie' && width < 720 && d.querySelector('.croft-tick input:not(:checked)')) found.push({ where, rule: 'błąd testu', help: 'Nie wszystko zaznaczone', nodes: [], count: 1 })
         // The room for the right column comes and goes with it.
@@ -122,11 +138,13 @@
         const wide = d.documentElement.scrollWidth - width
         if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
         f.remove()
-        done++
-        document.getElementById('sum').textContent = `Sprawdzone: ${done} z ${jobs.length}`
       }
-      const queue = [...jobs]
-      await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const j = queue.shift(); try { await run(j) } catch (e) { found.push({ where: j.s[0], rule: 'błąd testu', help: String(e), nodes: [], count: 1 }); done++ } } }))
+      for (const job of jobs) {
+        // A run that stops names the layout it stopped on.
+        document.getElementById('sum').textContent = `Sprawdzone: ${done} z ${jobs.length}. Teraz: ${name(job)}`
+        try { await run(job) } catch (e) { found.push({ where: name(job), rule: 'błąd testu', help: String(e), nodes: [], count: 1 }); document.querySelector('iframe')?.remove() }
+        done++
+      }
       document.getElementById('sum').textContent = found.length ? `Problemy: ${found.length}, układy: ${jobs.length}` : `Bez problemów. Układy: ${jobs.length}`
       document.getElementById('out').replaceChildren(...found.map((v) => { const li = document.createElement('li'); li.textContent = `${v.rule}: ${v.help} (${v.count}), ${v.where}. ${v.nodes.join(' | ')}`; return li }))
       window.a11y = { screens: jobs.length, found }
