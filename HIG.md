@@ -37,6 +37,8 @@ because it is a selection.
 Below, **The project gives** names what a rule needs from you. Where the rule says so, the code does not compile
 without it.
 
+**If Croft does not say it and you are not sure, ask the user.**
+
 **When a rule does not fit or a part is missing,** do not work around it in the app with a component, a color or a
 size of your own. Tell the owner of Croft, in an issue or in your report: the rule or the part, the screen, and what a
 person cannot do without it. Until [the rule changes](#how-a-rule-gets-in-changes-and-leaves), follow it. A missing
