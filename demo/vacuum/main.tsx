@@ -1,26 +1,40 @@
-import { Bot, Map as MapIcon, Wifi } from 'lucide-react'
-import { StrictMode, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { Bot, CalendarDays, History as HistoryIcon, Map as MapIcon, Wifi } from 'lucide-react'
+import { StrictMode, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Checkbox, MapArea, MapCanvas, MapDevice, MapDock, MapScreen, MapTrail, MapWall, Meter, Message, Page, Row, Rows, Section, Segmented, Select, Shell,
-  Status, CroftProvider, type Action, type HelpItem, type Notice,
+  Status, Toast, CroftProvider, type Action, type HelpItem, type Notice,
 } from '../../src'
+import { go, useHash, when } from '../shared'
 import { THEME } from '../theme'
+import { due, fromPanel, metres, next, PARTS, PLANS, RESULT, roomNames, RUNS, WORK, type Part, type Plan, type Run, type Work } from './data'
 import { area, DOCK, OUTER, ROOMS, SIZE, WALLS } from './home'
 import { useRobot, type Command, type Link } from './robot'
+import { History, PlanForm, Plans, Robot, RunPage } from './screens'
 
-const metres = (n: number) => `${n.toFixed(1).replace('.', ',')} m²`
-const NOTICES: Notice[] = [{ id: 'filter', tone: 'warn', text: 'Wyczyść filtr', note: 'Ostatnio 6 tygodni temu' }]
-const HELP: HelpItem[] = [
+const NOTICES: Notice[] = [
+  { id: 'filter', tone: 'warn', text: 'Wyczyść filtr', note: 'Ostatnio 6 tygodni temu', href: '#/robot' },
+  { id: 'stuck', tone: 'warn', text: 'Robot utknął w łazience', note: 'Wczoraj, 09:57', href: '#/history/dom1' },
+  { id: 'update', tone: 'off', text: 'Nowa wersja zainstaluje się w nocy' },
+]
+const HELP: Record<string, HelpItem[]> = {
+  '': [
   { title: 'Wybór pokoi', text: 'Kliknij pokój na mapie albo na liście. Numer to kolejność sprzątania. Bez wyboru robot sprząta cały dom.' },
   { title: 'Gdy robot milczy', text: 'Panel czeka 10 sekund i nie wysyła polecenia drugi raz. Sprawdź, co robi robot, zanim klikniesz ponownie.' },
-]
+  ],
+  plans: [
+    { title: 'Gdy plany się nakładają', text: 'Robot kończy pierwszy plan i od razu zaczyna drugi.' },
+    { title: 'Gdy robot jest rozładowany', text: 'Czeka w stacji do 80 % i dopiero rusza.' },
+  ],
+  history: [{ title: 'Ostatnio posprzątane', text: 'Liczy się tylko sprzątanie skończone. Przerwane nie zmienia daty.' }],
+  robot: [{ title: 'Części', text: 'Pasek pokazuje, ile tygodni minęło od czyszczenia. Pełny oznacza, że pora na następne.' }],
+}
 const SHADES = [1, 2, 3, 4, 5, 6] as const
 const TITLE = { docked: 'W stacji', cleaning: 'Sprząta', paused: 'Pauza', returning: 'Wraca do stacji' }
 
-function Cleaning({ robot, picked, setPicked }: { robot: ReturnType<typeof useRobot>; picked: string[]; setPicked: Dispatch<SetStateAction<string[]>> }) {
+function Cleaning({ robot, plan, last, picked, setPicked }: { robot: ReturnType<typeof useRobot>; plan?: { id: string; name: string; at: Date }; last?: Run; picked: string[]; setPicked: Dispatch<SetStateAction<string[]>> }) {
   const [suction, setSuction] = useState<'quiet' | 'normal' | 'max'>('normal')
-  const [work, setWork] = useState<'vacuum' | 'both' | 'mop'>('vacuum')
+  const [work, setWork] = useState<Work>('vacuum')
   const { mode, pending } = robot
   const busy = !!pending && pending.phase !== 'failed'
   const idle = mode === 'docked'
@@ -48,11 +62,19 @@ function Cleaning({ robot, picked, setPicked }: { robot: ReturnType<typeof useRo
             {idle ? (
               <>
                 <Section title="Pokoje">
-                  {ROOMS.map((r) => <Checkbox key={r.id} label={r.name} note={metres(area(r))} checked={picked.includes(r.id)} onChange={() => { if (editable) toggle(r.id) }} />)}
+                  {ROOMS.map((r) => <Checkbox key={r.id} label={r.name} value={metres(area(r))} checked={picked.includes(r.id)} onChange={() => { if (editable) toggle(r.id) }} />)}
                 </Section>
-                <Section title="Jak">
-                  <Segmented label="Tryb" value={work} onChange={setWork} options={[{ value: 'vacuum', label: 'Odkurzanie' }, { value: 'both', label: 'Oba' }, { value: 'mop', label: 'Mop' }]} />
-                  <Segmented label="Moc ssania" value={suction} onChange={setSuction} options={[{ value: 'quiet', label: 'Cicha' }, { value: 'normal', label: 'Zwykła' }, { value: 'max', label: 'Mocna' }]} />
+                <Section title="Sprzątanie">
+                  <Rows>
+                    <Row label="Tryb" control={<Segmented label="Tryb" value={work} onChange={setWork} options={WORK} />} />
+                    <Row label="Moc" control={<Segmented label="Moc" value={suction} onChange={setSuction} options={[{ value: 'quiet', label: 'Cicha' }, { value: 'normal', label: 'Zwykła' }, { value: 'max', label: 'Mocna' }]} />} />
+                  </Rows>
+                </Section>
+                <Section title="Plan i historia">
+                  <Rows>
+                    {plan && <Row label={`Następne: ${when(plan.at)}`} note={plan.name} href={`#/plans/${plan.id}`} />}
+                    {last && <Row label={`Ostatnie: ${when(last.at)}`} note={roomNames(last.rooms)} value={<Status tone={last.result === 'stuck' ? 'warn' : last.result === 'done' ? 'ok' : 'off'}>{RESULT[last.result]}</Status>} href={`#/history/${last.id}`} />}
+                  </Rows>
                 </Section>
               </>
             ) : (
@@ -80,26 +102,43 @@ function Cleaning({ robot, picked, setPicked }: { robot: ReturnType<typeof useRo
 }
 
 function App() {
-  const [hash, setHash] = useState(location.hash || '#/')
+  const hash = useHash()
   const [link, setLink] = useState<Link>('good')
   const [picked, setPicked] = useState<string[]>([])
+  const [plans, setPlans] = useState(PLANS)
+  const [parts, setParts] = useState(PARTS)
+  const [said, setSaid] = useState<{ text: string; undo?: () => void }>()
   const robot = useRobot(link)
-  useEffect(() => {
-    const update = () => setHash(location.hash || '#/')
-    addEventListener('hashchange', update)
-    return () => removeEventListener('hashchange', update)
-  }, [])
+  const runs = [...robot.finished.map(fromPanel).reverse(), ...RUNS]
+  const [, section = '', id] = hash.split('/')
+
+  const save = (p: Plan) => { setPlans(p.id ? plans.map((x) => (x.id === p.id ? p : x)) : [...plans, { ...p, id: `plan${plans.length}` }]); setSaid({ text: `Zapisany plan: ${p.name}` }); go('#/plans') }
+  const remove = (p: Plan) => { setPlans(plans.filter((x) => x.id !== p.id)); setSaid({ text: `Usunięty plan: ${p.name}`, undo: () => setPlans(plans) }); go('#/plans') }
+  const cleaned = (p: Part) => { setParts(parts.map((x) => (x.id === p.id ? { ...x, weeks: 0 } : x))); setSaid({ text: `${p.name}: wyczyszczony`, undo: () => setParts(parts) }) }
+  const coming = plans.flatMap((p) => { const at = next(p); return at ? [{ id: p.id, name: p.name, at }] : [] }).toSorted((a, b) => a.at.getTime() - b.at.getTime())[0]
+  const plan = plans.find((p) => p.id === id)
+  const screens: Record<string, () => ReactNode> = {
+    '': () => <Cleaning robot={robot} plan={coming} last={runs[0]} picked={picked} setPicked={setPicked} />,
+    plans: () => (!id ? <Plans plans={plans} /> : id !== 'new' && !plan ? <Page title="Nie ma takiego planu" back={{ href: '#/plans', label: 'Plany' }}>{null}</Page>
+      : <PlanForm key={id} plan={plan} onSave={save} onDelete={plan && (() => remove(plan))} />),
+    history: () => (id ? <RunPage run={runs.find((r) => r.id === id)} busy={robot.mode !== 'docked' || !!robot.pending} onRepeat={(rooms) => { setPicked(rooms.length === ROOMS.length ? [] : [...rooms]); robot.send('start', rooms) }} /> : <History runs={runs} />),
+    robot: () => <Robot parts={parts} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} />,
+    link: () => (
+      <Page title="Udawana łączność">
+        <Section title="Robot"><Rows><Row label="Odpowiedź na polecenie" note="Sprawdź, czy widać różnicę między „wysłano” a „działa”" control={<Select label="Odpowiedź na polecenie" value={link} onChange={setLink} options={[{ value: 'good', label: 'Od razu' }, { value: 'slow', label: 'Po 5 sekundach' }, { value: 'lost', label: 'Wcale' }]} />} /></Rows></Section>
+      </Page>
+    ),
+  }
+  const item = (href: string, label: string, Icon: typeof Bot) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
     <CroftProvider lang="pl" theme={THEME}>
       <Shell
-        name="Odkurzacz" notices={NOTICES} help={HELP} logo={<Bot size={24} aria-hidden />} current={hash}
-        nav={[{ href: '#/', label: 'Mapa', icon: <MapIcon size={20} aria-hidden /> }, { href: '#/link', label: 'Łączność', icon: <Wifi size={20} aria-hidden /> }]}
+        name="Odkurzacz" notices={NOTICES.filter((n) => n.id !== 'filter' || parts.some(due))} help={HELP[section] ?? HELP['']} logo={<Bot size={24} aria-hidden />} current={section ? `#/${section}` : '#/'}
+        nav={[item('#/', 'Mapa', MapIcon), item('#/plans', 'Plany', CalendarDays), item('#/history', 'Historia', HistoryIcon), item('#/robot', 'Robot', Bot)]}
+        more={[{ title: 'Makieta', items: [item('#/link', 'Łączność', Wifi)] }]}
       >
-        {hash === '#/link' ? (
-          <Page title="Udawana łączność">
-            <Section title="Robot"><Rows><Row label="Odpowiedź na polecenie" note="Sprawdź, czy widać różnicę między „wysłano” a „działa”" control={<Select label="Odpowiedź na polecenie" value={link} onChange={setLink} options={[{ value: 'good', label: 'Od razu' }, { value: 'slow', label: 'Po 5 sekundach' }, { value: 'lost', label: 'Wcale' }]} />} /></Rows></Section>
-          </Page>
-        ) : <Cleaning robot={robot} picked={picked} setPicked={setPicked} />}
+        {(screens[section] ?? screens[''])()}
+        {said && <Toast onClose={() => setSaid(undefined)} action={said.undo && { label: 'Cofnij', onPress: () => { said.undo?.(); setSaid(undefined) } }}>{said.text}</Toast>}
       </Shell>
     </CroftProvider>
   )

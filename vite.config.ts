@@ -9,5 +9,5 @@ export default defineConfig(({ command, mode }) => ({
         lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index', cssFileName: 'croft' },
         rollupOptions: { external: [/^react($|\/)/, /^react-dom($|\/)/] },
       }
-    : { outDir: 'dist-demo', rollupOptions: { input: ['index.html', 'queue.html', 'soc.html', 'vacuum.html'] } },
+    : { outDir: 'dist-demo', rollupOptions: { input: ['index.html', 'soc.html', 'tasks.html', 'vacuum.html'] } },
 }))

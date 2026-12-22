@@ -1,0 +1,61 @@
+// Made-up plans, cleanings and parts of the robot.
+import { at, clock, NOW } from '../shared'
+import { area, ROOMS } from './home'
+import type { Finished } from './robot'
+
+export type Work = 'vacuum' | 'both' | 'mop'
+export const WORK = [{ value: 'vacuum', label: 'Odkurzanie' }, { value: 'both', label: 'Oba' }, { value: 'mop', label: 'Mop' }] as const
+export type Repeat = 'daily' | 'work' | 'weekend' | 'chosen'
+export const REPEAT = [{ value: 'daily', label: 'Codziennie' }, { value: 'work', label: 'W dni robocze' }, { value: 'weekend', label: 'W weekend' }, { value: 'chosen', label: 'W wybrane dni' }] as const
+const DAYS: Record<Exclude<Repeat, 'chosen'>, readonly string[]> = { daily: ['0', '1', '2', '3', '4', '5', '6'], work: ['1', '2', '3', '4', '5'], weekend: ['6', '0'] }
+
+export type Plan = { id: string; name: string; repeat: Repeat; days: readonly string[]; hour: string; rooms: readonly string[]; work: Work; on: boolean }
+export const PLANS: readonly Plan[] = [
+  { id: 'dom', name: 'Cały dom', repeat: 'chosen', days: ['1', '4'], hour: '9', rooms: ROOMS.map((r) => r.id), work: 'vacuum', on: true },
+  { id: 'kuchnia', name: 'Kuchnia po obiedzie', repeat: 'daily', days: [], hour: '14', rooms: ['kuchnia'], work: 'both', on: true },
+  { id: 'sypialnia', name: 'Sypialnia w weekend', repeat: 'weekend', days: [], hour: '11', rooms: ['sypialnia'], work: 'vacuum', on: false },
+]
+const runsOn = (p: Plan, d: Date) => (p.repeat === 'chosen' ? p.days : DAYS[p.repeat]).includes(String(d.getDay()))
+export function next(p: Plan): Date | undefined {
+  if (!p.on) return undefined
+  return Array.from({ length: 8 }, (_, i) => at(i, Number(p.hour))).find((d) => d > NOW && runsOn(p, d))
+}
+export const roomNames = (ids: readonly string[]) => (ids.length === ROOMS.length ? 'Cały dom' : ROOMS.filter((r) => ids.includes(r.id)).map((r) => r.name).join(', '))
+export const square = (ids: readonly string[]) => ROOMS.filter((r) => ids.includes(r.id)).reduce((s, r) => s + area(r), 0)
+export const metres = (n: number) => `${n.toFixed(1).replace('.', ',')} m²`
+
+export type Run = { id: string; at: Date; rooms: readonly string[]; by: string; result: 'done' | 'stopped' | 'stuck'; cleaned: number; minutes: number; log: readonly (readonly [string, string])[] }
+const later = (d: Date, minutes: number) => new Date(d.getTime() + minutes * 60_000)
+function run(id: string, start: Date, rooms: readonly string[], by: string, result: Run['result'] = 'done', share = 1): Run {
+  const cleaned = square(rooms) * share
+  const minutes = Math.max(1, Math.round(cleaned * 1.1))
+  const end = later(start, minutes)
+  const log = {
+    done: [[clock(end), 'Koniec'], [clock(later(end, 2)), 'W stacji']],
+    stopped: [[clock(end), 'Zatrzymany w panelu'], [clock(later(end, 2)), 'W stacji']],
+    stuck: [[clock(end), 'Utknął przy pralce'], [clock(later(end, 41)), 'Zdjęty ręcznie, wraca do stacji']],
+  }[result] as [string, string][]
+  return { id, at: start, rooms, by, result, cleaned, minutes, log: [[clock(start), 'Start'], ...log] }
+}
+/** Thirty days, newest first, as the plans above would have made them. */
+export const RUNS: readonly Run[] = Array.from({ length: 30 }, (_, i) => -i).flatMap((days) => PLANS.filter((p) => p.id !== 'sypialnia' && runsOn(p, at(days)) && at(days, Number(p.hour)) < NOW)
+  .toReversed().map((p) => {
+    const start = at(days, Number(p.hour))
+    const id = `${p.id}${-days}`
+    return id === 'dom1' ? run(id, start, p.rooms, `Plan „${p.name}”`, 'stuck', 0.72) : id === 'kuchnia12' ? run(id, start, p.rooms, `Plan „${p.name}”`, 'stopped', 0.4) : run(id, start, p.rooms, `Plan „${p.name}”`)
+  }))
+export const fromPanel = (f: Finished, i: number): Run => run(`panel${i}`, NOW, f.rooms, 'Z panelu', f.share < 1 ? 'stopped' : 'done', f.share)
+
+export const inDays = (runs: readonly Run[], days: number) => runs.filter((r) => r.at >= at(1 - days))
+export const lastIn = (runs: readonly Run[], room: string) => runs.find((r) => r.result === 'done' && r.rooms.includes(room))?.at
+export const RESULT = { done: 'Gotowe', stopped: 'Przerwane', stuck: 'Utknął' }
+
+/** Weeks since the last cleaning, and after how many weeks the next one is due. */
+export type Part = { id: string; name: string; weeks: number; every: number }
+export const due = (p: Part) => p.weeks >= p.every
+export const PARTS: readonly Part[] = [
+  { id: 'filter', name: 'Filtr', weeks: 6, every: 4 },
+  { id: 'side', name: 'Szczotka boczna', weeks: 5, every: 8 },
+  { id: 'main', name: 'Szczotka główna', weeks: 4, every: 12 },
+  { id: 'mop', name: 'Nakładka mopa', weeks: 1, every: 4 },
+]

@@ -48,12 +48,12 @@ type. The project gives: the question that each screen answers.
 
 | Question of the person | Screen type | Built from | Width | Example |
 |---|---|---|---|---|
-| What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview` |
+| What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview`, and `demo/tasks/screens.tsx`, `Mine` |
 | What do I have? | List | `Page`, `DataTable` | as two columns | `demo/screens.tsx`, `Devices` |
-| What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | `demo/screens.tsx`, `Device` |
-| How do I add or change it? | Form | `Page back`, `Form` | narrow | `demo/screens.tsx`, `NewDevice` |
+| What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | `demo/screens.tsx`, `DevicePage` |
+| How do I add or change it? | Form | `Page back`, `Form` | narrow | `demo/vacuum/screens.tsx`, `PlanForm` |
 | How must it work? | Settings | `Page`, `Section`, `Rows` | narrow | `demo/screens.tsx`, `Settings` |
-| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | `demo/catalog.tsx`, `CatalogQueue` |
+| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | `demo/tasks/list.tsx`, `TaskList` |
 | Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | whole window | `demo/vacuum/main.tsx` |
 
 **The screen type sets the width.** The library reads it from the components, and there is no setting for it.
@@ -250,4 +250,4 @@ stays and gets a new status ([AGENTS.md](AGENTS.md#where-knowledge-lives)).
 - Text: [research on interface text](docs/research/interface-text.md).
 - Look: [docs/questions/](docs/questions/), six rounds of picture questions, 46 answers, 2026-12-22.
 - **Unverified:** whether 8 columns are faster than 5, and details beside the list faster than details on their own.
-  The timed trials at `/queue.html` measure both.
+  The timed trials at `/tasks.html#/trials` measure both.

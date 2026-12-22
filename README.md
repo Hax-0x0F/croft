@@ -37,11 +37,11 @@ knows only the common UI libraries by name.
 
 | Page | What it is |
 |---|---|
-| `/` | small backup app, with every component under `Komponenty` |
-| `/queue.html` | work queue with timed trials |
-| `/soc.html` | mock-up of a large SOC panel, made-up data |
-| `/vacuum.html` | map of a flat and a pretend robot |
-| `/a11y.html` | axe (WCAG 2.2 AA) on every demo screen: light and dark, 1200 and 390 px. `window.a11y` holds the result |
+| `/` | backups: devices, copies and their files, a disk with charts, and every component under `Komponenty` |
+| `/vacuum.html` | a robot vacuum: map, plans, history, parts |
+| `/tasks.html` | tasks of a small team, and the timed trials under `Próby` |
+| `/soc.html` | mock-up of a large SOC panel. It tests size, so take examples from the other three |
+| `/a11y.html` | axe (WCAG 2.2 AA) on every demo screen: light and dark, 1200 and 390 px. `window.a11y` holds the result. `?part=1/3`, `2/3` and `3/3` share the work between three tabs |
 
 ## Why it is like this
 

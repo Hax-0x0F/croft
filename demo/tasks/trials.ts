@@ -1,4 +1,4 @@
-import { random, shuffle } from './data'
+import { random, shuffle } from '../shared'
 
 export type Columns = '5' | '8'
 export type Detail = 'beside' | 'over'
@@ -10,7 +10,8 @@ export const VARIANTS: Record<Variant, { label: string; columns: Columns; detail
 }
 export type Result = { at: number; variant: Variant; seconds: number; errors: number; opened: number }
 
-const KEY = 'queue-trials'
+// A new name, because the trials with alerts measured another task.
+const KEY = 'request-trials'
 export function load(): Result[] {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as Result[] } catch { return [] }
 }

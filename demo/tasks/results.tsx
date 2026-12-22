@@ -1,10 +1,7 @@
-import { FlaskConical, Radar, ShieldAlert } from 'lucide-react'
-import { StrictMode, useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
-import { ConfirmButton, DataTable, Message, Page, Row, Rows, Section, Shell, Status, CroftProvider } from '../../src'
-import { RULE } from './data'
-import { Queue } from './queue'
-import { compare, load, NEEDED, nextVariant, save, summary, VARIANTS, type Result, type Summary, type Variant } from './trials'
+import { useEffect, useState } from 'react'
+import { ConfirmButton, DataTable, Message, Page, Row, Rows, Section, Status } from '../../src'
+import { RULE } from './requests'
+import { compare, NEEDED, summary, VARIANTS, type Result, type Summary } from './trials'
 
 const percent = (x: number) => `${Math.round(Math.abs(x) * 100)} %`
 const seconds = (x: number) => `${x.toFixed(1).replace('.', ',')} s`
@@ -17,7 +14,7 @@ function Claim({ label, faster, slower, goal }: { label: string; faster: Summary
   return <Row label={label} note={note} value={<Status tone={result.holds ? 'ok' : 'warn'}>{`${result.holds ? 'Potwierdzone' : 'Niepotwierdzone'}, ${change}`}</Status>} />
 }
 
-function Trials({ results, onStart, onClear }: { results: Result[]; onStart: () => void; onClear: () => void }) {
+export function Trials({ results, onStart, onClear }: { results: Result[]; onStart: () => void; onClear: () => void }) {
   const base = summary(results, 'base')
   const [wide, setWide] = useState(innerWidth >= 1160)
   useEffect(() => {
@@ -29,8 +26,8 @@ function Trials({ results, onStart, onClear }: { results: Result[]; onStart: () 
     <Page title="Próby" action={{ label: results.length ? 'Rozpocznij następną próbę' : 'Rozpocznij rozgrzewkę', onPress: onStart, disabled: !wide }}>
       {!wide && <Message tone="warn">Poszerz okno do co najmniej 1160 px. W węższym układy się nie różnią.</Message>}
       <Section title="Zadanie">
-        <p>Rozpatrz 10 alertów najszybciej, jak umiesz bez błędów. {RULE}</p>
-        <p>Strzałki zmieniają alert, Enter otwiera szczegóły, 1 to zagrożenie, 2 to fałszywy alarm. Układ wybiera się sam.</p>
+        <p>Rozpatrz 10 zgłoszeń najszybciej, jak umiesz bez błędów. {RULE}</p>
+        <p>Strzałki zmieniają zgłoszenie, Enter otwiera szczegóły, 1 to zadanie, 2 odrzuca. Układ wybiera się sam.</p>
       </Section>
       <Section title="Założenia">
         <Rows>
@@ -55,33 +52,3 @@ function Trials({ results, onStart, onClear }: { results: Result[]; onStart: () 
     </Page>
   )
 }
-
-function App() {
-  const [hash, setHash] = useState(location.hash)
-  const [results, setResults] = useState(load)
-  const [trial, setTrial] = useState<{ variant: Variant; seed: number }>()
-  useEffect(() => {
-    const update = () => { setHash(location.hash); setTrial(undefined) }
-    addEventListener('hashchange', update)
-    return () => removeEventListener('hashchange', update)
-  }, [])
-  const store = (next: Result[]) => { save(next); setResults(next) }
-  const trials = hash === '#/trials'
-  return (
-    <CroftProvider lang="pl">
-      <Shell
-        sidebar="icons" name="SOC" logo={<Radar size={24} aria-hidden />} current={trials ? '#/trials' : '#/'}
-        nav={[
-          { href: '#/', label: 'Alerty', icon: <ShieldAlert size={20} aria-hidden /> },
-          { href: '#/trials', label: 'Próby', icon: <FlaskConical size={20} aria-hidden /> },
-        ]}
-      >
-        {trials && !trial
-          ? <Trials results={results} onStart={() => setTrial({ variant: nextVariant(results), seed: Date.now() })} onClear={() => store([])} />
-          : <Queue key={trial?.seed ?? 'open'} trial={trial} onCancel={() => setTrial(undefined)} onFinish={(r) => { store([...results, r]); setTrial(undefined) }} />}
-      </Shell>
-    </CroftProvider>
-  )
-}
-
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

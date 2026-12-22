@@ -1,6 +1,6 @@
 // Made-up clients, hosts and alerts for the mock-up.
 import type { Tone } from '../../src'
-import { random } from '../queue/data'
+import { random } from '../shared'
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low'
 export type State = 'new' | 'progress' | 'closed'
@@ -11,7 +11,7 @@ export type Alert = {
   incident?: string; history: Event[]
 }
 /** The Polish form of a noun after a number: 1 alert, 2 alerty, 5 alertów. */
-export const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many)
+export { plural } from '../shared'
 export const SEVERITY: Record<Severity, { label: string; tone: Tone; rank: number }> = {
   critical: { label: 'Krytyczna', tone: 'bad', rank: 0 }, high: { label: 'Wysoka', tone: 'warn', rank: 1 },
   medium: { label: 'Średnia', tone: 'off', rank: 2 }, low: { label: 'Niska', tone: 'off', rank: 3 },
