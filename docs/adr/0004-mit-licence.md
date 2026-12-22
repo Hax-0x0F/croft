@@ -20,4 +20,6 @@ code of ten packages. Nine are under MIT and one is under ISC, and both licences
 - Anyone may build a closed product on Croft and give nothing back. MPL-2.0 would have asked for changed files, but
   some companies avoid it.
 - An app that bundles Croft has to keep both licence files or their text.
+- Since 2026-12-22 the built library contains no code of other packages (7ed3a1d). An app installs them itself, so it
+  takes their licences from its own installation. `THIRD-PARTY-LICENSES.txt` says that nothing is included.
 - Skills in `.claude/skills/` from other authors keep their own MIT licences.
