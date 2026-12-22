@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Quiz 3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<!-- Live samples from the library: open under `pnpm dev`, /docs/questions/round-9/index.html -->
+<style>
+/* The page keeps one dark grey and never looks like a sample. It does not load Croft. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#39423f;color:#fff;font:400 16px/1.45 var(--font)}
+h1,h2,p{margin:0}
+.page{max-width:1520px;margin:auto;padding:24px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own:disabled{visibility:hidden}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+:is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+h2:focus{outline:none}
+#steps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
+#steps button{min-width:0;min-height:56px;padding:7px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;vertical-align:top;display:flex;flex-direction:column;cursor:pointer}
+#steps span{font-size:13px;font-weight:400}
+#steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
+#note{max-width:72ch;color:#d5dcda}
+.panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.panels label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a;color-scheme:dark}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:40px 32px;margin-top:20px}
+.set[data-kind=both]{grid-template-columns:minmax(0,1fr)}
+.v{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;font-size:15px;color:#d5dcda}
+@media(min-width:1180px){.set:not([data-kind=both]) .pick small{min-height:44px}}
+.frames{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
+.frame{flex:1 1 100%;min-width:0;overflow:hidden;border-radius:4px;background:#e6ebea}
+.frame iframe{display:block;border:0;transform-origin:0 0}
+.set[data-kind=both] .frame{flex:1 1 600px}
+.set[data-kind=both] .frame[data-w=phone]{flex:0 1 390px}
+.v:has(.pick input:checked) .frame{outline:5px solid #ffd54a}
+.pick em{font-style:normal;font-size:13px;font-weight:400;margin-left:10px;padding:1px 8px;border:1px solid #77827e;border-radius:10px;color:#d5dcda;white-space:nowrap}
+.pick em.now{border-color:#fff;color:#fff}
+.more{display:flex;flex-wrap:wrap;gap:4px 20px}
+.acts{display:contents}
+.more :is(a,button){min-height:32px;padding:0;border:0;background:none;color:#d5dcda;font:400 15px/32px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:28px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+#said{white-space:pre-line;flex-basis:100%}
+#said:empty{display:none}
+@media(max-width:1100px){#steps{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:720px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}#steps button{font-size:13px;min-height:44px}#steps span{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Quiz 3: dwanaście sytuacji</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<nav id="steps" aria-label="Pytania"></nav>
+<main id="here"></main>
+<div class="end"><button type="button" class="own go" id="next">Dalej</button><button type="button" class="own" id="back">Wstecz</button><p id="said" role="status"></p></div>
+</div>
+<script>
+{
+// kind: a number is a window of at least that width, made smaller to fit; part is drawn 1:1; both is a window and a phone.
+// A version: name, what it is and costs, and whether it is built today (a word of its own) or only proposed (false).
+const ONE=['Kopie zapasowe'];
+// id, short name, question, note, kind, height (one for each panel when they differ), panels, versions [name, note, built], index of my pick
+const Q=[
+['age','Wiek danych','Skąd wiadomo, z kiedy są dane?','Dane bywają stare, bo przeglądarka usypia kartę w tle. Przyciskiem pod próbką postarz dane, potem odśwież je. „Miejsce na dysku” ma własną godzinę.',800,660,ONE,[
+ ['Tylko przy braku połączenia','Panel nie podaje godziny. Cena: stare dane wyglądają jak świeże.','Tak jest teraz'],
+ ['Zawsze pod tytułem','Szare „Stan z 09:58” i „Odśwież”, a gdy dane są stare, znak i zdanie. Cena: jedna linia więcej na każdym ekranie.',false],
+ ['W rogu','Sam przycisk odświeżania obok dzwonka, godzina w dymku. Gdy stare, godzina obok. Cena: kolejny znak w rogu.',false],
+ ['Tylko gdy stare','Świeże dane nic nie mówią. Cena: nie da się odświeżyć ręcznie ani sprawdzić, z kiedy są.',false]],1],
+['short','Krótki formularz','Gdzie dodaje się nową rzecz z dwoma polami?','Przełącz na sześć pól, żeby zobaczyć, gdzie kończy się każda wersja.',960,[600,850],['Dwa pola','Sześć pól'],[
+ ['Osobna strona','Ta sama dla dwóch i dla dwudziestu pól. Cena: lista znika z oczu.','Tak jest teraz'],
+ ['Prawa kolumna','Lista zostaje widoczna, jak przy edycji. Do 6 pól, więcej na stronie. Cena: kolumna przykrywa część listy w wąskim oknie.',false],
+ ['Okienko','Na środku, dla najwyżej 3 pól. Cena: nowy rodzaj formularza, a lista pod spodem jest przyciemniona.',false]],1],
+['rows','Powtarzane wiersze','Jak wpisuje się listę rzeczy w formularzu?','Trzecia pozycja nie ma ilości: naciśnij „Zapisz zamówienie”. Usuń pozycję i cofnij. Croft nie ma dziś żadnej z tych form.','both',850,ONE,[
+ ['Pola w rzędach','Zwykłe pola, błąd pod polem. Na telefonie każda pozycja to blok. Cena: dużo ramek, na telefonie długo.',false],
+ ['Tabela edytowana w miejscu','Najgęściej i jak w arkuszu. Cena: pole nie wygląda jak pole, a na telefonie jest ciasno.',false],
+ ['Lista, wiersz otwiera pola','Krótko i spokojnie, na telefonie najlepiej. Cena: naraz widać pola jednej pozycji, a błąd trzeba otworzyć.',false]],0],
+['repeat','Powtarzany czas','Jak ustawia się „w dni robocze o 22:00”?','Zmieniaj wybory i patrz na następny raz pod spodem. Pierwsza wersja to plan odkurzacza.','part',620,['Kopia laptopa','Serwer w innej strefie'],[
+ ['Pola','Powtarzaj, dni, godzina; „co kilka godzin” to dodatek. Cena: kilka pól do przeczytania nawet przy najprostszym planie.','Tak jest teraz'],
+ ['Zdanie z wyborami','Czyta się jak zdanie. Cena: pola w środku tekstu, a zdanie łamie się na telefonie.',false],
+ ['Gotowe i „Inaczej…”','Cztery częste plany pod jednym kliknięciem. Cena: kilka wierszy zamiast jednego pola, reszta i tak w polach.',false]],0],
+['file','Pliki','Jak dodaje się plik i pobiera listę?','Przyciski pod próbką dodają dobry, zły i za duży plik. Możesz też upuścić własny. Wpisz „na” w szukaniu zadań i pobierz listę. Croft nie ma dziś pola na plik.','part',820,ONE,[
+ ['Przycisk, liczba w „Pobierz”','Rodzaje i rozmiar stoją obok, upuścić można na całą grupę. „Pobierz 3 z 4” mówi, co będzie w pliku. Cena: nie widać, że można upuścić.',false],
+ ['Miejsce na upuszczenie, menu „Pobierz”','Widać, gdzie upuścić, a eksport pyta: pokazane czy wszystkie. Cena: duże puste pole na stałe i jedno kliknięcie więcej.',false]],0],
+['text','Długi tekst','Co robić z nazwą, która się nie mieści?','Nazwy różnią się dopiero na końcu. Najedź na uciętą nazwę albo przejdź do niej klawiaturą, a na telefonie otwórz wiersz. Tytuł zawija się w każdej wersji.','both',630,ONE,[
+ ['Ucięte na końcu','Równe wiersze. Na telefonie gęsta lista dziś zawija, tu też jest ucięta. Cena: trzy kopie wyglądają tak samo.','Tak jest teraz w gęstej liście'],
+ ['Ucięte w środku','Równe wiersze i widać, czym się różnią. Cena: nazwa z dziurą, czyta się gorzej.',false],
+ ['Zawinięte','Cała nazwa bez klikania. Cena: wiersze różnej wysokości i mniej ich na ekranie.','Tak jest teraz w tabeli i menu']],1],
+['clash','Dwie osoby','Ktoś zmienił to samo pole, zanim zapiszesz. Co widzisz?','Naciśnij „Zapisz”: w międzyczasie ktoś inny wpisał swoją wartość. Dziś Croft po prostu ją nadpisuje, bez słowa.',880,620,['Prawa kolumna','Strona ustawień'],[
+ ['Obie wartości przy polu','Kto, kiedy i dwa przyciski. Nic nie idzie, dopóki nie wybierzesz. Cena: kolumna rośnie.',false],
+ ['Okienko z obiema','Nie da się przeoczyć. Cena: przerywa pracę, a przy kilku polach robi się z tego tabela.',false],
+ ['Zdanie, moje zostaje','Drugie „Zapisz” wpisuje Twoje. Cena: łatwo nadpisać z rozpędu.',false]],0],
+['session','Koniec sesji','Sesja kończy się w trakcie pisania. Co dalej?','Przyciskami pod próbką pokaż ostrzeżenie i zakończ sesję. Hasło może być byle jakie. Croft nie ma dziś na to nic.',880,620,ONE,[
+ ['Logowanie nad stroną','Pasek na dole ostrzega, a logujesz się w okienku i formularz stoi za nim. Cena: dane za okienkiem widać, choć sesja minęła.',false],
+ ['Ekran logowania z obietnicą','Ten sam pasek, potem zwykłe logowanie z jednym zdaniem. Nic nie widać po sesji. Cena: trzeba wierzyć zdaniu.',false],
+ ['Ostrzeżenie w okienku','Nie da się przeoczyć. Cena: przerywa pisanie dwie minuty przed końcem.',false]],0],
+['bulk','Część się nie udała','Udało się 37 z 40. Jak to widać?','Naciśnij „Przesuń na jutro”. Filtr „Festyn” zostawia 40 zadań, zaznaczone są wszystkie. Każda wersja inaczej mówi też o filtrze.',960,620,['Zadania'],[
+ ['W pasku na dole','Pasek mówi, ile się udało. Trzy zostają zaznaczone. O filtrze: „Wszystkie pasujące do filtra”. Cena: powodów nie widać.',false],
+ ['Znaki na wierszach','Trzy zostają zaznaczone, każdy z powodem. O filtrze: proponuje zaznaczyć też resztę. Cena: na chwilę dochodzi kolumna.',false],
+ ['Lista z powodami','Okienko z trzema nazwami i powodem. O filtrze: mówi, ile wierszy ukrywa. Cena: po zamknięciu okienko trzeba otworzyć jeszcze raz.',false]],1],
+['copy','Kopiowanie i klucze','Jak kopiuje się adres i klucz?','Skopiuj adres, pokaż klucz szyfrowania, utwórz klucz dostępu. Dziś wartość zaznacza się ręcznie.','part',690,ONE,[
+ ['Znak zawsze','Działa też na telefonie i z klawiatury. Po skopiowaniu znak zmienia się w ptaszek. Cena: sam znak przy każdej wartości.',false],
+ ['Znak po najechaniu','Spokojnie, znak pojawia się, gdy trzeba. Na dotyku jest zawsze. Cena: trzeba wiedzieć, że tam jest.',false],
+ ['Naciska się wartość','Żadnych znaków. Cena: wartość wygląda jak przycisk, a nie jak tekst do przeczytania.',false]],0],
+['ok','Udało się','Test się udał. Gdzie to stoi?','Naciśnij „Sprawdź połączenie”. Przycisk pod próbką sprawia, że następny test się nie uda.','part',520,ONE,[
+ ['Zielony znak i zdanie w grupie','Widać od razu. Cena: trzeci kolor przy zdaniu, choć nic nie wymaga uwagi.',false],
+ ['Szare zdanie z godziną','Spokojnie, jak inne stany, w których wszystko dobrze. Widać, kiedy sprawdzone. Cena: łatwo przeoczyć.',false],
+ ['Tylko komunikat na dole','Nic nie zostaje w grupie. Cena: po zamknięciu nie wiadomo, czy test był.','Tak jest teraz']],1],
+['access','Brak dostępu do strony','Jan ma tylko podgląd. Co z ustawieniami?','Po prawej w każdej wersji jest telefon z menu na dole. Kliknij „Stan” i wróć przez menu.','both',600,ONE,[
+ ['Strona mówi, kogo poprosić','Pozycja w menu zostaje. Cena: wejście tylko po to, żeby przeczytać „nie”.',false],
+ ['Nie ma jej w menu','Widać tylko to, co można. Cena: nie wiesz, że ustawienia są ani kogo poprosić, a link z wiadomości kończy się „nie ma takiej strony”.','Dziś można tak zrobić'],
+ ['Otwiera się do czytania','Widać wartości, przyciski wyblakłe, powód w dymku. Cena: ktoś z podglądem widzi ustawienia.','Dziś można tak zrobić']],0],
+];
+const PHONE=390,KEY='answers-9',LAST=Q.length-1,$=(s)=>document.querySelector(s);
+const tall=(h)=>Array.isArray(h)?h[panel==='b'?1:0]:h;
+let state={},at=0,panel='a',dark=false;
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const src=(id,v)=>`sample.html#${id}/${v}/${panel}/${dark?'dark':'light'}`;
+const nameOf=(q)=>{const c=state[q[0]]?.choice;return c==='none'?'Żadna z tych':c?q[7][c-1][0]:''};
+$('#steps').innerHTML=Q.map((q,i)=>`<button type="button" data-at="${i}">${q[1]}<span></span></button>`).join('');
+const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.lastChild.textContent=nameOf(Q[i])}
+ $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
+// data-w: phone, part, or the least width of the window that the frame shows.
+const fit=()=>{for(const f of document.querySelectorAll('.frame')){const w=f.clientWidth,kind=f.dataset.w,h=+f.dataset.h+(kind==='part'&&w<500?160:kind==='phone'&&w<PHONE?80:0),natural=kind==='phone'?Math.min(PHONE,w):kind==='part'?w:Math.max(+kind,w),k=w/natural,i=f.firstElementChild;
+ i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;f.style.height=h*k+'px'}};
+const frame=(title,url,w,h)=>`<div class="frame" data-w="${w}" data-h="${h}"><iframe title="${title}" src="${url}"></iframe></div>`;
+const area=(label,text)=>`<textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${label}" name="${text}" data-for="${text}"></textarea>`;
+const question=()=>{const [id,,ask,note,kind,heights,panels,opts,pick]=Q[at],mine=state[id]??{},height=tall(heights);
+ const frames=(n,i)=>kind==='both'?frame(n,src(id,i+1),900,height)+frame(`${n}, telefon`,src(id,i+1),'phone',height):frame(n,src(id,i+1),kind,height);
+ const switcher=panels.length<2?'':`<div class="panels" role="radiogroup" aria-label="Przykład">${panels.map((n,i)=>`<label><input type="radio" name="panel" value="${'ab'[i]}" ${'ab'[i]===panel?'checked':''}>${n}</label>`).join('')}</div>`;
+ return `<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p>${switcher}<div class="set" data-kind="${kind==='both'?'both':'one'}" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d,built],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}<em${built?' class="now"':''}>${built||'Propozycja'}</em></b><small>${d}${i===pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frames(n,i)}</div><div class="more"><span class="acts"></span><button type="button" data-again aria-label="Od nowa: ${n}">Od nowa</button><a href="${src(id,i+1)}" data-v="${i+1}" target="_blank" aria-label="Duże okno: ${n}">Duże okno</a></div></div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label>${area(ask,id)}`};
+const show=()=>{$('#here').innerHTML=question();
+ for(const t of document.querySelectorAll('textarea'))t.value=state[t.dataset.for]?.note??'';fit();steps()};
+// A new hash alone does not load the frame again, and the sample listens to it.
+const turn=()=>{const id=Q[at][0];
+ for(const f of document.querySelectorAll('.frame'))f.dataset.h=tall(Q[at][5]);fit();
+ document.querySelectorAll('.v').forEach((v,i)=>{v.querySelector('.acts').textContent='';for(const f of v.querySelectorAll('iframe'))f.contentWindow.location.replace(src(id,i+1));v.querySelector('a').href=src(id,i+1)})};
+const go=(i)=>{at=i;panel='a';$('#said').textContent='';show();scrollTo(0,0);$('#ask').focus({preventScroll:true})};
+// A sample says which buttons stand under it, and a press goes back to it (to the window and the phone alike).
+addEventListener('message',(e)=>{if(e.origin!==location.origin||!e.data?.acts)return;
+ const f=[...document.querySelectorAll('iframe')].find((x)=>x.contentWindow===e.source);if(!f)return;
+ const box=f.closest('.v').querySelector('.acts');box.textContent='';
+ for(const [id,label] of e.data.acts){const b=document.createElement('button');b.type='button';b.dataset.act=id;b.textContent=label;box.append(b)}});
+$('#here').addEventListener('change',(e)=>{const n=e.target.name;if(n==='panel'){panel=e.target.value;turn();return}
+ if(n!=='choice')return;const id=Q[at][0];state[id]={...state[id],choice:e.target.value};keep();steps()});
+$('#here').addEventListener('input',(e)=>{const id=e.target.dataset.for;if(id){state[id]={...state[id],note:e.target.value};keep()}});
+$('#here').addEventListener('click',(e)=>{const act=e.target.dataset.act,v=e.target.closest('.v');
+ if(act)for(const f of v.querySelectorAll('iframe'))f.contentWindow.postMessage({act},location.origin);
+ if(e.target.hasAttribute('data-again'))for(const f of v.querySelectorAll('iframe'))f.contentWindow.location.reload()});
+$('#theme').addEventListener('click',(e)=>{dark=!dark;e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark);turn()});
+$('#steps').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(+b.dataset.at)});
+$('#back').addEventListener('click',()=>go(at-1));
+const line=(name,answer,id)=>{const note=state[id]?.note?.trim().replace(/\s*\n\s*/g,' ');return `${name}: ${answer||'brak odpowiedzi'}${note?` (${note})`:''}`};
+$('#next').addEventListener('click',async()=>{if(at<LAST){go(at+1);return}
+ const text=['Quiz 3 (runda 9)',...Q.map((q)=>line(q[1],nameOf(q),q[0]))].join('\n');
+ // The text is on the page in any case: the browser may refuse the clipboard, or wait for a permission.
+ $('#said').textContent=text;
+ try{await navigator.clipboard.writeText(text);$('#said').textContent='Skopiowane. Wklej w rozmowie.\n\n'+text}catch{}});
+addEventListener('resize',fit);
+show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+/* What the versions add to the library. Unlayered, so it wins over @layer croft. */
+:root{--left:0px;--beside:0px;--under:0px}
+.part .croft-page{padding:20px 20px 40px}
+.part .croft-head{margin-bottom:16px}
+.muted{color:var(--ink-2)}
+.small{font-size:var(--t-s)}
+.stack{display:grid;gap:14px}
+.acts{position:fixed;z-index:20;left:8px;bottom:8px;display:flex;gap:12px;padding:6px 12px;border-radius:8px;background:#39423f}
+.acts button{border:0;background:none;color:#fff;font:400 14px var(--font);text-decoration:underline;cursor:pointer}
+
+/* 1. age of the data */
+.age{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:24px;margin-top:6px;color:var(--ink-2);font-size:var(--t-s)}
+.age[data-tone=warn]{color:var(--ink);font-size:var(--t-m)}
+.age .croft-turning{margin-right:-6px}
+.timed{justify-content:space-between}
+.timed small{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-size:var(--t-s);font-weight:400}
+.timed small .croft-glyph{width:14px;height:14px;color:var(--warn)}
+.croft-corner .age-corner{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:var(--target);padding:0 8px}
+.croft-corner .age-corner[data-old]{color:var(--warn)}
+.age-corner span{font:600 var(--t-s) var(--font)}
+
+/* 2. short form */
+.croft-dialog.tall{max-height:calc(100dvh - 24px);overflow:auto}
+
+/* 3. rows that repeat */
+.rowsof{display:grid;gap:12px}
+.rowof{display:grid;grid-template-columns:minmax(0,1fr) 84px 104px 32px;gap:8px;align-items:start}
+.rowof .croft-icon{margin-top:24px}
+.rowof:not(:first-child) .croft-field .croft-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rowof:not(:first-child) .croft-icon{margin-top:0}
+.edits{width:100%;border-collapse:collapse}
+.edits th{padding:0 8px 6px;color:var(--ink-2);font-size:var(--t-s);font-weight:500;text-align:left;border-bottom:1px solid var(--line)}
+.edits td{padding:0;border-bottom:1px solid var(--line)}
+.edits td:nth-child(2){width:72px}
+.edits td:nth-child(3){width:92px}
+.edits td:last-child{width:36px;text-align:right}
+.edits input{width:100%;min-height:40px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;font-size:var(--t-field)}
+.edits input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--sheet)}
+.edits td[data-bad]{box-shadow:inset 0 0 0 1px var(--bad)}
+.edits .why-row td{padding:4px 8px;border:0;text-align:left}
+.opens{margin:0;padding:0;list-style:none}
+.opens li{border-bottom:1px solid var(--line)}
+.opens li>button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:46px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.openfields{display:grid;grid-template-columns:minmax(0,1fr) 84px 104px;gap:8px;padding:0 0 12px}
+.openfields>div:last-child{grid-column:1/-1}
+@media(width<720px){
+  .rowof{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+  .rowof>:first-child{grid-column:1/-1}
+  .rowof .croft-field .croft-label,.rowof:not(:first-child) .croft-field .croft-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  .rowof .croft-icon,.rowof:not(:first-child) .croft-icon{margin-top:24px}
+  .rowof+.rowof{padding-top:12px;border-top:1px solid var(--line)}
+  .openfields{grid-template-columns:1fr 1fr}
+  .openfields>:first-child{grid-column:1/-1}
+}
+
+/* 4. time that repeats */
+.sentence{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sentence .croft-input{width:auto}
+.radios{display:grid;gap:2px;margin:0;padding:0;border:0}
+.radios legend{margin-bottom:6px;padding:0}
+.radio{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
+.radio input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.next{color:var(--ink-2)}
+
+/* 5. files */
+.drop-group[data-drag] .croft-section>div{outline:2px dashed var(--accent);outline-offset:-2px}
+.files{margin:0;padding:0;list-style:none}
+.files li{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:12px;min-height:40px}
+.files li .croft-meter{grid-column:1/3}
+.files li+li{border-top:1px solid var(--line)}
+.pickfile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.dropzone{display:grid;justify-items:center;gap:6px;padding:24px 16px;border:1.5px dashed var(--edge);border-radius:var(--r-control);background:none;color:var(--ink-2);font:inherit;cursor:pointer}
+.dropzone span{color:var(--ink)}
+.dropzone u{color:var(--accent)}
+.dropzone small{font-size:var(--t-s)}
+.drop-group[data-drag] .dropzone{border-color:var(--accent);background:var(--accent-soft)}
+.exportbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+
+/* 6. text that does not fit */
+.croft-nav .fit{display:block;min-width:0}
+.croft-nav .fit a{width:100%}
+.croft-nav .fit a>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.croft-nav .fit a>svg{flex:none}
+.croft-nav .fit[data-cut=wrap] a>span{white-space:normal;overflow-wrap:anywhere;padding:4px 0;line-height:1.3}
+.croft-nav .pinned a{font-weight:400}
+/* This menu is drawn here, without the pill that the library moves under the current item. */
+.own-nav a[aria-current]{background:var(--sheet)}
+.longbox{border:1px solid var(--line);border-radius:var(--r-float);background:var(--sheet);overflow:hidden}
+.long{table-layout:fixed}
+.long th:nth-child(2){width:100px}
+.long th:nth-child(3){width:96px}
+.long .named .fit{display:block;overflow:hidden;white-space:nowrap}
+.long td.named button{max-width:100%;padding:0;text-align:left;white-space:nowrap}
+.long[data-cut=wrap] .named .fit{white-space:normal}
+.long[data-cut=wrap] .named button{white-space:normal;padding:8px 0}
+.long td.named small{display:block;color:var(--ink-2);font-size:var(--t-s)}
+@media(width<720px){
+  .croft-nav .pinned{display:none}
+  .long td{padding:6px 16px}
+}
+@media(width>=720px){.croft-shell .croft-nav a{min-height:var(--target)}}
+
+/* 7. two people */
+.clash{display:grid;gap:8px;justify-items:start}
+.clash .croft-actions{justify-self:stretch;flex-wrap:wrap}
+
+/* 8. session */
+.promise{max-width:32ch}
+
+/* 9. bulk */
+.bar-note{max-width:44ch;font-size:var(--t-s)}
+
+/* 10. copy */
+.val{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
+.val .croft-icon{width:28px;height:28px}
+.val[data-hover] .copybox{opacity:0}
+.croft-facts>div:is(:hover,:focus-within) .copybox,.secret:is(:hover,:focus-within) .copybox{opacity:1}
+@media(pointer:coarse){.val[data-hover] .copybox{opacity:1}}
+.copybox{position:relative;display:inline-flex}
+.copybox .said{position:absolute;bottom:calc(100% + 2px);left:50%;translate:-50% 0;white-space:nowrap;pointer-events:none}
+.valbtn{min-height:28px;padding:2px 8px;border:1px solid var(--press-edge);border-radius:var(--r-control);background:var(--press);color:var(--ink);font:400 .92em var(--mono);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.valbtn:hover{background:var(--press-hover)}
+.secret{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.croft-facts>div:has(.val){align-items:center}
+
+/* 11. it worked */
+.croft-notice.ok{margin:0}
+
+/* 12. no access */
+.croft-lone>svg{color:var(--ink-2)}
+.croft-lone h1{margin:0}
+.readonly{margin-bottom:8px}
