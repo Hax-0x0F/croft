@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Runda 8</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<!-- Live samples from the library: open under `pnpm dev`, /docs/questions/round-8/index.html -->
+<style>
+/* The page keeps one dark grey and never looks like a sample. It does not load Croft. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#39423f;color:#fff;font:400 16px/1.45 var(--font)}
+h1,h2,h3,p{margin:0}
+.page{max-width:1520px;margin:auto;padding:24px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own:disabled{visibility:hidden}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+:is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+h2:focus{outline:none}
+#steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
+#steps button{min-width:0;min-height:56px;padding:7px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;vertical-align:top;display:flex;flex-direction:column;cursor:pointer}
+#steps span{font-size:13px;font-weight:400}
+#steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
+#note{max-width:72ch;color:#d5dcda}
+.panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.panels label,.yes label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a;color-scheme:dark}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:40px 32px;margin-top:20px}
+.set[data-kind=both]{grid-template-columns:minmax(0,1fr)}
+.v{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;font-size:15px;color:#d5dcda}
+@media(min-width:1180px){.set:not([data-kind=both]) .pick small{min-height:44px}}
+.frames{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
+.frame{flex:1 1 100%;min-width:0;overflow:hidden;border-radius:4px;background:#e6ebea}
+.frame iframe{display:block;border:0;transform-origin:0 0}
+.set[data-kind=both] .frame{flex:1 1 600px}
+.set[data-kind=both] .frame[data-w=phone]{flex:0 1 390px}
+.v:has(.pick input:checked) .frame{outline:5px solid #ffd54a}
+.more{display:flex;gap:20px}
+.more :is(a,button){min-height:32px;padding:0;border:0;background:none;color:#d5dcda;font:400 15px/32px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:28px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+.short{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;max-width:960px;margin-top:28px}
+.d{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+h3{font-size:20px}
+.d>p{max-width:72ch}
+.yes{display:flex;gap:28px}
+.d .frame{flex:none}
+.d:has(input:checked) .frame{outline:5px solid #ffd54a}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+#said{white-space:pre-line;flex-basis:100%}
+#said:empty{display:none}
+@media(max-width:1100px){#steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:720px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}#steps button{font-size:13px;min-height:44px}#steps span{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Runda 8: nowe sytuacje i kilka krótkich decyzji</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<nav id="steps" aria-label="Pytania"></nav>
+<main id="here"></main>
+<div class="end"><button type="button" class="own go" id="next">Dalej</button><button type="button" class="own" id="back">Wstecz</button><p id="said" role="status"></p></div>
+</div>
+<script>
+{
+// kind: a number is a window of at least that width, made smaller to fit; part is drawn 1:1; both is a window and a phone.
+const HOME=['Kopie zapasowe','Odkurzacz'],WORK=['Kopie zapasowe','Zadania'];
+// id, short name, question, note, kind, height, panels, versions [name, note], index of my pick
+const Q=[
+['bell','Dzwonek','Jak dzwonek mówi, że coś trwa?','U góry powiększenie, niżej prawdziwa wielkość w rogu. Od lewej: 0, 3 i 12 komunikatów. Kliknij dzwonek, a przyciskiem pod spodem zakończ pracę.',660,330,HOME,[
+ ['Pierścień dookoła','Tak jest teraz. Liczba ściąga dzwonek w bok i całość wygląda krzywo.'],
+ ['Kreska pod dzwonkiem','Porusza się pod samym dzwonkiem, liczba zostaje. Cena: cienka, łatwo ją przeoczyć.'],
+ ['Kółko zamiast liczby','Liczba przechodzi na listę. Cena: w czasie pracy nie widać, ile spraw czeka i jak pilnych.'],
+ ['Osobny znak obok','Jest tylko, gdy coś trwa, i ma własną listę. Cena: trzeci znak w rogu, na telefonie czwarty, i dwie listy.'],
+ ['Tylko na liście','Nic się nie rusza. Cena: o pracy wiesz dopiero po kliknięciu dzwonka.']],3],
+['perm','Brak uprawnień','Co widzisz, gdy czegoś nie wolno Ci zrobić?','Masz tylko podgląd. Przeglądać wolno, zmieniać nie.','part',510,HOME,[
+ ['Szare, bez powodu','Tak jest teraz. Nie wiadomo, czy to błąd, czy brak uprawnień.'],
+ ['Schowane','Widać tylko to, co możesz. Cena: nie wiesz, że coś się da i kogo poprosić.'],
+ ['Szare z powodem','Widać, co się da i kto to może. Cena: martwe przyciski i zdanie pod nimi.'],
+ ['Zdanie zamiast przycisków','Jedno zdanie w grupie mówi, kogo poprosić. Cena: nie widać, jakie działania istnieją.']],3],
+['failed','Błąd strony','Co widać, gdy cała strona się nie wczytała albo wpisu już nie ma?','U góry serwer nie odpowiada, niżej wpis zniknął. „Spróbuj ponownie” i powrót działają.','part',740,WORK,[
+ ['Zdanie w pudełku','Tak jest teraz: błąd jak w grupie, a brak wpisu to sam tytuł. Cena: dużo pustego miejsca.'],
+ ['Znak na środku','Widać od razu. Cena: przypomina pustą listę.'],
+ ['Lista zamiast wpisu','Od razu można wybrać coś innego. Cena: adres wpisu pokazuje listę, a strona bez listy nad sobą i tak potrzebuje czegoś innego.']],0],
+['code','Kod','Jak wpisuje się jednorazowy kod przy logowaniu?','Croft nie ma jeszcze tego kroku. Wpisz 6 dowolnych cyfr; 000000 pokaże błąd.',960,600,HOME,[
+ ['Jedno pole','Zwykłe pole, takie jak Croft ma dziś. Wklejanie i podpowiedź z telefonu działają. Cena: nie widać, ilu cyfr brakuje.'],
+ ['Sześć kratek','Widać, ilu cyfr brakuje. Nowy kod pod kratkami, inny sposób pod przyciskiem. Cena: więcej kresek i przycisków.'],
+ ['Pole i „Nie mam kodu”','Ekran ma jedną drogę, reszta po kliknięciu. Cena: nowego kodu nie widać od razu.']],0],
+['search','Szukanie','Skąd szuka się w całym panelu?','Wpisz „la” w kopiach albo „na” w zadaniach. W ostatniej wersji kliknij w próbkę i naciśnij Ctrl K albo ⌘ K. Układ wyników możesz wybrać osobno w uwadze.',960,640,WORK,[
+ ['Tylko na liście','Tak jest teraz: szukasz w tym, co masz przed oczami. Cena: trzeba wiedzieć, gdzie rzecz leży.'],
+ ['Z menu','„Szukaj” to pierwsza pozycja i otwiera okno z nagłówkami. Cena: zajmuje jedno z pięciu miejsc menu.'],
+ ['Z rogu','Lupa obok dzwonka, lista pod nią, wyniki pod nagłówkami. Działa też Ctrl K. Cena: jeszcze jeden znak w rogu.'],
+ ['Tylko z klawiatury','Jedna lista, rodzaj po prawej. Cena: nie ma tego na telefonie ani dla kogoś, kto o skrócie nie wie.']],2],
+['sections','Dziesięć grup','Jak podzielić wpis, który ma dziesięć grup?','Każda wersja ma dwie ramki: komputer i telefon. Przewijaj w próbkach.','both',760,HOME,[
+ ['Jedna długa strona','Tak jest teraz. Nic nie jest ukryte. Cena: do dolnych grup długo się przewija.'],
+ ['Karty','Jedna grupa naraz. Cena: dziewięć jest ukrytych, a rząd kart przewija się w bok.'],
+ ['Spis z boku','Długa strona zostaje, spis przenosi do grupy i pokazuje, gdzie jesteś. Cena: kolumna mniej miejsca, na telefonie przycisk u góry.']],2],
+['first','Pierwsze uruchomienie','Co widać w nowym, pustym panelu?','Klikaj główny przycisk i przejdź pierwsze kroki.',960,780,HOME,[
+ ['Zera i puste listy','Tak jest teraz. Nic nie mówi, od czego zacząć.'],
+ ['Kroki','Widać całą drogę i gdzie jesteś. Cena: osobny widok, który znika po trzech krokach.'],
+ ['Zdanie i przycisk','Jak zwykły początek panelu: jedna najważniejsza rzecz. Cena: pusta strona i nie widać, ile zostało.'],
+ ['Przykłady','Widać, jak panel będzie wyglądał. Cena: zmyślone liczby na ekranie, choć podpisane.']],2],
+['rows','Długa lista','Jak pokazać listę z tysiącami wierszy?','Razem jest 4812. Liczba stoi obok tytułu, a sortowanie obejmuje wszystkie wiersze. Kliknij nagłówek i przewiń na dół.',960,640,WORK,[
+ ['Wszystko naraz','Tak jest teraz: biblioteka rysuje każdy wiersz. Cena: lista wczytuje się i sortuje kilka sekund, to widać w tej próbce.'],
+ ['Strony','Po 50, z numerem strony. Cena: porównanie wierszy z dwóch stron jest trudne.'],
+ ['„Pokaż więcej”','50, a dalsze po kliknięciu. Lista nie ucieka spod ręki. Cena: nie skoczysz na koniec.'],
+ ['Przy przewijaniu','Bez klikania. Cena: końca nie widać, a pasek przewijania myli.']],2],
+];
+// id, short name, proposal, height of the example
+const D=[
+['sort','Sortowanie tabeli','Zwykła tabela sortuje się po nagłówkach, tak jak gęsta lista. Na telefonie kolejność wybiera się nad tabelą.',430],
+['time','Czas','Do godziny wstecz: „5 min temu”. Potem „dziś, 14:05” i „wczoraj, 14:05”, dalej data. Pełny czas widać po najechaniu, po przejściu klawiaturą i po dotknięciu. Strefę nazywamy tylko wtedy, gdy nie jest Twoja.',370],
+['num','Liczby','Po polsku: przecinek, a od 10 000 spacja między tysiącami. Rozmiar ma najwyżej jedno miejsce po przecinku. Jednostka jest zawsze.',250],
+['url','Adres','Filtry, sortowanie, szukanie i otwarty wpis są w adresie. „Wstecz” i skopiowany link pokazują tę samą listę.',380],
+['empty','Puste listy','Są trzy rodzaje: nic jeszcze nie ma (z pierwszym krokiem), nic nie pasuje (z „Wyczyść filtry”) i wszystko zrobione (spokojne zdanie).',260],
+['save','Zapis w prawej kolumnie','„Zapisz” wysyła tylko zmienione pola, więc nie cofa tego, co ktoś zrobił w międzyczasie.',400],
+];
+const WIDE=960,PHONE=390,KEY='answers-8',LAST=Q.length,$=(s)=>document.querySelector(s);
+let state={},at=0,panel='a',dark=false;
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const src=(id,v)=>`sample.html#${id}/${v}/${panel}/${dark?'dark':'light'}`;
+const nameOf=(q)=>{const c=state[q[0]]?.choice;return c==='none'?'Żadna z tych':c?q[7][c-1][0]:''};
+const yesOf=(d)=>({yes:'Tak',no:'Nie'})[state['d-'+d[0]]?.choice]??'';
+const NAMES=[...Q.map((q)=>q[1]),'Krótkie decyzje'];
+$('#steps').innerHTML=NAMES.map((n,i)=>`<button type="button" data-at="${i}">${n}<span></span></button>`).join('');
+const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.lastChild.textContent=i<LAST?nameOf(Q[i]):`${D.filter(yesOf).length} z ${D.length}`}
+ $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
+// data-w: phone, part, or the least width of the window that the frame shows.
+const fit=()=>{for(const f of document.querySelectorAll('.frame')){const w=f.clientWidth,kind=f.dataset.w,h=+f.dataset.h+(kind==='part'&&w<500?160:0),natural=kind==='phone'?Math.min(PHONE,w):kind==='part'?w:Math.max(+kind,w),k=w/natural,i=f.firstElementChild;
+ i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;f.style.height=h*k+'px'}};
+const frame=(title,url,w,h)=>`<div class="frame" data-w="${w}" data-h="${h}"><iframe title="${title}" src="${url}"></iframe></div>`;
+const area=(label,text)=>`<textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${label}" name="${text}" data-for="${text}"></textarea>`;
+const question=()=>{const [id,,ask,note,kind,height,panels,opts,pick]=Q[at],mine=state[id]??{};
+ const frames=(n,i)=>kind==='both'?frame(n,src(id,i+1),WIDE,height)+frame(`${n}, telefon`,src(id,i+1),'phone',height):frame(n,src(id,i+1),kind,height);
+ return `<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p><div class="panels" role="radiogroup" aria-label="Panel">${panels.map((n,i)=>`<label><input type="radio" name="panel" value="${'ab'[i]}" ${'ab'[i]===panel?'checked':''}>${n}</label>`).join('')}</div><div class="set" data-kind="${kind==='both'?'both':'one'}" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}</b><small>${d}${i===pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frames(n,i)}</div><div class="more"><button type="button" data-again aria-label="Od nowa: ${n}">Od nowa</button><a href="${src(id,i+1)}" data-v="${i+1}" target="_blank" aria-label="Duże okno: ${n}">Duże okno</a></div></div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label>${area(ask,id)}`};
+const short=()=>`<h2 id="ask" tabindex="-1">Krótkie decyzje</h2><p id="note">To moje propozycje. Przy każdej jest mały przykład do sprawdzenia i „Tak” albo „Nie”.</p><div class="short">${D.map(([id,name,text,height])=>`<section class="d"><h3 id="h-${id}">${name}</h3><p>${text}</p><div class="yes" role="radiogroup" aria-labelledby="h-${id}">${[['yes','Tak'],['no','Nie']].map(([v,l])=>`<label><input type="radio" name="d-${id}" value="${v}" ${state['d-'+id]?.choice===v?'checked':''}>${l}</label>`).join('')}</div>${frame(name,src('d-'+id,1),WIDE,height)}${area(name,'d-'+id)}</section>`).join('')}</div>`;
+const show=()=>{$('#here').innerHTML=at<LAST?question():short();
+ for(const t of document.querySelectorAll('textarea'))t.value=state[t.dataset.for]?.note??'';fit();steps()};
+// A new hash alone does not load the frame again, and the sample listens to it.
+const turn=()=>{const id=Q[at]?.[0];
+ if(at===LAST){document.querySelectorAll('.d iframe').forEach((f,i)=>f.contentWindow.location.replace(src('d-'+D[i][0],1)));return}
+ document.querySelectorAll('.v').forEach((v,i)=>{for(const f of v.querySelectorAll('iframe'))f.contentWindow.location.replace(src(id,i+1));v.querySelector('a').href=src(id,i+1)})};
+const go=(i)=>{at=i;$('#said').textContent='';show();scrollTo(0,0);$('#ask').focus({preventScroll:true})};
+$('#here').addEventListener('change',(e)=>{const n=e.target.name;if(n==='panel'){panel=e.target.value;turn();return}
+ const id=n==='choice'?Q[at][0]:n?.startsWith('d-')?n:'';if(!id)return;state[id]={...state[id],choice:e.target.value};keep();steps()});
+$('#here').addEventListener('input',(e)=>{const id=e.target.dataset.for;if(id){state[id]={...state[id],note:e.target.value};keep()}});
+$('#here').addEventListener('click',(e)=>{if(e.target.hasAttribute('data-again'))for(const f of e.target.closest('.v').querySelectorAll('iframe'))f.contentWindow.location.reload()});
+$('#theme').addEventListener('click',(e)=>{dark=!dark;e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark);turn()});
+$('#steps').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(+b.dataset.at)});
+$('#back').addEventListener('click',()=>go(at-1));
+const line=(name,answer,id)=>{const note=state[id]?.note?.trim().replace(/\s*\n\s*/g,' ');return `${name}: ${answer||'brak odpowiedzi'}${note?` (${note})`:''}`};
+$('#next').addEventListener('click',async()=>{if(at<LAST){go(at+1);return}
+ const text=['Runda 8',...Q.map((q)=>line(q[1],nameOf(q),q[0])),...D.map((d)=>line(d[1],yesOf(d),'d-'+d[0]))].join('\n');
+ // The text is on the page in any case: the browser may refuse the clipboard, or wait for a permission.
+ $('#said').textContent=text;
+ try{await navigator.clipboard.writeText(text);$('#said').textContent='Skopiowane. Wklej w rozmowie.\n\n'+text}catch{}});
+addEventListener('resize',fit);
+show();
+}
+</script>
+</body>
+</html>
