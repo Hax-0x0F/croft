@@ -35,7 +35,8 @@ First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and
   UI libraries, and a `Page action` next to a `Form`. It exits with 1 when it finds something, so run it in the app's CI.
 
 To allow one line, say why on that line: `{/* croft-check-ignore: no file field in croft yet */}`. The check prints
-every allowed line. It reads one file at a time, so it does not see a `Form` inside a component of your own. It also
+every allowed line. It reads line by line: it finds a raw control by the line with its name, also when the attributes
+stand on the next lines, and the reason goes on that line, as in `<input // croft-check-ignore: why`. It reads one file at a time, so it does not see a `Form` inside a component of your own. It also
 knows only the common UI libraries by name.
 
 | Page | What it is |

@@ -25,7 +25,8 @@ const ANY = [
 const JSX = [
   [/\bclassName\s*=/, 'className: use a library component'],
   [/\bstyle\s*=\s*\{/, 'inline style: use a library component'],
-  [/<(button|input|select|textarea|table|h1|h2|h3|dialog)[\s>]/, 'raw HTML control: use a library component'],
+  // The name may end the line, with the attributes on the next ones.
+  [/<(button|input|select|textarea|table|h1|h2|h3|dialog)(?=[\s/>]|$)/, 'raw HTML control: use a library component'],
 ]
 
 /** Where the JSX tag that starts at `from` ends, and whether it has an own `action`. Skips strings and nested braces. */

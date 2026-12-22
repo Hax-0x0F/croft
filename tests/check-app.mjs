@@ -21,6 +21,9 @@ function check(source, name = 'app.tsx') {
 const BAD = {
   'className': ['<Page className="x" />', /className/],
   'raw control': ['<button>A</button>', /raw HTML control/],
+  'raw control over several lines, at the line where it starts': ['<div>\n  <button\n    type="button"\n    onClick={go}\n  >\n    A\n  </button>\n</div>', /app\.tsx:2: raw HTML control/],
+  'raw control over several lines, with Windows line ends': ['<input\r\n  type="file"\r\n/>', /app\.tsx:1: raw HTML control/],
+  'raw control closed without a space': ['<input/>', /raw HTML control/],
   'other UI library': ["import Button from '@mui/material/Button'", /other UI library/],
   'other UI library, last line of a long import': ["import {\n  Button,\n} from 'antd'", /app\.tsx:3: other UI library/],
   'Base UI without croft': ["import { Menu } from '@base-ui/react/menu'", /other UI library/],
@@ -47,6 +50,7 @@ test('reports: a colour in a file without JSX', () => {
 
 const GOOD = {
   'croft and its stylesheet': "import { Page } from 'croft'\nimport 'croft/croft.css'",
+  'names that only start like a control': '<Page title="A"><buttonish\n/><table-of-x /></Page>',
   'brand colours': "const b = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' })",
   'links and numbers that look like colours': '<a href="#add">Ticket #123</a>',
   'names that only start like a library': "import { x } from 'bootstrap-config'\nimport { y } from './antd'",
@@ -56,6 +60,10 @@ const GOOD = {
 }
 for (const [name, source] of Object.entries(GOOD)) test(`accepts: ${name}`, () => {
   const { status, out } = check(source)
+  assert.equal(status, 0, out)
+})
+test('accepts an exception on the line where a tag of several lines starts', () => {
+  const { status, out } = check('<input // croft-check-ignore: croft has no file field yet\n  type="file"\n/>')
   assert.equal(status, 0, out)
 })
 test('accepts an exception with a reason, and prints it', () => {
