@@ -85,7 +85,8 @@ export function Form({ submit, cancelHref, cancelLabel, changed, onSubmit, child
 }
 
 /** Changes a few values of the thing on screen, in the right column, while the page or the list stays in view. Show it
- *  while the person edits. A new thing, or an edit that needs more room than a column, gets a page with a `Form`. */
+ *  while the person edits, also when a filter or a search hides the thing in the list: the library cannot keep what
+ *  the app stops drawing. A new thing, or an edit that needs more room than a column, gets a page with a `Form`. */
 export function EditPane({ title, changed, busy, onSave, onClose, children }: {
   title: string
   /** Something differs from what is saved. */

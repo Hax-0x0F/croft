@@ -22,6 +22,7 @@
       const button = (text, i = 0) => (d) => [...d.querySelectorAll('button')].filter((b) => b.textContent.trim().startsWith(text))[i]?.click()
       // The sheet of filters is there only on a phone.
       const open = button
+      const type = (sel, value) => (d) => { const el = d.querySelector(sel); Object.getOwnPropertyDescriptor(d.defaultView.HTMLInputElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new d.defaultView.Event('input', { bubbles: true })) }
       const press = (sel) => (d) => { const el = d.querySelector(sel); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const select = (name) => (d) => {
         const el = d.querySelector(`[role="combobox"][aria-label="${name}"]`)
@@ -46,7 +47,7 @@
         ['/index.html#/copies', 'zaznaczone i szczegóły', many(tick(1), tick(2), click('.croft-grid [data-key]', 2))],
         ['/index.html#/copies', 'menu szczegółów', many(click('.croft-grid [data-key]', 2), menu)], ['/index.html#/copies', 'okno z menu szczegółów', many(click('.croft-grid [data-key]', 2), menu, click('.croft-popup .croft-item'))],
         ['/tasks.html#/'], ['/tasks.html#/tasks'], ['/tasks.html#/tasks/Z-48', 'szczegóły'], ['/tasks.html#/tasks', 'zaznaczone i komunikat', many(tick(1), button('Zakończ'), tick(2))], ['/tasks.html#/tasks', 'zrobione', click('.croft-segment', 1)],
-        ['/tasks.html#/tasks/Z-48', 'edycja', button('Zmień')], ['/tasks.html#/tasks/Z-48', 'edycja i termin', many(button('Zmień'), press('.croft-input[aria-label^="Termin"]'))], ['/tasks.html#/tasks', 'filtry', open('Filtry')], ['/tasks.html#/tasks/new', 'błędy formularza', button('Dodaj zadanie')], ['/tasks.html#/trials'], ['/tasks.html#/trials', 'próba', button('Rozpocznij')],
+        ['/tasks.html#/tasks/Z-48', 'edycja', button('Zmień')], ['/tasks.html#/tasks/Z-48', 'edycja, zadanie poza wyszukiwaniem', many(button('Zmień'), type('.croft-search input', 'qqqq'))], ['/tasks.html#/tasks/Z-48', 'edycja i termin', many(button('Zmień'), press('.croft-input[aria-label^="Termin"]'))], ['/tasks.html#/tasks', 'filtry', open('Filtry')], ['/tasks.html#/tasks/new', 'błędy formularza', button('Dodaj zadanie')], ['/tasks.html#/trials'], ['/tasks.html#/trials', 'próba', button('Rozpocznij')],
         ['/soc.html#/'], ['/soc.html#/alerts'], ['/soc.html#/alerts', 'lista wyboru', many(open('Filtry'), select('Ważność'))], ['/soc.html#/alerts/jesionka', 'lista wyboru i pastylki', many(open('Filtry'), select('Ważność'), options('Krytyczna', 'Średnia'))],
         ['/soc.html#/alerts', 'zaznaczone i komunikat', many(tick(1), button('Przejmij'), tick(2))], ['/soc.html#/alerts', 'szczegóły i komunikat', many(click('.croft-grid [data-key]'), button('Przejmij'))],
         ['/soc.html#/packs', 'zaznaczone', tick(1)], ['/soc.html#/packs', 'okno bez czerwieni', many(tick(1), button('Wdróż'))],

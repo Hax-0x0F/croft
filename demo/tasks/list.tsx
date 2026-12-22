@@ -40,7 +40,8 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
   const sorted = useSorted(tasks.filter((t) => isOpen(t) === (shown === 'open') && (shown === 'done' || state.has(t.state)) && who.has(t.who) && project.has(t.project)
     && (!needle || `${t.title} ${t.text}`.toLowerCase().includes(needle))), COLUMNS, { by: 'Termin' })
   const { rows } = sorted
-  const open = rows.find((t) => t.id === openId)
+  // While fields are open, their task stays, also when a filter or a search takes its row out of the list.
+  const open = (editing ? tasks : rows).find((t) => t.id === openId)
   const picked = new Set(rows.filter((t) => checked.has(t.id)).map((t) => t.id))
   const change = (ids: ReadonlySet<string>, text: string, next: Partial<Task> | undefined) => {
     setSaid({ text, before: tasks })
@@ -55,6 +56,8 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
     if (other) setFocus({ key: other.id })
   }
   const many = (text: string, next: Partial<Task>) => { change(picked, `${text}: ${picked.size}`, next); setChecked(new Set()) }
+  // Tasks that have come since stay: one of them can be open, with fields that are not saved.
+  const undo = (before: readonly Task[]) => { setTasks([...before, ...tasks.filter((t) => !before.some((b) => b.id === t.id))]); setSaid(undefined) }
   const comment = (t: Task, text: string) => setTasks(tasks.map((x) => (x.id === t.id ? { ...x, comments: [...x.comments, { who: ME, at: NOW, text }] } : x)))
   return (
     <>
@@ -94,7 +97,7 @@ export function TaskList({ tasks, setTasks, start }: { tasks: readonly Task[]; s
           empty={tasks.some((t) => isOpen(t) === (shown === 'open')) ? 'Żadne zadanie nie pasuje do filtrów.' : 'Nie ma tu żadnych zadań.'} />
       </Workbench>
       {editing && open && <EditTask key={open.id} task={open} onSave={(t) => { setTasks(tasks.map((x) => (x.id === t.id ? { ...t, ended: t.state === 'done' ? t.ended ?? NOW : undefined } : x))); setEditing(false) }} onClose={() => setEditing(false)} />}
-      {said && <Toast onClose={() => setSaid(undefined)} action={{ label: 'Cofnij', onPress: () => { setTasks(said.before); setSaid(undefined) } }}>{said.text}</Toast>}
+      {said && <Toast onClose={() => setSaid(undefined)} action={{ label: 'Cofnij', onPress: () => undo(said.before) }}>{said.text}</Toast>}
     </>
   )
 }

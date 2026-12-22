@@ -181,8 +181,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Leaving with unsaved changes asks first:** a link, Back or closing the tab. Cancel and
   Discard do not ask, because they say what they do. With fields in the right column, Escape and another row of the
   list ask too. Back asks only in browsers with the Navigation API (tested in Chrome only). A move that the app makes
-  in its own code does not ask. The project gives: `changed` on `Form` and `EditPane`, and `changes` on `Page save`.
-  None of them compiles without it. (types for the question, person for the right answer)
+  in its own code does not ask. So a filter, a search or an undo does not close the fields: the app keeps the entry
+  open while they are open, also when its row leaves the list. The project gives: `changed` on `Form` and `EditPane`,
+  and `changes` on `Page save`. None of them compiles without it. (types for the question, person for the right
+  answer and for keeping the entry open)
 - **Undo instead of a question**, when undo is possible. Use `ConfirmButton` only when undo is not possible, or when
   the change touches many things. Use `NoteButton` when the person must give a reason. In the right column these two
   are the `question` and the `note` of an action. The project gives: what can be undone, and from
