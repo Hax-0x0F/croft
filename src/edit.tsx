@@ -155,11 +155,14 @@ export function useEdit<T extends object>(saved: T): Edit<T> {
   return { draft: { ...saved, ...changes }, changes, changed: Object.keys(touched).length > 0, set }
 }
 
-/** Changes a few values of the thing on screen, in the right column, while the page or the list stays in view. Show it
- *  while the person edits, also when a filter or a search hides the thing in the list: the library cannot keep what
- *  the app stops drawing. A new thing, or an edit that needs more room than a column, gets a page with a `Form`. */
-export function EditPane<T extends object>({ title, busy, onClose, children, ...kept }: {
+/** Changes a few values of the thing on screen, or adds a thing with up to six fields, in the right column, while the
+ *  page or the list stays in view. Show it while the person edits, also when a filter or a search hides the thing in
+ *  the list: the library cannot keep what the app stops drawing. More fields, or an edit that needs more room than a
+ *  column, get a page with a `Form`. */
+export function EditPane<T extends object>({ title, submit, busy, onClose, children, ...kept }: {
   title: string
+  /** What the main button says, such as "Add" for a new thing. Without it, "Save". */
+  submit?: string
   /** Sent, and not answered yet. */
   busy?: boolean
   onClose: () => void; children: ReactNode
@@ -212,7 +215,7 @@ export function EditPane<T extends object>({ title, busy, onClose, children, ...
       onKeyDown={(e) => { if (e.key !== 'Escape' || !e.currentTarget.contains(e.target as Node)) return; e.stopPropagation(); if (changed) ask(onClose); else onClose() }}
       foot={
         <footer className="croft-panel-foot">
-          <Submit label={t.save} busy={busy} form={id} />
+          <Submit label={submit ?? t.save} busy={busy} form={id} />
           <ActionButton action={{ label: t.cancel, onPress: onClose }} />
         </footer>
       }

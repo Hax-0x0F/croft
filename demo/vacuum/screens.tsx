@@ -1,15 +1,29 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, Code, DataTable, Facts, Form, Meter, NumberField, Page, RadioField, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point,
+  Button, Chart, Checkbox, CheckboxField, Code, DataTable, DateTimeRangeField, EditPane, Facts, Form, Meter, NumberField, Page, RadioField, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
 } from '../../src'
-import { at, changesIn, day, daysTo, go, plural, upper, WEEK, when } from '../shared'
-import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Plan, type Run, type Settled } from './data'
+import { at, changesIn, day, daysTo, go, NOW, plural, upper, WEEK, when } from '../shared'
+import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Pause, type Plan, type Run, type Settled } from './data'
 import { OUTER, ROOMS, route, WALLS } from './home'
 
 const how = (p: Plan) => `${p.repeat === 'chosen' ? upper(WEEK.filter((d) => p.days.includes(d.value)).map((d) => d.label).join(', ')) : REPEAT.find((r) => r.value === p.repeat)!.label}, ${p.hour}`
 
-export function Plans({ plans }: { plans: readonly Plan[] }) {
+/** A new thing with two fields: it opens beside the list, not on a page of its own. */
+function NewPause({ onAdd, onClose }: { onAdd: (p: Omit<Pause, 'id'>) => void; onClose: () => void }) {
+  const [range, setRange] = useState<Range>()
+  const [why, setWhy] = useState('')
+  const past = !!range && range.to <= NOW
+  return (
+    <EditPane title="Nowa przerwa" submit="Dodaj" changed={!!range || !!why} onClose={onClose} onSave={() => { if (range && !past) onAdd({ ...range, why: why.trim() }) }}>
+      <DateTimeRangeField label="Kiedy" value={range} onChange={setRange} today={NOW} error={!range ? 'Wybierz, od kiedy do kiedy.' : past ? 'Ta przerwa już minęła.' : undefined} />
+      <TextField label="Powód" optional value={why} onChange={setWhy} />
+    </EditPane>
+  )
+}
+
+export function Plans({ plans, pauses, onPause }: { plans: readonly Plan[]; pauses: readonly Pause[]; onPause: (p: Omit<Pause, 'id'>) => void }) {
+  const [adding, setAdding] = useState(false)
   return (
     <Page title="Plany" action={{ label: 'Dodaj plan', icon: <CalendarPlus size={18} aria-hidden />, href: '#/plans/new' }}>
       <DataTable
@@ -20,6 +34,11 @@ export function Plans({ plans }: { plans: readonly Plan[] }) {
           { header: 'Następne', cell: (p) => { const d = next(p); return d ? upper(when(d)) : { tone: 'off', text: 'Wyłączony' } } },
         ]}
       />
+      <Section title="Przerwy">
+        <Rows>{pauses.map((p) => <Row key={p.id} label={`${upper(when(p.from))} do ${when(p.to)}`} note={p.why || undefined} />)}</Rows>
+        <Button label="Dodaj przerwę" onPress={() => setAdding(true)} />
+      </Section>
+      {adding && <NewPause onClose={() => setAdding(false)} onAdd={(p) => { onPause(p); setAdding(false) }} />}
     </Page>
   )
 }

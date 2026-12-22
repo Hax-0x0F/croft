@@ -8,7 +8,7 @@ import {
 } from '../../src'
 import { go, upper, useHash, when } from '../shared'
 import { THEME } from '../theme'
-import { CARE, due, fromPanel, metres, next, PARTS, PLANS, RESULT, roomNames, RUNS, WORK, type Part, type Plan, type Run, type Settled, type Work } from './data'
+import { CARE, due, fromPanel, metres, next, PARTS, PAUSES, PLANS, RESULT, roomNames, RUNS, WORK, type Part, type Plan, type Run, type Settled, type Work } from './data'
 import { area, DOCK, OUTER, ROOMS, SIZE, WALLS } from './home'
 import { useRobot, type Command, type Link } from './robot'
 import { FloorPlan, History, PlanForm, Plans, Robot, RunPage, Settings } from './screens'
@@ -107,6 +107,7 @@ function App() {
   const [link, setLink] = useState<Link>('good')
   const [picked, setPicked] = useState<string[]>([])
   const [plans, setPlans] = useState(PLANS)
+  const [pauses, setPauses] = useState(PAUSES)
   const [parts, setParts] = useState(PARTS)
   const [care, setCare] = useState(CARE)
   const [settings, setSettings] = useState<Settled>({ quiet: true, lock: false, voice: 'low' })
@@ -126,7 +127,7 @@ function App() {
   const results = robot.finished.map((_, i): Notice => { const r = runs[robot.finished.length - 1 - i]; return { id: `run${i}`, tone: 'off', text: `${r.result === 'done' ? 'Posprzątane' : 'Sprzątanie przerwane'}: ${roomNames(r.rooms)}`, note: upper(when(r.at)), href: `#/history/${r.id}` } })
   const screens: Record<string, () => ReactNode> = {
     '': () => <Cleaning robot={robot} plan={coming} last={runs[0]} picked={picked} setPicked={setPicked} />,
-    plans: () => (!id ? <Plans plans={plans} /> : id !== 'new' && !plan ? <Page title="Nie ma takiego planu" back={{ href: '#/plans', label: 'Plany' }}>{null}</Page>
+    plans: () => (!id ? <Plans plans={plans} pauses={pauses} onPause={(p) => { setPauses([...pauses, { ...p, id: `pause${pauses.length}` }]); setSaid({ text: 'Dodana przerwa', undo: () => setPauses(pauses) }) }} /> : id !== 'new' && !plan ? <Page title="Nie ma takiego planu" back={{ href: '#/plans', label: 'Plany' }}>{null}</Page>
       : <PlanForm key={id} plan={plan} onSave={save} onDelete={plan && (() => remove(plan))} />),
     history: () => (id ? <RunPage run={runs.find((r) => r.id === id)} busy={robot.mode !== 'docked' || !!robot.pending} onRepeat={(rooms) => { setPicked(rooms.length === ROOMS.length ? [] : [...rooms]); robot.send('start', rooms) }} /> : <History runs={runs} />),
     robot: () => <Robot parts={parts} care={care} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} />,

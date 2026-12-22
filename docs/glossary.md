@@ -87,7 +87,7 @@ For example (examples in code blocks are not rules):
 
 - **Status:** decided
 - **Is:** the white panel at the right edge of the window, with details, the state beside a map, help, or the fields
-  that change a thing.
+  that change a thing or add a small one.
 - **Is not:** the second column of a page, which lies on the ground and holds boxes.
 
 ### Tip

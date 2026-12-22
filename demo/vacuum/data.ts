@@ -56,6 +56,10 @@ export const inDays = (runs: readonly Run[], days: number) => runs.filter((r) =>
 export const lastIn = (runs: readonly Run[], room: string) => runs.find((r) => r.result === 'done' && r.rooms.includes(room))?.at
 export const RESULT = { done: 'Gotowe', stopped: 'Przerwane', stuck: 'Utknął' }
 
+/** A time in which no plan starts, such as when guests are in. */
+export type Pause = { id: string; from: Date; to: Date; why: string }
+export const PAUSES: readonly Pause[] = [{ id: 'swieta', from: at(2, 8), to: at(4, 18), why: 'Goście na święta' }]
+
 /** Weeks since the last cleaning, and after how many weeks the next one is due. */
 export type Part = { id: string; name: string; weeks: number; every: number }
 export const due = (p: Part) => p.weeks >= p.every

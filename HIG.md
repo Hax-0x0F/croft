@@ -58,7 +58,7 @@ the work. (person)
 | What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | `demo/screens.tsx`, `Overview`, and `demo/tasks/screens.tsx`, `Mine` |
 | What do I have? | List | `Page`, `DataTable` | as two columns | `demo/screens.tsx`, `Devices` |
 | What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | `demo/screens.tsx`, `DevicePage` |
-| How do I add it, or change much of it? | Form | `Page back`, `Form` | narrow | `demo/vacuum/screens.tsx`, `PlanForm` |
+| How do I add what has many fields, or change much of a thing? | Form | `Page back`, `Form` | narrow | `demo/vacuum/screens.tsx`, `PlanForm` |
 | How must it work? | Settings | `Page save`, `Section`, `Rows` | narrow | `demo/screens.tsx`, `Settings` |
 | What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | `demo/tasks/list.tsx`, `TaskList` |
 | Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | whole window | `demo/vacuum/main.tsx` |
@@ -81,7 +81,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   The content is in white boxes. Only the right column and the form side of the sign-in screen are white
   themselves. (types)
 - **The right column** holds the details of an entry, the state beside a map, help, or the fields that change a
-  thing. It is one white panel from the top of the window to the bottom and to its right edge, with a line on its
+  thing or add a small one. It is one white panel from the top of the window to the bottom and to its right edge, with a line on its
   left. Lines divide its parts, not boxes. The title and the close button stay at the top, the actions at the
   bottom. Fields have no close button: "Save" and "Cancel" are at the bottom. There is never a second column. In a
   narrow window the details cover the list, the fields lie over the page, and the column of a map is a sheet at
@@ -196,8 +196,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   do it. `disabled` takes that sentence and not `true`. A button that works (`busy`) needs no reason. The project
   gives: why, and who can. (types for the reason, person for the right words)
 - **Fields and forms** have [rules of their own](docs/forms.md): where a thing is edited and how a form is sent. A few
-  values of a thing on screen change in the right column, and "Save" there sends only what the person changed.
-  The project gives: the fields and their names. (types, person)
+  values of a thing on screen change in the right column, and "Save" there sends only what the person changed. A new
+  thing with up to six fields is added there too, more on a page of its own, and no form opens in a dialog. The project
+  gives: the fields, their names and the word of the button. (types, person)
 - **A field is checked on "Save"**, not while the person first types. After that, a field that was refused is checked
   again while the person corrects it, and text that cannot be read as a value stops "Save". The project gives: what is
   wrong with a value, at all times and not only after "Save". (test)

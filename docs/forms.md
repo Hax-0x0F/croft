@@ -39,7 +39,10 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 | A switch or a choice outside a page of settings | in its place, at once | `Row control` | person |
 | A value on a page of settings | in its place, in force after "Save" in the bar | `Page save` | types for the bar, person for holding it back |
 | A few values of a thing on screen | the right column, while the page or list stays in view | `EditPane` | person |
-| A new thing, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
+| A new thing with up to six fields | the right column, where "Save" says what it does, such as "Add" | `EditPane` with `submit` | person |
+| A new thing with more fields, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
+
+Nothing is added or changed in a dialog ([ADR 0005](adr/0005-twelve-situations.md)).
 
 **"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
 what somebody else changed in the others. A field that the person did not touch follows the saved value while the

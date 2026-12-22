@@ -77,6 +77,9 @@ it.
 
 The rules for fields and forms are in [docs/forms.md](docs/forms.md).
 
+A new thing with up to six fields opens in the right column: an `EditPane` with `submit`, such as `"Add"`, for the
+word of its button. More fields get a page with a `Form`.
+
 Give `busy` to `Form` and `EditPane` from the press until the answer, and set it in `onSubmit` or `onSave`, before
 anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
 keep the values and say why, for example with `Message` inside the `Form`.
