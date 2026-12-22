@@ -670,13 +670,17 @@
     .croft-shell { --left: 0px; display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
     .croft-side { position: fixed; inset: auto 0 0; z-index: 5; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
     .croft-brand { display: none; }
-    /* An item is as wide as a thumb needs. A share of the window would make three items into slabs. */
-    .croft-nav { flex-direction: row; justify-content: space-around; }
+    /* An item is as wide as a thumb needs, never wider: a share of the window would make three items into slabs. The
+       row stays in the middle of a wide window, and grows past 480px only for items that then all fit. */
+    .croft-nav { flex-direction: row; justify-content: space-evenly; align-self: center; gap: 0; width: max-content; min-width: min(480px, 100%); max-width: 100%; }
     .croft-nav[data-many] { overflow-x: auto; }
-    .croft-nav[data-many] a { flex: 0 0 84px; }
-    .croft-nav-group { flex-direction: row; margin: 0; }
+    .croft-nav[data-many] a { flex-shrink: 0; }
+    /* The row that scrolls would cut an outline round an item. */
+    .croft-nav a:focus-visible { outline-offset: -3px; }
+    /* The items of a group stand in the same row as the rest, with the same room between them. */
+    .croft-nav-group { display: contents; }
     .croft-nav-group p { display: none; }
-    .croft-nav a { flex: 0 1 84px; min-width: 0; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px; font-size: 0.75rem; line-height: 1.1; text-align: center; }
+    .croft-nav a { flex: 0 1 84px; width: 84px; min-width: 0; min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 0 2px; font-size: 0.75rem; line-height: 1.1; text-align: center; }
   }
   @media (width >= 720px) {
     /* A long menu scrolls between the name and the account. Its padding leaves room for the focus outline. */
