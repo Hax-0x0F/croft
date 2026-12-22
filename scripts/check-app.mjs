@@ -69,7 +69,7 @@ const excused = []
 for (const file of files) {
   if (/\.(css|scss|less)$/.test(file)) { found++; console.error(`${file}: own stylesheet: extend the library instead`); continue }
   if (!/\.[cm]?[jt]sx?$/.test(file)) continue
-  const jsx = /x$/.test(file)
+  const jsx = file.endsWith('x')
   if (jsx) checked++
   const text = readFileSync(file, 'utf8')
   const primaries = new Set(jsx ? [...twoPrimaries(text)].map((at) => text.slice(0, at).split('\n').length) : [])
