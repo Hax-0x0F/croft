@@ -61,6 +61,9 @@ side by side, icons and motion against a sterile look.
 In round 5 the owner reversed the notices column from round 3: notices are the result of a press on the bell, not a
 sidebar.
 
+On the finished start screen the owner found the chart strange and the row of numbers uneven. Each number now has a box
+of its own, in line with the columns below, with thin bars and with every chart on the right.
+
 ## Consequences
 
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.

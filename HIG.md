@@ -116,7 +116,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   or `numeric`. Sentences and names never do. The project gives: which values are of this kind. (person)
 - **Number before chart.** `Highlights` shows up to three of the most important things. It always shows a number. It
   shows a chart only when the chart says more: a part of a whole, or a change over time. A plain count stays a number.
-  The project gives: which numbers matter, and when one is a problem. (types, person)
+  The project gives: which numbers matter, and when one is a problem. Each number has a box of its own, with the
+  number on the left and the chart on the right, and the last box is as wide as the right column below. (types, person)
 - **Color** outside labels and messages is one brand accent. Exception: rooms on a map are pastel, to tell neighbors
   apart. (test: raw colors)
 - **Density** is the same in all panels: rows of a queue are 42 px, rows of settings at least 46 px, and lines

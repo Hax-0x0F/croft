@@ -65,8 +65,10 @@
 
   @container main (width >= 1000px) {
     .croft-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: var(--s-5); align-items: start; }
-    /* The line before the last of three numbers stands over the left edge of the right column. */
-    .croft-highlights:has(+ .croft-columns):has(> :nth-child(3)) { display: grid; grid-template-columns: minmax(0, 1fr) 260px calc((100% - var(--s-5)) / 3); }
+    /* The last number is as wide as the right column, so that the edges line up. */
+    .croft-page > .croft-highlights { gap: var(--s-5); }
+    .croft-page > .croft-highlights:has(+ .croft-columns)[data-count="2"] { grid-template-columns: minmax(0, 1fr) calc((100% - var(--s-5)) / 3); }
+    .croft-page > .croft-highlights:has(+ .croft-columns)[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) calc((100% - var(--s-5)) / 3); }
   }
 
   /* A group: its name, then one white box. Boxes never nest. */
@@ -199,21 +201,23 @@
   }
 
   /* ---- highlights: a number first, a chart where it adds something */
-  .croft-highlights { display: flex; flex-wrap: wrap; margin-bottom: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px color-mix(in oklab, var(--shadow) 40%, transparent); overflow: hidden; }
-  .croft-highlight { flex: 1 1 165px; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4); color: inherit; text-decoration: none; box-shadow: -1px -1px 0 var(--line); }
-  .croft-highlight[data-kind="trend"] { flex: 2 1 230px; }
+  .croft-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--s-3); margin-bottom: var(--s-3); }
+  .croft-highlight { display: flex; align-items: center; gap: var(--s-4); min-width: 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px color-mix(in oklab, var(--shadow) 40%, transparent); color: inherit; text-decoration: none; }
   a.croft-highlight:hover { background: var(--sunken); }
-  a.croft-highlight:focus-visible { outline-offset: -3px; }
   .croft-figure strong { display: block; font-size: var(--t-xl); font-weight: 650; line-height: 1.15; letter-spacing: -0.015em; white-space: nowrap; }
+  .croft-figure { flex: 1; min-width: 0; }
   .croft-figure span { color: var(--ink-2); }
   .croft-ringchart { flex: none; transform: rotate(-90deg); }
   .croft-ringchart circle { fill: none; stroke: var(--ground); stroke-width: 9; }
   .croft-ringchart circle + circle { stroke: var(--accent); transition: stroke-dashoffset 700ms var(--ease); @starting-style { stroke-dashoffset: var(--full) !important; } }
   [data-tone="warn"] > .croft-ringchart circle + circle { stroke: var(--warn); }
   [data-tone="bad"] > .croft-ringchart circle + circle { stroke: var(--bad); }
-  .croft-trend { flex: 1; min-width: 0; }
-  .croft-trend > div { display: flex; height: 48px; }
-  .croft-trend span { flex: 1; display: flex; align-items: flex-end; padding: 0 1px; }
+  .croft-trend { flex: none; max-width: 60%; }
+  /* Thin bars with air between them: wide ones read as blocks, not as days. */
+  .croft-trend > div { display: flex; gap: 6px; height: 48px; border-bottom: 1px solid var(--line); }
+  .croft-trend > div[data-many] { gap: 2px; }
+  .croft-trend span { flex: 0 1 auto; width: 14px; min-width: 0; display: flex; align-items: flex-end; }
+  .croft-trend > div[data-many] span { width: 5px; }
   .croft-trend i { width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); transform-origin: bottom; transition: transform 420ms var(--ease) calc(var(--i) * 14ms); @starting-style { transform: scaleY(0); } }
   .croft-trend span[data-zero] i { min-height: 2px; border-radius: 0; background: var(--line); }
   .croft-trend span[data-on] i { background: var(--ink); }

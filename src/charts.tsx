@@ -23,7 +23,7 @@ function Bars({ caption, points }: Trend) {
   const said = points.filter((p) => p.value > 0).map((p) => `${p.label}: ${p.value}`).join(', ')
   return (
     <div className="croft-trend">
-      <div role="img" aria-label={`${caption}. ${said || '0'}`} onPointerLeave={() => setAt(undefined)}>
+      <div role="img" aria-label={`${caption}. ${said || '0'}`} data-many={points.length > 12 || undefined} onPointerLeave={() => setAt(undefined)}>
         {points.map((p, i) => <span key={p.label} data-on={i === at || undefined} data-zero={p.value === 0 || undefined} onPointerEnter={() => setAt(i)}><i style={{ '--i': i, height: `${(p.value / top) * 100}%` } as CSSProperties} /></span>)}
       </div>
       <p aria-hidden="true">{shown ? <>{shown.label}: <b>{shown.value}</b></> : caption}</p>
@@ -35,12 +35,12 @@ export type Highlights = readonly [Highlight] | readonly [Highlight, Highlight] 
 /** Internal: the numbers at the top of a `Page`. */
 export function HighlightRow({ items }: { items: Highlights }) {
   return (
-    <div className="croft-highlights">
+    <div className="croft-highlights" data-count={items.length}>
       {items.map((h) => {
         const body = (
           <>
-            {h.chart?.kind === 'share' && <Ring {...h.chart} />}
             <div className="croft-figure"><strong>{h.value}</strong><span>{h.label}</span></div>
+            {h.chart?.kind === 'share' && <Ring {...h.chart} />}
             {h.chart?.kind === 'trend' && <Bars {...h.chart} />}
           </>
         )

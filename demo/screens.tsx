@@ -24,7 +24,7 @@ export function Overview() {
       state={{ tone: 'warn', title: 'Komputer w biurze nie ma świeżej kopii' }}
       action={{ label: 'Pokaż komputer', href: '#/devices/desktop' }}
       highlights={[
-        { label: 'kopie w tym tygodniu', value: '17', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: MADE } },
+        { label: 'udanych kopii', value: '17', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: MADE } },
         { label: 'urządzenia mają świeżą kopię', value: '2 z 4', chart: { kind: 'share', part: 2, whole: 4 } },
         { label: 'zajęte na dysku z kopiami', value: '1,8 z 4 TB', chart: { kind: 'share', part: 1.8, whole: 4 } },
       ]}
