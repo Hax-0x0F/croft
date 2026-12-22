@@ -87,7 +87,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   narrow window the details cover the list, the fields lie over the page, and the column of a map is a sheet at
   the bottom. (types)
 - The **top right corner** belongs to the whole panel: from the left the search, running work, the bell and help. It
-  has no bar. Running work is there only while something runs, so the magnifier moves when work starts and ends.
+  has no bar. Running work is there only while something runs, so the magnifier moves when work starts and ends. On
+  a phone the account is not there.
   When the right column is open, the corner stands to the left of it and covers nothing. On a narrow phone the title
   stays beside the corner: a long title, or a long way back, wraps in the room that is left. (types)
 - **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
@@ -96,7 +97,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   from 220 to 360 px, and on a phone as wide as the buttons leave. A hint that does not fit ends in "…". The project
   gives: an icon for `add`, because on a phone only the icon stays. (types)
 - The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
-  folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is in the corner. (types)
+  folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is the last group of "More" in
+  the menu, under its name: the avatar with name and role, which is not a link, then what the account offers. An
+  item that leads somewhere or runs something closes the sheet. After an item that runs something "More" gets the
+  focus back, unless the action moves it. The project gives: `account` of `Shell`. (types)
 - The **sidebar** has a tint of the project's accent, or the accent itself (`side: 'solid'`). Its text has full
   contrast, and the current item has a white pill. The person can fold the sidebar to icons, and the panel remembers
   it. In a medium-width window it folds by itself. Folded icons show their name on hover and on focus. The project
@@ -284,10 +288,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons
   between the tools. (types for the place, person for the use)
 - **Menu:** up to 5 main items. The rest go in named groups. On a phone the menu is a bar at the bottom that never
-  scrolls and has at most five places. A menu of up to five entries, those of the groups counted, stands in the bar
-  whole. A longer one has the first four main items there and then "More". "More" opens a sheet from the bottom with
-  the fifth main item and then the groups under their names. Escape, a press beside the sheet or a choice closes it.
-  If the choice leads to a new screen, that screen takes the focus. Otherwise "More" gets it back. On a screen from
+  scrolls and has at most five places. A panel with an account always has "More" there, as one of the five, so a
+  menu of up to four entries, those of the groups counted, stands in the bar whole beside it. Without an account a
+  menu of up to five does, and has no "More". A longer menu has its first four main items in the bar and then
+  "More". "More" opens a sheet from the bottom with the fifth main item, the groups under their names and last the
+  account. Escape, a press beside the sheet or a choice closes it. If the choice leads to a new screen, that screen
+  takes the focus. Otherwise "More" gets it back. On a screen from
   the sheet, "More" is marked as current, and so is the entry in the sheet. A place is at most 84 px wide, not a
   share of the window. The gaps are equal, and in a wider window the row stays in the middle. Places are equally
   wide, except that a long name takes room from short ones. At 320 px five places share 312 px, and names too long

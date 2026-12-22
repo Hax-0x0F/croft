@@ -23,10 +23,10 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Button that destroys or overwrites | red border and red words on the same light grey |
 | Filters above a list | grey without a border, lighter than a button. In a form the same choice is a white field |
 | Current menu item | white pill on a light tint of the accent, full-contrast letters |
-| Phone menu | a bar of at most five places that never scrolls. With more entries the last place is "More", which opens a sheet from the bottom with the rest |
+| Phone menu | a bar of at most five places that never scrolls. With more entries, or with an account, the last place is "More", which opens a sheet from the bottom with the rest |
 | Sidebar | folds to icons, by hand or in a medium-wide window |
 | Top right corner | icons for notices and help, no bar |
-| Account | bottom of the sidebar, on a phone in the top right corner |
+| Account | bottom of the sidebar, on a phone the last group of "More" in the menu |
 | Notices | collected from the whole panel, in a floating list that opens from the bell |
 | Explanations | one short sentence about one thing is a tip on that thing. Longer text, or text about the whole screen, is in the help column. Errors and data for a decision stay on the screen |
 | Corners | 7 px for controls |
@@ -170,8 +170,13 @@ to 840 px in three of the four demos. This replaces the decision that a phone me
 item. The bar does not scroll, so there is nothing to bring into view, and that code and its check are gone. The bar
 now has at most five places, and "More" opens a sheet with the rest, like the sheet of filters.
 
+On a phone the account also left the top right corner for that sheet, where it is the last group: with five buttons
+in the corner a title broke inside a word. A panel with an account therefore always has "More", which is one of the
+five places.
+
 The owner decided that the bar does not scroll. The coordinator chose the shape: four places and "More", and a sheet
-under the names of the groups. The owner has not seen pictures of it yet.
+under the names of the groups. The owner saw the pictures on 2026-12-22 and chose the list and this place of the
+account.
 
 ## Consequences
 

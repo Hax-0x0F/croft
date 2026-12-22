@@ -60,10 +60,11 @@
         ['/soc.html#/alerts', 'zaznaczone i komunikat', many(tick(1), button('Przejmij'), tick(2))], ['/soc.html#/alerts', 'szczegóły i komunikat', many(click('.croft-grid [data-key]'), button('Przejmij'))],
         ['/soc.html#/packs', 'zaznaczone', tick(1)], ['/soc.html#/packs', 'okno bez czerwieni', many(tick(1), button('Wdróż'))],
         ['/soc.html#/alerts', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/soc.html#/incidents'], ['/soc.html#/clients', 'wczytywanie'], ['/soc.html#/clients', 'lista', async (d) => { await wait(600) }],
-        ['/soc.html#/clients/jesionka'], ['/soc.html#/clients/jesionka', 'komunikaty', click(bell)], ['/soc.html#/alerts', 'pomoc', click(help)], ['/soc.html#/', 'konto', press('.croft-account')], ['/soc.html#/', 'zwinięte menu', click('.croft-brand .croft-icon')], ['/soc.html#/blackboxes'], ['/soc.html#/packs'],
+        ['/soc.html#/clients/jesionka'], ['/soc.html#/clients/jesionka', 'komunikaty', click(bell)], ['/soc.html#/alerts', 'pomoc', click(help)], ['/soc.html#/', 'konto', (d) => (d.querySelector('.croft-account') ? press('.croft-account') : tap('.croft-nav button'))(d)], ['/soc.html#/', 'zwinięte menu', click('.croft-brand .croft-icon')], ['/soc.html#/blackboxes'], ['/soc.html#/packs'],
         ['/soc.html#/search'], ['/soc.html#/map'], ['/soc.html#/map', 'urządzenie', click('.croft-node', 4)],
-        // The rest of a phone menu, also on a screen that stands there, and the bar on the narrowest phone.
-        ...[['/soc.html#/', 'arkusz menu'], ['/soc.html#/blackboxes', 'arkusz menu na bieżącym'], ['/index.html#/settings', 'arkusz menu na bieżącym']].map(([url, state]) => [url, state, tap('.croft-nav button'), [390, 320]]),
+        // The rest of a phone menu with the account, also on a screen that stands there and in a menu short enough to stand
+        // in the bar whole. Then the bar on the narrowest phone.
+        ...[['/soc.html#/', 'arkusz menu'], ['/tasks.html#/', 'arkusz menu'], ['/soc.html#/blackboxes', 'arkusz menu na bieżącym'], ['/index.html#/settings', 'arkusz menu na bieżącym']].map(([url, state]) => [url, state, tap('.croft-nav button'), [390, 320]]),
         ...['/vacuum.html#/', '/tasks.html#/'].map((url) => [url, 'wąsko, pasek', undefined, [320]]),
         ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', button('Sprzątaj')], ['/vacuum.html#/', 'pomoc', click(help)],
         ['/vacuum.html#/plans'], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), () => wait(1000))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), () => wait(900), click(bell))], ['/vacuum.html#/sign-in'],
@@ -109,7 +110,7 @@
         // Whatever floats must lie on top of the page: each of its items answers at its own centre.
         // What an open dialog or menu covers is out of reach on purpose.
         const top = d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
-        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-find a, .croft-places a, .croft-places .croft-icon, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
+        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-find a, .croft-places a, .croft-places button, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
           if (top && !el.closest(top)) continue
           const r = el.getBoundingClientRect()
           const hit = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
@@ -126,6 +127,10 @@
         if ((state === 'krótki kod' || state === 'błędny kod') && !d.querySelector('.croft-otp ~ .croft-error')) found.push({ where, rule: 'błąd testu', help: 'Brakuje błędu kodu', nodes: [], count: 1 })
         if (state === 'pierwsza kopia' && !d.querySelector('h1')?.textContent.startsWith('Zrób pierwszą kopię')) found.push({ where, rule: 'błąd testu', help: 'Start nie prowadzi do pierwszej kopii', nodes: [d.querySelector('h1')?.textContent], count: 1 })
         for (const [word, sel] of [['praca', '.croft-work li'], ['szukanie', '.croft-find [role="option"]'], ['szukanie bez wyników', '.croft-find p'], ['szukanie i otwarte urządzenie', '.croft-map .croft-node[aria-pressed="true"]'], ['menu', '.croft-popup .croft-item'], ['arkusz menu', '.croft-places a'], ['arkusz menu na bieżącym', '.croft-places a[aria-current="page"]']]) if (state === word && !d.querySelector(sel)) found.push({ where, rule: 'błąd testu', help: `Brakuje: ${sel}`, nodes: [], count: 1 })
+        // Every demo has an account, which on a phone stands in that sheet and not in the corner.
+        if ((state.startsWith('arkusz menu') || (state === 'konto' && width < 720)) && !d.querySelector('.croft-places .croft-person')) found.push({ where, rule: 'błąd testu', help: 'Brakuje konta w arkuszu', nodes: [], count: 1 })
+        if (state === 'konto' && width >= 720 && !d.querySelector('.croft-popup .croft-item')) found.push({ where, rule: 'błąd testu', help: 'Menu konta się nie otworzyło', nodes: [], count: 1 })
+        if (width < 720 && d.querySelector('.croft-corner .croft-account')) found.push({ where, rule: 'róg', help: 'Konto stoi w rogu telefonu', nodes: [], count: 1 })
         if (state === 'arkusz menu na bieżącym' && !d.querySelector('.croft-nav button[aria-current]')) found.push({ where, rule: 'błąd testu', help: '„Więcej” nie jest oznaczone jako bieżące', nodes: [], count: 1 })
         if (state.startsWith('okno') && !d.querySelector('.croft-dialog')) found.push({ where, rule: 'błąd testu', help: 'Okno się nie otworzyło', nodes: [], count: 1 })
         for (const [word, sel] of [['edycja', '.croft-panel[data-editing]'], ['daty', '.croft-dates'], ['termin', '.croft-dates'], ['niezapisane', '.croft-save'], ['nieudany zapis', '.croft-save [role="alert"]'], ['brak połączenia', '.croft-lost']]) if (state.includes(word) && !d.querySelector(sel)) found.push({ where, rule: 'błąd testu', help: `Brakuje: ${sel}`, nodes: [], count: 1 })

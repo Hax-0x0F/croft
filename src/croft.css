@@ -598,10 +598,15 @@
   /* ---- the rest of a phone menu, in a sheet of the same kind */
   .croft-places > div { gap: var(--s-3); padding: var(--s-2) var(--s-2) max(var(--s-3), env(safe-area-inset-bottom)); }
   .croft-places [role="group"] > p { padding: var(--s-2) var(--s-3) var(--s-1); color: var(--ink-2); font-size: var(--t-s); }
-  .croft-places a { display: flex; align-items: center; gap: var(--s-3); min-height: var(--target); padding: 0 var(--s-3); border-radius: var(--r-control); color: var(--ink); font-weight: 500; text-decoration: none; }
-  .croft-places a svg { flex: none; color: var(--accent); }
-  .croft-places a:not([aria-current]):hover { background: var(--ground); }
-  .croft-places a[aria-current] { background: var(--accent-soft); font-weight: 600; }
+  .croft-places > div :is(a, button) { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--target); padding: 0 var(--s-3); border: 0; border-radius: var(--r-control); background: none; color: var(--ink); font: inherit; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+  .croft-places > div :is(a, button) svg { flex: none; color: var(--accent); }
+  .croft-places > div :is(a, button):not([aria-current], [aria-disabled]):hover { background: var(--ground); }
+  .croft-places > div a[aria-current] { background: var(--accent-soft); font-weight: 600; }
+  .croft-places > div [data-danger], .croft-places > div [data-danger] svg { color: var(--bad); }
+  .croft-places > div [aria-disabled] { opacity: 0.6; cursor: not-allowed; }
+  /* Who is signed in: it says so and does nothing. */
+  .croft-person { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .croft-person small { display: block; color: var(--ink-2); font-size: var(--t-s); font-weight: 400; }
 
   /* ---- sign-in: the name on the accent, the fields on white */
   .croft-gate { display: grid; grid-template-columns: 2fr 3fr; min-height: 100dvh; background: var(--sheet); }

@@ -12,6 +12,7 @@ import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen
 import { PanelSearch, type SearchEntry } from './search'
 import { SidePanel, useRoomBelow } from './side'
 import { useTexts } from './texts'
+import { Tipped } from './tip'
 import type { UpTo5 } from './types'
 
 export type NavItem = { href: string; label: string; icon: ReactNode }
@@ -36,7 +37,7 @@ export type HelpItem = { title: string; text: string }
 export type Account = { name: string; role?: string; items: readonly MenuItem[] }
 
 const WEIGHT = { bad: 0, warn: 1, off: 2 }
-/** The most places of the bar at the bottom of a phone, so that it never scrolls sideways. */
+/** The most places of the bar at the bottom of a phone, "More" counted, so that it never scrolls sideways. */
 const PLACES = 5
 function useStored(key: string, initial: string) {
   const [value, setValue] = useState(() => { try { return localStorage.getItem(key) ?? initial } catch { return initial } })
@@ -91,15 +92,25 @@ function useTabBack(button: RefObject<HTMLButtonElement | null>) {
   }
 }
 
-/** The last place of the bar when the menu has more entries than it takes: the rest, in a sheet from the bottom. */
-function MorePlaces({ first, groups, current, main }: {
-  first: readonly NavItem[]; groups: readonly NavGroup[]; current: string; main: RefObject<HTMLElement | null>
+/** The last place of the bar of a phone, "More": the entries that the bar does not take and the account, in a sheet
+ *  from the bottom. */
+function MorePlaces({ first, groups, current, account, initials, main }: {
+  first: readonly NavItem[]; groups: readonly NavGroup[]; current: string
+  account?: Account; initials?: string; main: RefObject<HTMLElement | null>
 }) {
   const t = useTexts()
   const [open, setOpen] = useState(false)
   const [left, follow] = useFollow(() => setOpen(false))
+  const trigger = useRef<HTMLButtonElement>(null)
   const here = [...first, ...groups.flatMap((g) => g.items)].some((n) => n.href === current)
   const link = (n: NavItem) => <a key={n.href} href={n.href} aria-current={n.href === current ? 'page' : undefined} onClick={() => follow(n.href)}>{n.icon}{n.label}</a>
+  const item = ({ label, icon, disabled, danger, href, onPress }: MenuItem) => {
+    const look = { 'data-danger': danger || undefined, children: <>{icon}{label}</> }
+    if (disabled) return <Tipped key={label} text={disabled}><button type="button" aria-disabled="true" {...look} /></Tipped>
+    if (href !== undefined) return <a key={label} href={href} onClick={() => follow(href)} {...look} />
+    // The focus is on "More" before the action runs, so a dialog that it opens gives the focus back there.
+    return <button key={label} type="button" onClick={() => { setOpen(false); trigger.current?.focus(); onPress() }} {...look} />
+  }
   // A question about unsaved fields gives the focus back to the entry that was pressed, which has left with the sheet.
   // Then the new screen takes it. The wait is for the sheet to leave the page.
   const settle = (shown: boolean) => {
@@ -108,14 +119,22 @@ function MorePlaces({ first, groups, current, main }: {
   }
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }} onOpenChangeComplete={settle}>
-      <Dialog.Trigger aria-current={here || undefined}><Ellipsis size={20} aria-hidden />{t.more}</Dialog.Trigger>
+      <Dialog.Trigger ref={trigger} aria-current={here || undefined}><Ellipsis size={20} aria-hidden />{t.more}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="croft-backdrop" />
-        <Dialog.Popup className="croft-sheet croft-places" finalFocus={() => !left.current}>
+        {/* Not a function: with one the library takes the focus back even from where an action has moved it. */}
+        <Dialog.Popup className="croft-sheet croft-places" finalFocus={!left.current}>
           <header><Dialog.Title>{t.more}</Dialog.Title><Dialog.Close className="croft-icon" aria-label={t.close}><X size={18} aria-hidden /></Dialog.Close></header>
           <div>
             {first.map(link)}
             {groups.map((g) => <div key={g.title} role="group" aria-label={g.title}><p aria-hidden="true">{g.title}</p>{g.items.map(link)}</div>)}
+            {account && (
+              <div role="group" aria-label={t.account}>
+                <p aria-hidden="true">{t.account}</p>
+                <div className="croft-person"><span className="croft-avatar" aria-hidden="true">{initials}</span><span>{account.name}{account.role && <small>{account.role}</small>}</span></div>
+                {account.items.map(item)}
+              </div>
+            )}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>
@@ -200,7 +219,7 @@ function Bells({ notices, corner, bell }: { notices: readonly Notice[]; corner: 
 /** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
  *  holds what belongs to the whole app: the search, running work, notices, which open in a list under the bell, and
  *  help, which opens in the right column in the place of the details. The account is at the bottom of the sidebar, and
- *  on a phone, which has none, in the corner. */
+ *  on a phone, which has none, the last group of "More" in the bottom bar. */
 export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', search, notices, work, lost, help, account, children }: {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */
@@ -224,8 +243,9 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
   useEffect(() => { addEventListener('hashchange', markMoved); return () => removeEventListener('hashchange', markMoved) }, [])
 
   const phone = usePhone()
-  // Five entries or fewer, those of the groups counted, all stand in the bar.
-  const tucked = phone && nav.length + more.reduce((n, g) => n + g.items.length, 0) > PLACES
+  // The account of a phone is in "More", which then takes one of the places. Entries that fit beside it, those of the
+  // groups counted, all stand in the bar.
+  const tucked = phone && nav.length + more.reduce((n, g) => n + g.items.length, 0) > PLACES - (account ? 1 : 0)
   const [frame, setFrame] = useState<HTMLElement | null>(null)
   const bell = !!notices || !!work?.length
   const bellButton = useRef<HTMLButtonElement>(null)
@@ -257,20 +277,19 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
       ? <Named key={n.href} name={n.label} side="right"><a {...props} aria-label={n.label}>{n.icon}</a></Named>
       : <a key={n.href} {...props}>{n.icon}{n.label}</a>
   }
-  const buttons = [search?.length, work?.length, bell, help, account && phone].filter(Boolean).length
-  const alone = phone || icons
+  const buttons = [search?.length, work?.length, bell, help].filter(Boolean).length
   const person = account && (
-    <Menu.Trigger className="croft-account" aria-label={alone ? `${initials}, ${t.account}: ${account.name}` : undefined}>
+    <Menu.Trigger className="croft-account" aria-label={icons ? `${initials}, ${t.account}: ${account.name}` : undefined}>
       <span className="croft-avatar" aria-hidden="true">{initials}</span>
-      {!alone && <span className="croft-account-name"><span className="croft-only">{t.account}: </span>{account.name}{account.role && <small>{account.role}</small>}</span>}
+      {!icons && <span className="croft-account-name"><span className="croft-only">{t.account}: </span>{account.name}{account.role && <small>{account.role}</small>}</span>}
     </Menu.Trigger>
   )
   const accountMenu = account && person && (
     <Menu.Root>
       {icons ? <Named name={account.name} side="right">{person}</Named> : person}
       <MenuList
-        items={account.items} side={phone ? 'bottom' : icons ? 'right' : 'top'} align={phone || icons ? 'end' : 'start'} offset={8}
-        head={alone && <div className="croft-who"><strong>{account.name}</strong>{account.role && <span>{account.role}</span>}</div>}
+        items={account.items} side={icons ? 'right' : 'top'} align={icons ? 'end' : 'start'} offset={8}
+        head={icons && <div className="croft-who"><strong>{account.name}</strong>{account.role && <span>{account.role}</span>}</div>}
       />
     </Menu.Root>
   )
@@ -296,9 +315,10 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
           <nav className="croft-nav" ref={menu} aria-label={name}>
             {place && <span className="croft-nav-mark" style={{ width: place.w, height: place.h, transform: `translate(${place.x}px, ${place.y}px)` }} />}
             {(tucked ? nav.slice(0, PLACES - 1) : nav).map(link)}
-            {tucked ? <MorePlaces first={nav.slice(PLACES - 1)} groups={more} current={current} main={main} /> : more.map((g) => (
+            {!tucked && more.map((g) => (
               <div key={g.title} className="croft-nav-group" role="group" aria-label={g.title}><p aria-hidden="true">{g.title}</p>{g.items.map(link)}</div>
             ))}
+            {(tucked || (phone && account)) && <MorePlaces first={tucked ? nav.slice(PLACES - 1) : []} groups={tucked ? more : []} current={current} account={account} initials={initials} main={main} />}
           </nav>
           {!phone && accountMenu}
         </aside>
@@ -321,7 +341,6 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
                 <button type="button" className="croft-icon" ref={opener} aria-label={t.help} aria-expanded={helping} onClick={() => (helping ? close() : setHelping(true))}><CircleHelp size={20} aria-hidden /></button>
               </Named>
             )}
-            {phone && accountMenu}
           </div>
         )}
         <div role="status">{lost && <LostBar {...lost} />}</div>
