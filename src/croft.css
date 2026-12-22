@@ -392,7 +392,7 @@
   .croft-bench-head h1 { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; min-height: 64px; padding: var(--s-2) calc(var(--corner) - var(--s-1)) var(--s-2) var(--s-2); }
   .croft-bench-head:not(:has(.croft-bench-tools)) { padding-bottom: 0; }
   .croft-bench-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .croft-bench-list { grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); padding-bottom: calc(var(--bar, 0px) + var(--toast, 0px) + var(--lost, 0px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
+  .croft-bench-list { grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); padding-bottom: calc(var(--bar, 0px) + var(--toast, 0px) + var(--lost, 0px) + var(--fresh, 0px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
   .croft-bench-head h1 { font-size: 1.5rem; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
   /* A way back stands above the title, as on a page, and shares its row with the corner. */
   .croft-bench-head > .croft-back { min-height: 24px; margin: var(--s-3) 0 0 var(--s-1); }
@@ -468,7 +468,8 @@
   .croft-search input::placeholder { color: var(--ink-2); opacity: 1; }
   .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - var(--beside)) / 2); bottom: calc(var(--s-5) + var(--under) + var(--lost, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - var(--beside) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
 
-  /* From the bottom: the bar of selected rows or of settings, then the lost connection, then what just happened. */
+  /* From the bottom: the bar of selected rows or of settings, then the lost connection, then on a phone the entries that
+     came, then what just happened. */
   .croft-lost { z-index: 9; bottom: calc(var(--s-5) + var(--under)); gap: var(--s-2); }
   .croft-lost .croft-button { margin-left: var(--s-2); }
   .croft-lost > .croft-glyph { color: var(--warn); }
@@ -532,7 +533,7 @@
   .croft-order:empty { display: none; }
   .croft-sheet footer { display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-4) max(var(--s-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   .croft-sheet footer .croft-button[data-kind="primary"] { flex: 1; }
-  .croft-fresh { grid-area: 1 / 1; place-self: start center; z-index: 2; margin-top: var(--s-2); }
+  .croft-fresh { grid-area: 1 / 1; place-self: end center; z-index: 2; margin-bottom: calc(var(--s-2) + var(--bar, 0px) + var(--lost, 0px)); }
   .croft-fresh .croft-button { box-shadow: 0 6px 18px -6px var(--shadow); }
 
   /* ---- sign-in: the name on the accent, the fields on white */
@@ -706,7 +707,7 @@
     .croft-notices { max-height: calc(var(--available-height) - 60px - env(safe-area-inset-bottom)); }
     .croft-bench-list { margin: 0 var(--s-2) var(--s-2); }
     :is(.croft-bench, .croft-map) { height: calc(100dvh - 60px - env(safe-area-inset-bottom)); }
-    .croft-toast { bottom: calc(68px + var(--under) + var(--lost, 0px) + env(safe-area-inset-bottom)); }
+    .croft-toast { bottom: calc(68px + var(--under) + var(--lost, 0px) + var(--fresh, 0px) + env(safe-area-inset-bottom)); }
     .croft-lost { bottom: calc(68px + var(--under) + env(safe-area-inset-bottom)); }
     .croft-save { bottom: calc(68px + env(safe-area-inset-bottom)); }
     /* Two lines for each entry: its name and one value, then the rest in grey. */

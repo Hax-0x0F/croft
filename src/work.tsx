@@ -50,6 +50,13 @@ function SelectionBar({ count, onClear, actions }: Selection) {
   )
 }
 
+/** On a phone: the entries that came wait at the bottom, within reach and clear of the first row. */
+function Fresh({ action }: { action: Action }) {
+  const box = useRef<HTMLDivElement>(null)
+  useRoomBelow(box, '--fresh')
+  return <div className="croft-fresh" ref={box}><ActionButton action={action} /></div>
+}
+
 type SearchBox = { label: string; value: string; onChange: (value: string) => void }
 type Tools = {
   /** Finds by text. It stays in view at every width. */
@@ -143,7 +150,7 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
       <div className="croft-bench-body">
         {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
         {picking && <SelectionBar {...selection} />}
-        {phone && show && fresh.count > 0 && !covered && <div className="croft-fresh"><ActionButton action={show} /></div>}
+        {phone && show && fresh.count > 0 && !covered && <Fresh action={show} />}
         <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}><Sorts value={setSorts}><SortPlace value={place}>{children}</SortPlace></Sorts></div>
         {detail && <div className="croft-bench-detail" ref={pane} tabIndex={-1}>{detail}</div>}
       </div>
