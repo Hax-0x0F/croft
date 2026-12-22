@@ -53,13 +53,13 @@ function SelectBox<V extends string>({ label, value, onChange, options }: { labe
   return (
     <BaseSelect.Root items={options} value={value} onValueChange={(v) => v !== null && onChange(v as V)}>
       <BaseSelect.Trigger className="croft-input" aria-label={label}>
-        <BaseSelect.Value /><ChevronDown size={18} aria-hidden />
+        <BaseSelect.Value /><ChevronDown size={16} aria-hidden />
       </BaseSelect.Trigger>
       <OptionList options={options} />
     </BaseSelect.Root>
   )
 }
-/** A select on its own, for a Row's control. In a form, use SelectField. */
+/** A select on its own: a field in a Row, a filter in the tools of a Workbench or a map. In a form, use SelectField. */
 export function Select<V extends string>(props: { label: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   return <SelectBox {...props} />
 }

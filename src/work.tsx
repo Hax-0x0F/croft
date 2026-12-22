@@ -183,7 +183,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, selected
 export function SearchField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
     <label className="croft-search">
-      <Search size={18} aria-hidden />
+      <Search size={16} aria-hidden />
       <input type="search" aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   )

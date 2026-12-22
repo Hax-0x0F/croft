@@ -25,13 +25,13 @@ function FilterField({ filter: { label, all, options, values, onChange } }: { fi
   const some = values.length > 0
   return (
     <BaseSelect.Root multiple items={options} value={[...values]} onValueChange={(v) => onChange(v)}>
-      <BaseSelect.Trigger className="croft-input" aria-label={label}>
+      <BaseSelect.Trigger className="croft-input" aria-label={label} data-on={some || undefined}>
         {/* Both texts keep their room, so the open list does not move at the first choice. */}
         <span className="croft-either">
           <span data-off={some || undefined}>{all}</span>
           <span data-off={!some || undefined}>{label}<span className="croft-only">: {options.filter((o) => values.includes(o.value)).map((o) => o.label).join(', ')}</span></span>
         </span>
-        <ChevronDown size={18} aria-hidden />
+        <ChevronDown size={16} aria-hidden />
       </BaseSelect.Trigger>
       <OptionList options={options} />
     </BaseSelect.Root>

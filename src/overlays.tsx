@@ -32,7 +32,7 @@ export function MenuList({ items, head, side, align, offset = 4 }: {
 export function Menu({ label, items }: { label: string; items: readonly MenuItem[] }) {
   return (
     <BaseMenu.Root>
-      <BaseMenu.Trigger className="croft-button">{label}<ChevronDown size={18} aria-hidden /></BaseMenu.Trigger>
+      <BaseMenu.Trigger className="croft-button">{label}<ChevronDown size={16} aria-hidden /></BaseMenu.Trigger>
       <MenuList items={items} align="end" />
     </BaseMenu.Root>
   )
@@ -66,14 +66,16 @@ export function AskNote({ face, open, onOpenChange, back, title, field, hint, co
     </Dialog.Root>
   )
 }
+/** The app says whether an answer destroys or overwrites something. Required, so that nobody forgets to decide. */
+export type Danger = { danger: boolean }
 /** Internal: a dialog that asks whether to go on. */
-export function AskConfirm({ face, open, onOpenChange, back, title, detail, confirm, typeToConfirm, onConfirm }: Question & Opened) {
+export function AskConfirm({ face, open, onOpenChange, back, danger, title, detail, confirm, typeToConfirm, onConfirm }: Danger & Question & Opened) {
   const t = useTexts()
   const [typed, setTyped] = useState('')
   const locked = typeToConfirm !== undefined && typed !== typeToConfirm.text
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => { setTyped(''); onOpenChange?.(next) }}>
-      {face && <AlertDialog.Trigger className="croft-button" data-kind="danger" disabled={face.disabled}>{face.icon}{face.label}</AlertDialog.Trigger>}
+      {face && <AlertDialog.Trigger className="croft-button" data-kind={danger ? 'danger' : 'secondary'} disabled={face.disabled}>{face.icon}{face.label}</AlertDialog.Trigger>}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="croft-backdrop" />
         <AlertDialog.Popup className="croft-dialog" finalFocus={back}>
@@ -82,7 +84,7 @@ export function AskConfirm({ face, open, onOpenChange, back, title, detail, conf
           {typeToConfirm && <TextField label={typeToConfirm.label} value={typed} onChange={setTyped} />}
           <div className="croft-actions">
             <AlertDialog.Close className="croft-button">{t.cancel}</AlertDialog.Close>
-            <AlertDialog.Close className="croft-button" data-kind="destroy" disabled={locked} onClick={onConfirm}>{confirm}</AlertDialog.Close>
+            <AlertDialog.Close className="croft-button" data-kind={danger ? 'destroy' : 'primary'} disabled={locked} onClick={onConfirm}>{confirm}</AlertDialog.Close>
           </div>
         </AlertDialog.Popup>
       </AlertDialog.Portal>
@@ -94,7 +96,8 @@ export function AskConfirm({ face, open, onOpenChange, back, title, detail, conf
 export function NoteButton({ label, icon, disabled, ...note }: Face & Note) {
   return <AskNote face={{ label, icon, disabled }} {...note} />
 }
-/** For what cannot be undone, and only for that. `typeToConfirm` asks for the object's name. */
-export function ConfirmButton({ label, icon, disabled, ...question }: Face & Question) {
+/** For what cannot be undone or touches many things. `danger` makes it red, only for what destroys or overwrites.
+ *  `typeToConfirm` asks for the object's name. */
+export function ConfirmButton({ label, icon, disabled, ...question }: Face & Danger & Question) {
   return <AskConfirm face={{ label, icon, disabled }} {...question} />
 }

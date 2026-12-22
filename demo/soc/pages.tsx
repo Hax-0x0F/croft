@@ -181,7 +181,7 @@ export function Packs() {
       title="Pakiety reguł" count={`najnowszy ${PACK}`}
       tools={<Status tone="off">Zaznacz blackboxy ze starszym pakietem</Status>}
       selection={{ count: checked.size, onClear: () => setChecked(new Set()), actions: picked.length > 0 && (
-        <ConfirmButton label={`Wdróż ${PACK} (${picked.length})`} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
+        <ConfirmButton label={`Wdróż ${PACK} (${picked.length})`} danger={false} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
             onConfirm={() => { setVersions({ ...versions, ...Object.fromEntries(picked.map((b) => [b.id, PACK])) }); setChecked(new Set()) }} />
       ) }}
     >

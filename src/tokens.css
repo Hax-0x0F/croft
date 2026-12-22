@@ -8,6 +8,14 @@
   --ink-2: #4f5c59;
   --line: #d5dcda;
   --edge: #7c8985;
+  /* Grey means press, white with a dark edge means fill in. Filters lie on the ground, so their greys start from it. */
+  --press: #f4f5f5;
+  --press-hover: #e7e8e8;
+  --press-edge: color-mix(in oklab, var(--ink) 17%, transparent);
+  --filter: #e0e3e2;
+  --filter-hover: #d2d6d4;
+  --filter-on: #d2d6d4;
+  --filter-on-hover: #c5c9c8;
   --accent: #0a5ba8;
   --accent-ink: #ffffff;
   --ok: #1b7a4b;
@@ -36,6 +44,8 @@
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --t-s: 0.8125rem;
   --t-m: 0.9375rem;
+  --t-button: 0.875rem;
+  --t-field: 0.875rem;
   --t-l: 1.125rem;
   --t-xl: 1.75rem;
 
@@ -49,7 +59,10 @@
 
   --r-control: 7px;
   --r-float: 12px;
-  --control: 38px;
+  /* control: the height of buttons and fields. target: what stands alone in the frame of the panel, such as an item of
+     the menu, the corner, the account and the zoom of a map. */
+  --control: 32px;
+  --target: 38px;
 
   /* Fast for an answer to a press, move for something that changes place. */
   --fast: 120ms;
@@ -65,6 +78,12 @@
   --ink-2: #a3b0ac;
   --line: #2e3936;
   --edge: #72817c;
+  --press: #212927;
+  --press-hover: #29312f;
+  --filter: #232a29;
+  --filter-hover: #313835;
+  --filter-on: #313835;
+  --filter-on-hover: #3d4442;
   --accent: #7db8f2;
   --accent-ink: #0b1a2a;
   --ok: #6ccb98;
@@ -88,5 +107,6 @@
   --shadow: rgb(0 0 0 / 0.6);
 }
 @media (pointer: coarse) {
-  :root { --control: 44px; }
+  /* iOS zooms into a field with letters under 16 px. */
+  :root { --control: 44px; --target: 44px; --t-field: 1rem; }
 }

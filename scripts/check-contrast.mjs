@@ -14,6 +14,8 @@ const pairs = [
   ['ok', 'sheet', 4.5], ['on-tone', 'ok', 3], ['side-icon', 'side', 3],
   ...['accent', 'warn', 'bad'].flatMap((c) => [[c, 'sheet', 4.5], [c, `${c}-soft`, 4.5], ['ink', `${c}-soft`, 4.5], ['on-tone', c, 3]]),
   ...[1, 2, 3, 4, 5, 6].flatMap((n) => [['ink', `room-${n}`, 4.5], ['accent', `room-${n}`, 3], ['ink-2', `room-${n}`, 3]]),
+  ...['press', 'press-hover'].flatMap((bg) => [['ink', bg, 4.5], ['bad', bg, 4.5]]),
+  ...['filter', 'filter-hover', 'filter-on', 'filter-on-hover'].map((bg) => ['ink', bg, 4.5]),
   ['accent-ink', 'accent', 4.5], ['on-tone', 'bad', 4.5], ['side-ink', 'side', 4.5], ['side-ink-2', 'side', 4.5], ['side-icon-ink', 'side-icon', 4.5],
 ]
 let failed = 0

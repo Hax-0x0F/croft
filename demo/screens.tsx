@@ -75,7 +75,7 @@ export function Device({ id }: { id: string }) {
           <Section title="Połączenie"><Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.tone === 'off' ? 'nigdy' : 'przed chwilą']]} /></Section>
           <Section title="Usuwanie">
             <ConfirmButton
-              label="Usuń urządzenie" title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
+              label="Usuń urządzenie" danger title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
               confirm="Usuń z kopiami" typeToConfirm={{ label: `Wpisz: ${device.name}`, text: device.name }}
               onConfirm={() => { location.hash = '#/devices' }}
             />

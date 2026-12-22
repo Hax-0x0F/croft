@@ -46,6 +46,14 @@ textarea::placeholder{color:#c3ccca;opacity:1}
 @media(max-width:620px){#steps button span{display:none}#steps button{font-size:13px}}
 
 /* The versions. Unlayered, so they win over @layer croft. */
+/* The look before this round, so that "Tak jest teraz" stays what the owner saw. */
+.demo{--control:38px}
+.demo .croft-button{padding:0 16px;font:600 15px/1 var(--font);box-shadow:none}
+.demo .croft-input{font-size:15px}
+.demo :is(.croft-button,.croft-input) svg{width:18px;height:18px}
+.demo .croft-button:where(:not([data-kind=primary])){border-color:var(--edge);background:var(--sheet)}
+.demo .croft-button:where(:not([data-kind=primary],:disabled)):hover{background:var(--sunken)}
+.demo .croft-button[data-kind=danger]{border-color:var(--bad);color:var(--bad)}
 .usual-2 .croft-button:not([data-kind=primary]){border-color:transparent;background:color-mix(in oklab,var(--ink) 8%,transparent)}
 .usual-2 .croft-button:not([data-kind=primary]):not(:disabled):hover{background:color-mix(in oklab,var(--ink) 14%,transparent)}
 .usual-3 .croft-button:not([data-kind=primary]){border-color:var(--line);background:var(--sheet);box-shadow:0 1px 2px var(--shadow)}

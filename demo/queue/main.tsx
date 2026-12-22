@@ -50,7 +50,7 @@ function Trials({ results, onStart, onClear }: { results: Result[]; onStart: () 
             { header: 'Otwarte szczegóły', cell: (r) => r.opened, numeric: true },
           ]}
         />
-        {results.length > 0 && <ConfirmButton label="Usuń wyniki" title="Usunąć wszystkie wyniki?" detail="Próby zaczną się od rozgrzewki. Tego nie da się cofnąć." confirm="Usuń wyniki" onConfirm={onClear} />}
+        {results.length > 0 && <ConfirmButton label="Usuń wyniki" danger title="Usunąć wszystkie wyniki?" detail="Próby zaczną się od rozgrzewki. Tego nie da się cofnąć." confirm="Usuń wyniki" onConfirm={onClear} />}
       </Section>
     </Page>
   )

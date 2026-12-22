@@ -1,11 +1,12 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, DataGrid, DataTable, Page, Pane, Row, Shell } from '../src'
+import { Button, ConfirmButton, DataGrid, DataTable, Page, Pane, Row, Select, Shell } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
 const big = { label: 'A', value: '1' }
 const pane = { title: 'A', onClose: () => {}, children: null }
 const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
+const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
 
 export const broken = [
@@ -33,4 +34,10 @@ export const broken = [
   <Pane {...pane} actions={<Button label="A" onPress={() => {}} />} />,
   // @ts-expect-error an action runs or first asks for a reason, not both
   <Pane {...pane} actions={[{ label: 'A', onPress: () => {}, note }]} />,
+  // @ts-expect-error a question says whether its answer destroys something
+  <ConfirmButton label="A" {...question} />,
+  // @ts-expect-error the same beside an entry
+  <Pane {...pane} actions={[{ label: 'A', question }]} />,
+  // @ts-expect-error the place decides whether a choice is a filter
+  <Select label="A" value="a" onChange={() => {}} options={[]} kind="filter" />,
 ]

@@ -145,7 +145,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
   return (
     <Tooltip.Provider delay={250}>
       <div
-        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-help={helping || undefined} style={{ '--corner': `calc(${buttons} * (var(--control) + 4px) + 16px)` } as CSSProperties}
+        className="croft-shell" data-side={icons ? 'icons' : 'open'} data-help={helping || undefined} style={{ '--corner': `calc(${buttons} * (var(--target) + 4px) + 16px)` } as CSSProperties}
         onClickCapture={(e) => {
           const link = (e.target as Element).closest<HTMLAnchorElement>('a[href]')
           if (!link) return

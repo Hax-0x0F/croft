@@ -58,6 +58,22 @@ for the choice)
   full contrast, and the current item has a white pill. The project sets this once, in `defineBrand`. The
   person can fold the sidebar to icons, and the panel remembers it. In a medium-width window it folds by
   itself. Folded icons show their name on hover and on focus. (types)
+- **Gray means press, white means fill in.** The usual button has a light gray fill and a light edge. A field is
+  white with a dark edge. So nobody has to read a label to know which of the two it is. (types)
+- **The main button** has the accent as its fill. (types)
+- **Red is only for what destroys or overwrites**, such as deleting, or restoring over existing files. The button has
+  a red edge and red words on the same gray, because white with a red edge is a field with an error. The button that
+  confirms it in the dialog is all red. Anything else that needs a confirmation is not red. The app says which it is
+  with `danger`, and a `ConfirmButton` or a `question` does not compile without it. (types for the look and for the
+  answer, person for the right answer)
+- **A button that cannot be used** keeps its shape, loses its fill and fades. A button that works (`busy`) keeps its
+  look and shows a spinner, so that the two never look the same. (types)
+- **Filters above a list or a map** are gray without an edge. They are quieter than a button, because they matter less.
+  `Select` looks like this in the tools of a `Workbench` or a `MapScreen`, and like a white field in a form or a row.
+  The place decides, and there is no setting for it. The search field stays white. (types)
+- **Buttons and fields are 32 px high**, with letters of 14 px and icons of 16 px. Menu items in the sidebar, the
+  corner and the account are larger, because they stand alone. On a touch screen all of them are at least 44 px. Letters
+  in a field are 16 px there, so that iOS does not zoom in. (types)
 - A **choice of one of 2-4 options** is a row of joined fields, with the selected one in the accent color. For
   more options, use a list. (types)
 - **State:** a problem in one word has a colored label, a number has only the color, and a sentence is plain
@@ -112,8 +128,8 @@ for the choice)
   rank and a time as numbers. `useSorted` gives the app the order on screen, for example for the next
   entry. (types for the look, person for `sort` on each column that people compare)
 - **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
-  button, and "Clear" at the end. Nothing chosen means everything. `Workbench filters` draws the pills, so a
-  filter cannot work unseen. (types)
+  button, and "Clear" at the end. Nothing chosen means everything. The filter in use is darker
+  and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. (types)
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its
   last row scrolls clear of the bar. A message with "Undo" lies above the bar. Use `Workbench selection`, not
   buttons between the tools. (types for the place, person for the use)
@@ -157,7 +173,7 @@ The library does these by itself:
 | 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, and a removed pill or bar passes the focus on |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
 | 2.5.7 Dragging | a zoomed map also has arrows |
-| 2.5.8 Target size | at least 24 px, on a touch screen buttons are 44 px |
+| 2.5.8 Target size | at least 24 px, on a touch screen buttons, fields and menu items are 44 px |
 | 3.3.1 Errors | text next to the field, focus on the first field with an error |
 
 An automated check finds only a part of the problems. The accessibility test is at `/a11y.html`. Before you
@@ -173,7 +189,7 @@ call a screen done, a person checks:
 - Decisions: [docs/adr/](docs/adr/).
 - Structure and behavior: [how to build a HIG](docs/research/building-a-hig.md).
 - Text: [research on interface text](docs/research/interface-text.md).
-- Look: [docs/questions/](docs/questions/), five rounds of picture questions, 41 answers, 2026-12-22.
+- Look: [docs/questions/](docs/questions/), six rounds of picture questions, 46 answers, 2026-12-22.
 - **Unverified:** whether 8 columns are faster than 5. The timed trials at `/queue.html` measure this.
 - **Unverified:** whether details beside the list are faster than details on their own. The timed trials at
   `/queue.html` measure this.

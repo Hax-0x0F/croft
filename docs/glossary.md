@@ -75,6 +75,21 @@ For example (examples in code blocks are not rules):
 - **Status:** in use
 - **Is:** one of up to three numbers at the top of a page, with a chart only where it adds something.
 
+### Button
+
+- **Status:** decided
+- **PL:** `Przycisk`
+- **Is:** something to press that runs or opens something. The usual one is light grey with a light edge. The main one
+  has the accent as its fill.
+- **Is not:** a field, which is white with a dark edge and holds a value.
+
+### Filter
+
+- **Status:** decided
+- **PL:** `Filtr`
+- **Is:** a choice above a list or a map that hides what does not match. It is grey without an edge.
+- **Is not:** the same choice in a form or in a settings row. That is a field.
+
 ### Pill
 
 - **Status:** in use

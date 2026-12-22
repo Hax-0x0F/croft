@@ -1,7 +1,7 @@
 import { Pin, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Actions, Button, Checkbox, Code, ConfirmButton, DataGrid, DataTable, Facts, Menu, Meter, Message, More, Page, Pane, Raw, Row, Rows, Section, Segmented, Select, Status, Switch, TextField, Toast,
+  Actions, Button, Checkbox, Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Menu, Meter, Message, More, Page, Pane, Raw, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Toast,
   useFilter, useSorted, Workbench, type GridColumn, type Tone,
 } from '../src'
 
@@ -56,7 +56,7 @@ export function CatalogQueue() {
             title={open.device} status={<Status tone={STATES[open.state].tone}>{STATES[open.state].label}</Status>} onClose={() => close(open)}
             actions={[
               { label: 'Zachowaj', icon: <Pin size={18} aria-hidden />, disabled: open.kept, onPress: () => changeOne(open, 'Zachowana kopia', { kept: true }) },
-              { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${open.device}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },
+              { label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, question: { title: `Przywrócić kopię ${open.id}?`, detail: `Zastąpi obecne pliki: ${open.device}. Tego nie da się cofnąć.`, confirm: 'Przywróć', onConfirm: () => setUndo({ text: `Przywracanie: ${open.id}` }) } },
               { label: 'Opisz…', note: { title: `Opis kopii ${open.id}`, field: 'Opis', confirm: 'Zapisz', onConfirm: (note) => changeOne(open, 'Opisana kopia', { note }) } },
               { label: 'Usuń', danger: true, onPress: () => remove(open) },
             ]}
@@ -101,9 +101,10 @@ export function Catalog() {
       </Section>
       <Section title="Przyciski">
         <Actions>
-          <Button label="Zmień" onPress={() => {}} /><Button label="Niedostępny" onPress={() => {}} disabled />
-          <Menu label="Więcej" items={[{ label: 'Zmień nazwę', onPress: () => setPicked('Zmień nazwę') }, { label: 'Odłącz', danger: true, onPress: () => setPicked('Odłącz') }]} />
-          <ConfirmButton label="Usuń" title="Usunąć kopię z 4 grudnia?" detail="Tego nie da się cofnąć." confirm="Usuń kopię" onConfirm={() => setPicked('Usuń')} />
+          <Button label="Zmień" onPress={() => {}} /><Button label="Wysyłam…" onPress={() => {}} busy /><Button label="Niedostępny" onPress={() => {}} disabled />
+          <Menu label="Więcej" items={[{ label: 'Zmień nazwę', onPress: () => setPicked('Zmień nazwę') }, { label: 'Odłącz', onPress: () => setPicked('Odłącz') }, { label: 'Usuń dziennik', danger: true, onPress: () => setPicked('Usuń dziennik') }]} />
+          <ConfirmButton label="Wstrzymaj kopie" danger={false} title="Wstrzymać kopie wszystkich urządzeń?" detail="Nowe kopie nie powstaną, dopóki ich nie wznowisz." confirm="Wstrzymaj" onConfirm={() => setPicked('Wstrzymaj kopie')} />
+          <ConfirmButton label="Usuń" danger title="Usunąć kopię z 4 grudnia?" detail="Tego nie da się cofnąć." confirm="Usuń kopię" onConfirm={() => setPicked('Usuń')} />
         </Actions>
         {picked && <p>Wybrano: {picked}</p>}
       </Section>
@@ -124,8 +125,11 @@ export function Catalog() {
         </Rows>
       </Section>
       <Section title="Pola">
-        <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />
-        <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
+        <Form submit="Zapisz" cancelHref="#/catalog" onSubmit={() => {}}>
+          <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />
+          <SelectField label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
+          <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
+        </Form>
       </Section>
       <Section title="Zajętość">
         <Meter label="Zdjęcia" value={40} max={100} text="40 %" limits={{ warn: 80, bad: 95 }} />

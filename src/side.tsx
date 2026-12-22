@@ -2,7 +2,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ActionButton } from './button'
-import { AskConfirm, AskNote, MenuList, type Note, type Question } from './overlays'
+import { AskConfirm, AskNote, MenuList, type Danger, type Note, type Question } from './overlays'
 import { useTexts } from './texts'
 import type { Action } from './types'
 
@@ -42,14 +42,14 @@ export function SidePanel({ title, heading, status, back, end, foot, open, onKey
 
 type Face = Pick<Action, 'label' | 'icon' | 'disabled'>
 /** What can be done with the thing in the column: run or open something, or first ask for a reason (`note`) or a
- *  confirmation (`question`). */
+ *  confirmation (`question`). `danger` is for what destroys or overwrites, and a question has to say it. */
 export type SideAction =
   | (Action & { danger?: boolean; note?: never; question?: never })
   | (Face & { note: Note; question?: never; onPress?: never; href?: never })
-  | (Face & { question: Question; note?: never; onPress?: never; href?: never })
+  | (Face & Danger & { question: Question; note?: never; onPress?: never; href?: never })
 
 const MOST = 2
-const kind = (a: SideAction, first: boolean) => (first ? 'primary' : a.question || ('danger' in a && a.danger) ? 'danger' : 'secondary')
+const kind = (a: SideAction, first: boolean) => (first ? 'primary' : 'danger' in a && a.danger ? 'danger' : 'secondary')
 
 /** Internal: the actions in one row. Two stay in view and the rest go to a menu. When they do not fit, the icons go
  *  first, because the word carries the action, and then the second button. */
@@ -90,14 +90,14 @@ export function SideFoot({ primary, actions }: { primary?: Action; actions: read
     <footer className="croft-panel-foot" ref={foot} data-words={fit === 'words' || undefined}>
       <div className="croft-panel-ruler" ref={ruler} aria-hidden="true">
         {all.slice(0, MOST).map((a) => <span key={a.label} className="croft-button">{a.icon}{a.label}</span>)}
-        {all.length > MOST && <span className="croft-button"><span>{t.more}</span><ChevronDown size={18} /></span>}
+        {all.length > MOST && <span className="croft-button"><span>{t.more}</span><ChevronDown size={16} /></span>}
       </div>
       {seen.map((a) => (a.note
         ? <AskNote key={a.label} face={a} {...a.note} />
-        : a.question ? <AskConfirm key={a.label} face={a} {...a.question} /> : <ActionButton key={a.label} action={run(a)} kind={kind(a, a === primary)} />))}
+        : a.question ? <AskConfirm key={a.label} face={a} danger={a.danger} {...a.question} /> : <ActionButton key={a.label} action={run(a)} kind={kind(a, a === primary)} />))}
       {rest.length > 0 && (
         <BaseMenu.Root>
-          <BaseMenu.Trigger className="croft-button" ref={more}><span>{t.more}</span><ChevronDown size={18} aria-hidden /></BaseMenu.Trigger>
+          <BaseMenu.Trigger className="croft-button" ref={more}><span>{t.more}</span><ChevronDown size={16} aria-hidden /></BaseMenu.Trigger>
           <MenuList align="end" items={rest.map((a) => {
             const danger = kind(a, false) === 'danger'
             if (a.note || a.question) return { label: a.label, icon: a.icon, disabled: a.disabled, danger, onPress: () => setAsked({ action: a, open: true }) }
@@ -106,7 +106,7 @@ export function SideFoot({ primary, actions }: { primary?: Action; actions: read
         </BaseMenu.Root>
       )}
       {ask?.note && <AskNote {...dialog} {...ask.note} />}
-      {ask?.question && <AskConfirm {...dialog} {...ask.question} />}
+      {ask?.question && <AskConfirm {...dialog} danger={ask.danger} {...ask.question} />}
     </footer>
   )
 }

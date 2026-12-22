@@ -52,5 +52,12 @@ the full reports. The picture questions in `docs/questions/` open from disk.
 
 - Missing component? Add it here with an example in `demo/catalog.tsx`, never in the app.
 - It takes no `className` or `style`. Its own words go into `src/texts.tsx`, in Polish and English.
+- `--control` is the height of buttons and fields, and `--target` the size of what stands alone in the frame of the
+  panel, such as a menu item. Use the one that fits, not a number.
 - Raw colours live in `src/tokens.css` (AGENTS.md names the one exception). Add each new pair to `scripts/check-contrast.mjs`.
 - A new screen or state goes into the list in `a11y.html`.
+
+## Licence
+
+[MIT](LICENSE). The built library also contains code of other packages:
+[THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
