@@ -4,7 +4,7 @@ import {
   Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, Section, Select, SelectField, Status,
   TextField, useSorted, Workbench, type GridColumn, type Notice,
 } from '../../src'
-import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, type Alert, type Blackbox, type Client, type Incident } from './data'
+import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, show, type Alert, type Blackbox, type Client, type Incident } from './data'
 
 const GROUP_ICON: Record<string, ReactNode> = { 'Wodociągi': <Droplets />, 'Ochrona zdrowia': <HeartPulse />, 'Szkoły': <GraduationCap />, 'Urzędy': <Landmark />, 'Kultura': <Library /> }
 const isOpen = (a: Alert) => a.state !== 'closed'
@@ -140,13 +140,15 @@ const BOX_COLUMNS: readonly GridColumn<Blackbox>[] = [
   { header: 'Rewizja', cell: revision, code: true, yields: true, sort: (b) => b.applied }, { header: 'Pakiet', cell: (b) => b.pack, code: true, yields: true, sort: (b) => b.pack },
   { header: 'Ostatni kontakt', cell: (b) => b.contact, yields: true },
 ]
-export function Blackboxes() {
+/** The open blackbox is in the address, so that the search of the panel can lead to it. */
+export function Blackboxes({ openId }: { openId?: string }) {
+  const setOpenId = (id?: string) => show(id ? `#/blackboxes/${id}` : '#/blackboxes')
   const [query, setQuery] = useState('')
-  const [openId, setOpenId] = useState<string>()
   const [focus, setFocus] = useState<{ key: string }>()
   const sorted = useSorted(BLACKBOXES.filter((b) => `${b.id} ${clientName(b.client)} ${b.address}`.toLowerCase().includes(query.trim().toLowerCase())), BOX_COLUMNS, { by: 'Połączenie' })
   const { rows } = sorted
-  const open = rows.find((b) => b.id === openId)
+  // Also when the field of the list hides it.
+  const open = BLACKBOXES.find((b) => b.id === openId)
   return (
     <Workbench
       title="Blackboxy" count={String(rows.length)} search={{ label: 'Szukaj blackboxa', value: query, onChange: setQuery }}
@@ -198,7 +200,7 @@ export function Search({ alerts }: { alerts: Alert[] }) {
   const [days, setDays] = useState<'7' | '30' | '90'>('90')
   const [found, setFound] = useState<Alert[]>()
   return (
-    <Page title="Szukaj w starszych danych">
+    <Page title="Starsze dane">
       <Form submit="Szukaj" cancelLabel="Wróć do alertów" cancelHref="#/alerts" changed={false} onSubmit={() => setFound(alerts.filter((a) => (client === 'all' || a.client === client) && `${a.title} ${a.host} ${a.address} ${a.rule}`.toLowerCase().includes(text.trim().toLowerCase())))}>
         <TextField label="Czego szukasz" hint="Host, adres IP, numer reguły albo słowo z tytułu" value={text} onChange={setText} />
         <SelectField label="Zakład" value={client} onChange={setClient} options={[{ value: 'all', label: 'Wszystkie zakłady' }, ...CLIENTS.map((c) => ({ value: c.id, label: c.name }))]} />

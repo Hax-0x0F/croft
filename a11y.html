@@ -37,15 +37,20 @@
       const many = (...steps) => async (d) => { for (const step of steps) { await step(d); await wait(250) } }
       const menu = (d) => { const el = [...d.querySelectorAll('.croft-panel-foot > button')].at(-1); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const tick = (i) => click('.croft-tick input', i)
+      // The buttons of the corner by their names: which of them a panel has differs.
+      const [bell, help, work, lens] = ['^="Komunikaty"', '="Pomoc"', '^="Trwa"', '="Szukaj w panelu"'].map((name) => `.croft-corner [aria-label${name}]`)
       const options = (...names) => many(...names.map((name) => (d) => [...d.querySelectorAll('[role="option"]')].find((o) => o.textContent === name)?.click()))
       const S = [
         ['/index.html#/'], ['/index.html#/devices'], ['/index.html#/devices/desktop'], ['/index.html#/devices/desktop', 'okno usuwania', button('Usuń urządzenie')],
         ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')], ['/index.html#/devices/server'], ['/index.html#/devices/laptop', 'edycja', button('Zmień')], ['/index.html#/devices/laptop', 'okno wyjścia', many(button('Zmień'), tap('.croft-panel .croft-box'), tap('.croft-nav a'))], ['/index.html#/copies', 'daty', many(open('Filtry'), press('.croft-input[aria-label^="Kiedy"]'))], ['/index.html#/faults', 'brak połączenia', many(select('Połączenie'), options('Zerwane na stałe'), select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 1), click('.croft-table a'))], ['/index.html#/faults', 'lista bez danych', many(select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 2))], ['/index.html#/sign-in'], ['/index.html#/sign-in', 'błędy', button('Zaloguj')], ['/index.html#/sign-in/code'], ['/index.html#/sign-in/code', 'krótki kod', button('Zaloguj')], ['/index.html#/sign-in/code', 'błędny kod', many(type('.croft-otp input', '000000'), button('Zaloguj'), () => wait(900))], ['/index.html#/sign-in/code', 'nowy kod', many(button('Wyślij nowy kod'), () => wait(900))], ['/index.html#/disk'], ['/index.html#/disk', 'wartości', click('.croft-more summary')],
         ['/index.html#/copies/K-129', 'szczegóły z adresu'], ['/index.html#/files/K-130'], ['/index.html#/files/K-130/Dokumenty', 'szczegóły', click('.croft-grid [data-key]', 3)], ['/index.html#/files/K-130/Dokumenty', 'zaznaczone', tick(2)], ['/index.html#/files/K-130/Dokumenty', 'okno przywracania', many(tick(2), button('Przywróć'))], ['/index.html#/settings'], ['/index.html#/settings', 'niezapisane', click('.croft-switch')], ['/index.html#/settings', 'dymek wiersza', button('Tylko przy ładowaniu')], ['/index.html#/first'], ['/index.html#/first', 'pierwsza kopia', many(tap('.croft-head a'), type('.croft-form input', 'Laptop'), (d) => type('.croft-form .croft-field:nth-of-type(2) input', '192.0.2.14')(d), button('Dodaj urządzenie'))], ['/index.html#/devices/nope', 'brak wpisu'], ['/index.html#/catalog', 'edycja', button('Zmień', 1)], ['/index.html#/catalog'], ['/index.html#/catalog', 'dymek przycisku', button('Niedostępny')], ['/index.html#/catalog', 'dymek przełącznika', click('.croft-switch[aria-disabled]')], ['/index.html#/catalog', 'dymek wartości', button('412 GB')], ['/index.html#/catalog', 'pusty komentarz', button('Dodaj komentarz')], ['/index.html#/catalog/failed'], ['/index.html#/catalog/missing'], ['/index.html#/catalog', 'menu', button('Więcej')], ['/index.html#/catalog', 'okno usuwania', button('Usuń')],
         ['/index.html#/copies'], ['/index.html#/copies', 'zamknięte szczegóły', many(click('.croft-grid [data-key]'), click('.croft-bench-detail .croft-panel-head .croft-icon'))], ['/index.html#/copies', 'zaznaczone', many(click('.croft-grid th button', 1), tick(1), tick(2))], ['/index.html#/copies', 'zaznaczone wszystkie', many(tick(1), button('Zaznacz wszystkie'))],
-        ['/index.html#/', 'komunikaty', click('.croft-corner .croft-icon')], ['/index.html#/', 'pomoc', click('.croft-corner .croft-icon', 1)], ['/index.html#/devices/new', 'pomoc', click('.croft-corner .croft-icon', 1)],
-        ['/index.html#/copies', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/index.html#/copies', 'szczegóły i pomoc', many(click('.croft-grid [data-key]', 2), click('.croft-corner .croft-icon', 1))],
-        ['/index.html#/copies', 'szczegóły i komunikaty', many(click('.croft-grid [data-key]', 2), click('.croft-corner .croft-icon'))],
+        ['/index.html#/', 'komunikaty', click(bell)], ['/index.html#/', 'pomoc', click(help)], ['/index.html#/devices/new', 'pomoc', click(help)],
+        ...['/soc.html#/blackboxes', '/soc.html#/packs', '/soc.html#/map', '/index.html#/files/K-130/Dokumenty'].map((url) => [url, 'wąsko', undefined, [320]]),
+        ...['/soc.html#/blackboxes/bb-topola-1', '/index.html#/copies/K-129'].map((url) => [url, 'wąsko, szczegóły', undefined, [320]]),
+        ['/index.html#/', 'praca', click(work)], ['/soc.html#/', 'szukanie', many(click(lens), type('.croft-find input', 'ka'))], ['/soc.html#/map', 'szukanie bez wyników', many(click(lens), type('.croft-find input', 'qqqq'))], ['/soc.html#/alerts', 'szukanie i otwarte urządzenie', many(click(lens), type('.croft-find input', 'srv-pliki'), tap('.croft-find [role="option"]'))],
+        ['/index.html#/copies', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/index.html#/copies', 'szczegóły i pomoc', many(click('.croft-grid [data-key]', 2), click(help))],
+        ['/index.html#/copies', 'szczegóły i komunikaty', many(click('.croft-grid [data-key]', 2), click(bell))],
         ['/index.html#/copies', 'zaznaczone i szczegóły', many(tick(1), tick(2), click('.croft-grid [data-key]', 2))],
         ['/index.html#/copies', 'menu szczegółów', many(click('.croft-grid [data-key]', 2), menu)], ['/index.html#/copies', 'okno z menu szczegółów', many(click('.croft-grid [data-key]', 2), menu, click('.croft-popup .croft-item'))],
         ['/tasks.html#/'], ['/tasks.html#/tasks'], ['/tasks.html#/tasks/Z-48', 'szczegóły'], ['/tasks.html#/tasks', 'zaznaczone i komunikat', many(tick(1), button('Zakończ'), tick(2))], ['/tasks.html#/tasks', 'zrobione', click('.croft-segment', 1)],
@@ -55,16 +60,16 @@
         ['/soc.html#/alerts', 'zaznaczone i komunikat', many(tick(1), button('Przejmij'), tick(2))], ['/soc.html#/alerts', 'szczegóły i komunikat', many(click('.croft-grid [data-key]'), button('Przejmij'))],
         ['/soc.html#/packs', 'zaznaczone', tick(1)], ['/soc.html#/packs', 'okno bez czerwieni', many(tick(1), button('Wdróż'))],
         ['/soc.html#/alerts', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/soc.html#/incidents'], ['/soc.html#/clients', 'wczytywanie'], ['/soc.html#/clients', 'lista', async (d) => { await wait(600) }],
-        ['/soc.html#/clients/jesionka'], ['/soc.html#/clients/jesionka', 'komunikaty', click('.croft-corner .croft-icon')], ['/soc.html#/alerts', 'pomoc', click('.croft-corner .croft-icon', 1)], ['/soc.html#/', 'konto', press('.croft-account')], ['/soc.html#/', 'zwinięte menu', click('.croft-brand .croft-icon')], ['/soc.html#/blackboxes'], ['/soc.html#/packs'],
+        ['/soc.html#/clients/jesionka'], ['/soc.html#/clients/jesionka', 'komunikaty', click(bell)], ['/soc.html#/alerts', 'pomoc', click(help)], ['/soc.html#/', 'konto', press('.croft-account')], ['/soc.html#/', 'zwinięte menu', click('.croft-brand .croft-icon')], ['/soc.html#/blackboxes'], ['/soc.html#/packs'],
         ['/soc.html#/search'], ['/soc.html#/map'], ['/soc.html#/map', 'urządzenie', click('.croft-node', 4)],
-        ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', button('Sprzątaj')], ['/vacuum.html#/', 'pomoc', click('.croft-corner .croft-icon', 1)],
-        ['/vacuum.html#/plans'], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), () => wait(1000))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), () => wait(900), click('.croft-corner .croft-icon'))], ['/vacuum.html#/sign-in'],
+        ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', button('Sprzątaj')], ['/vacuum.html#/', 'pomoc', click(help)],
+        ['/vacuum.html#/plans'], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), () => wait(1000))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), () => wait(900), click(bell))], ['/vacuum.html#/sign-in'],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,
       // because the frames of a page share one focus and one load.
       const [part, parts] = (new URLSearchParams(location.search).get('part') ?? '1/1').split('/').map(Number)
-      const jobs = S.flatMap((s) => ['light', 'dark'].flatMap((theme) => [1200, 390].map((width) => ({ s, theme, width })))).filter((_, i) => i % parts === part - 1)
+      const jobs = S.flatMap((s) => ['light', 'dark'].flatMap((theme) => (s[3] ?? [1200, 390]).map((width) => ({ s, theme, width })))).filter((_, i) => i % parts === part - 1)
       const found = []
       let done = 0
       const name = ({ s: [url, state = ''], theme, width }) => `${url}${state && `, ${state}`}, ${theme}, ${width} px`
@@ -83,6 +88,8 @@
         if (!d.querySelector('h1')) { found.push({ where, rule: 'pusty ekran', help: 'Ekran się nie wyświetlił', nodes: [], count: 1 }); f.remove(); return }
         const calm = d.createElement('style')
         calm.textContent = '@layer croft { *, *::before, *::after { transition: none !important; animation: none !important } }'
+        // A frame has a mouse. A phone of 320 px has a finger, so its targets are larger.
+        if (width === 320) calm.textContent += ':root { --control: 44px; --target: 44px }'
         d.head.append(calm)
         await act?.(d)
         await wait(state ? 900 : 100)
@@ -98,7 +105,7 @@
         // Whatever floats must lie on top of the page: each of its items answers at its own centre.
         // What an open dialog or menu covers is out of reach on purpose.
         const top = d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
-        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
+        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-find a, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
           if (top && !el.closest(top)) continue
           const r = el.getBoundingClientRect()
           const hit = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
@@ -114,6 +121,7 @@
         if (state.startsWith('dymek') && !d.querySelector('.croft-tip')) found.push({ where, rule: 'błąd testu', help: 'Dymek się nie otworzył', nodes: [], count: 1 })
         if ((state === 'krótki kod' || state === 'błędny kod') && !d.querySelector('.croft-otp ~ .croft-error')) found.push({ where, rule: 'błąd testu', help: 'Brakuje błędu kodu', nodes: [], count: 1 })
         if (state === 'pierwsza kopia' && !d.querySelector('h1')?.textContent.startsWith('Zrób pierwszą kopię')) found.push({ where, rule: 'błąd testu', help: 'Start nie prowadzi do pierwszej kopii', nodes: [d.querySelector('h1')?.textContent], count: 1 })
+        for (const [word, sel] of [['praca', '.croft-work li'], ['szukanie', '.croft-find [role="option"]'], ['szukanie bez wyników', '.croft-find p'], ['szukanie i otwarte urządzenie', '.croft-map .croft-node[aria-pressed="true"]']]) if (state === word && !d.querySelector(sel)) found.push({ where, rule: 'błąd testu', help: `Brakuje: ${sel}`, nodes: [], count: 1 })
         if (state.startsWith('okno') && !d.querySelector('.croft-dialog')) found.push({ where, rule: 'błąd testu', help: 'Okno się nie otworzyło', nodes: [], count: 1 })
         for (const [word, sel] of [['edycja', '.croft-panel[data-editing]'], ['daty', '.croft-dates'], ['termin', '.croft-dates'], ['niezapisane', '.croft-save'], ['nieudany zapis', '.croft-save [role="alert"]'], ['brak połączenia', '.croft-lost']]) if (state.includes(word) && !d.querySelector(sel)) found.push({ where, rule: 'błąd testu', help: `Brakuje: ${sel}`, nodes: [], count: 1 })
         for (const [word, sel] of [['długa lista', '.croft-shown'], ['nic nie pasuje', '.croft-empty'], ['wszystko zrobione', '.croft-empty'], ['widok z adresu', '.croft-bench-detail'], ['posortowana tabela', '.croft-table th[aria-sort="descending"]']]) if (state.includes(word) && !d.querySelector(sel)) found.push({ where, rule: 'błąd testu', help: `Brakuje: ${sel}`, nodes: [], count: 1 })
@@ -140,6 +148,14 @@
         const list = d.querySelector('.croft-bench-list')?.getBoundingClientRect()
         const beside = !!d.querySelector('.croft-shell > .croft-panel, .croft-bench:not([data-over]) .croft-bench-detail')
         if (list && width >= 1160 && (width - list.right > 100) !== beside) found.push({ where, rule: 'kolumna', help: 'Miejsce na prawą kolumnę nie zgadza się z kolumną', nodes: [`${width - list.right} px`], count: 1 })
+        // The title of a screen and the way back never run under the corner.
+        const corner = [...d.querySelectorAll('.croft-corner > *')].map((b) => b.getBoundingClientRect())
+        for (const el of d.querySelectorAll('.croft-main h1, .croft-main .croft-back')) {
+          const range = d.createRange()
+          range.selectNodeContents(el)
+          const covered = [...range.getClientRects()].some((r) => r.width && corner.some((b) => r.right > b.left + 1 && r.left < b.right - 1 && r.bottom > b.top + 1 && r.top < b.bottom - 1))
+          if (covered) found.push({ where, rule: 'róg', help: 'Róg zachodzi na tytuł albo powrót', nodes: [el.textContent], count: 1 })
+        }
         const wide = d.documentElement.scrollWidth - width
         if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
         f.remove()

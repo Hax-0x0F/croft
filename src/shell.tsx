@@ -1,13 +1,14 @@
 import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
-import { Bell, ChevronRight, CircleHelp, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { Bell, ChevronRight, CircleHelp, LoaderCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph, Meter } from './content'
 import { useCurrentInView, useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
 import { ActionButton } from './button'
 import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen'
+import { PanelSearch, type SearchEntry } from './search'
 import { SidePanel, useRoomBelow } from './side'
 import { useTexts } from './texts'
 import type { UpTo5 } from './types'
@@ -58,7 +59,7 @@ function LostBar({ since, onRetry, busy }: Lost) {
   return <div className="croft-toast croft-lost" ref={bar}><Glyph tone="warn" /><p>{t.lost} {since}</p><ActionButton action={{ label: t.connect, onPress: onRetry, busy }} /></div>
 }
 
-/** One long work in the list under the bell. */
+/** One long work in the list of running work. */
 function Running({ work: { label, percent, note, href, onStop }, follow }: { work: Work; follow: (href: string) => void }) {
   const t = useTexts()
   const name = percent === undefined ? <span>{label}</span> : <Meter label={label} value={percent} max={100} text={`${Math.floor(percent)} %`} limits={false} />
@@ -70,23 +71,60 @@ function Running({ work: { label, percent, note, href, onStop }, follow }: { wor
   )
 }
 
-/** The bell and the list it opens: what runs now, then everything that waits for a person, worst first. */
-function Bells({ notices, work, corner }: { notices: readonly Notice[]; work: readonly Work[]; corner: RefObject<HTMLElement | null> }) {
+/** After a press that leads elsewhere the new screen takes the focus, not the button of the list. */
+function useFollow(close: () => void) {
+  const left = useRef(false)
+  return [left, (href: string) => { left.current = new URL(href, location.href).href !== location.href; close() }] as const
+}
+
+/** The turning mark beside the bell, there only while something runs, and the list it opens. */
+function Working({ work, corner, bell, main }: {
+  work: readonly Work[]; corner: RefObject<HTMLElement | null>; bell: RefObject<HTMLButtonElement | null>; main: RefObject<HTMLElement | null>
+}) {
+  const t = useTexts()
+  const [open, setOpen] = useState(false)
+  const [left, follow] = useFollow(() => setOpen(false))
+  const mark = useRef<HTMLButtonElement>(null)
+  const popup = useRef<HTMLDivElement>(null)
+  // The last work takes its mark and its list away. The focus then goes to the bell, where the result comes. A panel
+  // without notices has no bell left, so there it goes to the content.
+  useLayoutEffect(() => () => {
+    const at = document.activeElement
+    if (mark.current?.contains(at) || popup.current?.contains(at)) setTimeout(() => (bell.current ?? main.current)?.focus())
+  }, [bell, main])
+  // "Stop" can leave the list while it stays open. The focus stays in the list.
+  useLayoutEffect(() => { if (open && document.activeElement === document.body) popup.current?.focus() })
+  return (
+    <Popover.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }}>
+      <Named name={t.running}>
+        <Popover.Trigger ref={mark} className="croft-icon" aria-label={`${t.running}: ${work.length}`}><LoaderCircle className="croft-turning croft-mark" size={20} aria-hidden /></Popover.Trigger>
+      </Named>
+      <Popover.Portal>
+        <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={6} collisionPadding={8}>
+          <Popover.Popup ref={popup} className="croft-popup croft-notices croft-work" finalFocus={() => !left.current}>
+            <Popover.Title>{t.running}</Popover.Title>
+            <ul role="list">{work.map((w) => <Running key={w.id} work={w} follow={follow} />)}</ul>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+/** The bell and the list it opens: everything that waits for a person, worst first. */
+function Bells({ notices, corner, bell }: { notices: readonly Notice[]; corner: RefObject<HTMLElement | null>; bell: RefObject<HTMLButtonElement | null> }) {
   const t = useTexts()
   const sorted = notices.toSorted((a, b) => WEIGHT[a.tone] - WEIGHT[b.tone])
   const waiting = sorted.filter((n) => n.tone !== 'off').length
   const badge = useRef<HTMLSpanElement>(null)
   useNoticed(badge, String(waiting), false)
   const [open, setOpen] = useState(false)
-  // After a notice that leads elsewhere the new screen takes the focus, not the bell.
-  const left = useRef(false)
-  const follow = (href: string) => { left.current = new URL(href, location.href).href !== location.href; setOpen(false) }
+  const [left, follow] = useFollow(() => setOpen(false))
   return (
     <Popover.Root open={open} onOpenChange={(next) => { left.current = false; setOpen(next) }}>
       <Named name={t.notices}>
-        <Popover.Trigger className="croft-icon" aria-label={`${t.notices}: ${waiting}${work.length ? `. ${t.running}: ${work.length}` : ''}`}>
+        <Popover.Trigger ref={bell} className="croft-icon" aria-label={`${t.notices}: ${waiting}`}>
           <Bell size={20} aria-hidden />
-          {work.length > 0 && <svg className="croft-orbit" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" pathLength="100" /><circle cx="24" cy="24" r="23" pathLength="100" /></svg>}
           {waiting > 0 && <span ref={badge} className="croft-badge" data-tone={sorted[0].tone} aria-hidden="true">{waiting}</span>}
         </Popover.Trigger>
       </Named>
@@ -95,10 +133,9 @@ function Bells({ notices, work, corner }: { notices: readonly Notice[]; work: re
         <Popover.Positioner anchor={corner} side="bottom" align="end" sideOffset={6} collisionPadding={8}>
           <Popover.Popup className="croft-popup croft-notices" finalFocus={() => !left.current}>
             <Popover.Title>{t.notices}</Popover.Title>
-            {sorted.length + work.length === 0 ? <p>{t.nothing}</p> : (
+            {sorted.length === 0 ? <p>{t.nothing}</p> : (
               // Safari drops the list from what VoiceOver says when the list has no bullets, unless the role is given.
               <ul role="list">
-                {work.map((w) => <Running key={w.id} work={w} follow={follow} />)}
                 {sorted.map((n) => {
                   const body = <><Glyph tone={n.tone} /><span>{n.text}{n.note && <small>{n.note}</small>}</span>{n.href && <ChevronRight size={18} aria-hidden />}</>
                   return <li key={n.id}>{n.href ? <a href={n.href} data-tone={n.tone} onClick={() => follow(n.href!)}>{body}</a> : <div data-tone={n.tone}>{body}</div>}</li>
@@ -113,15 +150,18 @@ function Bells({ notices, work, corner }: { notices: readonly Notice[]; work: re
 }
 
 /** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
- *  holds what belongs to the whole app: notices, which open in a list under the bell, and help, which opens in the
- *  right column in the place of the details. The account is at the bottom of the sidebar, and on a phone, which has
- *  none, in the corner. */
-export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', notices, work = [], lost, help, account, children }: {
+ *  holds what belongs to the whole app: the search, running work, notices, which open in a list under the bell, and
+ *  help, which opens in the right column in the place of the details. The account is at the bottom of the sidebar, and
+ *  on a phone, which has none, in the corner. */
+export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', search, notices, work, lost, help, account, children }: {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */
   sidebar?: 'open' | 'icons'
+  /** What the search of the whole panel finds. Without entries there is no magnifier. */
+  search?: readonly SearchEntry[]
   notices?: readonly Notice[]
-  /** What runs now for minutes or longer. The bell shows a ring, and its list the progress, on every screen. */
+  /** What runs now for minutes or longer. While something runs, a turning mark beside the bell opens its progress on
+   *  every screen. When nothing runs, leave it out or give an empty list. */
   work?: readonly Work[]
   /** Set while the panel has no connection. The app also switches off what cannot be sent. */
   lost?: Lost
@@ -138,7 +178,8 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
 
   const phone = usePhone()
   const [frame, setFrame] = useState<HTMLElement | null>(null)
-  const bell = !!notices || work.length > 0
+  const bell = !!notices || !!work?.length
+  const bellButton = useRef<HTMLButtonElement>(null)
   const medium = useMedia('(width < 1100px)')
   const [chosen, choose] = useStored(`croft-sidebar:${name}`, sidebar)
   const [openMedium, setOpenMedium] = useState(false)
@@ -166,7 +207,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
       ? <Named key={n.href} name={n.label} side="right"><a {...props} aria-label={n.label}>{n.icon}</a></Named>
       : <a key={n.href} {...props}>{n.icon}{n.label}</a>
   }
-  const buttons = (bell ? 1 : 0) + (help ? 1 : 0) + (account && phone ? 1 : 0)
+  const buttons = [search?.length, work?.length, bell, help, account && phone].filter(Boolean).length
   const alone = phone || icons
   const person = account && (
     <Menu.Trigger className="croft-account" aria-label={alone ? `${initials}, ${t.account}: ${account.name}` : undefined}>
@@ -216,7 +257,15 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', n
         {buttons > 0 && (
           // On a phone help lies over the corner.
           <div className="croft-corner" ref={corner} inert={helping && phone}>
-            {bell && <Bells notices={notices ?? []} work={work} corner={corner} />}
+            {!!search?.length && (
+              <PanelSearch
+                entries={search} corner={corner} main={main} named={(trigger) => <Named name={t.search}>{trigger}</Named>}
+                // On a phone help lies over the corner and the search would open behind it. A found thing takes its place.
+                onOpen={() => { if (phone) setHelping(false) }} onFollow={giveWay}
+              />
+            )}
+            {!!work?.length && <Working work={work} corner={corner} bell={bellButton} main={main} />}
+            {bell && <Bells notices={notices ?? []} corner={corner} bell={bellButton} />}
             {help && (
               <Named name={t.help}>
                 <button type="button" className="croft-icon" ref={opener} aria-label={t.help} aria-expanded={helping} onClick={() => (helping ? close() : setHelping(true))}><CircleHelp size={20} aria-hidden /></button>

@@ -1,4 +1,4 @@
-import { Building2, CircleHelp, Flame, House, Map, Package, Search as Lens, Server, ShieldAlert, ShieldCheck, Tags } from 'lucide-react'
+import { Building2, CircleHelp, Flame, History, House, Map, Package, Server, ShieldAlert, ShieldCheck, Tags } from 'lucide-react'
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defineBrand, Shell, CroftProvider, type Theme } from '../../src'
@@ -7,6 +7,7 @@ import { Alerts } from './alerts'
 import { NetworkMap } from './network'
 import { ALERTS, INCIDENTS, type Alert } from './data'
 import { HELP } from './help'
+import { ENTRIES } from './search'
 import { Blackboxes, ClientPage, Clients, Incidents, Look, NotDrawn, NOTICES, Packs, Search, Start } from './pages'
 
 const BRAND = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' })
@@ -34,9 +35,9 @@ function App() {
     incidents: () => <Incidents incidents={incidents} />,
     clients: () => (id ? <ClientPage id={id} alerts={alerts} /> : <Clients alerts={alerts} />),
     search: () => <Search alerts={alerts} />,
-    blackboxes: () => <Blackboxes />,
+    blackboxes: () => <Blackboxes openId={id} />,
     packs: () => <Packs />,
-    map: () => <NetworkMap />,
+    map: () => <NetworkMap openId={id} />,
     unknown: () => <NotDrawn title="Nierozpoznane zdarzenia" text="Tego ekranu nie ma w makiecie." />,
     groups: () => <NotDrawn title="Grupy zakładów" text="Tego ekranu nie ma w makiecie." />,
     look: () => <Look theme={theme} setTheme={setTheme} />,
@@ -45,10 +46,10 @@ function App() {
   return (
     <CroftProvider lang="pl" theme={theme} brand={BRAND}>
       <Shell
-        name="SOC" notices={NOTICES} help={HELP[section] ?? HELP['']}
+        name="SOC" search={ENTRIES} notices={NOTICES} help={HELP[section] ?? HELP['']}
         account={{ name: 'M. Wrona', role: 'Operator', items: [{ label: 'Wygląd', onPress: () => { location.hash = '#/look' } }] }}
         logo={<ShieldCheck size={22} aria-hidden />} current={section ? `#/${section}` : '#/'}
-        nav={[item('#/', 'Start', House), item('#/alerts', 'Alerty', ShieldAlert), item('#/incidents', 'Incydenty', Flame), item('#/clients', 'Zakłady', Building2), item('#/search', 'Szukaj', Lens)]}
+        nav={[item('#/', 'Start', House), item('#/alerts', 'Alerty', ShieldAlert), item('#/incidents', 'Incydenty', Flame), item('#/clients', 'Zakłady', Building2), item('#/search', 'Starsze dane', History)]}
         more={[
           { title: 'Flota', items: [item('#/blackboxes', 'Blackboxy', Server), item('#/packs', 'Pakiety reguł', Package), item('#/unknown', 'Nierozpoznane', CircleHelp), item('#/map', 'Mapa sieci', Map)] },
           { title: 'Ustawienia', items: [item('#/groups', 'Grupy', Tags)] },

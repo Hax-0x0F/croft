@@ -31,6 +31,8 @@ export const broken = [
   <DataTable {...table} columns={[c, c, c, c, c, c]} empty={{ title: 'A' }} />,
   // @ts-expect-error six destinations
   <Shell name="A" current="#" nav={[n, n, n, n, n, n]}>A</Shell>,
+  // @ts-expect-error what the search finds leads somewhere
+  <Shell name="A" current="#" nav={[n]} search={[{ kind: 'A', name: 'A' }]}>A</Shell>,
   // @ts-expect-error a grid that shows an order must also let the person change it
   <DataGrid {...table} columns={[c]} onSelect={() => {}} empty="A" sort={{ by: 'A' }} />,
   // @ts-expect-error a value or a control, not both

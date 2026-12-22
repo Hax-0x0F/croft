@@ -58,11 +58,14 @@
   .croft-page:has(> :is(.croft-columns, .croft-table, .croft-empty)) { --page: 1264px; }
   .croft-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 24px; margin-bottom: var(--s-3); color: var(--ink-2); text-decoration: none; }
   .croft-back:hover { color: var(--ink); }
+  /* A long way back wraps; its arrow keeps its size. */
+  .croft-back > svg { flex: none; }
   button.croft-back { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
   .croft-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); margin-bottom: var(--s-6); }
   .croft-head h1 { font-size: var(--t-xl); line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
   .croft-state { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-4); align-items: center; }
   .croft-state .croft-glyph { width: 44px; height: 44px; }
+  .croft-state > h1:only-child { grid-column: 1 / -1; }
   .croft-title .croft-status { margin-top: var(--s-2); }
 
   @container main (width >= 1000px) {
@@ -408,6 +411,18 @@
   .croft-notices small { display: block; color: var(--ink-2); font-size: var(--t-s); }
   .croft-notices .croft-glyph { margin-top: 3px; }
   .croft-notices svg:last-child:not(.croft-glyph) { flex: none; align-self: center; color: var(--ink-2); }
+  /* ---- what the magnifier opens: the field, then a heading for each kind above its entries */
+  .croft-find { display: flex; flex-direction: column; width: min(380px, 100vw - 16px); max-height: min(520px, var(--available-height)); padding: 0; overflow: hidden; border-color: var(--edge); }
+  .croft-find .croft-search { flex: none; width: auto; margin: var(--s-3); }
+  .croft-find p { padding: 0 var(--s-4) var(--s-4); color: var(--ink-2); }
+  .croft-find [role="listbox"] { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--s-1); scroll-padding-block: var(--s-6) var(--s-1); }
+  .croft-find [role="listbox"]:not(:empty) { padding-bottom: var(--s-1); }
+  .croft-kind { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-1); color: var(--ink-2); font-size: var(--t-s); font-weight: 600; }
+  .croft-kind span { font-weight: 400; }
+  .croft-find .croft-item { flex-wrap: wrap; gap: 0 var(--s-3); padding-block: var(--s-1); overflow-wrap: anywhere; }
+  .croft-find .croft-item small { color: var(--ink-2); font-size: var(--t-s); }
+  /* The edge is unseen until forced colours remove the background. */
+  .croft-find .croft-item[data-highlighted] { outline: 2px solid transparent; outline-offset: -2px; }
   .croft-backdrop { position: fixed; inset: 0; background: var(--backdrop); }
   .croft-dialog { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100vw - 32px)); height: fit-content; padding: var(--s-5); display: grid; gap: var(--s-4); border-radius: var(--r-float); background: var(--sheet); color: var(--ink); box-shadow: 0 24px 64px -16px var(--shadow); }
   .croft-dialog h2 { font-size: var(--t-l); font-weight: 650; }
@@ -459,6 +474,11 @@
   .croft-bench[data-over] .croft-bench-detail { left: 0; z-index: 2; width: auto; }
   .croft-bench[data-over] .croft-panel { border-left: 0; }
   .croft-bench[data-over] .croft-panel-head .croft-icon { display: none; }
+  /* Beside the corner a long title or way back wraps in the room that is left, on a narrow phone too. A word that does
+     not fit breaks. The way back over details starts further in than the one over the title. */
+  .croft-bench-head h1 { overflow-wrap: anywhere; hyphens: auto; }
+  .croft-bench-head > .croft-back { max-width: calc(100% - var(--corner)); overflow-wrap: anywhere; }
+  .croft-bench[data-over] .croft-panel-head .croft-back { max-width: calc(100% - var(--corner) + var(--s-3)); overflow-wrap: anywhere; }
   .croft-bench[data-over] :is(.croft-panel-head, .croft-panel-body, .croft-panel-foot) { padding-inline: max(var(--s-4), (100% - 820px) / 2); }
   .croft-icon { width: var(--control); height: var(--control); flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink-2); cursor: pointer; }
   .croft-icon:hover { background: var(--sunken); color: var(--ink); }
@@ -520,12 +540,8 @@
   .croft-timeline small { display: block; color: var(--ink-2); font-size: var(--t-s); }
   .croft-timeline time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
-  /* ---- what runs now, under the bell */
-  /* A full circle round the bell and its number. It is wider than the button and takes no press. It lies above the
-     background of the next button. */
-  .croft-corner .croft-icon > .croft-orbit { position: absolute; z-index: 1; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; pointer-events: none; }
-  .croft-orbit circle { fill: none; stroke: color-mix(in oklab, var(--accent) 22%, transparent); stroke-width: 2; }
-  .croft-orbit circle + circle { stroke: var(--accent); stroke-dasharray: 32 68; transform-origin: center; animation: croft-turn 1.4s linear infinite; }
+  /* ---- running work: its turning mark beside the bell, and its list */
+  .croft-mark { color: var(--accent); }
   .croft-notices .croft-running { padding: var(--s-3) var(--s-4) var(--s-4); }
   .croft-notices .croft-running > * { display: block; padding: 0; }
   .croft-notices .croft-running > div:last-child:not(.croft-meter) { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-top: var(--s-2); }
@@ -752,7 +768,7 @@
   @media (width < 720px) {
     .croft-shell > .croft-panel { width: 100%; border: 0; bottom: calc(60px + env(safe-area-inset-bottom)); }
     /* The list leaves the menu at the bottom in view. */
-    .croft-notices { max-height: calc(var(--available-height) - 60px - env(safe-area-inset-bottom)); }
+    .croft-notices, .croft-find { max-height: calc(var(--available-height) - 60px - env(safe-area-inset-bottom)); }
     .croft-bench-list { margin: 0 var(--s-2) var(--s-2); }
     :is(.croft-bench, .croft-map) { height: calc(100dvh - 60px - env(safe-area-inset-bottom)); }
     .croft-toast { bottom: calc(68px + var(--under) + var(--lost, 0px) + var(--fresh, 0px) + env(safe-area-inset-bottom)); }

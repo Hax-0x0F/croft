@@ -60,9 +60,10 @@ export function Page({ title, status, state, back, action, save, highlights, asi
     <div className="croft-page">
       {back && <a className="croft-back" href={back.href}><ChevronLeft size={18} aria-hidden />{back.label}</a>}
       <header className="croft-head">
-        {state?.tone
-          ? <div className="croft-state" data-tone={state.tone}><Glyph tone={state.tone} /><h1 ref={heading} tabIndex={-1}>{state.title}</h1></div>
-          : <div className="croft-title"><h1 ref={heading} tabIndex={-1}>{title ?? state?.title}</h1>{status && <Status tone={status.tone}>{status.text}</Status>}</div>}
+        {/* A sentence has the whole row also without a mark, so that on a phone the button goes under it. */}
+        {state
+          ? <div className="croft-state" data-tone={state.tone || undefined}>{state.tone && <Glyph tone={state.tone} />}<h1 ref={heading} tabIndex={-1}>{state.title}</h1></div>
+          : <div className="croft-title"><h1 ref={heading} tabIndex={-1}>{title}</h1>{status && <Status tone={status.tone}>{status.text}</Status>}</div>}
         {action && <ActionButton action={action} kind="primary" />}
       </header>
       {highlights && <HighlightRow items={highlights} />}

@@ -90,6 +90,13 @@ export function Catalog() {
           <Row label="Pierwsze uruchomienie" href="#/first" />
         </Rows>
       </Section>
+      {/* Both belong to the frame of a panel, so they show there and not in a box. */}
+      <Section title="Praca w tle i szukanie">
+        <Rows>
+          <Row label="Znak trwającej pracy" note="Obok dzwonka, dopóki coś trwa" href="#/devices/server" />
+          <Row label="Szukanie w całym panelu" note="Lupa w rogu albo Ctrl K i ⌘ K, w makiecie SOC" href="soc.html" />
+        </Rows>
+      </Section>
       <Section title="Pola">
         <Form submit="Zapisz" cancelHref="#/catalog" changed={false} onSubmit={() => {}}>
           <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />

@@ -1,9 +1,10 @@
 import { Cloud, Laptop, Network, Printer, Router, Server, ShieldHalf, Wifi } from 'lucide-react'
 import { useState } from 'react'
 import { Code, Facts, MapCanvas, MapLink, MapNode, MapScreen, Row, Rows, SearchField, Section, Status, type Point, type Tone } from '../../src'
+import { show } from './data'
 
 type Device = { id: string; name: string; kind: string; icon: typeof Router; at: Point; up?: string; port?: string; address: string; tone: Tone; state: string }
-const DEVICES: Device[] = [
+export const DEVICES: Device[] = [
   { id: 'net', name: 'Internet', kind: 'Łącze', icon: Cloud, at: [560, 50], address: '198.51.100.21', tone: 'ok', state: 'Działa' },
   { id: 'fw', name: 'fw-brzeg', kind: 'Zapora', icon: ShieldHalf, at: [560, 170], up: 'net', port: 'WAN1', address: '192.0.2.1', tone: 'ok', state: 'Działa' },
   { id: 'core', name: 'sw-rdzen', kind: 'Przełącznik', icon: Network, at: [560, 300], up: 'fw', port: 'LAN1', address: '192.0.2.2', tone: 'ok', state: 'Działa' },
@@ -21,9 +22,13 @@ const DEVICES: Device[] = [
 ]
 const find = (id?: string) => DEVICES.find((d) => d.id === id)
 
-export function NetworkMap() {
-  const [openId, setOpenId] = useState<string>()
+/** The open device is in the address, so that the search of the panel can lead to it. */
+export function NetworkMap({ openId }: { openId?: string }) {
   const [query, setQuery] = useState('')
+  const [shown, setShown] = useState(openId)
+  // A device found from the panel takes the place of what the field of the map had found.
+  if (shown !== openId) { setShown(openId); setQuery('') }
+  const setOpenId = (id?: string) => show(id ? `#/map/${id}` : '#/map')
   const open = find(openId)
   const parent = find(open?.up)
   const children = DEVICES.filter((d) => open && d.up === open.id)

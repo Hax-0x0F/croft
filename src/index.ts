@@ -18,6 +18,7 @@ export { DataGrid, Pane, SearchField, Toast, Workbench, type GridColumn, type Se
 export type { SideAction } from './side'
 export { useSorted, type Sort } from './sort'
 export { Shell, type Account, type HelpItem, type NavGroup, type Lost, type NavItem, type Notice, type Work } from './shell'
+export type { SearchEntry } from './search'
 export { SignIn, type OneTimeCode } from './signin'
 export { Tip } from './tip'
 export { Timeline, type Happened } from './timeline'

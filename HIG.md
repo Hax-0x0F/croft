@@ -82,8 +82,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   bottom. Fields have no close button: "Save" and "Cancel" are at the bottom. There is never a second column. In a
   narrow window the details cover the list, the fields lie over the page, and the column of a map is a sheet at
   the bottom. (types)
-- The **top right corner** belongs to the whole panel: bell and help. It has no bar. When the right column is
-  open, the corner stands to the left of it and covers nothing. (types)
+- The **top right corner** belongs to the whole panel: from the left the search, running work, the bell and help. It
+  has no bar. Running work is there only while something runs, so the magnifier moves when work starts and ends.
+  When the right column is open, the corner stands to the left of it and covers nothing. On a narrow phone the title
+  stays beside the corner: a long title, or a long way back, wraps in the room that is left. (types)
 - **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
   box, and the corner acts on the whole panel, so the two never share a row. A `Workbench` takes them as `search`,
   `add`, `tools`, `filters` and `fresh`. Its `add` is not a main button. The project gives: an icon for `add`,
@@ -150,7 +152,14 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   serious ones, the order of the project stays. The project gives: the notices, and how serious each is. They open in a
   list under the bell, over the page, and the bell stays marked. The list closes with Escape, with a click
   beside it and when you follow a notice. Each one leads to the place where you can solve it. A page shows at
-  most one problem of its own, under the title. `Message` is about one group and lies in it. (types, person)
+  most one problem of its own, under the title. `Message` is about one group and lies in it. The list holds only
+  notices: work that still runs has a mark and a list of its own. (types, person)
+- **The whole panel is searched from the magnifier** in the corner, or with Ctrl K and ⌘ K (`Shell search`). The
+  results are in a list below it, under a heading for each kind, with their number. At most four of a kind show.
+  Capitals and Polish marks do not count. Arrows move, Enter opens, Escape closes and gives the focus back. A panel
+  with nothing to find has no magnifier. The search field of a list stays: it finds only in that list. The project
+  gives: what can be found, its kind, what tells it apart, and where it leads. (types for the list and the keys,
+  person for the entries)
 - **Help has its own place.** One short sentence about one thing is a tip on that thing (`Tip`, or `tip` on a
   `Row`), and a dotted line under the name or the value says that it is there. Longer text, and text about the
   whole screen, is only in `Shell help`, separate for each screen. Errors and data for a decision stay on the
@@ -176,10 +185,11 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since 09:42"
   and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
   data on screen, how to try again, and what it switches off. (types for the bar, person for switching off)
-- **Work that runs for minutes or longer** shows a ring around the bell on every screen. The list of the bell has its
-  progress at the top, with "Stop" when the work can stop (`Shell work`). When it ends, the app takes it away and puts
-  the result into the notices. The page of the thing shows the progress too. The project gives: the name, the percent
-  when it is known, and how to stop. (types for the ring and the list, person for the rest)
+- **Work that runs for minutes or longer** shows a turning mark beside the bell on every screen, only while it runs.
+  The mark opens its own list, "Running", with the progress, the time left and "Stop" when the work can stop
+  (`Shell work`). With motion turned off the mark stands still. When the work ends, the app takes it away and puts the
+  result into the notices. The page of the thing shows the progress too. The project gives: the name, the percent and
+  the time left when they are known, and how to stop. (types for the mark and the list, person for the rest)
 - **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
   (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
   there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)
@@ -290,8 +300,8 @@ fields are open. Two people who change the same field are not settled. The proje
   nicer. (person)
 - **Short:** the answer to a press takes 120 ms, a change of place 220 ms. The times are in
   `tokens.css`. (types)
-- Only what works now moves **without end**: the spinner in a button after you send, the ring around the robot or
-  the bell, the loading sketch. An error never blinks. The project gives: what works now. (person)
+- Only what works now moves **without end**: the spinner in a button after you send, the ring around the robot, the
+  mark of running work, the loading sketch. An error never blinks. The project gives: what works now. (person)
 - **A queue closes its gaps:** after a decision the rows slide to their new places, and new rows light up for a
   moment. This applies when at most five rows leave and at most five come. A filter that changes more changes
   the list at once. (types)

@@ -138,8 +138,16 @@ For example (examples in code blocks are not rules):
 
 - **Status:** in use
 - **PL:** `Trwa`
-- **Is:** work that runs for minutes or longer, such as a copy. The bell shows it with a ring and its progress.
+- **Is:** work that runs for minutes or longer, such as a copy. A turning mark beside the bell stands for it and
+  opens the list with its progress.
 - **Is not:** a notice, which waits for a person. A button that works is not running work either.
+
+### Panel search
+
+- **Status:** in use
+- **PL:** `Szukaj w panelu`
+- **Is:** finding a thing of the whole panel by its name, from the magnifier in the corner.
+- **Is not:** the search field of a list or a map, which finds only there.
 
 ### Timeline
 

@@ -12,6 +12,9 @@ export type Alert = {
 }
 /** The Polish form of a noun after a number: 1 alert, 2 alerty, 5 alertów. */
 export { plural } from '../shared'
+/** Puts the open entry into the address, without a step for Back. The whole address: WebKit reads a bare `#…` against the
+ *  page of the script that pressed, and in the screen test that is the test. */
+export const show = (hash: string) => location.replace(new URL(hash, location.href))
 export const SEVERITY: Record<Severity, { label: string; tone: Tone; rank: number }> = {
   critical: { label: 'Krytyczna', tone: 'bad', rank: 0 }, high: { label: 'Wysoka', tone: 'warn', rank: 1 },
   medium: { label: 'Średnia', tone: 'off', rank: 2 }, low: { label: 'Niska', tone: 'off', rank: 3 },
