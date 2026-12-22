@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, RadioField, Row, Select, Shell, SignIn, Switch, TimeField, Timeline, Workbench } from '../src'
+import { Button, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, RadioField, Row, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -111,6 +111,8 @@ export const broken = [
   <RadioField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', note: 'A' }]} />,
   // @ts-expect-error a number stands with its unit
   <NumberField label="A" value={1} onChange={() => {}} />,
+  // @ts-expect-error a list always has a value, so it cannot be empty
+  <SelectField label="A" optional value="a" onChange={() => {}} options={[]} />,
   // @ts-expect-error the calendar needs to know what today is
   <DateTimeField label="A" value={undefined} onChange={() => {}} />,
 ]

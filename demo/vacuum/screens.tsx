@@ -49,7 +49,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
         <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={sent && !draft.hour ? 'Wpisz godzinę.' : undefined} />
         <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={sent && !draft.rooms.length ? 'Wybierz co najmniej jeden pokój.' : undefined} />
         <RadioField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={MODES} />
-        <NumberField label="Najdłużej" hint="Potem robot wraca do stacji." unit="min" min={10} max={180} whole value={draft.longest} onChange={(longest) => set({ longest })} />
+        <NumberField label="Najdłużej" optional hint="Potem robot wraca do stacji." unit="min" min={10} max={180} whole value={draft.longest} onChange={(longest) => set({ longest })} />
         <Checkbox label="Plan włączony" checked={draft.on} onChange={(on) => set({ on })} />
       </Form>
       {onDelete && <Section title="Usuwanie"><Button label="Usuń plan" danger onPress={onDelete} /></Section>}

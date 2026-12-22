@@ -70,6 +70,13 @@ For example (examples in code blocks are not rules):
 - **Is:** the white, bordered area that holds one group. Boxes never nest.
 - **Avoid:** tile card
 
+### Optional field
+
+- **Status:** in use
+- **PL:** `Opcjonalne`
+- **Is:** a field that may stay empty. It says so after its name, and a field without the mark has to be filled in.
+- **Is not:** a field that has a value from the start, which needs no mark.
+
 ### Ground
 
 - **Status:** in use

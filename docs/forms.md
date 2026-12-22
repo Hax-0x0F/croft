@@ -18,6 +18,13 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 
 (person for the choice)
 
+## What may stay empty
+
+- **Fields that may stay empty are marked, the others are not.** Such a field says `(optional)` after its name. In an
+  ordinary form most fields are required, so this way has the fewer marks. It holds for every form of a panel. A
+  `SelectField` always has a value, so it takes no mark. The project gives: `optional` on the fields that may stay
+  empty. (types for the mark, person for giving it)
+
 ## Numbers
 
 - **A number stands with its unit, and its limits are in the hint** before the person types. A decimal comma and a

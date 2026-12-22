@@ -6,7 +6,7 @@ import { Clock } from 'lucide-react'
 import { useContext, useId, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Sends } from './checked'
 import { RadioList } from './choices'
-import { FieldFrame, type FieldProps } from './controls'
+import { FieldFrame, OptionalMark, type FieldProps } from './controls'
 import { DayPicker, write, type Limits, type Range } from './dates'
 import { usePhone } from './screen'
 import { LangContext, useTexts } from './texts'
@@ -90,7 +90,7 @@ function TimeBox({ name, text, onType, input }: { name: string; text: string; on
 }
 
 /** An hour of the day, such as when something repeats. `value` is "09:30". */
-export function TimeField({ value, onChange, zone, label, hint, error }: FieldProps & {
+export function TimeField({ value, onChange, zone, label, hint, error, optional }: FieldProps & {
   value: string | undefined; onChange: (time: string | undefined) => void
   /** The zone in which the hour is meant, such as "America/New_York". Without it, the person's own. */
   zone?: string
@@ -111,7 +111,7 @@ export function TimeField({ value, onChange, zone, label, hint, error }: FieldPr
     if (time !== value) onChange(time)
   }
   return (
-    <FieldFrame label={label} hint={[note, hint].filter(Boolean).join(' ') || undefined} error={shown}>
+    <FieldFrame label={label} optional={optional} hint={[note, hint].filter(Boolean).join(' ') || undefined} error={shown}>
       <div className="croft-time" data-unreadable={problem ? '' : undefined} onBlur={(e) => { if (!leaves(e)) return; setLeft(true); if (!problem) setTyped(undefined) }}>
         <TimeBox name={label} text={text} onType={type} input={(props) => <Field.Control {...props} value={text} onValueChange={type} />} />
       </div>
@@ -182,12 +182,12 @@ function Moment({ name, short, draft, zone, onChange, today, invalid, describedB
 }
 
 /** The name, the controls, and the hint or the error of a field that holds more than one control. */
-function Group({ label, note, error, unreadable, onBlur, children }: { label: string; note?: string; error?: string; unreadable: boolean; onBlur: (e: FocusEvent) => void; children: (describedBy: string | undefined) => ReactNode }) {
+function Group({ label, optional, note, error, unreadable, onBlur, children }: { label: string; optional?: boolean; note?: string; error?: string; unreadable: boolean; onBlur: (e: FocusEvent) => void; children: (describedBy: string | undefined) => ReactNode }) {
   const id = useId()
   const said = error ?? note
   return (
     <Fieldset.Root className="croft-field croft-set" data-unreadable={unreadable ? '' : undefined} onBlur={onBlur}>
-      <Fieldset.Legend className="croft-label">{label}</Fieldset.Legend>
+      <Fieldset.Legend className="croft-label">{label}<OptionalMark optional={optional} /></Fieldset.Legend>
       {children(said ? id : undefined)}
       {said && <div id={id} className={error ? 'croft-error' : 'croft-hint'}>{said}</div>}
     </Fieldset.Root>
@@ -202,7 +202,7 @@ type Moments = Limits & {
 }
 
 /** A day with an hour. An hour that the clocks jump over is an error, and one that they show twice is a question. */
-export function DateTimeField({ value, onChange, today, zone, min, max, label, hint, error, empty }: FieldProps & Moments & {
+export function DateTimeField({ value, onChange, today, zone, min, max, label, hint, error, optional, empty }: FieldProps & Moments & {
   value: Date | undefined; onChange: (at: Date | undefined) => void
   /** What the field says while there is no date, such as "No due date". */
   empty?: string
@@ -223,7 +223,7 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
     if (at?.getTime() !== value?.getTime()) onChange(at)
   }
   return (
-    <Group label={label} note={[note, hint].filter(Boolean).join(' ') || undefined} error={found ?? error} unreadable={!!read.problem}
+    <Group label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={found ?? error} unreadable={!!read.problem}
       onBlur={(e) => { if (!leaves(e)) return; setLeft(true); setTyped(read.problem ? typed && { ...typed, draft: tidy(typed.draft) } : undefined) }}>
       {(describedBy) => <Moment name={label} draft={draft} zone={used} onChange={change} today={today} min={min} max={max} empty={empty ?? t.pickDay} describedBy={describedBy} invalid={found ? read.part : error ? 'all' : undefined} />}
     </Group>
@@ -231,7 +231,7 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
 }
 
 /** From a moment to a later one, both with their hour. It gives a value only when both are there and in this order. */
-export function DateTimeRangeField({ value, onChange, today, zone, min, max, label, hint, error }: FieldProps & Moments & {
+export function DateTimeRangeField({ value, onChange, today, zone, min, max, label, hint, error, optional }: FieldProps & Moments & {
   value: Range | undefined; onChange: (range: Range | undefined) => void
 }) {
   const t = useTexts()
@@ -263,7 +263,7 @@ export function DateTimeRangeField({ value, onChange, today, zone, min, max, lab
     if (key(range) !== key(value)) onChange(range)
   }
   return (
-    <Group label={label} note={[note, hint].filter(Boolean).join(' ') || undefined} error={found ?? error} unreadable={!!now.problem}
+    <Group label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={found ?? error} unreadable={!!now.problem}
       onBlur={(e) => { if (!leaves(e)) return; setLeft(true); setTyped(now.problem ? typed && { ...typed, from: tidy(typed.from), to: tidy(typed.to) } : undefined) }}>
       {(describedBy) => (['from', 'to'] as const).map((end, i) => (
         <Moment key={end} name={`${label}, ${t[end].toLowerCase()}`} short={t[end]} draft={drafts[end]} zone={used} onChange={(next) => change(end, next)}

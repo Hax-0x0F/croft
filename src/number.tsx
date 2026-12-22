@@ -6,7 +6,7 @@ import { readNumber } from './digits'
 import { LangContext, useTexts } from './texts'
 
 /** A number with its unit. It gives `undefined` while the field is empty, is not a number or is past a limit. */
-export function NumberField({ label, hint, error, value, onChange, unit, min, max, whole }: FieldProps & {
+export function NumberField({ label, hint, error, optional, value, onChange, unit, min, max, whole }: FieldProps & {
   value: number | undefined; onChange: (value: number | undefined) => void
   /** What the number counts, such as "dni", "GB" or "%". */
   unit: string
@@ -42,7 +42,7 @@ export function NumberField({ label, hint, error, value, onChange, unit, min, ma
   }
   const limits = least === undefined && most === undefined ? undefined : t.limits(least, most)
   return (
-    <FieldFrame label={label} unit={unit} hint={[limits, hint].filter(Boolean).join(' ') || undefined} error={problem && (left || sends > 0) ? problem : error}>
+    <FieldFrame label={label} optional={optional} unit={unit} hint={[limits, hint].filter(Boolean).join(' ') || undefined} error={problem && (left || sends > 0) ? problem : error}>
       <label className="croft-number" data-unreadable={problem ? '' : undefined}>
         {/* A keypad of digits has no minus, so a number that can be below zero gets the whole keyboard. */}
         <Field.Control inputMode={min !== undefined && min < 0 ? 'text' : whole ? 'numeric' : 'decimal'} autoComplete="off" value={text} onValueChange={type}

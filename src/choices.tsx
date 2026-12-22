@@ -1,7 +1,7 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { useId } from 'react'
-import type { FieldProps } from './controls'
+import { OptionalMark, type FieldProps } from './controls'
 
 export type Choice<V extends string> = { value: V; label: string; note: string }
 
@@ -26,7 +26,7 @@ export function RadioList<V extends string>({ labelledBy, describedBy, invalid, 
 
 type Few<T> = readonly [T, T] | readonly [T, T, T] | readonly [T, T, T, T] | readonly [T, T, T, T, T]
 /** One of a few, each with a short explanation that helps to choose. For short names use SelectField. */
-export function RadioField<V extends string>({ label, hint, error, value, onChange, options }: FieldProps & {
+export function RadioField<V extends string>({ label, hint, error, optional, value, onChange, options }: FieldProps & {
   /** `undefined` while nothing is chosen. */
   value: V | undefined; onChange: (value: V) => void; options: Few<Choice<V>>
 }) {
@@ -34,7 +34,7 @@ export function RadioField<V extends string>({ label, hint, error, value, onChan
   const said = error ?? hint
   return (
     <div className="croft-field" data-refused={!!error || undefined}>
-      <span id={id} className="croft-label">{label}</span>
+      <span id={id} className="croft-label">{label}<OptionalMark optional={optional} /></span>
       <RadioList labelledBy={id} describedBy={said && `${id}-said`} invalid={!!error} value={value} onChange={onChange} options={options} />
       {said && <div id={`${id}-said`} className={error ? 'croft-error' : 'croft-hint'}>{said}</div>}
     </div>

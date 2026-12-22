@@ -344,6 +344,7 @@
   .croft-form > .croft-notice { margin: 0; }
   .croft-field { display: grid; gap: var(--s-1); min-width: 0; }
   .croft-label { font-weight: 600; }
+  .croft-optional { font-weight: 400; color: var(--ink-2); }
   .croft-hint, .croft-error { font-size: var(--t-s); color: var(--ink-2); }
   .croft-error { color: var(--bad); }
   .croft-input {

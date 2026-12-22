@@ -162,10 +162,11 @@ export function DateField({ value, onChange, today, ready, empty, min, max, ...f
   /** What the field says while there is no date, such as "No due date". */
   empty: string
 }) {
+  const t = useTexts()
   const lang = useContext(LangContext)
   return (
     <FieldFrame {...frame}>
-      <DayPicker label={frame.label} name={`${frame.label}: ${value ? write(value, lang) : empty}${frame.error ? `. ${frame.error}` : ''}`} invalid={!!frame.error}
+      <DayPicker label={frame.label} name={`${frame.label}${frame.optional ? ` (${t.optional})` : ''}: ${value ? write(value, lang) : empty}${frame.error ? `. ${frame.error}` : ''}`} invalid={!!frame.error}
         value={value} onChange={onChange} today={today} ready={ready} empty={empty} min={min} max={max} />
     </FieldFrame>
   )

@@ -120,7 +120,7 @@ function Numbers() {
     <Section title="Liczba">
       <NumberField label="Przechowuj kopie" unit="dni" min={1} max={3650} whole value={keep} onChange={setKeep} />
       <NumberField label="Miejsce na kopie" unit="GB" min={100} value={space} onChange={setSpace} />
-      <NumberField label="Budżet na dyski" hint="Na cały rok." unit="zł" value={money} onChange={setMoney} />
+      <NumberField label="Budżet na dyski" optional hint="Na cały rok." unit="zł" value={money} onChange={setMoney} />
       <NumberField label="Ostrzegaj, gdy zajęte" unit="%" min={1} max={100} value={warn} onChange={setWarn} error={warn !== undefined && warn > 95 ? 'Na następną kopię może zabraknąć miejsca.' : undefined} />
     </Section>
   )
@@ -203,7 +203,7 @@ export function Catalog() {
           <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />
           <SelectField label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
           <DateField label="Termin" value={date} onChange={setDate} today={NOW} ready={[{ label: 'Jutro', date: at(1) }, { label: 'Bez terminu', date: undefined }]} empty="Bez terminu" />
-          <TextField label="Opis" long value={long} onChange={setLong} />
+          <TextField label="Opis" optional long value={long} onChange={setLong} />
           <CheckboxField label="Dni" values={days} onChange={setDays} options={[{ value: 'mon', label: 'pon.' }, { value: 'tue', label: 'wt.' }, { value: 'wed', label: 'śr.' }]} />
           {sending === 'failed' && <Message tone="bad">Serwer nie odpowiada. Wyślij ponownie za chwilę.</Message>}
         </Form>

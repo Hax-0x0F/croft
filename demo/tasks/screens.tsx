@@ -51,9 +51,9 @@ function Fields({ draft, set, sent, state }: { draft: Task; set: (change: Partia
   return (
     <>
       <TextField label="Nazwa" value={draft.title} onChange={(title) => set({ title })} error={sent && !draft.title.trim() ? 'Wpisz, co jest do zrobienia.' : undefined} />
-      <TextField label="Opis" long value={draft.text} onChange={(text) => set({ text })} />
+      <TextField label="Opis" optional long value={draft.text} onChange={(text) => set({ text })} />
       <SelectField label="Osoba" value={draft.who} onChange={(who) => set({ who })} options={names(PEOPLE)} />
-      <DateField label="Termin" value={draft.due} onChange={(due) => set({ due })} today={NOW} ready={DUES} empty="Bez terminu" />
+      <DateField label="Termin" optional value={draft.due} onChange={(due) => set({ due })} today={NOW} ready={DUES} empty="Bez terminu" />
       <SelectField label="Projekt" value={draft.project} onChange={(project) => set({ project })} options={names(PROJECTS)} />
       {state && <SelectField label="Stan" value={draft.state} onChange={(next) => set({ state: next })} options={(Object.keys(STATES) as State[]).map((value) => ({ value, label: STATES[value] }))} />}
     </>
