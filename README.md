@@ -73,6 +73,14 @@ another language but not the order. The scroll position is not in the address.
 for each thing. A field that the person emptied is there as `undefined`, which JSON leaves out, so send `null` for
 it.
 
+## Forms
+
+The rules for fields and forms are in [docs/forms.md](docs/forms.md).
+
+Give `busy` to `Form` and `EditPane` from the press until the answer, and set it in `onSubmit` or `onSave`, before
+anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
+keep the values and say why, for example with `Message` inside the `Form`.
+
 ## Commands
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,

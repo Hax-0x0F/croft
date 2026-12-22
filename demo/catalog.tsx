@@ -67,6 +67,7 @@ export function Catalog() {
   const [editing, setEditing] = useState(false)
   const [tries, setTries] = useState(false)
   const [days, setDays] = useState<readonly string[]>(['mon'])
+  const [sending, setSending] = useState<'busy' | 'failed'>()
   const log = useSorted(LOG, LOG_COLUMNS, { by: 'Dzień', down: true })
   return (
     <Page title="Komponenty">
@@ -125,15 +126,19 @@ export function Catalog() {
         </Rows>
       </Section>
       <Section title="Pola">
-        <Form submit="Zapisz" cancelHref="#/catalog" changed={false} onSubmit={() => {}}>
+        {/* It never gets through, to show that what was typed stays. */}
+        <Form submit="Zapisz" cancelHref="#/catalog" changed={false} busy={sending === 'busy'} onSubmit={() => { setSending('busy'); setTimeout(() => setSending('failed'), 1200) }}>
           <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} />
           <SelectField label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
-          <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
           <DateField label="Termin" value={date} onChange={setDate} today={NOW} ready={[{ label: 'Jutro', date: at(1) }, { label: 'Bez terminu', date: undefined }]} empty="Bez terminu" />
           <TextField label="Opis" long value={long} onChange={setLong} />
           <CheckboxField label="Dni" values={days} onChange={setDays} options={[{ value: 'mon', label: 'pon.' }, { value: 'tue', label: 'wt.' }, { value: 'wed', label: 'śr.' }]} />
-          <CheckboxField label="Foldery" values={[]} onChange={() => {}} options={[{ value: 'docs', label: 'Dokumenty' }, { value: 'photos', label: 'Zdjęcia' }]} error="Wybierz co najmniej jeden folder." />
+          {sending === 'failed' && <Message tone="bad">Serwer nie odpowiada. Wyślij ponownie za chwilę.</Message>}
         </Form>
+      </Section>
+      <Section title="Pola z błędem">
+        <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
+        <CheckboxField label="Foldery" values={[]} onChange={() => {}} options={[{ value: 'docs', label: 'Dokumenty' }, { value: 'photos', label: 'Zdjęcia' }]} error="Wybierz co najmniej jeden folder." />
       </Section>
       <Section title="Komentarze">
         <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: 'teraz', text }])} />

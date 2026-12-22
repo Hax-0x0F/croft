@@ -194,6 +194,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   keyboard, and a tip says why on hover, on focus and on tap. When it is about permission, the tip also says who can
   do it. `disabled` takes that sentence and not `true`. A button that works (`busy`) needs no reason. The project
   gives: why, and who can. (types for the reason, person for the right words)
+- **Fields and forms** have [rules of their own](docs/forms.md): where a thing is edited and how a form is sent. A few
+  values of a thing on screen change in the right column, and "Save" there sends only what the person changed.
+  The project gives: the fields and their names. (types, person)
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)
@@ -311,20 +314,6 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A cell of a `DataTable` may have its own link** (`href` of the column). A press on it opens that address, and a
   press elsewhere in the row opens `rowHref`, which is also the link of the first column. The project gives: the
   address of each link. (types for the first column, test for what a press opens)
-
-### Where a thing is edited
-
-| What changes | Where | Built with | Who holds it |
-|---|---|---|---|
-| A switch or a choice outside a page of settings | in its place, at once | `Row control` | person |
-| A value on a page of settings | in its place, in force after "Save" in the bar | `Page save` | types for the bar, person for holding it back |
-| A few values of a thing on screen | the right column, while the page or list stays in view | `EditPane` | person |
-| A new thing, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
-
-**"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
-what somebody else changed in the others. A field that the person did not touch follows the saved value while the
-fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
-(types for what `onSave` gets with `edit`, person for using `edit`)
 
 ## Motion
 

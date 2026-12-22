@@ -1,0 +1,25 @@
+# Forms
+
+Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says who holds it in the same way:
+**types**, **test** or **person**.
+
+## Where a thing is edited
+
+| What changes | Where | Built with | Who holds it |
+|---|---|---|---|
+| A switch or a choice outside a page of settings | in its place, at once | `Row control` | person |
+| A value on a page of settings | in its place, in force after "Save" in the bar | `Page save` | types for the bar, person for holding it back |
+| A few values of a thing on screen | the right column, while the page or list stays in view | `EditPane` | person |
+| A new thing, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
+
+**"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
+what somebody else changed in the others. A field that the person did not touch follows the saved value while the
+fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
+(types for what `onSave` gets with `edit`, person for using `edit`)
+
+## Sending
+
+- **A form is not sent twice.** While what was sent waits for an answer, the button of a `Form` or an `EditPane` turns,
+  and neither it nor Enter sends again (`busy`). When sending fails, the fields keep what was typed, the focus returns
+  and a sentence says why. The project gives: `busy` from the press until the answer, and that sentence. (types for the
+  button and Enter, person for giving `busy` and the sentence)

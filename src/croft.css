@@ -341,6 +341,7 @@
   /* ---- fields */
   .croft-form + .croft-section { margin-top: var(--s-3); }
   .croft-form { display: grid; gap: var(--s-5); }
+  .croft-form > .croft-notice { margin: 0; }
   .croft-field { display: grid; gap: var(--s-1); min-width: 0; }
   .croft-label { font-weight: 600; }
   .croft-hint, .croft-error { font-size: var(--t-s); color: var(--ink-2); }

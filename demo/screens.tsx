@@ -174,10 +174,14 @@ const FRESH: Device = { id: '', name: '', address: '', size: 0, repeat: 'daily',
 export function DeviceForm({ onSave }: { onSave: (d: Device) => void }) {
   const [draft, setDraft] = useState(FRESH)
   const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
   const set = (change: Partial<Device>) => setDraft((d) => ({ ...d, ...change }))
+  // As if the device had to answer first.
+  const answer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(answer.current), [])
   return (
     <Page title="Nowe urządzenie" back={BACK}>
-      <Form submit="Dodaj urządzenie" cancelHref={BACK.href} changed={changesIn(draft, FRESH) > 0} onSubmit={() => { setSent(true); if (draft.name && draft.address) onSave(draft) }}>
+      <Form submit="Dodaj urządzenie" cancelHref={BACK.href} changed={changesIn(draft, FRESH) > 0} busy={busy} onSubmit={() => { setSent(true); if (!draft.name || !draft.address) return; setBusy(true); answer.current = setTimeout(() => onSave(draft), 600) }}>
         <NameFields draft={draft} set={set} sent={sent} />
         <PlanFields draft={draft} set={set} />
       </Form>

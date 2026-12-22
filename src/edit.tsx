@@ -68,19 +68,51 @@ const firstRefused = (form: HTMLElement | null) => [...(form?.querySelectorAll<H
 /** After a refused submit the focus goes to the first field with an error (WCAG 3.3.1). */
 const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFrame(() => firstRefused(form.current)?.focus())
 
+/** "Save" of a form. While it is on its way, neither the button nor Enter sends again. When it comes back, the focus
+ *  goes to the first field that has an error by then, and returns to where it was when the faded button lost it. */
+function useSending(form: RefObject<HTMLFormElement | null>, busy: boolean | undefined, onSend: () => void) {
+  const from = useRef<HTMLElement>(null)
+  const was = useRef(busy)
+  useEffect(() => {
+    const back = was.current && !busy
+    was.current = busy
+    if (!back) return
+    requestAnimationFrame(() => {
+      const at = document.activeElement
+      // The person has gone on to something outside the form.
+      if (at !== document.body && !form.current?.contains(at)) return
+      const first = firstRefused(form.current)
+      if (first) first.focus()
+      else if (at === document.body) from.current?.focus()
+    })
+  }, [busy, form])
+  return () => {
+    if (busy) return
+    from.current = document.activeElement as HTMLElement | null
+    onSend()
+    toFirstError(form)
+  }
+}
+
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
- *  typed or chosen, so that a link, Back or a closed tab asks before it is lost. */
-export function Form({ submit, cancelHref, cancelLabel, changed, onSubmit, children }: {
-  submit: string; cancelHref: string; cancelLabel?: string; changed: boolean; onSubmit: () => void; children: ReactNode
+ *  typed or chosen, so that a link, Back or a closed tab asks before it is lost. `busy` while what was sent waits for
+ *  an answer: set it in `onSubmit`, before anything that takes time. The fields keep what was typed, so after a failure
+ *  the person can send again. */
+export function Form({ submit, cancelHref, cancelLabel, changed, busy, onSubmit, children }: {
+  submit: string; cancelHref: string; cancelLabel?: string; changed: boolean
+  /** Sent, and not answered yet. */
+  busy?: boolean
+  onSubmit: () => void; children: ReactNode
 }) {
   const t = useTexts()
   const form = useRef<HTMLFormElement>(null)
   const { dialog } = useUnsaved(changed)
+  const send = useSending(form, busy, onSubmit)
   return (
-    <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); onSubmit(); toFirstError(form) }}>
+    <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
       {children}
       <div className="croft-actions" data-leave>
-        <Submit label={submit} />
+        <Submit label={submit} busy={busy} />
         <ActionButton action={{ label: cancelLabel ?? t.cancel, href: cancelHref }} />
       </div>
       {dialog}
@@ -140,6 +172,7 @@ export function EditPane<T extends object>({ title, busy, onClose, children, ...
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
   const { ask, dialog } = useUnsaved(changed, true)
+  const send = useSending(form, busy, save)
   const ready = !!frame
   const opener = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -176,7 +209,7 @@ export function EditPane<T extends object>({ title, busy, onClose, children, ...
         </footer>
       }
     >
-      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) save(); toFirstError(form) }}>{children}</form>
+      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>{children}</form>
       {dialog}
     </SidePanel>, frame,
   )
