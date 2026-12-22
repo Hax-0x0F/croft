@@ -1,9 +1,8 @@
 # Picture questions
 
 Five rounds of questions about the look, asked on 2026-12-22. Open a round's `index.html` from disk to see what
-was asked. The answers to the first four are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 5,
-about a wide window and the right-hand column, waits for its answers. The pages are in Polish because the owner
-answers them, and they show the names that the demos had at that time.
+was asked. The answers are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). The pages are in Polish
+because the owner answers them, and they show the names that the demos had at that time.
 
 ## How to make a round
 

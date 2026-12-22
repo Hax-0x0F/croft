@@ -21,7 +21,7 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Sidebar | folds to icons, by hand or in a medium-wide window |
 | Top right corner | icons for notices and help, no bar |
 | Account | bottom of the sidebar, on a phone in the top right corner |
-| Notices | collected from the whole panel in a right column |
+| Notices | collected from the whole panel, in a floating list that opens from the bell |
 | Explanations | only in the help column, screens keep short full names |
 | Corners | 7 px for controls |
 | State | a filled label under one word, a coloured mark beside a sentence, grey text for what is fine |
@@ -35,7 +35,10 @@ The answer is then checked on a real screen. The pages are in [docs/questions](.
 | Map rooms | pastel |
 | Font | system, fixed width for addresses, numbers and versions |
 | Ground | cool grey, slightly green in the dark theme |
-| Map and its column | the map lies in a white box, like a queue, and the column beside it on the ground |
+| Map | lies in a white box, like the list of a queue |
+| Right column | for details and beside a map: a white panel, full height to the window edge, with a line on its left and lines between its parts |
+| Buttons in the details | one row at the bottom, the less used ones in a "More" menu |
+| Width of a page | set by the screen type: queue and map take the whole window, pages with data use two columns, settings and forms stay narrow and centred |
 | Severity in a long list | a filled label on every row |
 | Density of a queue | loose: rows of 42 px, so 16 alerts on a 1280 x 800 laptop |
 | Sorting | arrows on every column that sorts, the current one in the accent |
@@ -49,6 +52,9 @@ confirmed the row yet.
 
 Corrections after the owner saw real screens: no colour fill under a sentence, no two different kinds of control
 side by side, icons and motion against a sterile look.
+
+In round 5 the owner reversed the notices column from round 3: notices are the result of a press on the bell, not a
+sidebar.
 
 ## Consequences
 
