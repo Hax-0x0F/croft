@@ -3,7 +3,7 @@ import { Field } from '@base-ui/react/field'
 import { Fieldset } from '@base-ui/react/fieldset'
 import { Popover } from '@base-ui/react/popover'
 import { Clock } from 'lucide-react'
-import { useContext, useId, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { useContext, useEffect, useId, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react'
 import { useChecked } from './checked'
 import { RadioList } from './choices'
 import { FieldFrame, OptionalMark, type FieldProps } from './controls'
@@ -13,8 +13,8 @@ import { LangContext, useTexts } from './texts'
 import { moments, ownZone, readTime, sameClock, wallOf, type Wall } from './time'
 
 const two = (n: number) => String(n).padStart(2, '0')
-const HOURS = Array.from({ length: 24 }, (_, i) => two(i))
-const FIVES = Array.from({ length: 12 }, (_, i) => two(i * 5))
+/** Every half hour of a day, "00:00" to "23:30". */
+const HALVES = Array.from({ length: 48 }, (_, i) => `${two(Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`)
 
 /** Whether focus has left the field and everything in it, the clock and the calendar that it opens included. Those
  *  are drawn in a portal, outside of the field in the document, so they are known by their class. */
@@ -31,47 +31,47 @@ function useZoneNote(zone: string, at: Date | undefined) {
   return `${t.zone} ${at ? `${name('long')} (${name('shortOffset')})` : name('longGeneric')}.`
 }
 
-/** Numbers in six columns, one of them in the order of Tab. Arrows move by one and by a row, Home and End to the ends
- *  of a row. */
-function Cells({ label, all, chosen, start, off, onPick }: { label: string; all: readonly string[]; chosen?: string; start: string; off?: boolean; onPick: (value: string) => void }) {
-  const id = useId()
-  const [at, setAt] = useState(chosen ?? start)
-  const cursor = all.includes(at) ? at : start
-  const box = useRef<HTMLDivElement>(null)
-  const step = (e: KeyboardEvent) => {
-    const i = all.indexOf(cursor)
-    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6, Home: -(i % 6), End: 5 - (i % 6) }[e.key]
+/** The list of half hours. It opens at the hour of the field, or at the half hour before it, and at 08:00 while there is
+ *  none. Arrows move by one, Page Up and Page Down by three hours, Home and End to the ends. */
+function HalfHours({ box, value, onPick }: { box: RefObject<HTMLDivElement | null>; value: string | undefined; onPick: (time: string) => void }) {
+  const t = useTexts()
+  const [at, setAt] = useState(() => (value ? HALVES.findLast((half) => half <= value)! : '08:00'))
+  const move = (e: KeyboardEvent) => {
+    const by = { ArrowUp: -1, ArrowDown: 1, PageUp: -6, PageDown: 6, Home: -HALVES.length, End: HALVES.length }[e.key]
     if (by === undefined) return
     e.preventDefault()
-    if (!all[i + by]) return
-    setAt(all[i + by])
+    setAt(HALVES[Math.max(0, Math.min(HALVES.length - 1, HALVES.indexOf(at) + by))])
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus())
   }
+  // The hour stands in the middle of the list, not at its edge. Once the popup has its height.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const list = box.current
+      const option = list?.querySelector<HTMLElement>('[tabindex="0"]')
+      if (list && option) list.scrollTop = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [box])
   return (
-    <div role="group" aria-labelledby={id}>
-      <span id={id}>{label}</span>
-      <div ref={box} className="croft-cells" onKeyDown={step}>
-        {all.map((v) => <button type="button" key={v} tabIndex={v === cursor ? 0 : -1} aria-pressed={v === chosen} aria-disabled={off || undefined} onClick={() => { setAt(v); if (!off) onPick(v) }}>{v}</button>)}
-      </div>
+    <div ref={box} className="croft-halves" role="listbox" aria-label={t.hour} onKeyDown={move}>
+      {HALVES.map((half) => <button type="button" role="option" key={half} className="croft-item" tabIndex={half === at ? 0 : -1} aria-selected={half === value} onClick={() => onPick(half)}>{half}</button>)}
     </div>
   )
 }
 
-/** The button in a field of an hour: hours, then minutes in fives. Other minutes are typed. */
-function ClockButton({ name, value, onPick }: { name: string; value: string | undefined; onPick: (time: string) => void }) {
+/** The button in a field of an hour: every half hour of the day. Other minutes are typed. */
+function ClockButton({ name, field, value, onPick }: { name: string; field: RefObject<HTMLElement | null>; value: string | undefined; onPick: (time: string) => void }) {
   const t = useTexts()
   const phone = usePhone()
   const [open, setOpen] = useState(false)
-  const [hour, minute] = value?.split(':') ?? []
+  const list = useRef<HTMLDivElement>(null)
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger className="croft-icon croft-clock" aria-label={`${name}: ${t.pickTime}`}><Clock size={16} aria-hidden /></Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner sideOffset={4} align="end" collisionPadding={8} collisionAvoidance={phone ? { side: 'shift' } : undefined}>
-          <Popover.Popup className="croft-popup croft-times" aria-label={name}>
-            <Cells label={t.hour} all={HOURS} chosen={hour} start="08" onPick={(h) => onPick(`${h}:${minute ?? '00'}`)} />
-            {/* A minute without an hour is no time, so they wait for one. */}
-            <Cells label={t.minutes} all={FIVES} chosen={minute} start="00" off={!hour} onPick={(m) => { onPick(`${hour}:${m}`); setOpen(false) }} />
+        <Popover.Positioner anchor={field} sideOffset={4} align="start" collisionPadding={8} collisionAvoidance={phone ? { side: 'shift' } : undefined}>
+          <Popover.Popup className="croft-popup croft-times" aria-label={name} initialFocus={() => list.current?.querySelector<HTMLElement>('[tabindex="0"]') ?? true}>
+            <HalfHours box={list} value={value} onPick={(time) => { onPick(time); setOpen(false) }} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -82,10 +82,11 @@ function ClockButton({ name, value, onPick }: { name: string; value: string | un
 /** A text field for an hour, with the button that offers them. */
 function TimeBox({ name, text, onType, input }: { name: string; text: string; onType: (text: string) => void; input: (props: ComponentProps<'input'>) => ReactNode }) {
   const t = useTexts()
+  const box = useRef<HTMLSpanElement>(null)
   return (
-    <span className="croft-timebox" data-shape={t.timeShape}>
+    <span ref={box} className="croft-timebox" data-shape={t.timeShape}>
       {input({ className: 'croft-input', inputMode: 'numeric', autoComplete: 'off', placeholder: t.timeShape, value: text })}
-      <ClockButton name={name} value={readTime(text)} onPick={onType} />
+      <ClockButton name={name} field={box} value={readTime(text)} onPick={onType} />
     </span>
   )
 }

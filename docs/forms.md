@@ -80,9 +80,11 @@ fields are open. Two people who change the same field are not settled. The proje
 
 ## Time
 
-- **An hour is typed or chosen.** `TimeField`, `DateTimeField` and `DateTimeRangeField` read `9`, `930` and `9:30`,
-  and a button offers the hours and the minutes in fives. An hour is written as `14:05`. A range ends later than it
-  begins. The project gives: the names of the fields and today. (types)
+- **An hour is typed or chosen.** `TimeField`, `DateTimeField` and `DateTimeRangeField` read `9`, `930` and `9:30`.
+  A button opens a list of every half hour, at the hour of the field, or at the half hour before it, and at 08:00
+  while there is none. Arrows move by one, Page Up and Page Down by three hours, Home and End to the ends. Other
+  minutes are typed. An hour is written as `14:05`. A range ends later than it begins. The project gives: the names of
+  the fields and today. (types, test for the keys)
 - **A field for a day or an hour is as wide as what it holds**: a date, an hour or the text of the empty field,
   whichever is widest. So it keeps its width when it gets a value, also in a row and in the right column. A long text
   of an empty field wraps before the field gets wider than the form. (types, test for the width)

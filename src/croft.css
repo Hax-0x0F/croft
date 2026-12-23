@@ -645,13 +645,12 @@
   .croft-moment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
   /* "From" and "to" take the same room, so that the fields of a range stand in two columns. */
   .croft-moment-end { width: 24px; flex: none; color: var(--ink-2); }
-  .croft-times { display: grid; gap: var(--s-3); padding: var(--s-3); }
-  .croft-times span { display: block; padding-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); }
-  .croft-cells { display: grid; grid-template-columns: repeat(6, var(--control)); gap: 2px; }
-  .croft-cells button { height: var(--control); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
-  .croft-cells button:hover { background: var(--ground); }
-  .croft-cells button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .croft-cells button[aria-disabled] { color: color-mix(in oklab, var(--ink) 45%, transparent); background: none; cursor: not-allowed; }
+  /* Every half hour under each other, in a box that scrolls. As wide as the field, at least. */
+  .croft-times { display: flex; flex-direction: column; width: max(var(--anchor-width), 112px); min-width: 0; height: min(280px, var(--available-height, 280px)); padding: 0; overflow: hidden; }
+  .croft-halves { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--s-1); }
+  .croft-halves .croft-item { width: 100%; justify-content: flex-start; border: 0; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
+  .croft-halves .croft-item:hover { background: var(--ground); }
+  .croft-halves .croft-item[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .croft-which p { margin-top: var(--s-1); font-size: var(--t-s); }
 
   /* ---- a number with its unit: one box, so that the two read as one */
