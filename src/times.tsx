@@ -16,8 +16,9 @@ const two = (n: number) => String(n).padStart(2, '0')
 const HOURS = Array.from({ length: 24 }, (_, i) => two(i))
 const FIVES = Array.from({ length: 12 }, (_, i) => two(i * 5))
 
-/** Whether focus has left the field and everything in it, the lists that it opens included. */
-const leaves = (e: FocusEvent) => !e.currentTarget.contains(e.relatedTarget)
+/** Whether focus has left the field and everything in it, the clock and the calendar that it opens included. Those
+ *  are drawn in a portal, outside of the field in the document, so they are known by their class. */
+const leaves = (e: FocusEvent) => !e.currentTarget.contains(e.relatedTarget) && !e.relatedTarget?.closest('.croft-times, .croft-dates')
 
 /** What a field says about its zone: nothing while its clock is the person's own. With `at`, the offset of that
  *  moment too. */
