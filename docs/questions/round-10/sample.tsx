@@ -1,64 +1,12 @@
 // The live versions of round 10, all about forms. One version of one question from the library. All data is made up.
 import { Field } from '@base-ui/react/field'
-import { ClipboardList, Database, HardDrive, Mail, Package, Settings as Cog, ShieldCheck, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { Button, CroftProvider, Form, Page, Select, SelectField, Shell, Toast } from '../../../src'
+import { Button, CroftProvider, Form, Page, Select, SelectField, Toast } from '../../../src'
 import { usePhone } from '../../../src/screen'
-
-type Panel = 'a' | 'b'
-type Props = { v: number; p: Panel }
-
-// ---- shared helpers
-
-/** A short word about a press that has no screen in a sample. */
-function useSaid() {
-  const [said, say] = useState<string>()
-  return [said && <Toast onClose={() => say(undefined)}>{said}</Toast>, say] as const
-}
-type Act = readonly [id: string, label: string]
-/** Small buttons under the drawn screen. The page draws them; a sample opened alone draws them itself. */
-function useActs(acts: readonly Act[], run: (id: string) => void) {
-  const latest = useRef(run)
-  useEffect(() => { latest.current = run })
-  const key = JSON.stringify(acts)
-  useEffect(() => { if (parent !== window) parent.postMessage({ acts: JSON.parse(key) }, location.origin) }, [key])
-  useEffect(() => {
-    const hear = (e: MessageEvent) => { if (e.origin === location.origin && typeof e.data?.act === 'string') latest.current(e.data.act) }
-    addEventListener('message', hear)
-    return () => removeEventListener('message', hear)
-  }, [])
-  return parent === window && acts.length > 0
-    ? createPortal(<div className="acts">{acts.map(([id, label]) => <button type="button" key={id} onClick={() => run(id)}>{label}</button>)}</div>, document.body)
-    : null
-}
-
-// ---- a window of a panel
-const NAV = {
-  orders: { name: 'Zamówienia', logo: <Package size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Zamówienia', ClipboardList], ['Magazyn', Package], ['Ustawienia', Cog]] },
-  copies: { name: 'Kopie', logo: <Database size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Urządzenia', HardDrive], ['Raporty', Mail], ['Ustawienia', Cog]] },
-} as const
-function Win({ kind, here, children }: { kind: keyof typeof NAV; here: number; children: ReactNode }) {
-  const s = NAV[kind]
-  const [said, say] = useSaid()
-  const items = s.items.map(([label, Icon], i) => ({ href: `#${i}`, label, icon: <Icon size={20} aria-hidden /> }))
-  return (
-    // The links of a sample lead nowhere.
-    <div onClickCapture={(e) => {
-      const link = (e.target as Element).closest('a[href]')
-      if (!link) return
-      e.preventDefault()
-      say(`To próbka: „${link.textContent || link.getAttribute('aria-label')}” nie ma tu ekranu.`)
-    }}>
-      <Shell name={s.name} logo={s.logo} current={`#${here}`} nav={items as unknown as [typeof items[number]]} notices={[]}
-        account={{ name: 'Anna Lis', role: 'Administrator', items: [{ label: 'Wyloguj', onPress: () => say('To próbka: konta nie ma.') }] }}>
-        {children}
-      </Shell>
-      {said}
-    </div>
-  )
-}
+import { useActs, useSaid, Win, type Act, type Props } from './shared'
+import { DayAndTime, Marks, Times } from './when'
 
 // ---- 1. a list of things in a form
 type Cells = Readonly<Record<string, string>>
@@ -83,7 +31,7 @@ const zl = (n: number) => (Number.isNaN(n) ? '–' : `${n.toLocaleString('pl-PL'
 const cost = (c: Cells) => num(c.qty) * num(c.price)
 const thing = (name: string, qty: string, price: string): Cells => ({ name, qty, price })
 const WHEN = [{ value: 'always', label: 'Zawsze' }, { value: 'bad', label: 'Przy problemie' }]
-const KITS: Record<Panel, Kit> = {
+const KITS: Record<'a' | 'b', Kit> = {
   a: {
     id: 'a', label: 'Pozycje', add: 'Dodaj pozycję', empty: thing('', '', ''), between: /\r?\n/,
     cols: [{ key: 'name', label: 'Rzecz', hint: 'Dopisz rzecz', kind: 'text' }, { key: 'qty', label: 'Ilość', hint: '', kind: 'number' }, { key: 'price', label: 'Cena, zł', hint: '', kind: 'number' }],
@@ -367,7 +315,7 @@ function Many({ v, p }: Props) {
   return <div ref={form}><ManyForm key={start.turn} v={v} p={p} count={start.count} />{acts}</div>
 }
 function ManyForm({ v, p, count }: Props & { count: number }) {
-  const kit = KITS[p]
+  const kit = KITS[p === 'b' ? 'b' : 'a']
   const items = useItems(kit, count)
   const [first, setFirst] = useState('1')
   const save = useRef(() => {})
@@ -388,13 +336,15 @@ function ManyForm({ v, p, count }: Props & { count: number }) {
   )
 }
 
-const ALL: Record<string, (props: Props) => ReactNode> = { many: Many }
+const ALL: Record<string, (props: Props) => ReactNode> = {
+  many: Many, marks: Marks, time: Times, when: DayAndTime,
+}
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => { const f = () => { if (location.hash.includes('/')) setHash(location.hash) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   const [id, v, p, theme] = hash.slice(1).split('/')
   const Version = ALL[id]
   if (!Version) return <p>Nie ma takiej próbki.</p>
-  return <CroftProvider lang="pl" theme={theme === 'dark' ? 'dark' : 'light'}><Version key={hash.split('/').slice(0, 3).join('/')} v={Number(v)} p={p === 'b' ? 'b' : 'a'} /></CroftProvider>
+  return <CroftProvider lang="pl" theme={theme === 'dark' ? 'dark' : 'light'}><Version key={hash.split('/').slice(0, 3).join('/')} v={Number(v)} p={(p as Props['p']) || 'a'} /></CroftProvider>
 }
 createRoot(document.getElementById('root')!).render(<App />)

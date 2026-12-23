@@ -2,6 +2,10 @@
 .acts{position:fixed;z-index:20;left:8px;bottom:8px;display:flex;gap:12px;padding:6px 12px;border-radius:8px;background:#39423f}
 .acts button{border:0;background:none;color:#fff;font:400 14px var(--font);text-decoration:underline;cursor:pointer}
 
+
+.part .croft-page{padding:20px 20px 40px}
+.part .croft-head{margin-bottom:16px}
+
 /* 1. a list of things in a form */
 .many{display:grid;gap:var(--s-1);min-width:0}
 
@@ -26,7 +30,10 @@
 .sheet :is(textarea,input):hover{background:var(--accent-soft)}
 .sheet button.croft-input:hover{background:var(--accent-soft)}
 .sheet :is(textarea,input,button.croft-input):is(:focus,:focus-visible){outline:2px solid var(--accent);outline-offset:-2px;background:var(--sheet)}
-.sheet td[data-bad]:not(:focus-within){box-shadow:inset 0 0 0 1.5px var(--bad)}
+/* red whether or not the focus is there: over the cell, because a field or its hover would cover a shadow of the cell */
+.sheet td[data-bad]{position:relative}
+.sheet td[data-bad]::after{content:"";position:absolute;inset:0;border:1.5px solid var(--bad);pointer-events:none}
+.sheet td[data-bad]:focus-within::after{inset:3px}
 .sheet [data-new] button.croft-input:not(:focus,:hover){color:var(--ink-2)}
 .sheet .croft-icon{width:36px;height:37px;opacity:0;pointer-events:none}
 .sheet .croft-icon:focus-visible{outline-offset:-2px}
@@ -107,4 +114,23 @@
   .sheet td[data-kind=sum]{line-height:43px}
   .sheet :is(textarea,input,button.croft-input){min-height:43px;padding-block:11px}
   .sheet .croft-icon{height:43px}
+}
+
+/* 2 to 4. marks, an hour, a day with an hour */
+.muted{color:var(--ink-2)}
+.halves-popup{min-width:120px;height:min(280px,var(--available-height))}
+.halves{display:grid}
+.halves .croft-item{justify-content:flex-start;width:100%;min-height:var(--control);border:0;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-align:left;scroll-margin:96px}
+.halves .croft-item:hover{background:var(--ground)}
+.halves .croft-item[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.croft-timebox[data-bare]{width:88px}
+.croft-timebox[data-bare]>.croft-input{padding-right:var(--s-3)}
+.dayfirst{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px;gap:var(--s-2) var(--s-3);align-items:start}
+.dayfirst[data-days]{grid-template-columns:minmax(0,1fr) 120px}
+.dayfirst .croft-timebox{width:100%}
+.dayfirst .croft-time{justify-self:stretch}
+.dayfirst>.croft-link-button{grid-column:1/-1;justify-self:start}
+@media(width<720px){
+  .dayfirst{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dayfirst:not([data-days])>:first-child:not(:nth-last-child(2)){grid-column:1/-1}
 }
