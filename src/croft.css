@@ -627,15 +627,22 @@
   .croft-calendar td button:focus-visible { position: relative; z-index: 1; }
 
   /* ---- an hour, and a day with an hour */
-  .croft-time { justify-self: start; }
-  .croft-timebox { position: relative; display: flex; width: 120px; flex: none; }
-  .croft-timebox > .croft-input { padding-right: var(--control); font-variant-numeric: tabular-nums; }
-  /* Also in a row, where other controls take the width of their words. */
-  .croft-row .croft-timebox > .croft-input { width: 100%; }
+  .croft-time { display: flex; justify-self: start; }
+  /* A field for an hour is as wide as an hour or as its empty text, whichever is wider, and the input fills that. */
+  .croft-timebox { position: relative; display: inline-grid; flex: none; max-width: 100%; }
+  .croft-timebox::before, .croft-timebox::after { grid-area: 1 / 1; height: 0; overflow: hidden; visibility: hidden; padding: 0 calc(var(--control) + 2px) 0 var(--s-3); border: 1px solid transparent; font: 400 var(--t-field) / 1.3 var(--font); font-variant-numeric: tabular-nums; white-space: pre; }
+  .croft-timebox::before { content: "00:00"; }
+  .croft-timebox::after { content: attr(data-shape); }
+  .croft-timebox > .croft-input { grid-area: 1 / 1; width: 0; min-width: 100%; padding-right: var(--control); font-variant-numeric: tabular-nums; }
+  /* A day is as wide as a date or as its empty text. A long empty text wraps before it gets wider than the form. */
+  button.croft-input.croft-day { width: auto; max-width: 100%; justify-self: start; padding-block: 2px; font-variant-numeric: tabular-nums; white-space: normal; }
+  .croft-widest { display: grid; grid-template-columns: minmax(0, auto); min-width: 0; }
+  .croft-widest::before, .croft-widest::after { height: 0; overflow: hidden; visibility: hidden; }
+  .croft-widest::before { content: attr(data-date); }
+  .croft-widest::after { content: attr(data-empty); }
   .croft-clock { position: absolute; top: 0; right: 0; }
   .croft-set { margin: 0; padding: 0; border: 0; }
   .croft-moment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
-  .croft-moment > button.croft-input { flex: 0 1 168px; width: 168px; font-variant-numeric: tabular-nums; }
   /* "From" and "to" take the same room, so that the fields of a range stand in two columns. */
   .croft-moment-end { width: 24px; flex: none; color: var(--ink-2); }
   .croft-times { display: grid; gap: var(--s-3); padding: var(--s-3); }

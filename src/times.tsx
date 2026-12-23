@@ -83,7 +83,7 @@ function ClockButton({ name, value, onPick }: { name: string; value: string | un
 function TimeBox({ name, text, onType, input }: { name: string; text: string; onType: (text: string) => void; input: (props: ComponentProps<'input'>) => ReactNode }) {
   const t = useTexts()
   return (
-    <span className="croft-timebox">
+    <span className="croft-timebox" data-shape={t.timeShape}>
       {input({ className: 'croft-input', inputMode: 'numeric', autoComplete: 'off', placeholder: t.timeShape, value: text })}
       <ClockButton name={name} value={readTime(text)} onPick={onType} />
     </span>

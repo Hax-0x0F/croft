@@ -22,6 +22,8 @@ function read(text: string): Date | undefined {
   return date.getMonth() === m - 1 && date.getDate() === d ? date : undefined
 }
 
+/** A date as wide as any: the digits of a field are all as wide. */
+const ANY = new Date(2000, 11, 28)
 const same = (a?: Date, b?: Date) => (a && b ? dayOf(a) === dayOf(b) : a === b)
 
 export type Limits = { min?: Date; max?: Date }
@@ -143,8 +145,9 @@ export function DayPicker({ label, name, value, onChange, today, ready = [], emp
   const start = value ?? today
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="croft-input" aria-label={name} aria-describedby={describedBy} data-invalid={invalid ? '' : undefined}>
-        <span>{value ? write(value, lang) : empty}</span><CalendarDays size={16} aria-hidden />
+      <Popover.Trigger className="croft-input croft-day" aria-label={name} aria-describedby={describedBy} data-invalid={invalid ? '' : undefined}>
+        {/* It keeps the room of a date and of the empty text, so that a value does not change its width. */}
+        <span className="croft-widest" data-date={write(ANY, lang)} data-empty={empty}>{value ? write(value, lang) : empty}</span><CalendarDays size={16} aria-hidden />
       </Popover.Trigger>
       <DatePopup label={label} ready={ready.map((r) => ({ label: r.label, on: same(r.date, value), onPick: () => { onChange(r.date); setOpen(false) } }))}>
         <Typed label={t.date} value={value} onType={onChange} min={min} max={max} />

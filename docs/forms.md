@@ -83,6 +83,9 @@ fields are open. Two people who change the same field are not settled. The proje
 - **An hour is typed or chosen.** `TimeField`, `DateTimeField` and `DateTimeRangeField` read `9`, `930` and `9:30`,
   and a button offers the hours and the minutes in fives. An hour is written as `14:05`. A range ends later than it
   begins. The project gives: the names of the fields and today. (types)
+- **A field for a day or an hour is as wide as what it holds**: a date, an hour or the text of the empty field,
+  whichever is widest. So it keeps its width when it gets a value, also in a row and in the right column. A long text
+  of an empty field wraps before the field gets wider than the form. (types, test for the width)
 - **The clocks change twice a year.** A day with an hour that does not exist is an error. An hour that comes twice is
   a question, and until the person answers it the field has no value. Nothing is guessed. (types for the fields, test
   for the two nights in Warsaw)
