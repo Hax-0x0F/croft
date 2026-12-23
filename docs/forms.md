@@ -54,8 +54,8 @@ Nothing is added or changed in a dialog ([ADR 0005](adr/0005-twelve-situations.m
 
 ****A field in a row** (`Row control`) goes by the name of the row. The label of the field is there for screen readers,
 and the hint and the error stand under the row. The mark of a field that may stay empty stands after the name of the
-row. A day with an hour keeps its own names. The project gives: the same words for the row and the field. (test for the
-layout, person for the words)
+row. A group of controls, such as a day with an hour or a few checkboxes, keeps its name, hint and error inside the
+row. The project gives: the same words for the row and the field. (test for the layout, person for the words)
 
 "Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
 what somebody else changed in the others. A field that the person did not touch follows the saved value while the

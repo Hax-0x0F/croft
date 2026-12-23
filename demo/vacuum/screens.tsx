@@ -182,6 +182,7 @@ export function Settings({ saved, onSave }: { saved: Settled; onSave: (s: Settle
           <Row label="Cisza nocna" note="22:00–07:00, plany czekają do rana" control={<Switch label="Cisza nocna" checked={draft.quiet} onChange={(quiet) => set({ quiet })} />} />
           <Row label="Blokada przycisków" control={<Switch label="Blokada przycisków" checked={draft.lock} onChange={(lock) => set({ lock })} />} />
           <Row label="Najdłuższe sprzątanie" control={<NumberField label="Najdłuższe sprzątanie" optional unit="min" min={10} max={180} whole value={draft.longest} onChange={(longest) => set({ longest })} />} />
+          <Row label="Godzina raportu" control={<TimeField label="Godzina raportu" optional value={draft.report} onChange={(report) => set({ report })} />} />
           <Row label="Głos" control={<Segmented label="Głos" value={draft.voice} onChange={(voice) => set({ voice })} options={[{ value: 'off', label: 'Wyłączony' }, { value: 'low', label: 'Cichy' }, { value: 'high', label: 'Głośny' }]} />} />
         </Rows>
       </Section>

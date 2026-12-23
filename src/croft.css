@@ -364,12 +364,13 @@
   .croft-row:has(> .croft-row-value > div.croft-field) { flex-wrap: wrap; row-gap: var(--s-1); }
   .croft-row:has(> .croft-row-value > div.croft-field) > .croft-row-name { flex: 1 1 160px; }
   .croft-row > .croft-row-value:has(> div.croft-field), .croft-row-value > div.croft-field { display: contents; }
+  .croft-row-value > div.croft-field { text-align: left; }
   .croft-row-value > div.croft-field > .croft-label:not(:has(> .croft-optional)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* The mark of a field that may stay empty is not in the name of the row, so it stays, right after that name. */
   .croft-row:has(> .croft-row-value > div.croft-field > .croft-label > .croft-optional) > .croft-row-name { flex: 0 1 auto; margin-right: 0; }
   .croft-row-value > div.croft-field > .croft-label:has(> .croft-optional) { margin: 0 auto 0 calc(var(--s-1) - var(--s-5)); font-size: 0; }
   .croft-row-value > div.croft-field > .croft-label > .croft-optional { font-size: var(--t-s); }
-  .croft-row-value > div.croft-field > :is(.croft-hint, .croft-error) { flex-basis: 100%; text-align: left; }
+  .croft-row-value > div.croft-field > :is(.croft-hint, .croft-error) { flex-basis: 100%; }
 
   .croft-comments { display: grid; gap: var(--s-3); }
   .croft-comments ul { display: grid; gap: var(--s-4); list-style: none; }
@@ -629,6 +630,8 @@
   .croft-time { justify-self: start; }
   .croft-timebox { position: relative; display: flex; width: 120px; flex: none; }
   .croft-timebox > .croft-input { padding-right: var(--control); font-variant-numeric: tabular-nums; }
+  /* Also in a row, where other controls take the width of their words. */
+  .croft-row .croft-timebox > .croft-input { width: 100%; }
   .croft-clock { position: absolute; top: 0; right: 0; }
   .croft-set { margin: 0; padding: 0; border: 0; }
   .croft-moment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }

@@ -108,7 +108,8 @@ while a field holds text that cannot be read. An error that the app gives does n
 you send.
 
 A field may stand in `Row control`. Give it the same `label` as the row: the row shows the name, and the hint and the
-error stand under the row.
+error stand under the row. `DateTimeField`, `DateTimeRangeField` and a `CheckboxField` with a short list keep them
+inside the row.
 
 Give `optional` to each field that may stay empty. The others carry no mark and are read as required.
 
