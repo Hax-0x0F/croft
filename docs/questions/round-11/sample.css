@@ -204,6 +204,25 @@ small{font-size:var(--t-s)}
 @media(min-width:720px){body:has(.croft-shell[data-side=open]) .s-bottom{left:calc(50% + 112px);width:min(840px,calc(100vw - 256px))}body:has(.croft-shell[data-side=icons]) .s-bottom{left:calc(50% + 32px)}}
 .s-bottom .s-ways{display:flex}
 body .s-bottom[data-provider][data-provider][data-provider]{width:max-content;gap:var(--s-7)}
+/* 8. connected things on a map */
+.m-map{display:contents}
+.m-map text{text-anchor:middle;pointer-events:none}
+.m-link rect{fill:var(--sheet);stroke:var(--line)}
+.m-link text{fill:var(--ink-2);font:500 .75rem/1 var(--font)}
+.m-map[data-v="2"] .m-link text{stroke:var(--sheet);stroke-width:5px;paint-order:stroke}
+.m-link[data-tone=bad] rect{stroke:var(--bad)}
+.m-link[data-tone=warn] rect{stroke:var(--warn)}
+.m-map .croft-node-mark{display:none}
+.m-map[data-v="2"] .croft-node-mark{display:inline}
+.m-count,.m-words{stroke:none}
+.m-count text{fill:var(--on-tone);font:700 .8125rem/1 var(--font)}
+.m-count[data-tone=bad] rect{fill:var(--bad)}
+.m-count[data-tone=warn] rect{fill:var(--warn)}
+.m-words text{font:600 .75rem/1 var(--font)}
+.m-words[data-tone=bad] rect{fill:var(--bad-soft)}
+.m-words[data-tone=warn] rect{fill:var(--warn-soft)}
+.m-words[data-tone=bad] text{fill:var(--bad)}
+.m-words[data-tone=warn] text{fill:var(--warn)}
 @media(max-width:719px){
 .groups .c-name{width:auto}
 .groups .c-state{width:136px}
