@@ -52,12 +52,12 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 
 Nothing is added or changed in a dialog ([ADR 0005](adr/0005-twelve-situations.md)).
 
-****A field in a row** (`Row control`) goes by the name of the row. The label of the field is there for screen readers,
+**A field in a row** (`Row control`) goes by the name of the row. The label of the field is there for screen readers,
 and the hint and the error stand under the row. The mark of a field that may stay empty stands after the name of the
 row. A group of controls, such as a day with an hour or a few checkboxes, keeps its name, hint and error inside the
 row. The project gives: the same words for the row and the field. (test for the layout, person for the words)
 
-"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
+**"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
 what somebody else changed in the others. A field that the person did not touch follows the saved value while the
 fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
 (types for what `onSave` gets with `edit`, person for using `edit`)
@@ -74,9 +74,9 @@ fields are open. Two people who change the same field are not settled. The proje
   Only such text stops `onSave`, as it stops `onSubmit` of a form. The project gives: its own check of the other errors
   before it sends. (test for the library's part, person for the check)
 - **Where there is no "Save"**, such as a filter or a row of a list, the error of the app shows as it is given, and text
-  that cannot be read shows when the person leaves the field. The same holds for fields in a list, a dialog or the
-  right column that was opened from a page of settings and is not an `EditPane`: they do not wait for its bar. (types
-  for the library's own errors, person for the app's)
+  that cannot be read shows when the person leaves the field. The same holds for a field in a list or a dialog that a
+  page of settings opens: it does not wait for the bar. An `EditPane` has its own "Save". (types for the library's own
+  errors, person for the app's)
 
 ## Time
 
