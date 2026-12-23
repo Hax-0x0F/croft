@@ -31,7 +31,7 @@ become as wide as what they hold.
 
 ## Consequences
 
-- None of the five new looks is built when this record is written.
+- All five new looks were built on the day of this record. [Forms](../forms.md) has the rules.
 - With joined fields a person sees only the sentence of the chosen option. Long names do not fit in the row, least of
   all on a phone, so those use a list with the sentence below.
 - To add or change a row takes one press more than fields that are always open. The first look shows buttons.
