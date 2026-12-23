@@ -7,10 +7,11 @@ import { Groups } from './groups'
 import { Parts } from './parts'
 import { Places } from './places'
 import { Provider } from './provider'
+import { Session } from './session'
 import type { Props } from './shared'
 import { InSteps } from './steps'
 
-const ALL: Record<string, (props: Props) => ReactNode> = { groups: Groups, steps: InSteps, places: Places, parts: Parts, all: AllOfThem, provider: Provider }
+const ALL: Record<string, (props: Props) => ReactNode> = { groups: Groups, steps: InSteps, places: Places, parts: Parts, all: AllOfThem, provider: Provider, session: Session }
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => { const f = () => { if (location.hash.includes('/')) setHash(location.hash) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])

@@ -171,6 +171,39 @@ small{font-size:var(--t-s)}
 .lone[data-full] .croft-status .croft-glyph{color:inherit}
 [data-theme=dark] .lone[data-full] .croft-button{background:var(--accent);color:var(--accent-ink)}
 .gate-one{grid-template-columns:3fr 2fr}
+/* 7. the session is about to end */
+.s-fields{display:grid;gap:var(--s-4)}
+.s-page .croft-page{padding-bottom:200px}
+.s-clock{font-variant-numeric:tabular-nums;font-weight:650}
+.s-end{gap:var(--s-2)}
+.s-end>.croft-button{margin-left:var(--s-2)}
+:is(.s-end,.s-line)>.croft-glyph{flex:none;color:var(--warn)}
+.s-line[data-bad]>.croft-glyph{color:var(--bad)}
+/* version 2: one box with a line for each */
+.s-one{z-index:8;display:grid;gap:0;width:min(460px,calc(100vw - var(--left) - 32px));padding:0}
+.s-line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);min-height:52px;padding:9px var(--s-3) 9px var(--s-4)}
+.s-line+.s-line{border-top:1px solid var(--line)}
+.s-line>div{display:flex;gap:var(--s-2);margin-left:auto}
+.s-said .croft-toast{margin-bottom:0}
+.s-said[data-lines="1"] .croft-toast{margin-bottom:62px}
+.s-said[data-lines="2"] .croft-toast{margin-bottom:115px}
+.s-who{display:flex;align-items:center;gap:var(--s-3)}
+.s-who small{display:block;color:var(--ink-2)}
+.s-head{display:grid;gap:var(--s-4)}
+.s-window{width:min(360px,calc(100vw - 32px))}
+.s-window form{display:grid;gap:var(--s-4)}
+.s-ways{display:grid;gap:var(--s-2)}
+.s-bottom{left:50%;bottom:var(--s-5);z-index:auto;width:min(840px,calc(100vw - 128px));max-width:none;align-items:flex-end;gap:var(--s-6);padding:var(--s-4) var(--s-5) var(--s-5);color:var(--ink);outline:none}
+.s-bottom h2{margin:0;font-size:var(--t-l);font-weight:650}
+.s-bottom .s-head{flex:none;gap:var(--s-3)}
+.s-bottom:not([data-provider]){align-items:flex-start}
+.s-bottom form{display:flex;flex:1;align-items:flex-start;gap:var(--s-3)}
+.s-bottom form .s-ways{padding-top:26px}
+.s-bottom form>:first-child{flex:1}
+/* in the middle of the content, where the warning stood */
+@media(min-width:720px){body:has(.croft-shell[data-side=open]) .s-bottom{left:calc(50% + 112px);width:min(840px,calc(100vw - 256px))}body:has(.croft-shell[data-side=icons]) .s-bottom{left:calc(50% + 32px)}}
+.s-bottom .s-ways{display:flex}
+body .s-bottom[data-provider][data-provider][data-provider]{width:max-content;gap:var(--s-7)}
 @media(max-width:719px){
 .groups .c-name{width:auto}
 .groups .c-state{width:136px}
@@ -181,6 +214,13 @@ small{font-size:var(--t-s)}
 .groups td.in{padding-left:calc(var(--s-4) + 24px)}
 .groups td[data-state]{vertical-align:middle;text-align:right;padding-right:var(--s-4)}
 .beside{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.s-one{width:calc(100vw - 32px)}
+.s-said[data-lines="1"] .croft-toast{margin-bottom:74px}
+.s-said[data-lines="2"] .croft-toast{margin-bottom:138px}
+.s-line>.croft-glyph+p{flex:1 1 0}
+body .s-bottom,body .s-bottom[data-provider][data-provider][data-provider]{display:grid;left:0;right:0;bottom:0;translate:none;width:auto;align-items:stretch;gap:var(--s-4);padding:var(--s-4) var(--s-4) var(--s-5);border-width:0;border-radius:16px 16px 0 0}
+.s-bottom form{display:grid;align-items:stretch;gap:var(--s-4)}
+.s-bottom form .s-ways{display:grid;padding-top:0}
 .gate-one{grid-template:1fr auto/1fr}
 .gate-one .croft-gate-side{grid-template-rows:auto 1fr}
 .gate-one .croft-gate-side>div{display:grid;padding:var(--s-5)}

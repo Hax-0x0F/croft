@@ -1,8 +1,8 @@
 // What every question of round 11 uses: the window of a panel, the buttons under a sample and short messages.
-import { Bell, ClipboardList, Database, HardDrive, LayoutGrid, Lightbulb, Mail, Package, Settings as Cog, ShieldCheck, Wheat } from 'lucide-react'
+import { Bell, CalendarDays, ClipboardList, Database, DoorOpen, HardDrive, LayoutGrid, Lightbulb, Mail, Package, Settings as Cog, ShieldCheck, Wheat } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Shell, Toast, type Account, type HelpItem, type NavItem, type Notice, type SearchEntry, type UpTo5, type Work } from '../../../src'
+import { Shell, Toast, type Account, type HelpItem, type Lost, type NavItem, type Notice, type SearchEntry, type UpTo5, type Work } from '../../../src'
 
 export type Panel = 'a' | 'b' | 'c' | 'd'
 export type Props = { v: number; p: Panel }
@@ -38,15 +38,16 @@ const NAV = {
   home: { name: 'Mój dom', logo: <LayoutGrid size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Urządzenia', Lightbulb], ['Zdarzenia', Bell], ['Ustawienia', Cog]] },
   orders: { name: 'Zamówienia', logo: <Package size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Do spakowania', ClipboardList], ['Magazyn', Package], ['Ustawienia', Cog]] },
   copies: { name: 'Kopie', logo: <Database size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Miejsca', HardDrive], ['Raporty', Mail], ['Ustawienia', Cog]] },
+  rooms: { name: 'Rezerwacje sal', logo: <CalendarDays size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Rezerwacje', CalendarDays], ['Sale', DoorOpen], ['Ustawienia', Cog]] },
   shops: { name: 'Piekarnie', logo: <Wheat size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Zamówienia', ClipboardList], ['Zdarzenia', Bell], ['Ustawienia', Cog]] },
 } as const
 export type Kind = keyof typeof NAV
 export const navOf = (kind: Kind): readonly NavItem[] => NAV[kind].items.map(([label, Icon], i) => ({ href: `#${i}`, label, icon: <Icon size={20} aria-hidden /> }))
 
 /** A window of a panel, with its menu. A link leads somewhere only when `go` says so. */
-export function Win({ kind, here, go, nav = navOf(kind), items, search, help, work, notices = [], children }: {
+export function Win({ kind, here, go, nav = navOf(kind), items, search, help, work, lost, notices = [], children }: {
   kind: Kind; here: number; go?: (href: string) => boolean; nav?: readonly NavItem[]; items?: Account['items']
-  search?: readonly SearchEntry[]; help?: readonly HelpItem[]; notices?: readonly Notice[]; work?: readonly Work[]; children: ReactNode
+  search?: readonly SearchEntry[]; help?: readonly HelpItem[]; notices?: readonly Notice[]; work?: readonly Work[]; lost?: Lost; children: ReactNode
 }) {
   const [said, say] = useSaid()
   const s = NAV[kind]
@@ -58,7 +59,7 @@ export function Win({ kind, here, go, nav = navOf(kind), items, search, help, wo
       if (go?.(link.getAttribute('href')!)) say(undefined)
       else say(`To próbka: „${link.textContent || link.getAttribute('aria-label')}” nie ma tu ekranu.`)
     }}>
-      <Shell name={s.name} logo={s.logo} current={`#${here}`} nav={nav as UpTo5<NavItem>} notices={notices} search={search} help={help} work={work}
+      <Shell name={s.name} logo={s.logo} current={`#${here}`} nav={nav as UpTo5<NavItem>} notices={notices} search={search} help={help} work={work} lost={lost}
         account={{ name: 'Anna Lis', role: 'Administrator', items: [...(items ?? []), { label: 'Wyloguj', onPress: () => say('To próbka: nie ma tu wylogowania.') }] }}>
         {children}
       </Shell>

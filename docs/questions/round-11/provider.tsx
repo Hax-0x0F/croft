@@ -27,7 +27,7 @@ const KITS = {
     rows: [['Bateria', '9 %'], ['Ostatnio', 'dziś, 09:40'], ['Pokój', 'Kuchnia']],
   },
   b: {
-    name: 'Rezerwacje sal', logo: CalendarDays, picture: Month, icon: IdCard, kind: 'orders', back: 'Sala przy ogrodzie',
+    name: 'Rezerwacje sal', logo: CalendarDays, picture: Month, icon: IdCard, kind: 'rooms', back: 'Sala przy ogrodzie',
     press: 'Zaloguj się kontem pracownika', use: 'Użyj konta pracownika', other: 'Użyj innego konta', silent: 'Logowanie kontem pracownika nie odpowiada. Spróbuj za chwilę.', refused: 'To konto nie może rezerwować sal. Użyj innego albo poproś o dostęp: Biuro, tel. 14.',
     rows: [['Piątek, 10:00', 'Zebranie'], ['Piątek, 13:00', 'Szkolenie'], ['Poniedziałek, 9:00', 'Rozmowa']],
   },
