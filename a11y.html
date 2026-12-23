@@ -45,6 +45,9 @@
       const must = (sel) => (d) => { if (!d.querySelector(sel)) throw new Error(`Brakuje: ${sel}`) }
       const focused = (sel) => (d) => { if (!d.activeElement?.matches(sel)) throw new Error(`Focus nie jest w: ${sel}`) }
       const none = (sel) => (d) => { if (d.querySelector(sel)) throw new Error(`Nie powinno być: ${sel}`) }
+      // What a screen reader and the page hold: a hidden key is in neither.
+      const shows = (text) => (d) => { if (!d.body.textContent.includes(text)) throw new Error(`Brakuje tekstu: ${text}`) }
+      const without = (text) => (d) => { if (d.body.innerHTML.includes(text)) throw new Error(`Tekst nie powinien być na stronie: ${text}`) }
       const menu = (d) => { const el = [...d.querySelectorAll('.croft-panel-foot > button')].at(-1); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const tick = (i) => click('.croft-tick input', i)
       // The buttons of the corner by their names: which of them a panel has differs.
@@ -134,6 +137,11 @@
         ['/index.html#/devices/desktop', 'test nieudany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="bad"]'))],
         // A check mark only after a copy. A refusal says so and selects the value.
         ['/index.html#/devices/laptop', 'skopiowane', many(clipboard(true), click('.croft-copy'), must('.croft-copy[data-state="copied"]'), none('.croft-refused'))],
+        // A hidden key is not in the page, also after it was copied. The frame holds the key nowhere until "Show".
+        ['/index.html#/devices/laptop', 'klucz skopiowany bez pokazania', many(without('nie-jest-klucz'), clipboard(true), tap('[aria-label="Kopiuj: klucz urządzenia"]'), must('.croft-secret .croft-copy[data-state="copied"]'), without('nie-jest-klucz'))],
+        ['/index.html#/devices/laptop', 'klucz pokazany', many(tap('[aria-label="Pokaż: klucz urządzenia"]'), must('[aria-label="Ukryj: klucz urządzenia"]'), shows('nie-jest-klucz-laptop-1'))],
+        ['/index.html#/devices/laptop', 'okno wymiany klucza', button('Wymień klucz')],
+        ['/index.html#/catalog', 'klucz, kopiowanie odmówione', many(clipboard(false), tap('[aria-label="Kopiuj: klucz"]'), must('.croft-refused[role="alert"]'), without('to-nie-jest-klucz-7c1e'), tap('[aria-label="Pokaż: klucz"]'), (d) => { if (!String(d.getSelection()).includes('klucz-7c1e')) throw new Error('Klucz nie jest zaznaczony') })],
         ['/index.html#/catalog', 'kopiowanie odmówione', many(clipboard(false), click('.croft-copy', 1), must('.croft-refused[role="alert"]'), none('.croft-copy[data-state="copied"]'), (d) => { if (!String(d.getSelection()).startsWith('urzadzenie-')) throw new Error('Wartość nie jest zaznaczona') })],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))

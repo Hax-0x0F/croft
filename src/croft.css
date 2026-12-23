@@ -138,6 +138,11 @@
   .croft-copy > .croft-glyph { color: var(--warn); }
   .croft-refused { display: block; max-width: 36ch; color: var(--warn); font-size: var(--t-s); text-align: left; }
   .croft-facts > div:has(.croft-copyable) { align-items: baseline; }
+  /* A hidden value and its two buttons. Where they do not fit in one line, "Show" goes under the value. */
+  .croft-secret { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); max-width: 100%; }
+  .croft-copyable > .croft-status { margin-top: var(--s-1); text-align: left; }
+  .croft-row-value .croft-copyable { justify-items: end; }
+  .croft-row-value .croft-secret { justify-content: flex-end; }
 
   /* ---- status */
   .croft-glyph { width: 16px; height: 16px; flex: none; }

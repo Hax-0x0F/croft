@@ -44,8 +44,9 @@ async function toClipboard(text: string, beside: Element) {
 
 /** Internal: the one copy button, what a screen reader hears, and what stands when the browser refuses. A check mark
  *  is there only after a copy. `name` says what is copied. `shown` is the element that holds the value on screen: after
- *  a refusal its text is selected, so that the person can copy it by hand. While the value is hidden it holds none. */
-export function useCopy({ name, value, shown, hidden }: { name: string; value: string; shown: RefObject<HTMLElement | null>; hidden?: boolean }) {
+ *  a refusal its text is selected, so that the person can copy it by hand. While the value is hidden it holds none.
+ *  `about` is the id of a sentence about the value, which the button is described by. */
+export function useCopy({ name, value, shown, hidden, about }: { name: string; value: string; shown: RefObject<HTMLElement | null>; hidden?: boolean; about?: string }) {
   const t = useTexts()
   const [done, setDone] = useState<{ value: string; ok: boolean }>()
   // A mark never stands beside another value than the one that was copied.
@@ -55,18 +56,21 @@ export function useCopy({ name, value, shown, hidden }: { name: string; value: s
     const timer = setTimeout(() => setDone(undefined), MARK)
     return () => clearTimeout(timer)
   }, [state, done])
+  // Also when a hidden value was refused and the person shows it afterwards.
+  useEffect(() => {
+    if (state === 'refused' && !hidden && shown.current) getSelection()?.selectAllChildren(shown.current)
+  }, [state, done, hidden, shown])
   const copy = async ({ currentTarget: button }: MouseEvent<HTMLButtonElement>) => {
     const beside = button.parentElement!
     // Empties what a screen reader heard, so that it says the next answer also when it is the same.
     setDone(undefined)
     const ok = await toClipboard(value, beside)
     setDone({ value, ok })
-    if (!ok && !hidden && shown.current) getSelection()?.selectAllChildren(shown.current)
   }
   return {
     button: (
       <>
-        <button type="button" className="croft-icon croft-copy" data-state={state} aria-label={`${t.copy}: ${name}`} onClick={copy}>
+        <button type="button" className="croft-icon croft-copy" data-state={state} aria-label={`${t.copy}: ${name}`} aria-describedby={about} onClick={copy}>
           {state === 'copied' ? <Check size={16} aria-hidden /> : state === 'refused' ? <Glyph tone="warn" /> : <Copy size={16} aria-hidden />}
         </button>
         <span className="croft-only" role="status">{state === 'copied' ? `${t.copied}: ${name}` : ''}</span>

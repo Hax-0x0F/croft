@@ -133,6 +133,13 @@ For example (examples in code blocks are not rules):
 - **Is:** the button beside an address, a key or an identifier that puts it into the clipboard.
 - **Is not:** a button that makes a copy of data, such as a backup.
 
+### Key
+
+- **Status:** in use
+- **PL:** `Klucz`
+- **Is:** a value with which a program or a device proves who it is. A panel hides it at first.
+- **Is not:** a passkey, with which a person signs in, or a password that a person chooses and types.
+
 ### Answer to a test
 
 - **Status:** in use

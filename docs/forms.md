@@ -96,6 +96,24 @@ what somebody else changed in the others. A field that the person did not touch 
 fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
 (types for what `onSave` gets with `edit`, person for using `edit`)
 
+## A key
+
+A key is a value with which a program or a device proves who it is.
+
+- **A key is hidden at first** (`Code copy secret`), in `Facts` or in a `Row`. "Show" shows it and "Hide" takes it
+  back. The copy button copies it without showing it. While it is hidden the page does not hold it, so a screen reader
+  cannot read it, and it is hidden again when the screen opens again. When the browser refuses to copy, the library
+  says to show it, and then selects it. The dots are the same for every key, so they do not tell its length. The
+  project gives: which values are keys, and their names. (types for the buttons, test for the page, person for which
+  values)
+- **A key that is shown only once**, after it was made, is the same part with `secret="once"`: it is shown at once,
+  with a sentence that says that it cannot be read again. The project gives: that it is such a key, and takes it away
+  when the person is done with it. (types for the look and the sentence, person for taking it away)
+- **Replacing a key** is an action of the app with `danger`, because the old one stops working. The question says what
+  stops until the new one is in place. (person)
+
+A key that a person types is a `TextField type="password"`.
+
 ## When a field is checked
 
 - **On "Save", then while the person corrects.** A field says nothing while the person first types in it. "Save" shows

@@ -166,4 +166,8 @@ export const broken = [
   <Code copy="A">{42}</Code>,
   // @ts-expect-error a copy button says what it copies
   <Code copy>A</Code>,
+  // @ts-expect-error a key is copied without showing it, so it says what it is
+  <Code secret>A</Code>,
+  // @ts-expect-error a number is not a key
+  <Code secret>{42}</Code>,
 ]

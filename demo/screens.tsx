@@ -4,7 +4,7 @@ import {
   Actions, Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Message, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline,
   type CellState, type Failure, type Theme,
 } from '../src'
-import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
+import { DISK, gb, isFresh, isLate, KEEP, keyOf, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
 import { OFFLINE } from './faults'
 import type { BrandName } from './main'
 import { at, changesIn, day, daysTo, HOURS, plural, upper, weekday, when } from './shared'
@@ -166,6 +166,13 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
               <Button label="Sprawdź połączenie" busy={test.busy} disabled={offline && OFFLINE} onPress={test.run} />
               {edit('name')}
             </Actions>
+          </Section>
+          <Section title="Klucz urządzenia">
+            <Facts items={[['Klucz', <Code key="k" copy="klucz urządzenia" secret>{keyOf(device)}</Code>]]} />
+            <ConfirmButton
+              label="Wymień klucz" danger disabled={offline && OFFLINE} title={`Wymienić klucz urządzenia „${device.name}”?`} detail="Dotychczasowy klucz przestanie działać od razu. Kopie nie powstaną, dopóki urządzenie nie dostanie nowego."
+              confirm="Wymień klucz" onConfirm={() => onChange({ ...device, key: (device.key ?? 1) + 1 }, 'Wymieniony klucz urządzenia')}
+            />
           </Section>
           <Section title="Zmiany"><Timeline items={changes.filter((c) => c.device === device.id).map((c) => ({ text: c.text, who: c.who, when: upper(day(c.at)), tone: 'off' }))} /></Section>
           <Section title="Usuwanie">

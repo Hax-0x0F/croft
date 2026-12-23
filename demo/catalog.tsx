@@ -229,6 +229,14 @@ export function Catalog() {
       <Section title="Kopiowanie">
         <Facts items={[['Adres', <Code key="a" copy="adres">192.0.2.14</Code>], ['Identyfikator', <Code key="i" copy="identyfikator">urzadzenie-przykladowe-w-szafie-na-drugim-pietrze-0007</Code>]]} />
       </Section>
+      {/* A key is hidden at first. The second one was just made: it is shown, and cannot be read again. */}
+      <Section title="Klucz">
+        <Facts items={[
+          ['Klucz', <Code key="k" copy="klucz" secret>przyklad-to-nie-jest-klucz-7c1e</Code>],
+          ['Klucz dostępu', <Code key="a" copy="klucz dostępu" secret="once">przyklad-nowego-klucza-4d2a</Code>],
+        ]} />
+        <Rows><Row label="Klucz odzyskiwania" value={<Code copy="klucz odzyskiwania" secret>przyklad-odzyskiwania-0b9f</Code>} /></Rows>
+      </Section>
       <Section title="Wybór">
         <Actions>
           <Switch label="Przełącznik" checked={on} onChange={setOn} />

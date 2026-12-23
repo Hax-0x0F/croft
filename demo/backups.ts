@@ -6,7 +6,9 @@ export type Repeat = 'daily' | 'work' | 'weekly' | 'off'
 export const REPEAT = [{ value: 'daily', label: 'Codziennie' }, { value: 'work', label: 'W dni robocze' }, { value: 'weekly', label: 'W niedziele' }, { value: 'off', label: 'Wcale' }] as const
 export type Keep = '30' | '90' | '365'
 export const KEEP = [{ value: '30', label: '30 dni' }, { value: '90', label: '90 dni' }, { value: '365', label: 'Rok' }] as const
-export type Device = { id: string; name: string; address: string; size: number; repeat: Repeat; hour: string; keep: Keep; encrypt: boolean }
+export type Device = { id: string; name: string; address: string; size: number; repeat: Repeat; hour: string; keep: Keep; encrypt: boolean
+  /** How many keys the device has had. Each new one replaces the one before. */
+  key?: number }
 export const DEVICES: readonly Device[] = [
   { id: 'laptop', name: 'Laptop Ani', size: 184, address: '192.0.2.14', repeat: 'work', hour: '8', keep: '90', encrypt: true },
   { id: 'desktop', name: 'Komputer w biurze', size: 412, address: '192.0.2.20', repeat: 'daily', hour: '22', keep: '90', encrypt: true },
@@ -15,6 +17,8 @@ export const DEVICES: readonly Device[] = [
   { id: 'tablet', name: 'Tablet', size: 0, address: '192.0.2.45', repeat: 'off', hour: '22', keep: '30', encrypt: true },
 ]
 export const DISK = 4000
+/** The key with which the program on a device signs in to the server. Plainly made up. */
+export const keyOf = (d: Device) => `przyklad-to-nie-jest-klucz-${d.id}-${d.key ?? 1}`
 export const gb = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.0', '').replace('.', ',')} TB` : `${Math.round(n)} GB`)
 
 export type State = 'done' | 'late' | 'failed'

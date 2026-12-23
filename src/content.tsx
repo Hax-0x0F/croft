@@ -5,6 +5,7 @@ import { HighlightRow, type Highlights } from './charts'
 import { Sends } from './checked'
 import { Select } from './controls'
 import { useCopy } from './copy'
+import { Secret } from './secret'
 import { useSettings, type Save } from './edit'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
@@ -140,9 +141,13 @@ export function Facts({ items }: { items: readonly (readonly [label: ReactNode, 
 
 /** An address, identifier, version or number to compare or copy: fixed width, with a clear 0 and 1. `copy` adds a
  *  button that copies it, and names the value, such as "address". It is for what people carry elsewhere: an address, a
- *  key or an identifier, so only text takes it, never a number. Not in a row that opens something. */
-export function Code(props: { children: string; copy: string } | { children: string | number; copy?: never }) {
-  if (props.copy !== undefined) return <Copied name={props.copy} value={props.children} />
+ *  key or an identifier, so only text takes it, never a number. `secret` is for a key: it is hidden at first, with a
+ *  button that shows it, and copying does not show it. `secret="once"` is for a key that was just made and cannot be
+ *  read again. Not in a row that opens something. */
+export function Code(props: { children: string; copy: string; secret?: boolean | 'once' } | { children: string | number; copy?: never; secret?: never }) {
+  if (props.copy !== undefined) {
+    return props.secret ? <Secret name={props.copy} value={props.children} once={props.secret === 'once'} /> : <Copied name={props.copy} value={props.children} />
+  }
   return <span className="croft-code">{props.children}</span>
 }
 function Copied({ name, value }: { name: string; value: string }) {

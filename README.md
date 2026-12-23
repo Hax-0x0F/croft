@@ -44,11 +44,17 @@ Limits: the check needs more than five rows, so an app that is tried with little
 `<Code copy="address">192.0.2.14</Code>` draws the value with a copy button. `copy` names the value in the words that
 follow "Copy:" and "Copied:", and only text takes it. Do not put it in a `Row` that opens something.
 
+`<Code copy="access key" secret>{key}</Code>` hides the value at first, with "Show" and a copy button that copies it
+without showing it. `secret="once"` shows it at once, with a sentence that it cannot be read again: use it for a key
+that was just made, and remove the component when the person is done. The rules are in
+[docs/forms.md](docs/forms.md#a-key). Hiding keeps the value off the screen and away from a screen reader. It does not
+protect it from the browser: the app holds it, so send it to the page only to a person who may read it.
+
 `navigator.clipboard` is there only on https and on localhost. On plain http, as in many home networks, the button
 uses the older copy command of the browser. When both refuse, it says so, selects the value and shows no check mark.
 
 Limits: checked on localhost and on plain http in the Chromium, Firefox and WebKit of Playwright, not in Safari, not
-on a phone and with no screen reader. The older command is deprecated, so a browser may drop it. A cell of a table has
+on a phone and with no screen reader. A clipboard manager of the system may keep a copied key. The older command is deprecated, so a browser may drop it. A cell of a table has
 no copy button.
 
 ## Long lists
