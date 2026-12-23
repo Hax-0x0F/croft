@@ -1,7 +1,7 @@
 import { CalendarClock, ChartColumn, HardDrive, Laptop, Monitor, Pencil, Plus, RefreshCw, Server, Smartphone, Tablet } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Meter, MissingPage, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, Timeline,
+  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline,
   type CellState, type Failure, type Theme,
 } from '../src'
 import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
@@ -217,7 +217,7 @@ export function Disk({ devices, copies }: Data) {
   )
 }
 
-export type Settled = { theme: Theme; brand: BrandName; power: boolean; keep: Keep; mail: boolean; full: boolean }
+export type Settled = { theme: Theme; brand: BrandName; power: boolean; keep: number | undefined; mail: boolean; full: boolean }
 /** Nothing here is in force before "Zapisz". Only the look shows at once, so that a person can judge it. */
 export function Settings({ saved, onSave, onLook }: { saved: Settled; onSave: (s: Settled) => void; onLook: (s: Settled) => void }) {
   const [draft, setDraft] = useState(saved)
@@ -227,13 +227,13 @@ export function Settings({ saved, onSave, onLook }: { saved: Settled; onSave: (s
   const last = useRef({ saved, onLook })
   useEffect(() => { last.current = { saved, onLook } })
   useEffect(() => () => last.current.onLook(last.current.saved), [])
-  const save = () => { setBusy(true); setTimeout(() => { onSave(draft); setBusy(false) }, 600) }
+  const save = () => { if (draft.keep === undefined) return; setBusy(true); setTimeout(() => { onSave(draft); setBusy(false) }, 600) }
   return (
     <Page title="Ustawienia" save={{ changes: changesIn(draft, saved), busy, onSave: save, onDiscard: () => set(saved) }}>
       <Section title="Kopie">
         <Rows>
           <Row label="Tylko przy ładowaniu" tip="Laptop na baterii poczeka z kopią, aż podłączysz zasilanie." control={<Switch label="Tylko przy ładowaniu" checked={draft.power} onChange={(power) => set({ power })} />} />
-          <Row label="Nowe urządzenia przechowują kopie" control={<Select label="Nowe urządzenia przechowują kopie" value={draft.keep} onChange={(keep) => set({ keep })} options={KEEP} />} />
+          <Row label="Nowe urządzenia przechowują kopie" control={<NumberField label="Nowe urządzenia przechowują kopie" unit="dni" min={1} max={3650} whole value={draft.keep} onChange={(keep) => set({ keep })} error={draft.keep === undefined ? 'Wpisz, przez ile dni.' : undefined} />} />
         </Rows>
       </Section>
       <Section title="Powiadomienia">

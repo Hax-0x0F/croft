@@ -78,4 +78,6 @@ export const CARE: readonly Happened[] = [
   { text: 'Szczotka główna wyczyszczona', when: '24.11', who: 'Jan Kos', tone: 'ok' },
 ]
 export type Volume = 'off' | 'low' | 'high'
-export type Settled = { quiet: boolean; lock: boolean; voice: Volume }
+export type Settled = { quiet: boolean; lock: boolean; voice: Volume
+  /** After how many minutes the robot returns. `undefined`: it has no limit. */
+  longest?: number }

@@ -2,8 +2,9 @@ import { ChevronLeft, ChevronRight, CircleCheck, Inbox, SearchX } from 'lucide-r
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { ActionButton } from './button'
 import { HighlightRow, type Highlights } from './charts'
+import { Sends } from './checked'
 import { Select } from './controls'
-import { SaveBar, type Save } from './edit'
+import { useSettings, type Save } from './edit'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
 import { SortButton, type Sort, type SortValue } from './sort'
@@ -73,8 +74,9 @@ type PageProps = { back?: { href: string; label: string }; children: ReactNode
  *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. */
 export function Page({ title, status, state, back, action, save, highlights, aside, children }: PageProps) {
   const heading = useScreen(title ?? state?.title ?? '')
+  const settings = useSettings(save, () => heading.current?.focus({ preventScroll: true }))
   return (
-    <OnStart value={!!state}><div className="croft-page">
+    <OnStart value={!!state}><div className="croft-page" ref={settings.page} data-save={save ? '' : undefined}><Sends.Provider value={settings.around}>
       {back && <a className="croft-back" href={back.href}><ChevronLeft size={18} aria-hidden />{back.label}</a>}
       <header className="croft-head">
         {/* A sentence has the whole row also without a mark, so that on a phone the button goes under it. */}
@@ -85,8 +87,8 @@ export function Page({ title, status, state, back, action, save, highlights, asi
       </header>
       {highlights && <HighlightRow items={highlights} />}
       {aside ? <div className="croft-columns"><div>{children}</div><div>{aside}</div></div> : children}
-      {save && <SaveBar {...save} onLeft={() => heading.current?.focus({ preventScroll: true })} />}
-    </div></OnStart>
+      {settings.bar}
+    </Sends.Provider></div></OnStart>
   )
 }
 

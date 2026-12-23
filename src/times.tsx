@@ -100,9 +100,10 @@ export function TimeField({ value, onChange, zone, label, hint, error, optional 
   // What was typed, and the value at that moment. A value set elsewhere since then replaces it.
   const [typed, setTyped] = useState<{ text: string; was?: string }>()
   const [left, setLeft] = useState(false)
-  const text = typed && typed.was === value ? typed.text : value ?? ''
+  const mine = !!typed && typed.was === value
+  const text = mine ? typed.text : value ?? ''
   const problem = text.trim() && !readTime(text) ? t.badTime : undefined
-  const { ref, shown } = useChecked(readTime(text) ?? text, error, problem, left)
+  const { ref, shown } = useChecked(readTime(text) ?? text, error, { problem, left, typed: mine, drop: () => { setTyped(undefined); setLeft(false) } })
   const note = useZoneNote(zone ?? ownZone(), undefined)
   const type = (next: string) => {
     const time = readTime(next)
@@ -213,9 +214,10 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
   const used = zone ?? ownZone()
   const [typed, setTyped] = useState<{ draft: Draft; was?: number }>()
   const [left, setLeft] = useState(false)
-  const draft = typed && typed.was === value?.getTime() ? typed.draft : draftOf(value, used)
+  const mine = !!typed && typed.was === value?.getTime()
+  const draft = mine ? typed.draft : draftOf(value, used)
   const read = readDraft(draft, used, t)
-  const { ref, shown } = useChecked(said(draft), error, read.problem, left)
+  const { ref, shown } = useChecked(said(draft), error, { problem: read.problem, left, typed: mine, drop: () => { setTyped(undefined); setLeft(false) } })
   const note = useZoneNote(used, value ?? today)
   const change = (next: Draft) => {
     const { at } = readDraft(next, used, t)
@@ -240,7 +242,8 @@ export function DateTimeRangeField({ value, onChange, today, zone, min, max, lab
   const key = (range: Range | undefined) => (range ? `${range.from.getTime()}-${range.to.getTime()}` : '')
   const [typed, setTyped] = useState<{ from: Draft; to: Draft; was: string }>()
   const [left, setLeft] = useState(false)
-  const drafts = typed && typed.was === key(value) ? typed : { from: draftOf(value?.from, used), to: draftOf(value?.to, used) }
+  const mine = !!typed && typed.was === key(value)
+  const drafts = mine ? typed : { from: draftOf(value?.from, used), to: draftOf(value?.to, used) }
   const read = (from: Draft, to: Draft) => {
     const ends = [readDraft(from, used, t), readDraft(to, used, t)] as const
     const [a, b] = ends
@@ -253,7 +256,7 @@ export function DateTimeRangeField({ value, onChange, today, zone, min, max, lab
     return { problem, invalid, range: a.at && b.at && !backwards ? { from: a.at, to: b.at } : undefined }
   }
   const now = read(drafts.from, drafts.to)
-  const { ref, shown } = useChecked(`${said(drafts.from)} ${said(drafts.to)}`, error, now.problem, left)
+  const { ref, shown } = useChecked(`${said(drafts.from)} ${said(drafts.to)}`, error, { problem: now.problem, left, typed: mine, drop: () => { setTyped(undefined); setLeft(false) } })
   const note = useZoneNote(used, value?.from ?? today)
   const change = (end: 'from' | 'to', next: Draft) => {
     const both = { from: drafts.from, to: drafts.to, [end]: next }

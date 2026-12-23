@@ -356,6 +356,17 @@
   :is(.croft-row, .croft-actions) .croft-input { width: auto; }
   /* In a row the name gives way, not the value: "90 days" stays on one line. */
   .croft-row-value .croft-input { white-space: nowrap; }
+  /* A field in a row: the name of the row is the name that is seen, and the hint or the error of the field stands under
+     the row, across it. A group of controls, such as a day with an hour, keeps its own layout. */
+  .croft-row:has(> .croft-row-value > div.croft-field) { flex-wrap: wrap; row-gap: var(--s-1); }
+  .croft-row:has(> .croft-row-value > div.croft-field) > .croft-row-name { flex: 1 1 160px; }
+  .croft-row > .croft-row-value:has(> div.croft-field), .croft-row-value > div.croft-field { display: contents; }
+  .croft-row-value > div.croft-field > .croft-label:not(:has(> .croft-optional)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The mark of a field that may stay empty is not in the name of the row, so it stays, right after that name. */
+  .croft-row:has(> .croft-row-value > div.croft-field > .croft-label > .croft-optional) > .croft-row-name { flex: 0 1 auto; margin-right: 0; }
+  .croft-row-value > div.croft-field > .croft-label:has(> .croft-optional) { margin: 0 auto 0 calc(var(--s-1) - var(--s-5)); font-size: 0; }
+  .croft-row-value > div.croft-field > .croft-label > .croft-optional { font-size: var(--t-s); }
+  .croft-row-value > div.croft-field > :is(.croft-hint, .croft-error) { flex-basis: 100%; text-align: left; }
 
   .croft-comments { display: grid; gap: var(--s-3); }
   .croft-comments ul { display: grid; gap: var(--s-4); list-style: none; }

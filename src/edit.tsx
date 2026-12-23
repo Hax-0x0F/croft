@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton, Submit } from './button'
 import { Sends } from './checked'
@@ -69,10 +69,11 @@ const firstRefused = (form: HTMLElement | null) => [...(form?.querySelectorAll<H
 /** After a refused submit the focus goes to the first field with an error (WCAG 3.3.1). */
 const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFrame(() => firstRefused(form.current)?.focus())
 
-/** "Save" of a form. While it is on its way, neither the button nor Enter sends again. When it comes back, the focus
- *  goes to the first field that has an error by then, and returns to where it was when the faded button lost it. A
- *  field that holds what cannot be read as a value stops it. Returns how often it was pressed, for the fields. */
-function useSending(form: RefObject<HTMLFormElement | null>, busy: boolean | undefined, onSend: () => void) {
+/** "Save" of a form, of the right column or of a page of settings. While it is on its way, neither the button nor Enter
+ *  sends again. When it comes back, the focus goes to the first field that has an error by then, and returns to where
+ *  it was when the faded button lost it. A field that holds what cannot be read as a value stops it. `sends` counts the
+ *  presses, for the fields, until `reset`. */
+function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefined, onSend: () => void) {
   const [sends, setSends] = useState(0)
   const from = useRef<HTMLElement>(null)
   const was = useRef(busy)
@@ -99,7 +100,7 @@ function useSending(form: RefObject<HTMLFormElement | null>, busy: boolean | und
     if (!form.current?.querySelector('[data-unreadable]')) onSend()
     toFirstError(form)
   }
-  return [sends, send] as const
+  return { sends, send, reset: () => setSends(0) }
 }
 
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
@@ -115,10 +116,10 @@ export function Form({ submit, cancelHref, cancelLabel, changed, busy, onSubmit,
   const t = useTexts()
   const form = useRef<HTMLFormElement>(null)
   const { dialog } = useUnsaved(changed)
-  const [sends, send] = useSending(form, busy, onSubmit)
+  const { sends, send } = useSending(form, busy, onSubmit)
   return (
     <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
-      <Sends.Provider value={sends}>{children}</Sends.Provider>
+      <Sends.Provider value={{ sends }}>{children}</Sends.Provider>
       <div className="croft-actions" data-leave>
         <Submit label={submit} busy={busy} />
         <ActionButton action={{ label: cancelLabel ?? t.cancel, href: cancelHref }} />
@@ -183,7 +184,7 @@ export function EditPane<T extends object>({ title, submit, busy, onClose, child
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
   const { ask, dialog } = useUnsaved(changed, true)
-  const [sends, send] = useSending(form, busy, save)
+  const { sends, send } = useSending(form, busy, save)
   const ready = !!frame
   const opener = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -220,7 +221,7 @@ export function EditPane<T extends object>({ title, submit, busy, onClose, child
         </footer>
       }
     >
-      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={sends}>{children}</Sends.Provider></form>
+      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={{ sends }}>{children}</Sends.Provider></form>
       {dialog}
     </SidePanel>, frame,
   )
@@ -248,16 +249,35 @@ function Waiting({ changes, busy, error, onSave, onDiscard, onLeft }: Save & { o
     </div>
   )
 }
-/** Internal: the bar of a page of settings, there only while something waits. */
-export function SaveBar({ onLeft, ...save }: Save & { onLeft: () => void }) {
+/** Internal: what a page needs for `Page save`. `page` is its outermost element, `around` is for its fields, and `bar`
+ *  is there only while something waits. */
+export function useSettings(save: Save | undefined, onLeft: () => void) {
   const t = useTexts()
+  const page = useRef<HTMLDivElement>(null)
   const [sent, setSent] = useState(false)
-  const { dialog } = useUnsaved(save.changes > 0)
-  return (
+  const [discards, setDiscards] = useState(0)
+  // Fields that hold typed text which cannot be read.
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set())
+  const hold = useCallback((id: string, on: boolean) => setHeld((before) => {
+    const next = new Set(before)
+    if (on) next.add(id)
+    else next.delete(id)
+    return next
+  }), [])
+  const changes = save ? save.changes || held.size : 0
+  const { sends, send, reset } = useSending(page, save?.busy, () => { setSent(true); save!.onSave() })
+  // The bar is gone, after "Discard" or a save: every field begins again.
+  if (!changes && sends) reset()
+  const settings = !!save
+  const around = useMemo(() => (settings ? { sends, discards, hold } : undefined), [settings, sends, discards, hold])
+  const { dialog } = useUnsaved(changes > 0)
+  const bar = save && (
     <>
-      <span className="croft-only" role="status">{sent && save.changes === 0 ? t.saved : ''}</span>
-      {save.changes > 0 && <Waiting {...save} onLeft={onLeft} onSave={() => { setSent(true); save.onSave() }} onDiscard={() => { setSent(false); save.onDiscard() }} />}
+      <span className="croft-only" role="status">{sent && changes === 0 ? t.saved : ''}</span>
+      {changes > 0 && <Waiting {...save} changes={changes} onLeft={onLeft} onSave={send}
+        onDiscard={() => { setSent(false); setDiscards((n) => n + 1); save.onDiscard() }} />}
       {dialog}
     </>
   )
+  return { page, around, bar }
 }

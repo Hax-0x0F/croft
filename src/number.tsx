@@ -31,9 +31,10 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
     if ((min !== undefined && n < min) || (max !== undefined && n > max)) return { problem: t.outside(least, most) }
     return { value: n }
   }
-  const text = typed && typed.was === value ? typed.text : value === undefined ? '' : write(value)
+  const mine = !!typed && typed.was === value
+  const text = mine ? typed.text : value === undefined ? '' : write(value)
   const { value: said = text, problem } = read(text)
-  const { ref, shown } = useChecked(said, error, problem, left)
+  const { ref, shown } = useChecked(said, error, { problem, left, typed: mine, drop: () => { setTyped(undefined); setLeft(false) } })
   const type = (next: string) => {
     const n = read(next).value
     setTyped({ text: next, was: n })

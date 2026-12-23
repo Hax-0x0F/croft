@@ -76,7 +76,7 @@ function Root() {
 
 function App({ blank }: { blank: boolean }) {
   const hash = useHash()
-  const [settings, setSettings] = useState<Settled>({ theme: THEME, brand: 'marine', power: false, keep: '90', mail: true, full: true })
+  const [settings, setSettings] = useState<Settled>({ theme: THEME, brand: 'marine', power: false, keep: 90, mail: true, full: true })
   const [look, setLook] = useState<Pick<Settled, 'theme' | 'brand'>>(settings)
   const [devices, setDevices] = useState(blank ? [] : DEVICES)
   const [copies, setCopies] = useState(blank ? [] : COPIES)
