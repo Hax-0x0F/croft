@@ -13,7 +13,8 @@ export function useChecked(said: unknown, error: string | undefined, found?: str
   // A list or a dialog that a form opens is drawn outside of it, and its fields wait for no "Save".
   const [outside, setOutside] = useState(false)
   useLayoutEffect(() => { setOutside(!ref.current?.closest('.croft-form, .croft-edit')) }, [])
-  const [mark, setMark] = useState({ sends: 0, said, refused: false, quiet: false })
+  // A field that appears after "Save" was pressed waits for the next one, like a field that was fine then.
+  const [mark, setMark] = useState({ sends: sends ?? 0, said, refused: false, quiet: !!sends })
   const wrong = found ?? error
   if (sends === undefined || outside) return { ref, shown: found && left ? found : error }
   const next = mark.sends !== sends ? { sends, said, refused: !!wrong, quiet: false }

@@ -2,6 +2,9 @@
 // Loaded by check-app.mjs, so that `pnpm check` runs it.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Sends, useChecked } from '../src/checked.ts'
 import { readNumber } from '../src/digits.ts'
 import { moments, readTime, sameClock, wallOf } from '../src/time.ts'
 
@@ -12,6 +15,14 @@ const utc = (list) => list.map((d) => d.toISOString())
 test('reads an hour as a person types it', () => {
   for (const [text, time] of [['9', '09:00'], ['930', '09:30'], ['0930', '09:30'], ['9:30', '09:30'], ['9.30', '09:30'], ['21', '21:00'], ['2105', '21:05'], [' 0:00 ', '00:00']]) assert.equal(readTime(text), time, text)
   for (const text of ['', '24', '24:00', '9:3', '9:60', '12345', 'dziewiąta', '-9']) assert.equal(readTime(text), undefined, text)
+})
+
+test('a field that appears after "Save" says nothing until the next one', () => {
+  const Field = () => useChecked('', 'wrong').shown ?? null
+  const appearing = (sends) => renderToStaticMarkup(createElement(Sends.Provider, { value: sends }, createElement(Field)))
+  for (const sends of [0, 1, 2]) assert.equal(appearing(sends), '', `${sends}`)
+  // Without a "Save" around it, the error of the app shows as given.
+  assert.equal(appearing(undefined), 'wrong')
 })
 
 test('reads a number with a decimal comma or point', () => {
