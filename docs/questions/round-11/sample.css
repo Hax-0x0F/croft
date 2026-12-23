@@ -54,7 +54,7 @@ small{font-size:var(--t-s)}
 .found label{display:flex;align-items:center;gap:var(--s-3);min-height:42px;border-bottom:1px solid var(--line);cursor:pointer}
 .found .croft-circle{flex:none;margin:0}
 .found small{margin-left:auto;color:var(--ink-2)}
-.sums{list-style:none;border-block:1px solid var(--line)}
+.sums{list-style:none;border-top:1px solid var(--line)}
 .sums li{display:flex;align-items:center;gap:var(--s-3);min-height:54px;padding:var(--s-2) 0}
 .one-step>.croft-only+.sums{border-top:0;margin-top:calc(-1*var(--s-2))}
 .sums li+li{border-top:1px solid var(--line)}
@@ -106,9 +106,11 @@ small{font-size:var(--t-s)}
 .croft-side:has(.p-host) .croft-brand{margin-bottom:-8px}
 .croft-nav .p-host{display:contents}
 .croft-nav .p-switch[data-look=bar]{font:600 .75rem/1.1 var(--font);text-align:center;overflow-wrap:normal}
-.croft-nav .p-switch[data-look=bar] .p-icon{width:26px;height:26px;margin-top:-3px}
-.croft-nav .p-switch[data-look=bar] .p-icon svg{color:var(--accent-ink)}
-.croft-nav .p-switch[data-look=bar] .p-name{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%}
+/* the same lines as the other places: a mark of 20 px and one line of text */
+.croft-nav .p-switch[data-look=bar]{flex:2 1 0;gap:3px;max-width:124px;font-weight:500}
+.croft-nav .p-switch[data-look=bar] .p-icon{width:20px;height:20px;border-radius:5px}
+.croft-nav .p-switch[data-look=bar] .p-icon svg{width:14px;height:14px;color:var(--accent-ink)}
+.croft-nav .p-switch[data-look=bar] .p-name{flex:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .p-popup{min-width:280px;max-width:360px}
 .p-popup .croft-item{min-height:38px;gap:var(--s-3)}
 .p-popup .croft-item>svg{flex:none;color:var(--accent)}
@@ -116,20 +118,23 @@ small{font-size:var(--t-s)}
 .p-check{flex:none;width:16px;height:16px}
 .p-list{display:grid}
 .p-over{position:relative}
-.p-line{position:absolute;z-index:3;top:10px;left:0;right:0;max-width:1360px;margin:auto;padding:0 calc(var(--corner) + 8px) 0 var(--s-7);pointer-events:none}
+.p-line{position:absolute;z-index:3;top:60px;left:0;right:0;max-width:1360px;margin:auto;padding:0 calc(var(--corner) + 8px) 0 var(--s-7);pointer-events:none}
 .p-line .p-switch{pointer-events:auto;min-height:38px;max-width:100%;padding:0 10px 0 6px;border-radius:var(--r-control);background:var(--filter)}
 .p-line .p-switch:is(:hover,[data-popup-open]){background:var(--filter-hover)}
 .p-line .p-name{flex:0 1 auto}
 .p-line .p-icon{width:26px;height:26px}
 .p-over[data-bench] .p-line{padding-left:var(--s-5)}
-.p-over[data-bench] .croft-bench-head{padding-top:44px}
+/* the room of a way back: 60 px above it and 12 px under it, on a list for work 16 and 12 */
+.p-over .croft-page{padding-top:110px}
+.p-over[data-bench] .p-line{top:16px}
+.p-over[data-bench] .croft-bench-head{padding-top:58px}
+.p-over[data-bench] .croft-bench-head h1{min-height:48px}
 @media(max-width:719px){
 .groups .c-name{width:auto}
 .groups .c-state{width:136px}
 .groups .g th[colspan]{padding-right:var(--s-4)}
 .groups .g :is(th,td){height:auto;padding-block:0;vertical-align:middle}
-.groups .g-name{min-height:44px}
-.groups .g-text[data-two]{padding-block:var(--s-2)}
+.groups .g-name{min-height:56px}
 .groups .g-text[data-two] small{margin:0}
 .groups td.in{padding-left:calc(var(--s-4) + 24px)}
 .groups td[data-state]{vertical-align:middle;text-align:right;padding-right:var(--s-4)}
@@ -137,7 +142,8 @@ small{font-size:var(--t-s)}
 .which-step{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:58px;padding:0 var(--s-4);border:1px solid var(--press-edge);border-radius:var(--r-float);background:var(--press);color:var(--ink);font:650 var(--t-l)/1.25 var(--font);text-align:left;cursor:pointer}
 /* below the drawn screen, so that it covers no message at the bottom */
 .acts{position:relative;bottom:auto;left:0;margin-bottom:68px;border-radius:0}
-.p-line{top:10px;padding-left:var(--s-4)}
+.p-line,.p-over[data-bench] .p-line{top:10px;padding-left:var(--s-4)}
+.p-over .croft-page{padding-top:64px}
 .p-line .p-switch{min-height:44px;font-size:var(--t-button);line-height:1.15}
 .p-line .p-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .p-over[data-bench] .p-line{padding-left:var(--s-4)}

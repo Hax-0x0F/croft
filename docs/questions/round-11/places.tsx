@@ -104,11 +104,13 @@ export function Places({ v, p }: Props) {
   const [place, setPlace] = useState('j')
   const [screen, setScreen] = useState(1)
   const [long, setLong] = useState(false)
+  // Running work puts a fourth button into the corner, and on a phone it takes the room of the switch.
+  const [busy, setBusy] = useState(false)
   const [said, say] = useSaid()
   const places = long ? kit.places.map((x) => (x.id === 'j' ? { ...x, name: LONG } : x)) : kit.places
   const nameOf = (id: string) => places.find((x) => x.id === id)!.name
   const all = place === 'all'
-  const acts = useActs([['j', kit.kind === 'home' ? 'Jeden dom' : 'Jeden sklep'], ['all', kit.all], ['long', 'Długa nazwa']], (id) => { setLong(id === 'long'); setPlace(id === 'all' ? 'all' : 'j') })
+  const acts = useActs([['j', kit.kind === 'home' ? 'Jeden dom' : 'Jeden sklep'], ['all', kit.all], ['long', 'Długa nazwa'], ['work', busy ? 'Koniec pracy' : 'Trwa praca']], (id) => { if (id === 'work') { setBusy(!busy); return } setLong(id === 'long'); setPlace(id === 'all' ? 'all' : 'j') })
   const mine = kit.things.filter((x) => all || x.place === place)
   const events = kit.events.filter((x) => all || x[0] === place)
   const bad = mine.filter(wrong)
@@ -128,6 +130,7 @@ export function Places({ v, p }: Props) {
   return (
     <Win kind={kit.kind} here={screen} nav={tucked ? nav.slice(0, 3) : nav} items={items}
       go={(href) => { const i = Number(href.slice(1)); if (!(i < 3)) return false; setScreen(i); return true }}
+      work={busy ? [{ id: 'w', label: kit.kind === 'home' ? 'Aktualizacja pompy wody' : 'Raport z tygodnia', percent: 40, note: 'Jeszcze 3 min', onStop: () => setBusy(false) }] : undefined}
       search={kit.things.map((x, i) => ({ id: String(i), kind: kit.list, name: x.name, note: nameOf(x.place), href: '#1' }))}
       notices={bad.map((x, i) => ({ id: String(i), tone: x.state.tone as 'bad' | 'warn', text: `${x.name}: ${x.state.text.toLowerCase()}`, note: all ? nameOf(x.place) : undefined, href: '#1' }))}
       help={[{ title: kit.one, text: 'Menu i ekrany są te same w każdym miejscu, zmieniają się tylko dane.' }]}>

@@ -2,7 +2,7 @@
 import { Bell, ClipboardList, Database, HardDrive, LayoutGrid, Lightbulb, Mail, Package, Settings as Cog, ShieldCheck, Wheat } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Shell, Toast, type Account, type HelpItem, type NavItem, type Notice, type SearchEntry, type UpTo5 } from '../../../src'
+import { Shell, Toast, type Account, type HelpItem, type NavItem, type Notice, type SearchEntry, type UpTo5, type Work } from '../../../src'
 
 export type Panel = 'a' | 'b' | 'c' | 'd'
 export type Props = { v: number; p: Panel }
@@ -44,9 +44,9 @@ export type Kind = keyof typeof NAV
 export const navOf = (kind: Kind): readonly NavItem[] => NAV[kind].items.map(([label, Icon], i) => ({ href: `#${i}`, label, icon: <Icon size={20} aria-hidden /> }))
 
 /** A window of a panel, with its menu. A link leads somewhere only when `go` says so. */
-export function Win({ kind, here, go, nav = navOf(kind), items, search, help, notices = [], children }: {
+export function Win({ kind, here, go, nav = navOf(kind), items, search, help, work, notices = [], children }: {
   kind: Kind; here: number; go?: (href: string) => boolean; nav?: readonly NavItem[]; items?: Account['items']
-  search?: readonly SearchEntry[]; help?: readonly HelpItem[]; notices?: readonly Notice[]; children: ReactNode
+  search?: readonly SearchEntry[]; help?: readonly HelpItem[]; notices?: readonly Notice[]; work?: readonly Work[]; children: ReactNode
 }) {
   const [said, say] = useSaid()
   const s = NAV[kind]
@@ -58,7 +58,7 @@ export function Win({ kind, here, go, nav = navOf(kind), items, search, help, no
       if (go?.(link.getAttribute('href')!)) say(undefined)
       else say(`To próbka: „${link.textContent || link.getAttribute('aria-label')}” nie ma tu ekranu.`)
     }}>
-      <Shell name={s.name} logo={s.logo} current={`#${here}`} nav={nav as UpTo5<NavItem>} notices={notices} search={search} help={help}
+      <Shell name={s.name} logo={s.logo} current={`#${here}`} nav={nav as UpTo5<NavItem>} notices={notices} search={search} help={help} work={work}
         account={{ name: 'Anna Lis', role: 'Administrator', items: [...(items ?? []), { label: 'Wyloguj', onPress: () => say('To próbka: nie ma tu wylogowania.') }] }}>
         {children}
       </Shell>

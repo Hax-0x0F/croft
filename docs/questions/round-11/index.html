@@ -81,9 +81,9 @@ const Q=[
  ['Rząd kroków nad formularzem','Widać jeden krok naraz, a nad nim całą drogę. Cena: poprzednie odpowiedzi widać dopiero w podsumowaniu, a na telefonie z nazw zostają same numery.',false],
  ['Kroki jeden pod drugim','Zrobiony krok zamienia się w tekst z „Zmień”, więc podsumowanie powstaje samo. Cena: formularz rośnie w dół i przy ośmiu krokach byłby długi.',false],
  ['Kroki obok formularza','Lista po lewej pokazuje kroki i odpowiedzi. Cena: na telefonie nie ma na nią miejsca, więc otwiera się dopiero po naciśnięciu.',false]],1],
-['places','Zmiana miejsca','Skąd wiadomo, w którym domu jesteś, i gdzie się go zmienia?','Zmień dom, potem przejdź na inny ekran i przewiń listę. Zobacz też „wszystkie”. Okno można wziąć z jednej wersji, a telefon z drugiej: napisz to w uwadze.',720,['Trzy domy','Pięć sklepów'],[
- ['W menu','Miejsce stoi zawsze w menu: na górze paska z boku, a na telefonie na dole, pod kciukiem. Nie znika przy przewijaniu. Cena: na telefonie zajmuje jedno z pięciu miejsc, więc „Ustawienia” idą do „Więcej”, a długa nazwa jest ucięta.',false],
- ['Nad tytułem','Miejsce stoi nad nazwą ekranu, tak samo w oknie i na telefonie. Cena: na stronie znika przy przewijaniu, a w kolejce i na mapie zabiera jeden wiersz.',false]],0,1200],
+['places','Zmiana miejsca','Skąd wiadomo, w którym domu jesteś, i gdzie się go zmienia?','Zmień dom, potem przejdź na inny ekran i przewiń listę. Zobacz też „wszystkie”, długą nazwę i trwającą pracę. Okno można wziąć z jednej wersji, a telefon z drugiej: napisz to w uwadze.',720,['Trzy domy','Pięć sklepów'],[
+ ['W menu','Miejsce stoi zawsze w menu: na górze paska z boku, a na telefonie na dole, pod kciukiem. Nie znika przy przewijaniu. Cena: na telefonie zajmuje jedno z pięciu miejsc, więc „Ustawienia” idą do „Więcej”, a na nazwę jest jedna krótka linia.',false],
+ ['Nad tytułem','Miejsce stoi nad nazwą ekranu, tak samo w oknie i na telefonie. Cena: w oknie zabiera wiersz na każdym ekranie, na stronie znika przy przewijaniu, a na telefonie, gdy trwa praca, zostaje mu mało miejsca.',false]],0,1200],
 ];
 const PHONE=390,KEY='answers-11',LAST=Q.length-1,$=(s)=>document.querySelector(s);
 const tall=(h)=>Array.isArray(h)?h[panel==='b'?1:0]:h;

@@ -102,7 +102,7 @@ export function Groups({ v, p }: Props) {
   )
   const head = (g: Group) => {
     const shown = isOpen(g.id), n = g.things.length
-    const name = <span className="g-text" data-two={(phone && !!g.about) || undefined}><strong>{g.name}</strong><small>{[g.about, n > 0 && (v === 3 || !phone || g.about ? kit.many(n) : String(n))].filter(Boolean).join(', ')}</small></span>
+    const name = <span className="g-text" data-two={phone || undefined}><strong>{g.name}</strong><small>{[g.about, n > 0 && kit.many(n)].filter(Boolean).join(', ')}</small></span>
     if (v === 3) {
       const rest = g.things.filter((t) => !bad(t)).length
       return (
