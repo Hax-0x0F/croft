@@ -47,8 +47,9 @@ panel, on the label alone. A long `CheckboxField` is one field with a list, and 
 under a long filter in the sheet of a phone. On a phone, and on a touch screen lower than 600 px, the open list covers
 the window from the top, down to the keyboard.
 
-The list is the filterable `Select` of Base UI, which Base UI marks as a preview in 1.10.0. `package.json` allows a
-newer 1.x, so after an upgrade run the screen test and try a long list by hand.
+The list is the filterable `Select` of Base UI, which Base UI marks as a preview in 1.10.0. So `package.json` pins
+`@base-ui/react` to `~1.10.0`: a preview may change in a minor version. To raise it, run the screen test and try a long
+list by hand.
 
 Limits: all options are drawn at once, checked with 500 and not with thousands. A list that a server searches, groups
 of options and a new option by typing are not covered. The keyboard of a phone was tested only as a shorter window, on
