@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Quiz 5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<!-- Live samples from the library: open under `pnpm dev`, /docs/questions/round-11/index.html -->
+<style>
+/* The page keeps one dark grey and never looks like a sample. It does not load Croft. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#39423f;color:#fff;font:400 16px/1.45 var(--font)}
+h1,h2,p{margin:0}
+.page{max-width:1520px;margin:auto;padding:24px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own:disabled{visibility:hidden}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+:is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+h2:focus{outline:none}
+#steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
+#steps button{min-width:0;min-height:56px;padding:7px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;vertical-align:top;display:flex;flex-direction:column;cursor:pointer}
+#steps span{font-size:13px;font-weight:400}
+#steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
+#note{max-width:72ch;color:#d5dcda}
+.panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.panels label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a;color-scheme:dark}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 32px;margin-top:20px}
+.set[data-kind=both]{grid-template-columns:minmax(0,1fr)}
+.v{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;font-size:15px;color:#d5dcda}
+@media(min-width:1180px){.set:not([data-kind=both]) .pick small{min-height:88px}}
+.frames{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
+.frame{flex:1 1 100%;min-width:0;overflow:hidden;border-radius:4px;background:#e6ebea}
+.frame iframe{display:block;border:0;transform-origin:0 0}
+.set[data-kind=both] .frame{flex:1 1 600px}
+.frame[data-w=phone],.set[data-kind=both] .frame[data-w=phone]{flex:0 1 390px}
+.set[data-kind=phone]{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
+.v:has(.pick input:checked) .frame{outline:5px solid #ffd54a}
+.pick em{font-style:normal;font-size:13px;font-weight:400;margin-left:10px;padding:1px 8px;border:1px solid #77827e;border-radius:10px;color:#d5dcda;white-space:nowrap}
+.pick em.now{border-color:#fff;color:#fff}
+.more{display:flex;flex-wrap:wrap;gap:4px 20px}
+.acts{display:contents}
+.more :is(a,button){min-height:32px;padding:0;border:0;background:none;color:#d5dcda;font:400 15px/32px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:28px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+#said{white-space:pre-line;flex-basis:100%}
+#said:empty{display:none}
+@media(max-width:1100px){#steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:720px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}#steps button{font-size:13px;min-height:44px}#steps span{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Quiz 5: listy, duże rzeczy i wejście</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<nav id="steps" aria-label="Pytania"></nav>
+<main id="here"></main>
+<div class="end"><button type="button" class="own go" id="next">Dalej</button><button type="button" class="own" id="back">Wstecz</button><p id="said" role="status"></p></div>
+</div>
+<script>
+{
+// Each version has a window, made smaller to fit, and a phone.
+// A version: name, what it is and costs, and whether it is built today (a word of its own) or only proposed (false).
+// Not used yet: BUILT marks a version that the library has today.
+const BUILT='Zbudowane';
+// id, short name, question, note, height (one for each panel when they differ), panels, versions [name, note, built], index of my pick, width of the window
+const Q=[
+['groups','Grupy','Jak wygląda lista podzielona na grupy?','Zwiń i rozwiń kilka grup, wyszukaj „lampa” albo „talerz”. Jedna grupa ma 12 rzeczy, jedna tylko jedną, a jedna jest pusta. Patrz, skąd wiesz, gdzie jest problem.',760,['Pokoje i urządzenia','Zamówienia i rzeczy'],[
+ ['Pasy w jednej liście','Grupa to szary pas, a zwinięta mówi na nim, ile ma problemów. Cena: żeby zobaczyć, co to za problem, trzeba ją rozwinąć.',false],
+ ['Osobne pudełka','Każda grupa stoi osobno, z odstępem. Cena: mieści się mniej grup, a nazwy kolumn powtarzają się w każdej otwartej.',false],
+ ['Problemy zostają na wierzchu','Zwija się tylko to, co działa, a rzeczy z problemem widać zawsze. Cena: grupy z wieloma problemami nie da się schować.',false]],0],
+['steps','Kroki','Jak dodaje się rzecz w kilku krokach?','Wpisz kod 4821 0937 (w kopiach dowolne hasło) i przejdź do końca. Wróć do pierwszego kroku, zmień urządzenie i zobacz, co trzeba powtórzyć. Przyciski pod próbką przenoszą od razu dalej.',640,['Nowe urządzenie','Nowe miejsce na kopie'],[
+ ['Rząd kroków nad formularzem','Widać jeden krok naraz, a nad nim całą drogę. Cena: poprzednie odpowiedzi widać dopiero w podsumowaniu, a na telefonie z nazw zostają same numery.',false],
+ ['Kroki jeden pod drugim','Zrobiony krok zamienia się w tekst z „Zmień”, więc podsumowanie powstaje samo. Cena: formularz rośnie w dół i przy ośmiu krokach byłby długi.',false],
+ ['Kroki obok formularza','Lista po lewej pokazuje kroki i odpowiedzi. Cena: na telefonie nie ma na nią miejsca, więc otwiera się dopiero po naciśnięciu.',false]],1],
+['places','Zmiana miejsca','Skąd wiadomo, w którym domu jesteś, i gdzie się go zmienia?','Zmień dom, potem przejdź na inny ekran i przewiń listę. Zobacz też „wszystkie”. Okno można wziąć z jednej wersji, a telefon z drugiej: napisz to w uwadze.',720,['Trzy domy','Pięć sklepów'],[
+ ['W menu','Miejsce stoi zawsze w menu: na górze paska z boku, a na telefonie na dole, pod kciukiem. Nie znika przy przewijaniu. Cena: na telefonie zajmuje jedno z pięciu miejsc, więc „Ustawienia” idą do „Więcej”, a długa nazwa jest ucięta.',false],
+ ['Nad tytułem','Miejsce stoi nad nazwą ekranu, tak samo w oknie i na telefonie. Cena: na stronie znika przy przewijaniu, a w kolejce i na mapie zabiera jeden wiersz.',false]],0,1200],
+];
+const PHONE=390,KEY='answers-11',LAST=Q.length-1,$=(s)=>document.querySelector(s);
+const tall=(h)=>Array.isArray(h)?h[panel==='b'?1:0]:h;
+let state={},at=0,panel='a',dark=false;
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const src=(id,v)=>`sample.html#${id}/${v}/${panel}/${dark?'dark':'light'}`;
+const nameOf=(q)=>{const c=state[q[0]]?.choice;return c==='none'?'Żadna z tych':c?q[6][c-1][0]:''};
+$('#steps').innerHTML=Q.map((q,i)=>`<button type="button" data-at="${i}">${q[1]}<span></span></button>`).join('');
+const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.lastChild.textContent=nameOf(Q[i])}
+ $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
+// data-w: phone, part, or the least width of the window that the frame shows.
+const fit=()=>{for(const f of document.querySelectorAll('.frame')){const w=f.clientWidth,kind=f.dataset.w,h=+f.dataset.h+(kind==='part'&&w<500?160:kind==='phone'&&w<PHONE?80:0),natural=kind==='phone'?Math.min(PHONE,w):kind==='part'?w:Math.max(+kind,w),k=w/natural,i=f.firstElementChild;
+ i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;f.style.height=h*k+'px'}};
+const frame=(title,url,w,h)=>`<div class="frame" data-w="${w}" data-h="${h}"><iframe title="${title}" src="${url}"></iframe></div>`;
+const area=(label,text)=>`<textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${label}" name="${text}" data-for="${text}"></textarea>`;
+const question=()=>{const [id,,ask,note,heights,panels,opts,pick,wide=900]=Q[at],mine=state[id]??{},height=tall(heights);
+ const frames=(n,i)=>frame(n,src(id,i+1),wide,height)+frame(`${n}, telefon`,src(id,i+1),'phone',height);
+ const switcher=panels.length<2?'':`<div class="panels" role="radiogroup" aria-label="Przykład">${panels.map((n,i)=>`<label><input type="radio" name="panel" value="${'ab'[i]}" ${'ab'[i]===panel?'checked':''}>${n}</label>`).join('')}</div>`;
+ return `<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p>${switcher}<div class="set" data-kind="both" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d,built],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}<em${built?' class="now"':''}>${built||'Propozycja'}</em></b><small>${d}${i===pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frames(n,i)}</div><div class="more"><span class="acts"></span><button type="button" data-again aria-label="Od nowa: ${n}">Od nowa</button><a href="${src(id,i+1)}" data-v="${i+1}" target="_blank" aria-label="Duże okno: ${n}">Duże okno</a></div></div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label>${area(ask,id)}`};
+const show=()=>{$('#here').innerHTML=question();
+ for(const t of document.querySelectorAll('textarea'))t.value=state[t.dataset.for]?.note??'';fit();steps()};
+// A new hash alone does not load the frame again, and the sample listens to it.
+const turn=()=>{const id=Q[at][0];
+ for(const f of document.querySelectorAll('.frame'))f.dataset.h=tall(Q[at][4]);fit();
+ document.querySelectorAll('.v').forEach((v,i)=>{v.querySelector('.acts').textContent='';for(const f of v.querySelectorAll('iframe'))f.contentWindow.location.replace(src(id,i+1));v.querySelector('a').href=src(id,i+1)})};
+const go=(i)=>{at=i;panel='a';$('#said').textContent='';show();scrollTo(0,0);$('#ask').focus({preventScroll:true})};
+// A sample says which buttons stand under it, and a press goes back to it (to the window and the phone alike).
+addEventListener('message',(e)=>{if(e.origin!==location.origin||!e.data?.acts)return;
+ const f=[...document.querySelectorAll('iframe')].find((x)=>x.contentWindow===e.source);if(!f)return;
+ const box=f.closest('.v').querySelector('.acts');box.textContent='';
+ for(const [id,label] of e.data.acts){const b=document.createElement('button');b.type='button';b.dataset.act=id;b.textContent=label;box.append(b)}});
+$('#here').addEventListener('change',(e)=>{const n=e.target.name;if(n==='panel'){panel=e.target.value;turn();return}
+ if(n!=='choice')return;const id=Q[at][0];state[id]={...state[id],choice:e.target.value};keep();steps()});
+$('#here').addEventListener('input',(e)=>{const id=e.target.dataset.for;if(id){state[id]={...state[id],note:e.target.value};keep()}});
+$('#here').addEventListener('click',(e)=>{const act=e.target.dataset.act,v=e.target.closest('.v');
+ if(act)for(const f of v.querySelectorAll('iframe'))f.contentWindow.postMessage({act},location.origin);
+ if(e.target.hasAttribute('data-again'))for(const f of v.querySelectorAll('iframe'))f.contentWindow.location.reload()});
+$('#theme').addEventListener('click',(e)=>{dark=!dark;e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark);turn()});
+$('#steps').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(+b.dataset.at)});
+$('#back').addEventListener('click',()=>go(at-1));
+const line=(name,answer,id)=>{const note=state[id]?.note?.trim().replace(/\s*\n\s*/g,' ');return `${name}: ${answer||'brak odpowiedzi'}${note?` (${note})`:''}`};
+$('#next').addEventListener('click',async()=>{if(at<LAST){go(at+1);return}
+ const text=['Quiz 5 (runda 11)',...Q.map((q)=>line(q[1],nameOf(q),q[0]))].join('\n');
+ // The text is on the page in any case: the browser may refuse the clipboard, or wait for a permission.
+ $('#said').textContent=text;
+ try{await navigator.clipboard.writeText(text);$('#said').textContent='Skopiowane. Wklej w rozmowie.\n\n'+text}catch{}});
+addEventListener('resize',fit);
+show();
+}
+</script>
+</body>
+</html>

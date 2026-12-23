@@ -1,0 +1,144 @@
+/* What the versions add to the library. Unlayered, so it wins over @layer croft. */
+.acts{position:fixed;z-index:20;left:8px;bottom:8px;display:flex;gap:12px;padding:6px 12px;border-radius:8px;background:#39423f}
+.acts button{border:0;background:none;color:#fff;font:400 14px var(--font);text-decoration:underline;cursor:pointer}
+small{font-size:var(--t-s)}
+
+/* 1. a list with groups that fold */
+.groups{table-layout:fixed}
+.groups .c-name{width:40%}
+.groups .c-end{width:104px}
+.groups :is(th,td).in{padding-left:calc(var(--s-4) + 24px)}
+.groups .g :is(th,td){position:static;height:42px;border-bottom:1px solid var(--line);background:var(--sunken);color:var(--ink);font-weight:400}
+.groups .g::after,.groups .g th::after{display:none}
+.groups .g th{padding-left:var(--s-4)}
+.groups .g[data-fixed]{cursor:default}
+.groups .g:not([data-fixed]):hover :is(th,td){background:var(--ground)}
+.groups .g-name{display:flex;align-items:center;gap:var(--s-2);width:100%;min-height:41px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:inherit}
+.groups .g-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.groups .g-text small{margin-left:var(--s-2)}
+.groups .g-name strong{font-weight:650}
+.groups .g-name small{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+.groups .g-name svg{flex:none;color:var(--ink-2);transition:transform var(--fast) var(--ease)}
+.groups .g-name[aria-expanded=true] svg{transform:rotate(90deg)}
+.groups .g-name[data-empty]{padding-left:24px}
+.groups .g button:focus-visible{outline-offset:-3px}
+.groups .g-none{color:var(--ink-2)}
+.pane-facts{padding:var(--s-4) 0}
+/* version 3: the words do the folding, so the name has no arrow */
+.groups .g th>div{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.groups .g th>div .g-name{width:auto;min-width:0}
+.groups .g .g-more{flex:none;min-height:28px;padding:0 10px;border:0;border-radius:var(--r-control);background:none;color:var(--accent);font:500 var(--t-s)/1 var(--font);cursor:pointer;margin-right:-10px}
+.groups .g .g-more:hover{text-decoration:underline;text-underline-offset:3px}
+/* version 2: a box for each group */
+.croft-bench-list:has(.boxes){border:0;border-radius:0;background:none}
+.boxes{display:grid;gap:var(--s-3)}
+.boxes .groups{border:1px solid var(--line);border-radius:var(--r-float);background:var(--sheet);overflow:hidden}
+.boxes .groups .g :is(th,td){background:none}
+.boxes .groups .g td{color:var(--ink-2);font-family:var(--font)}
+.boxes .groups tr:last-child :is(th,td){border-bottom:0}
+
+/* 2. a thing made in steps */
+.mark{display:grid;place-items:center;flex:none;width:26px;height:26px;border:1.5px solid var(--edge);border-radius:50%;background:var(--sheet);color:var(--ink-2);font:600 var(--t-s)/1 var(--font)}
+.mark[data-now]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.mark[data-done]{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.a-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.a-name small{display:block;color:var(--ink-2);font-weight:400}
+.step-title{font-size:var(--t-l);font-weight:650;outline:none}
+.now{display:flex;align-items:center;gap:var(--s-2);min-height:var(--control)}
+.now .croft-turning{color:var(--accent)}
+.foot>:last-child:not(:first-child){margin-left:auto}
+.again{justify-self:start;margin-top:var(--s-1);font-size:var(--t-s)}
+/* as wide as what it holds */
+.short .croft-input{max-width:240px}
+.found{display:grid;border-top:1px solid var(--line)}
+.found label{display:flex;align-items:center;gap:var(--s-3);min-height:42px;border-bottom:1px solid var(--line);cursor:pointer}
+.found .croft-circle{flex:none;margin:0}
+.found small{margin-left:auto;color:var(--ink-2)}
+.sums{list-style:none;border-block:1px solid var(--line)}
+.sums li{display:flex;align-items:center;gap:var(--s-3);min-height:54px;padding:var(--s-2) 0}
+.one-step>.croft-only+.sums{border-top:0;margin-top:calc(-1*var(--s-2))}
+.sums li+li{border-top:1px solid var(--line)}
+.sums .a-name,.stacked .a-name{font-weight:600}
+.croft-form .croft-notice{margin:0}
+/* version 1 */
+.in-row{margin-bottom:var(--s-4)}
+.in-row ol{display:flex;margin:0;padding:0;list-style:none}
+.in-row li{display:flex;align-items:center;flex:1 1 auto}
+.in-row li:last-child{flex:none}
+.in-row li:not(:last-child)::after{content:"";flex:1;min-width:var(--s-3);height:2px;margin:0 var(--s-3);background:var(--edge);opacity:.5}
+.in-row li[data-done]:not(:last-child)::after{background:var(--accent);opacity:1}
+.in-row li>:is(button,span){display:flex;align-items:center;gap:var(--s-2);min-height:var(--target);padding:0;border:0;background:none;color:var(--ink-2);font:500 var(--t-field)/1.2 var(--font)}
+.in-row li>button{color:var(--ink);cursor:pointer}
+.in-row li>button:hover>span:last-child{text-decoration:underline;text-underline-offset:3px}
+.in-row li>[aria-current]{color:var(--ink);font-weight:650}
+/* version 2 */
+.stacked ol{margin:calc(-1*var(--s-4)) 0 0;padding:0;list-style:none}
+.stacked li{margin:0 calc(-1*var(--s-4));padding:var(--s-3) var(--s-4)}
+.stacked li+li{border-top:1px solid var(--line)}
+.stacked:has(>.croft-actions) li:last-child{border-bottom:1px solid var(--line)}
+.stacked:not(:has(>.croft-actions)) ol{margin-bottom:calc(-1*var(--s-4))}
+.stacked li[data-now]{padding-block:var(--s-4) var(--s-5)}
+.stacked li[data-later] .a-name{color:var(--ink-2);font-weight:500}
+.line-of{display:flex;align-items:center;gap:var(--s-3);min-height:32px}
+.in-step{display:grid;gap:var(--s-4);padding:var(--s-3) 0 0 calc(26px + var(--s-3))}
+/* version 3 */
+.croft-page:has(.beside){--page:760px}
+.beside{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--s-5);align-items:start}
+.beside>.croft-form{padding:var(--s-4);border:1px solid var(--line);border-radius:var(--r-float);background:var(--sheet);box-shadow:0 1px 2px color-mix(in oklab,var(--shadow) 40%,transparent)}
+.along{display:grid;gap:var(--s-1);margin:0;padding:var(--s-2) 0;list-style:none}
+.along li{position:relative}
+.along li:not(:last-child)::before{content:"";position:absolute;left:12px;top:36px;bottom:-10px;width:2px;background:var(--edge);opacity:.5}
+.along li[data-done]:not(:last-child)::before{background:var(--accent);opacity:1}
+.along li>:is(button,span){display:flex;align-items:flex-start;gap:var(--s-3);width:100%;min-height:52px;padding:6px 0;border:0;background:none;color:var(--ink-2);font:500 var(--t-m)/1.35 var(--font);text-align:left}
+.along .a-name{padding-top:3px}
+.along li>button{color:var(--ink);cursor:pointer}
+.along li>button:hover .a-name{color:var(--accent)}
+.along li>[aria-current]{color:var(--ink);font-weight:650}
+
+/* 3. which home or shop */
+.p-switch{display:flex;align-items:center;gap:var(--s-2);min-width:0;border:0;background:none;color:var(--ink);font:600 var(--t-m)/1.25 var(--font);text-align:left;cursor:pointer}
+.p-switch>svg{flex:none;color:var(--ink-2)}
+.p-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.p-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:var(--r-control);background:var(--accent);color:var(--accent-ink)}
+.p-switch[data-look=side]{width:100%;min-height:46px;padding:var(--s-1) var(--s-2);border:1px solid var(--press-edge);border-radius:var(--r-control);background:var(--press)}
+.p-switch[data-look=side]:is(:hover,[data-popup-open]){background:var(--press-hover)}
+.p-switch[data-look=icon]{padding:5px;margin:auto;border-radius:var(--r-control)}
+.croft-side:has(.p-host) .croft-brand{margin-bottom:-8px}
+.croft-nav .p-host{display:contents}
+.croft-nav .p-switch[data-look=bar]{font:600 .75rem/1.1 var(--font);text-align:center;overflow-wrap:normal}
+.croft-nav .p-switch[data-look=bar] .p-icon{width:26px;height:26px;margin-top:-3px}
+.croft-nav .p-switch[data-look=bar] .p-icon svg{color:var(--accent-ink)}
+.croft-nav .p-switch[data-look=bar] .p-name{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%}
+.p-popup{min-width:280px;max-width:360px}
+.p-popup .croft-item{min-height:38px;gap:var(--s-3)}
+.p-popup .croft-item>svg{flex:none;color:var(--accent)}
+.p-popup .croft-item:first-child,.p-list>button:first-child{margin-bottom:var(--s-1)}
+.p-check{flex:none;width:16px;height:16px}
+.p-list{display:grid}
+.p-over{position:relative}
+.p-line{position:absolute;z-index:3;top:10px;left:0;right:0;max-width:1360px;margin:auto;padding:0 calc(var(--corner) + 8px) 0 var(--s-7);pointer-events:none}
+.p-line .p-switch{pointer-events:auto;min-height:38px;max-width:100%;padding:0 10px 0 6px;border-radius:var(--r-control);background:var(--filter)}
+.p-line .p-switch:is(:hover,[data-popup-open]){background:var(--filter-hover)}
+.p-line .p-name{flex:0 1 auto}
+.p-line .p-icon{width:26px;height:26px}
+.p-over[data-bench] .p-line{padding-left:var(--s-5)}
+.p-over[data-bench] .croft-bench-head{padding-top:44px}
+@media(max-width:719px){
+.groups .c-name{width:auto}
+.groups .c-state{width:136px}
+.groups .g th[colspan]{padding-right:var(--s-4)}
+.groups .g :is(th,td){height:auto;padding-block:0;vertical-align:middle}
+.groups .g-name{min-height:44px}
+.groups .g-text[data-two]{padding-block:var(--s-2)}
+.groups .g-text[data-two] small{margin:0}
+.groups td.in{padding-left:calc(var(--s-4) + 24px)}
+.groups td[data-state]{vertical-align:middle;text-align:right;padding-right:var(--s-4)}
+.beside{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.which-step{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:58px;padding:0 var(--s-4);border:1px solid var(--press-edge);border-radius:var(--r-float);background:var(--press);color:var(--ink);font:650 var(--t-l)/1.25 var(--font);text-align:left;cursor:pointer}
+/* below the drawn screen, so that it covers no message at the bottom */
+.acts{position:relative;bottom:auto;left:0;margin-bottom:68px;border-radius:0}
+.p-line{top:10px;padding-left:var(--s-4)}
+.p-line .p-switch{min-height:44px;font-size:var(--t-button);line-height:1.15}
+.p-line .p-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.p-over[data-bench] .p-line{padding-left:var(--s-4)}
+}
