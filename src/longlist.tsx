@@ -81,7 +81,7 @@ function Searched({ options, name }: { options: readonly Option<string>[]; name:
           {options.map((o) => (
             <BaseSelect.Item key={o.value} value={o.value} label={o.label} className="croft-item">
               <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
-              <BaseSelect.ItemIndicator><Check size={16} aria-hidden /></BaseSelect.ItemIndicator>
+              <BaseSelect.ItemIndicator className="croft-item-mark"><Check size={16} aria-hidden /></BaseSelect.ItemIndicator>
             </BaseSelect.Item>
           ))}
         </BaseSelect.List>
