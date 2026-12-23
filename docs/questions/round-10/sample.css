@@ -1,0 +1,110 @@
+/* What the versions add to the library. Unlayered, so it wins over @layer croft. */
+.acts{position:fixed;z-index:20;left:8px;bottom:8px;display:flex;gap:12px;padding:6px 12px;border-radius:8px;background:#39423f}
+.acts button{border:0;background:none;color:#fff;font:400 14px var(--font);text-decoration:underline;cursor:pointer}
+
+/* 1. a list of things in a form */
+.many{display:grid;gap:var(--s-1);min-width:0}
+
+/* version 1: the sheet is one field, so it has the edge of a field, and its cells have only thin lines */
+.sheet{border:1px solid var(--edge);border-radius:var(--r-control);background:var(--sheet);overflow:hidden}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.sheet th{height:30px;padding:0 var(--s-3);background:var(--sunken);color:var(--ink-2);font-size:var(--t-s);font-weight:500;text-align:left}
+.sheet :is(th,td):is([data-kind=number],[data-kind=sum]){text-align:right}
+.sheet th[data-kind=number]{width:88px}
+.sheet th[data-kind=sum]{width:104px}
+.sheet th[data-kind=choice]{width:220px}
+.sheet th:last-child{width:36px;padding:0}
+.sheet td{height:38px;padding:0;border-top:1px solid var(--line);vertical-align:top}
+.sheet td+td{border-left:1px solid var(--line)}
+.sheet td[data-kind=sum]{padding:0 var(--s-3);line-height:37px;color:var(--ink-2);background:var(--sunken)}
+.sheet td[data-kind=remove]{border-left:0;background:var(--sunken)}
+.sheet[data-kit=b] td[data-kind=remove]{background:none}
+.sheet :is(textarea,input,button.croft-input){display:block;width:100%;min-height:37px;margin:0;padding:8px var(--s-3);border:0;border-radius:0;background:none;color:var(--ink);font:400 var(--t-field)/21px var(--font);text-align:inherit;font-variant-numeric:inherit;resize:none;overflow:hidden;field-sizing:content}
+.sheet input{field-sizing:fixed}
+.sheet button.croft-input{display:flex;text-align:left;overflow:visible}
+.sheet textarea::placeholder{color:var(--accent);opacity:1}
+.sheet :is(textarea,input):hover{background:var(--accent-soft)}
+.sheet button.croft-input:hover{background:var(--accent-soft)}
+.sheet :is(textarea,input,button.croft-input):is(:focus,:focus-visible){outline:2px solid var(--accent);outline-offset:-2px;background:var(--sheet)}
+.sheet td[data-bad]:not(:focus-within){box-shadow:inset 0 0 0 1.5px var(--bad)}
+.sheet [data-new] button.croft-input:not(:focus,:hover){color:var(--ink-2)}
+.sheet .croft-icon{width:36px;height:37px;opacity:0;pointer-events:none}
+.sheet .croft-icon:focus-visible{outline-offset:-2px}
+.sheet tr:is(:hover,:focus-within) .croft-icon{opacity:1;pointer-events:auto}
+.sheet .why td{height:auto;padding:4px var(--s-3) 6px;border-top:0}
+.sheet tfoot td{padding:0 calc(36px + var(--s-3)) 0 var(--s-3);background:var(--sunken);line-height:37px;text-align:right}
+.sheet tfoot span{margin-right:var(--s-3);color:var(--ink-2)}
+.sheet strong,.sum strong{font-weight:650}
+
+/* versions 2 and 3: things as text, and one band with fields from edge to edge of the box */
+.texts{list-style:none;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.texts li:not([data-open]){display:grid;grid-template-columns:minmax(0,1fr) auto 92px auto;gap:var(--s-3);align-items:center;min-height:42px;border-bottom:1px solid var(--line);cursor:pointer}
+.texts .about{color:var(--ink-2);white-space:nowrap}
+.texts .end{text-align:right;white-space:nowrap}
+.texts li:not(:has(.end)){grid-template-columns:minmax(0,1fr) auto auto}
+/* the band has a line of its own from edge to edge, so nothing else ends there */
+.texts:has(>li[data-open]:first-child){border-top:0}
+.texts li:has(+[data-open]),.texts:has(+.band) li:last-child{border-bottom:0}
+.texts li[data-current] .change{visibility:hidden}
+/* what just happened stands over the place to type */
+.croft-shell:has(.band[data-stick]){--under:88px}
+.texts .what{min-width:0;padding:6px 0;overflow-wrap:anywhere}
+.texts small{display:block}
+.texts li:not([data-open]):hover .change{background:var(--press-hover)}
+.texts li[data-current]{margin-inline:calc(-1*var(--s-4));padding-inline:var(--s-4);background:var(--accent-soft)}
+.change{min-height:28px;padding:0 10px;border:0;border-radius:var(--r-control);background:var(--press);color:var(--ink);font:500 var(--t-s)/1 var(--font);cursor:pointer}
+.band{margin-inline:calc(-1*var(--s-4));padding:var(--s-3) var(--s-4) var(--s-4);background:var(--sunken);border-block:1px solid var(--line)}
+.band[data-stick]{position:sticky;bottom:0;z-index:1}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 72px 88px auto;gap:var(--s-2);align-items:start}
+.line[data-kit=b]{grid-template-columns:minmax(0,1fr) 210px auto}
+.line-acts{display:flex;gap:var(--s-2);padding-top:calc(1.45em + var(--s-1))}
+.line>*{order:1}
+.line>.croft-error{grid-column:1/-1;order:2}
+.line[data-below]{grid-template-columns:minmax(0,1fr) 88px 104px}
+.line[data-below][data-kit=b]{grid-template-columns:minmax(0,1fr) 210px}
+.line[data-below] .line-acts{grid-column:1/-1;order:3;padding-top:var(--s-1)}
+/* removing stands apart from the two that end the change */
+.line-acts>:nth-child(3){margin-left:auto}
+.sum{display:flex;justify-content:flex-end;gap:var(--s-3);align-items:baseline;font-variant-numeric:tabular-nums}
+.sum span{color:var(--ink-2)}
+.one>.sum{padding:10px 0}
+.add{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s-2);padding-top:var(--s-3)}
+
+@media(width<720px){
+  /* the sheet reaches the edges of the box, so that names have room */
+  .sheet{margin-inline:calc(-1*var(--s-4));border-inline:0;border-radius:0}
+  .sheet :is(th,td)[data-kind=text],.sheet td[data-kind=text]>*,.sheet .why td{padding-left:var(--s-4)}
+  .sheet td[data-kind=text]{padding-left:0}
+  .sheet td[data-kind=text]>*{padding-right:var(--s-1)}
+  .sheet :is(th,td)[data-kind=number],.sheet td[data-kind=number]>*{padding-inline:var(--s-2)}
+  .sheet td[data-kind=number]{padding:0}
+  .sheet th[data-kind=number]{width:60px}
+  .sheet th[data-kind=number]+th[data-kind=number]{width:76px}
+  .sheet th[data-kind=choice]{width:122px}
+  .sheet button.croft-input{gap:0}
+  .sheet td[data-kind=remove]{background:none}
+  .sheet tfoot td{padding-right:44px}
+  .band[data-stick]{bottom:60px}
+  .croft-shell:has(.band[data-stick]){--under:184px}
+  /* a thing takes two lines, as in every dense list on a phone: the name and one value, the rest below */
+  .texts li:not([data-open]){grid-template-columns:minmax(0,1fr) auto auto;gap:0 var(--s-3);padding-block:var(--s-2)}
+  .texts li:not([data-open]):not(:has(.end)){grid-template-columns:minmax(0,1fr) auto}
+  .texts li .what{padding:0}
+  .texts li .about{grid-area:2/1;font-size:var(--t-s)}
+  .texts li .end{grid-area:1/2/3/3}
+  .texts li .change{grid-row:1/3;grid-column:-2/-1}
+  .line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  .line[data-kit=b]{grid-template-columns:minmax(0,1fr) auto}
+  .line[data-below]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .line[data-below][data-kit=b]{grid-template-columns:minmax(0,1fr)}
+  .line>:first-child{grid-column:1/-1}
+  /* only the address can be wrong there, and it has a line of its own */
+  .line[data-kit=b]>:is(:first-child,.croft-error){order:0}
+}
+@media(pointer:coarse){
+  .change{position:relative;min-height:32px}
+  .change::after{content:"";position:absolute;inset:-6px}
+  .sheet td[data-kind=sum]{line-height:43px}
+  .sheet :is(textarea,input,button.croft-input){min-height:43px;padding-block:11px}
+  .sheet .croft-icon{height:43px}
+}
