@@ -32,7 +32,7 @@
 .sheet :is(textarea,input,button.croft-input):is(:focus,:focus-visible){outline:2px solid var(--accent);outline-offset:-2px;background:var(--sheet)}
 /* red whether or not the focus is there: over the cell, because a field or its hover would cover a shadow of the cell */
 .sheet td[data-bad]{position:relative}
-.sheet td[data-bad]::after{content:"";position:absolute;inset:0;border:1.5px solid var(--bad);pointer-events:none}
+.sheet td[data-bad]::after{content:"";position:absolute;inset:0;border:2px solid var(--bad);pointer-events:none}
 .sheet td[data-bad]:focus-within::after{inset:3px}
 .sheet [data-new] button.croft-input:not(:focus,:hover){color:var(--ink-2)}
 .sheet .croft-icon{width:36px;height:37px;opacity:0;pointer-events:none}

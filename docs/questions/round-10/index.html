@@ -29,13 +29,13 @@ h2{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
 .panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
 .panels label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a;color-scheme:dark}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:40px 32px;margin-top:20px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 32px;margin-top:20px}
 .set[data-kind=both]{grid-template-columns:minmax(0,1fr)}
 .v{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
 .pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
 .pick b{font-size:20px}
 .pick small{grid-column:2;font-size:15px;color:#d5dcda}
-@media(min-width:1180px){.set:not([data-kind=both]) .pick small{min-height:44px}}
+@media(min-width:1180px){.set:not([data-kind=both]) .pick small{min-height:88px}}
 .frames{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
 .frame{flex:1 1 100%;min-width:0;overflow:hidden;border-radius:4px;background:#e6ebea}
 .frame iframe{display:block;border:0;transform-origin:0 0}
@@ -76,7 +76,7 @@ const Q=[
  ['Arkusz','Cała lista to jedno pole z cienkimi liniami, a pusty wiersz na końcu zaprasza do pisania. Cena: komórka nie ma własnej ramki, a na telefonie nie ma sumy przy wierszu.',false],
  ['Jedno miejsce do pisania','Rzeczy są tekstem, a pola stoją zawsze w tym samym pasie pod nimi. Cena: zmieniasz z dala od wiersza. Na telefonie pas zajmuje ćwierć ekranu, a w czasie zmiany wiersza „Zapisz” chowa się pod dolnym menu i trzeba przewinąć.',false],
  ['Wiersz otwiera się w miejscu','Najspokojniej, dopóki nic nie zmieniasz, i mieści najwięcej pól. Cena: jedno kliknięcie więcej przy każdej rzeczy, a na początku widać przyciski, nie pola.',false]],1],
-['marks','Oznaczone pola','Które pola są oznaczone?','Nazwa spotkania jest pusta. Naciśnij „Zarezerwuj” i zobacz, co powie każda wersja. Telefon i uwagi mogą zostać puste.','part',860,ONE,[
+['marks','Oznaczone pola','Które pola są oznaczone?','Nazwa spotkania jest pusta. Naciśnij „Zarezerwuj” i zobacz, co powie każda wersja. Telefon i uwagi mogą zostać puste.','part',880,ONE,[
  ['Te, które mogą zostać puste','Dwa znaki na siedem pól. Cena: trzeba się domyślić, że reszta jest wymagana.',BUILT],
  ['Te, które są wymagane','Gwiazdka jest znana z wielu stron. Cena: pięć gwiazdek na siedem pól i zdanie, które je tłumaczy.',false],
  ['Żadne','Najczyściej. Cena: co jest wymagane, wiadomo dopiero po „Zarezerwuj”.',false]],0],
@@ -96,9 +96,9 @@ const Q=[
  ['W polu','Liczba i jednostka czytają się razem. Cena: jednostka wygląda, jakby dało się ją zmienić, a długa poszerza pole.',BUILT],
  ['Za polem','Wszystkie pola są równe i widać, że jednostki się nie wpisuje. Cena: tekst poza polem, prawa strona jest nierówna.',false],
  ['W nazwie','Najmniej elementów. Cena: jednostkę łatwo przeoczyć przy wpisywaniu.',false]],0],
-['several','Kilka wybranych','Gdzie stoją wybrane wartości?','Otwórz „Produkty”, wyszukaj „hak” albo „nit” i zaznacz kilka. Usuń jedną krzyżykiem.','both',[620,980],['Trzy wybrane','Dwanaście'],[
+['several','Kilka wybranych','Gdzie stoją wybrane wartości?','Otwórz „Produkty”, wyszukaj „hak” albo „nit” i zaznacz kilka. Usuń jedną krzyżykiem.','both',[690,1010],['Trzy wybrane','Dwanaście'],[
  ['Pod polem','Tak samo jak wybrane filtry nad listą. Cena: ta sama rzecz w dwóch miejscach, liczba i nazwy.',BUILT],
- ['W polu','Jedno miejsce i najmniej wysokości. Cena: pole rośnie, a szare i niebieskie prostokąty stoją w ramce.',false],
+ ['W polu','Jedno miejsce i najmniej wysokości. Cena: pole rośnie, a wewnątrz ramki stoją kolejne prostokąty.',false],
  ['W wierszach','Najłatwiej przeczytać długie nazwy. Cena: przy dwunastu formularz robi się dwa razy dłuższy.',false]],0],
 ['phone','Lista na telefonie','Skąd otwiera się długa lista na telefonie?','Naciśnij „Klient”: jest ich 500. Klawiaturę rysuje próbka, żeby było widać, ile zabiera miejsca.','phone',760,ONE,[
  ['Od góry, prawie cały ekran','Klawiatura nigdy nie zasłania listy. Cena: formularz znika, a klawiatura wyskakuje od razu.',BUILT],
