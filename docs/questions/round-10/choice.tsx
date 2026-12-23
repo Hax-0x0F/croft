@@ -1,11 +1,13 @@
 // Questions 5 to 9: one of a few, a number with its unit, several values, and long lists.
 import { Dialog } from '@base-ui/react/dialog'
 import { Field } from '@base-ui/react/field'
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckboxField, Form, NumberField, Page, RadioField, Segmented, SelectField, TextField, type Choice, type Option } from '../../../src'
+import { CheckboxField, Form, NumberField, Page, Segmented, SelectField, TextField, type Choice, type Option } from '../../../src'
 import { useChecked } from '../../../src/checked'
 import { FieldFrame } from '../../../src/controls'
 import { readNumber } from '../../../src/digits'
@@ -26,6 +28,24 @@ const CLASH = [
   { value: 'new', label: 'Zastąp', note: 'Obecny plik znika. Tego nie da się cofnąć.' },
 ] as const
 type Three = readonly [Choice<string>, Choice<string>, Choice<string>]
+/** Round marks with their sentences, as the library had them on the day of the question. */
+function Marks({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Three }) {
+  const id = useId()
+  return (
+    <div className="croft-field">
+      <span id={id} className="croft-label">{label}</span>
+      <RadioGroup className="croft-radios" aria-labelledby={id} value={value} onValueChange={(v) => onChange(v as string)}>
+        {options.map((o) => (
+          <label key={o.value} className="croft-radio">
+            <Radio.Root value={o.value} className="croft-circle" aria-labelledby={`${id}${o.value}`} aria-describedby={`${id}${o.value}-note`} />
+            <span id={`${id}${o.value}`}>{o.label}</span>
+            <small id={`${id}${o.value}-note`}>{o.note}</small>
+          </label>
+        ))}
+      </RadioGroup>
+    </div>
+  )
+}
 /** A closed list whose options carry their sentences. The sentence of the chosen one stays under the field. */
 function NotedSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Three }) {
   return (
@@ -58,7 +78,7 @@ export function Few({ v, p }: Props) {
     <Part title={robot ? 'Plan sprzątania' : 'Przywracanie kopii'} back={robot ? 'Plany' : 'Kopie'}>
       <Form submit={robot ? 'Zapisz plan' : 'Przywróć'} cancelHref="#list" changed={false} onSubmit={() => say(robot ? 'Zapisano plan.' : 'Przywracanie ruszyło.')}>
         <TextField label={robot ? 'Nazwa' : 'Folder'} value={name} onChange={setName} />
-        {v === 1 && <RadioField label={label} value={value} onChange={setValue} options={options} />}
+        {v === 1 && <Marks label={label} value={value} onChange={setValue} options={options} />}
         {v === 2 && (
           <div className="croft-field few">
             <span className="croft-label" aria-hidden="true">{label}</span>
@@ -76,12 +96,13 @@ export function Few({ v, p }: Props) {
 // ---- 6. a number with its unit
 /** Versions 2 and 3: the same reading and the same limits as in the library, and the unit behind the field or in the name. */
 function Bare({ label, unit, place, min, max, hint, value, onChange }: { label: string; unit: string; place: 'behind' | 'name'; min?: number; max?: number; hint?: string; value?: number; onChange: (value?: number) => void }) {
-  const [text, setText] = useState(value === undefined ? '' : String(value).replace('.', ','))
+  const [first] = useState(value === undefined ? '' : String(value).replace('.', ','))
+  const [text, setText] = useState(first)
   const [left, setLeft] = useState(false)
   const n = readNumber(text)
   const limits = min !== undefined && max !== undefined ? `Od ${min} do ${max}.` : min !== undefined ? `Najmniej ${min}.` : undefined
   const problem = !text.trim() ? undefined : n === undefined ? 'Wpisz liczbę.' : (min !== undefined && n < min) || (max !== undefined && n > max) ? limits : undefined
-  const { ref, shown } = useChecked(text, text.trim() ? undefined : 'Wpisz liczbę.', problem, left)
+  const { ref, shown } = useChecked(text, text.trim() ? undefined : 'Wpisz liczbę.', { problem, left, typed: text !== first, drop: () => { setText(first); setLeft(false) } })
   return (
     <FieldFrame frameRef={ref} label={place === 'name' ? `${label} (${unit})` : label} unit={place === 'behind' ? unit : undefined} hint={[limits, hint].filter(Boolean).join(' ') || undefined} error={shown}>
       <div className="bare" data-unreadable={problem ? '' : undefined}>

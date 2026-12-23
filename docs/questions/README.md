@@ -27,7 +27,7 @@ time. A `shots.html` works only with the library of its round.
    A proposal that needs only a yes or a no goes on one last page of short decisions, each with a small live example,
    as `round-8` does. There a question about a phone shows a window and a phone side by side.
    In `round-9` a sample names its own small buttons for states that take time to reach, such as old data, and the
-   page draws them under the frame. Each version there says whether it is built today or only proposed.
+   page draws them under the frame. Each version there says whether it was built on the day of the question or only proposed.
    `round-10` draws the keyboard of a phone itself, because a frame on a desktop has none.
 6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
    could also save to a Claude page, so opened locally they show a red message that saving does not work.

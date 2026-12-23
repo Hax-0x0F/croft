@@ -70,7 +70,7 @@ function PlainTime({ label, hint, error, value, onChange, list }: { label: strin
   const popup = useRef<HTMLDivElement>(null)
   const text = typed && typed.was === value ? typed.text : value ?? ''
   const problem = text.trim() && !readTime(text) ? 'Wpisz godzinę, np. 9:30.' : undefined
-  const { ref, shown } = useChecked(readTime(text) ?? text, error, problem, left)
+  const { ref, shown } = useChecked(readTime(text) ?? text, error, { problem, left, typed: !!typed, drop: () => { setTyped(undefined); setLeft(false) } })
   const type = (next: string) => { const time = readTime(next); setTyped({ text: next, was: time }); setLeft(false); if (time !== value) onChange(time) }
   // Without a list the arrows go to the next quarter, so that the hand stays on the keyboard.
   const nudge = (e: KeyboardEvent) => {
@@ -84,7 +84,7 @@ function PlainTime({ label, hint, error, value, onChange, list }: { label: strin
   return (
     <FieldFrame frameRef={ref} label={label} hint={hint} error={shown}>
       <div className="croft-time" data-unreadable={problem ? '' : undefined} onKeyDown={nudge} onBlur={(e) => { if (e.currentTarget.contains(e.relatedTarget)) return; setLeft(true); if (!problem) setTyped(undefined) }}>
-        <span className="croft-timebox" data-bare={!list || undefined}>
+        <span className="croft-timebox" data-shape="gg:mm" data-bare={!list || undefined}>
           <Field.Control className="croft-input" inputMode="numeric" autoComplete="off" placeholder="gg:mm" value={text} onValueChange={type} />
           {list && (
             <Popover.Root open={open} onOpenChange={setOpen}>

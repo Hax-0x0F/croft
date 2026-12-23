@@ -136,6 +136,7 @@
 }
 
 /* 5. one of a few */
+.croft-radio small{grid-column:2;color:var(--ink-2);font-size:var(--t-s)}
 .noted span{display:block}
 .noted small{display:block;color:var(--ink-2);font-size:var(--t-s)}
 .croft-item.noted{align-items:flex-start;padding-block:var(--s-2)}
