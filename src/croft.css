@@ -402,6 +402,10 @@
   .croft-popup { min-width: 180px; max-height: var(--available-height); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); outline: none; }
   .croft-item { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 34px; padding: 0 var(--s-3); border-radius: 8px; cursor: pointer; outline: none; }
   @media (pointer: coarse) { .croft-item { min-height: var(--control); } }
+  /* The list of a field is as wide as the field, and never wider than the window. A filter or a choice in a row is
+     narrow, so there the list has a least width. */
+  .croft-list { width: max(var(--anchor-width), 240px); max-width: var(--available-width); }
+  .croft-list .croft-item { padding-block: var(--s-1); overflow-wrap: anywhere; }
   /* The mark of a chosen option. On the baseline of a line it would stand above the middle of the text. */
   .croft-item-mark { display: flex; flex: none; }
   .croft-item-name { display: flex; align-items: center; gap: var(--s-2); }
@@ -443,12 +447,11 @@
 
   /* ---- a long list: its search stays, the rest scrolls under it. Its size does not change while the person types, so
      that the field does not move. */
-  .croft-pick { display: flex; flex-direction: column; width: clamp(240px, var(--anchor-width), 400px); max-width: var(--available-width); height: min(360px, var(--available-height, 360px)); padding: 0; overflow: hidden; border-color: var(--edge); }
+  .croft-pick { display: flex; flex-direction: column; height: min(360px, var(--available-height, 360px)); padding: 0; overflow: hidden; border-color: var(--edge); }
   .croft-pick > .croft-search { flex: none; width: auto; margin: var(--s-2); }
   .croft-pick-title { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-1) var(--s-2) 0 var(--s-4); font-size: var(--t-l); font-weight: 650; overflow-wrap: anywhere; }
   .croft-pick-title .croft-icon { width: var(--target); height: var(--target); }
   .croft-pick-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--s-1) var(--s-1); scroll-padding-block: var(--s-1); }
-  .croft-pick-list .croft-item { padding-block: var(--s-1); overflow-wrap: anywhere; }
   /* The edge is unseen until forced colours remove the background. */
   .croft-pick-list .croft-item[data-highlighted] { outline: 2px solid transparent; outline-offset: -2px; }
   .croft-pick-none { padding: var(--s-2) var(--s-4); color: var(--ink-2); }

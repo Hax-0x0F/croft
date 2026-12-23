@@ -53,8 +53,8 @@ export function OptionList({ options, name }: { options: readonly Option<string>
   if (isLong(options)) return <SearchedList options={options} name={name} />
   return (
     <BaseSelect.Portal>
-      <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false}>
-        <BaseSelect.Popup className="croft-popup">
+      <BaseSelect.Positioner sideOffset={4} align="start" alignItemWithTrigger={false}>
+        <BaseSelect.Popup className="croft-popup croft-list">
           {options.map((o) => (
             <BaseSelect.Item key={o.value} value={o.value} className="croft-item">
               <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>

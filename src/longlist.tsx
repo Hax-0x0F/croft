@@ -62,7 +62,7 @@ function Searched({ options, name }: { options: readonly Option<string>[]; name:
     <BaseSelect.Positioner sideOffset={4} align="start" collisionPadding={8} alignItemWithTrigger={false}
       className={covered ? 'croft-covering' : undefined}
       style={covered ? { '--seen-top': `${top}px`, '--seen-height': `${height}px` } as CSSProperties : undefined}>
-      <BaseSelect.Popup className="croft-popup croft-pick" aria-label={name}>
+      <BaseSelect.Popup className="croft-popup croft-list croft-pick" aria-label={name}>
         {/* A list that fills the phone hides the name of its field, and leaves nothing to press beside it. A finger
             has no Escape. */}
         {covered && (
