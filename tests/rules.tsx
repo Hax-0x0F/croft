@@ -170,6 +170,10 @@ export const broken = [
   <Code secret>A</Code>,
   // @ts-expect-error a number is not a key
   <Code secret>{42}</Code>,
+  // @ts-expect-error an export says how many rows the list has in all, and shows now
+  <Page title="A" download={{ all: 1, onDownload: () => {} }}>A</Page>,
+  // @ts-expect-error and the app makes the file
+  <Workbench title="A" download={{ all: 1, shown: 1 }}>A</Workbench>,
   // @ts-expect-error a file field says which kinds it takes
   <FileField label="A" maxMB={1} files={[]} onAdd={() => {}} />,
   // @ts-expect-error and how large a file may be

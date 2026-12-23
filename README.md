@@ -138,6 +138,17 @@ such as `America/New_York`, the hours are shown and read in that zone.
 Limits: `TimeField` has no day, so it does not know the two nights when the clocks change. An app that sets the value
 to `undefined` cannot empty a field that is only half filled: give the form a new `key`.
 
+## Downloading a list
+
+`download={{ shown, all, onDownload, busy, error }}` on `Workbench` or `Page` draws "Download". `shown` and `all` are
+numbers of rows: when they differ it is a menu, and `onDownload` gets `'shown'` or `'all'`. The app makes the file.
+Give `busy` while it does, and `error`, a sentence, when there is none. Leave `download` out while the list loads or
+did not load.
+
+Limits: the library knows nothing about the file and its format. On a phone a `Workbench` with tools or filters has
+the button in their sheet, and a failure also shows on the page once the sheet is closed. A table inside a group of a
+page has no download of its own.
+
 ## Files and rows that repeat
 
 `FileField` takes files and `RowsField` a list of things that a person types. Their rules and how an app uses them are

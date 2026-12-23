@@ -46,11 +46,25 @@ export const CatalogStart = () => (
     <Section title="Ostatnie kopie"><DataTable label="Ostatnie kopie" rows={MANY} {...copies} allHref="#/catalog/list" /></Section>
   </Page>
 )
-export const CatalogList = () => (
-  <Page title="Ostatnie kopie" back={{ href: '#/catalog/start', label: 'Start z długą tabelą' }}>
-    <DataTable label="Ostatnie kopie" rows={MANY} {...copies} />
-  </Page>
-)
+/** The export of a list in the head of its page. The first try fails, to show what that looks like. */
+export function CatalogList() {
+  const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const [tries, setTries] = useState(0)
+  const rows = failed ? MANY.filter((c) => c.state === 'failed') : MANY
+  const make = () => {
+    setBusy(true)
+    setError(undefined)
+    setTimeout(() => { setBusy(false); setTries(tries + 1); if (tries === 0) setError(NO_ANSWER) }, 1200)
+  }
+  return (
+    <Page title="Ostatnie kopie" back={{ href: '#/catalog/start', label: 'Start z długą tabelą' }} download={{ shown: rows.length, all: MANY.length, busy, error, onDownload: make }}>
+      <Section title="Widok"><Checkbox label="Tylko nieudane" checked={failed} onChange={setFailed} /></Section>
+      <DataTable label="Ostatnie kopie" rows={rows} {...copies} />
+    </Page>
+  )
+}
 
 /** The name „Archiwum” never gets through, to show what a failed send looks like in the right column. */
 function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string) => void; onClose: () => void }) {

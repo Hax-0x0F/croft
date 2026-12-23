@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
 import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, type EmptyState, type Failure } from './content'
 import { InSheet } from './controls'
+import { DownloadStatus, DownloadTool, type Download } from './download'
 import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
 import { useNoticed, useSettlingRows } from './motion'
 import { GiveWay, useMedia, usePhone, useScreen } from './screen'
@@ -72,23 +73,27 @@ type Tools = {
   filters?: readonly AnyFilter[]
   /** Entries that came while the person works. They wait, so that the list does not move under the hand. */
   fresh?: { count: number; onShow: () => void }
+  /** The export of the list. It ends the row of tools, and on a phone it goes where the other tools go. */
+  download?: Download
 }
 /** On a phone: the search and two buttons in one row. The rest opens from the bottom, over the list. */
-function PhoneTools({ search, add, tools, filters = [], count, sorts, setPlace }: Omit<Tools, 'fresh'> & { count?: string; sorts: boolean; setPlace: (el: HTMLElement | null) => void }) {
+function PhoneTools({ search, add, tools, filters = [], download, count, sorts, setPlace, onSheet }: Omit<Tools, 'fresh'> & { count?: string; sorts: boolean; setPlace: (el: HTMLElement | null) => void; onSheet: (open: boolean) => void }) {
   const t = useTexts()
   const used = inUse(filters)
+  // With nothing else to put into a sheet, the button stands in the row. A sheet called "Filters" would hold none.
+  const sheet = !!tools || filters.length > 0 || sorts
   return (
     <>
       {search && <SearchField {...search} />}
-      {(tools || filters.length > 0 || sorts) && (
-        <Dialog.Root>
+      {sheet && (
+        <Dialog.Root onOpenChange={onSheet}>
           <Dialog.Trigger className="croft-button"><SlidersHorizontal size={16} aria-hidden />{used ? `${t.filter}: ${used}` : t.filter}</Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Backdrop className="croft-backdrop" />
             <Dialog.Popup className="croft-sheet">
               <header><Dialog.Title>{t.filter}</Dialog.Title><Dialog.Close className="croft-icon" aria-label={t.close}><X size={18} aria-hidden /></Dialog.Close></header>
               <InSheet value={true}>
-                <div>{tools}<SheetFilters filters={filters} /><div className="croft-order" ref={setPlace} /></div>
+                <div>{tools}<SheetFilters filters={filters} /><div className="croft-order" ref={setPlace} />{download && <DownloadTool {...download} />}</div>
               </InSheet>
               <footer>
                 <Dialog.Close className="croft-button" data-kind="primary">{count === undefined ? t.show : `${t.show}: ${count}`}</Dialog.Close>
@@ -98,6 +103,7 @@ function PhoneTools({ search, add, tools, filters = [], count, sorts, setPlace }
           </Dialog.Portal>
         </Dialog.Root>
       )}
+      {download && !sheet && <DownloadTool {...download} />}
       {add && <ActionButton action={add} iconOnly />}
     </>
   )
@@ -105,7 +111,7 @@ function PhoneTools({ search, add, tools, filters = [], count, sorts, setPlace }
 
 /** The work-queue screen: a list that keeps its place and the details of one entry.
  *  `beside` shows both; `over` covers the list, as every narrow window does. */
-export function Workbench({ title, count, back, search, add, tools, filters, fresh, notice, selection, detail, detailMode = 'beside', children }: Tools & {
+export function Workbench({ title, count, back, search, add, tools, filters, fresh, download, notice, selection, detail, detailMode = 'beside', children }: Tools & {
   title: string; count?: string
   /** For a list that belongs to something, such as the files of one backup. */
   back?: { href: string; label: string }
@@ -147,14 +153,18 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
     clear: search?.value.trim() || inUse(chosen) > 0 ? () => { search?.onChange(''); clearAll(chosen) } : undefined,
   }
   const show = fresh && { label: `${t.showNew}: ${fresh.count}`, onPress: fresh.onShow, disabled: fresh.count === 0 && t.nothing }
+  const [inSheet, setInSheet] = useState(false)
+  if (inSheet && !phone) setInSheet(false)
   const row = phone
-    ? (search || add || tools || filters || sorts) && <PhoneTools {...{ search, add, tools, filters, count, sorts, setPlace }} />
+    ? (search || add || tools || filters || sorts || download) && <PhoneTools {...{ search, add, tools, filters, download, count, sorts, setPlace }} onSheet={setInSheet} />
     // Always there, so that the first new entry does not push the filters aside.
-    : (search || add || tools || filters || show) && <>{add && <ActionButton action={add} />}{search && <SearchField {...search} />}{tools}{show && <ActionButton action={show} />}{filters && <Filters filters={filters} />}</>
+    : (search || add || tools || filters || show || download) && <>{add && <ActionButton action={add} />}{search && <SearchField {...search} />}{tools}{show && <ActionButton action={show} />}{filters && <Filters filters={filters} />}{download && <DownloadTool {...download} />}</>
   return (
     <div className="croft-bench" ref={bench} data-over={over || undefined} data-detail={!!detail || undefined}>
       <BenchHead title={title} count={count} back={back} inert={covered}>{row}</BenchHead>
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
+      {/* A person who closed the sheet before the answer still hears that there is no file. */}
+      {phone && download && <div inert={covered}><DownloadStatus className="croft-bench-notice" error={!inSheet && !download.busy ? download.error : undefined} /></div>}
       <div className="croft-bench-body">
         {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
         {picking && <SelectionBar {...selection} setAll={setAllPlace} />}

@@ -7,6 +7,7 @@ import {
 import { find, gb, mb, STATES, type Copy, type Device, type Entry } from './backups'
 import { OFFLINE } from './faults'
 import { clock, go, NOW, plural, upper, when } from './shared'
+import { download } from './uploads'
 
 const state = (c: Copy): CellState => ({ tone: STATES[c.state].tone, text: STATES[c.state].label })
 const filesOf = (copy: string, path: readonly string[]) => `#/files/${copy}${path.map((p) => `/${encodeURIComponent(p)}`).join('')}`
@@ -30,6 +31,20 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
   const [openId, setOpenId] = useState(start)
   const [focus, setFocus] = useState<{ key: string }>()
   const open = sorted.rows.find((c) => c.id === openId)
+  const [making, setMaking] = useState(false)
+  const [noFile, setNoFile] = useState<string>()
+  // As if the server made the file: it takes a moment, and without a connection there is none.
+  const make = (rows: readonly Copy[]) => {
+    setMaking(true)
+    setNoFile(undefined)
+    setTimeout(() => {
+      setMaking(false)
+      if (offline) { setNoFile('Nie ma pliku, bo brakuje połączenia z serwerem. Pobierz ponownie, gdy wróci.'); return }
+      const lines = [['Kopia', 'Urządzenie', 'Stan', 'Kiedy', 'Rozmiar (GB)'], ...rows.map((c) => [c.id, nameOf(c.device), STATES[c.state].label, c.at.toLocaleString('pl'), String(c.size)])]
+      // With a mark of its encoding, so that a sheet reads the Polish letters.
+      download('kopie.csv', `\ufeff${lines.map((line) => line.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';')).join('\r\n')}`, 'text/csv;charset=utf-8')
+    }, 900)
+  }
   const close = (c: Copy) => { setFocus({ key: c.id }); setOpenId(undefined) }
   const change = (text: string, next: readonly Copy[]) => { setUndo({ text: `${text}: ${picked.size}`, before: copies }); setCopies(next); setChecked(new Set()) }
   const changeOne = (c: Copy, text: string, next?: Partial<Copy>) => { setUndo({ text: `${text}: ${c.id}`, before: copies }); setCopies(next ? copies.map((x) => (x.id === c.id ? { ...x, ...next } : x)) : copies.filter((x) => x.id !== c.id)) }
@@ -45,6 +60,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
     <>
       <Workbench
         title="Kopie" count={String(sorted.rows.length)} filters={[states, device, days]}
+        download={unread ? undefined : { shown: sorted.rows.length, all: copies.length, busy: making, error: noFile, onDownload: (what) => make(what === 'shown' ? sorted.rows : copies) }}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
           <>
             <Button label="Zachowaj" disabled={offline && OFFLINE} onPress={() => change('Zachowane kopie', copies.map((c) => (picked.has(c.id) ? { ...c, kept: true } : c)))} />

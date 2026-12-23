@@ -223,6 +223,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A value that people carry elsewhere** (an address, a key, an identifier) has a copy button beside it (`Code copy`),
   and no other number has one. It shows a check mark only after a copy. A [key](docs/forms.md#a-key) is hidden at
   first. The project gives: which values, and their names. (types for the button and the mark, person for which values)
+- **A list is downloaded** with "Download" in its tools or head (`download` of `Workbench` and `Page`). While filters
+  hide rows it asks for those shown or all, each with its number. The app makes the file. The project gives: both
+  numbers, the file and why it failed. (types for the button and the menu, person for the file)
 - **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
   (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
   there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)

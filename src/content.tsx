@@ -5,6 +5,7 @@ import { HighlightRow, type Highlights } from './charts'
 import { Sends } from './checked'
 import { Select } from './controls'
 import { useCopy } from './copy'
+import { DownloadButton, DownloadStatus, type Download } from './download'
 import { Secret } from './secret'
 import { useSettings, type Save } from './edit'
 import { useNoticed } from './motion'
@@ -61,7 +62,9 @@ type PageProps = { back?: { href: string; label: string }; children: ReactNode
   /** What matters most here, one to three numbers, over the full width above the groups. */
   highlights?: Highlights
   /** Groups of less weight. They stand to the right of the others in a wide window and below them in a narrow one. */
-  aside?: ReactNode } & (
+  aside?: ReactNode
+  /** The export of the list that the page is for. It stands in the head, beside the main button. */
+  download?: Download } & (
   | { action?: Action; save?: never }
   /** A page of settings: its changes wait and are saved together, from a bar at the bottom. That is its main button. */
   | { save: Save; action?: never }
@@ -74,7 +77,7 @@ type PageProps = { back?: { href: string; label: string }; children: ReactNode
 )
 /** One screen. `action` is the only primary button a screen can have. The width follows from the content: two columns
  *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. */
-export function Page({ title, status, state, back, action, save, highlights, aside, children }: PageProps) {
+export function Page({ title, status, state, back, action, save, highlights, aside, download, children }: PageProps) {
   const heading = useScreen(title ?? state?.title ?? '')
   const settings = useSettings(save, () => heading.current?.focus({ preventScroll: true }))
   return (
@@ -85,8 +88,11 @@ export function Page({ title, status, state, back, action, save, highlights, asi
         {state
           ? <div className="croft-state" data-tone={state.tone || undefined}>{state.tone && <Glyph tone={state.tone} />}<h1 ref={heading} tabIndex={-1}>{state.title}</h1></div>
           : <div className="croft-title"><h1 ref={heading} tabIndex={-1}>{title}</h1>{status && <Status tone={status.tone}>{status.text}</Status>}</div>}
-        {action && <ActionButton action={action} kind="primary" />}
+        {download
+          ? <div className="croft-head-end"><DownloadButton {...download} />{action && <ActionButton action={action} kind="primary" />}</div>
+          : action && <ActionButton action={action} kind="primary" />}
       </header>
+      {download && <DownloadStatus className="croft-head-status" busy={download.busy} error={download.error} />}
       {highlights && <HighlightRow items={highlights} />}
       {aside ? <div className="croft-columns"><div>{children}</div><div>{aside}</div></div> : children}
       {settings.bar}

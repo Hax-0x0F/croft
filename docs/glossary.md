@@ -148,6 +148,13 @@ For example (examples in code blocks are not rules):
   with a state for each.
 - **Is not:** the list of files of a copy or a disk, which is a table of things that are there.
 
+### Download
+
+- **Status:** in use
+- **PL:** `Pobierz`
+- **Is:** the export of a list: the app makes a file of the rows shown now or of all of them, and the browser saves it.
+- **Is not:** a file field, which takes a file from the person, or the restore of a copy.
+
 ### Answer to a test
 
 - **Status:** in use
