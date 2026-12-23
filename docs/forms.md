@@ -33,8 +33,9 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 
 - **A list of more than 15 options has a search:** capitals and Polish marks do not count, and every word must be
   there. It is so in a field and in a filter. In a field of several values the chosen ones stay below it, each with
-  its remove button. On a phone the list is at the top, clear of the keyboard. Fifteen is our choice, nobody measured
-  it. (types)
+  its remove button. On a phone the list is a sheet at the bottom, like the menu and the filters. The keyboard waits
+  until the person presses the search, and the sheet then stands above it. Fifteen is our choice, nobody measured it.
+  (types, test for the place of the sheet)
 
 ## What may stay empty
 

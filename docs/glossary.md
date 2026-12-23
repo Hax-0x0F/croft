@@ -198,6 +198,6 @@ For example (examples in code blocks are not rules):
 ### Sheet
 
 - **Status:** not shown
-- **Is:** a panel at the bottom of a phone that rises over the screen, such as the filters of a list or the column of
-  a map.
+- **Is:** a panel at the bottom of a phone that rises over the screen, such as the filters of a list, a long list of a
+  field or the column of a map.
 - **Is not:** a bar, which holds one row, or a dialog, which asks before something happens.

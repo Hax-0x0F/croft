@@ -468,15 +468,15 @@
      that the field does not move. */
   .croft-pick { display: flex; flex-direction: column; height: min(360px, var(--available-height, 360px)); padding: 0; overflow: hidden; border-color: var(--edge); }
   .croft-pick > .croft-search { flex: none; width: auto; margin: var(--s-2); }
-  .croft-pick-title { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-1) var(--s-2) 0 var(--s-4); font-size: var(--t-l); font-weight: 650; overflow-wrap: anywhere; }
-  .croft-pick-title .croft-icon { width: var(--target); height: var(--target); }
   .croft-pick-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--s-1) var(--s-1); scroll-padding-block: var(--s-1); }
   /* The edge is unseen until forced colours remove the background. */
   .croft-pick-list .croft-item[data-highlighted] { outline: 2px solid transparent; outline-offset: -2px; }
   .croft-pick-none { padding: var(--s-2) var(--s-4); color: var(--ink-2); }
-  /* On a phone the list takes what the keyboard leaves, from the top: beside its field it would have no room. */
-  .croft-covering { position: fixed !important; inset: var(--seen-top) 0 auto !important; height: var(--seen-height); padding: var(--s-2); transform: none !important; }
-  .croft-covering > .croft-pick { width: 100%; max-width: none; height: 100%; max-height: none; }
+  /* On a phone the list is a sheet at the bottom of what the keyboard leaves. This box is as large as that part, and only
+     the sheet in it takes a press. */
+  .croft-covering { position: fixed !important; inset: var(--seen-top) 0 auto !important; flex-direction: column; justify-content: flex-end; height: var(--seen-height); transform: none !important; pointer-events: none; }
+  /* A closed list stays in the page, hidden. */
+  .croft-covering:not([hidden]) { display: flex; }
   /* The chosen values below a long field. Many of them scroll, and the form keeps its place. The height ends half way
      through a row, so that a person sees that there are more. The padding leaves room for the focus outline. */
   .croft-chosen { --line: 38px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); max-height: calc(4.5 * var(--line)); margin: 0 -4px; padding: 4px; overflow: auto; overscroll-behavior: contain; }
@@ -688,6 +688,14 @@
   .croft-order:empty { display: none; }
   .croft-sheet footer { display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-4) max(var(--s-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   .croft-sheet footer .croft-button[data-kind="primary"] { flex: 1; }
+  /* A long list in it keeps its size while the person types, leaves a strip above to press beside it, and takes all
+     that is seen when the keyboard leaves little. */
+  .croft-covering > .croft-sheet { position: static; width: 100%; max-width: none; height: clamp(min(100%, 320px), 100% - 48px, 560px); max-height: none; border-width: 1px 0 0; pointer-events: auto; }
+  .croft-sheet header h2 { overflow-wrap: anywhere; }
+  .croft-sheet > .croft-search { display: flex; gap: var(--s-2); overflow: visible; margin: var(--s-2) var(--s-4); padding: 0 var(--s-3); }
+  .croft-sheet > .croft-pick-list { display: block; padding: 0 var(--s-2) max(var(--s-2), env(safe-area-inset-bottom)); }
+  .croft-sheet > .croft-pick-none { display: block; padding: var(--s-2) var(--s-4); }
+  .croft-sheet > .croft-pick-none:empty { display: none; }
   .croft-fresh { grid-area: 1 / 1; place-self: end center; z-index: 2; margin-bottom: calc(var(--s-2) + var(--bar, 0px) + var(--lost, 0px)); }
   .croft-fresh .croft-button { box-shadow: 0 6px 18px -6px var(--shadow); }
 

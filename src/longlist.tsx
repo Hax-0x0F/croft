@@ -47,7 +47,8 @@ export function SearchedList(props: { options: readonly Option<string>[]; name: 
   return <BaseSelect.Portal><Searched {...props} /></BaseSelect.Portal>
 }
 
-/** Beside its field on a desktop. On a phone at the top of what is seen, so that the keyboard never lies over it. */
+/** Beside its field on a desktop. On a phone a sheet at the bottom of what is seen, so that it stands above the keyboard,
+ *  which waits until the search is pressed. */
 function Searched({ options, name }: { options: readonly Option<string>[]; name: string }) {
   const t = useTexts()
   const { query, open, close } = useContext(Searching)
@@ -59,34 +60,32 @@ function Searched({ options, name }: { options: readonly Option<string>[]; name:
   const [top, height] = (now || seen).split(' ')
   const found = query.trim() ? options.filter((o) => matches(o.label, query.trim())).length : 0
   return (
-    <BaseSelect.Positioner sideOffset={4} align="start" collisionPadding={8} alignItemWithTrigger={false}
-      className={covered ? 'croft-covering' : undefined}
-      style={covered ? { '--seen-top': `${top}px`, '--seen-height': `${height}px` } as CSSProperties : undefined}>
-      <BaseSelect.Popup className="croft-popup croft-list croft-pick" aria-label={name}>
-        {/* A list that fills the phone hides the name of its field, and leaves nothing to press beside it. A finger
-            has no Escape. */}
-        {covered && (
-          <div className="croft-pick-title">
-            <span aria-hidden="true">{name}</span>
-            <button type="button" className="croft-icon" aria-label={t.close} onClick={close}><X size={18} aria-hidden /></button>
+    <>
+      {covered && <BaseSelect.Backdrop className="croft-backdrop" />}
+      <BaseSelect.Positioner sideOffset={4} align="start" collisionPadding={8} alignItemWithTrigger={false}
+        className={covered ? 'croft-covering' : undefined}
+        style={covered ? { '--seen-top': `${top}px`, '--seen-height': `${height}px` } as CSSProperties : undefined}>
+        {/* The same parts as the sheet of filters and the menu of a phone. */}
+        <BaseSelect.Popup className={`croft-popup croft-list croft-pick${covered ? ' croft-sheet' : ''}`} aria-label={name}>
+          {/* The sheet hides the name of its field, and a finger has no Escape. */}
+          {covered && <header><h2 aria-hidden="true">{name}</h2><button type="button" className="croft-icon" aria-label={t.close} onClick={close}><X size={18} aria-hidden /></button></header>}
+          <div className="croft-search">
+            <Search aria-hidden />
+            <BaseSelect.Input aria-label={`${t.find}: ${name}`} placeholder={t.find} enterKeyHint="done" />
           </div>
-        )}
-        <div className="croft-search">
-          <Search aria-hidden />
-          <BaseSelect.Input aria-label={`${t.find}: ${name}`} placeholder={t.find} enterKeyHint="done" />
-        </div>
-        <span className="croft-only" role="status">{found ? `${t.results}: ${found}` : ''}</span>
-        <BaseSelect.Empty className="croft-pick-none">{t.noMatch}</BaseSelect.Empty>
-        <BaseSelect.List className="croft-pick-list" aria-label={name}>
-          {options.map((o) => (
-            <BaseSelect.Item key={o.value} value={o.value} label={o.label} className="croft-item">
-              <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
-              <BaseSelect.ItemIndicator className="croft-item-mark"><Check size={16} aria-hidden /></BaseSelect.ItemIndicator>
-            </BaseSelect.Item>
-          ))}
-        </BaseSelect.List>
-      </BaseSelect.Popup>
-    </BaseSelect.Positioner>
+          <span className="croft-only" role="status">{found ? `${t.results}: ${found}` : ''}</span>
+          <BaseSelect.Empty className="croft-pick-none">{t.noMatch}</BaseSelect.Empty>
+          <BaseSelect.List className="croft-pick-list" aria-label={name}>
+            {options.map((o) => (
+              <BaseSelect.Item key={o.value} value={o.value} label={o.label} className="croft-item">
+                <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
+                <BaseSelect.ItemIndicator className="croft-item-mark"><Check size={16} aria-hidden /></BaseSelect.ItemIndicator>
+              </BaseSelect.Item>
+            ))}
+          </BaseSelect.List>
+        </BaseSelect.Popup>
+      </BaseSelect.Positioner>
+    </>
   )
 }
 
