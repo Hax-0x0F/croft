@@ -5,7 +5,6 @@ import { useId } from 'react'
 import { useChecked } from './checked'
 import { FieldFrame, OptionalMark, SelectBox, type FieldProps } from './controls'
 import { fitsRow } from './fits'
-import { useTexts } from './texts'
 
 export type Choice<V extends string> = { value: V; label: string; note: string }
 
@@ -33,22 +32,19 @@ export function ChoiceField<V extends string>({ label, hint, error: given, optio
   /** `undefined` while nothing is chosen. */
   value: V | undefined; onChange: (value: V) => void; options: Few<Choice<V>>
 }) {
-  const t = useTexts()
   const id = useId()
   const { ref, shown: error } = useChecked(value, given)
   const chosen = options.find((o) => o.value === value)
-  // Nothing chosen and refused: the error says what to do, so the hint about nothing would repeat it.
-  const sentence = chosen ? chosen.note : error ? undefined : t.nothingChosen
   if (!fitsRow(options.map((o) => o.label))) {
     return (
       <FieldFrame frameRef={ref} label={label} optional={optional} error={error}>
         <SelectBox name={label} value={value} onChange={onChange} options={options} />
-        {sentence && <Field.Description className="croft-hint">{sentence}</Field.Description>}
+        {chosen && <Field.Description className="croft-hint">{chosen.note}</Field.Description>}
         {hint && <Field.Description className="croft-hint">{hint}</Field.Description>}
       </FieldFrame>
     )
   }
-  const described = [hint && `${id}-hint`, error && `${id}-error`, !chosen && sentence && `${id}-sentence`].filter(Boolean).join(' ') || undefined
+  const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
   return (
     <div ref={ref} className="croft-field croft-choice" data-refused={!!error || undefined}>
       <span id={id} className="croft-label">{label}<OptionalMark optional={optional} /></span>
@@ -57,7 +53,7 @@ export function ChoiceField<V extends string>({ label, hint, error: given, optio
         {options.map((o, i) => <Radio.Root key={o.value} value={o.value} className="croft-segment" aria-label={o.label} aria-describedby={`${id}-${i}`}>{o.label}</Radio.Root>)}
       </RadioGroup>
       {options.map((o, i) => <span key={o.value} id={`${id}-${i}`} hidden>{o.note}</span>)}
-      {sentence && <div id={`${id}-sentence`} className="croft-hint">{sentence}</div>}
+      {chosen && <div className="croft-hint">{chosen.note}</div>}
       {hint && <div id={`${id}-hint`} className="croft-hint">{hint}</div>}
       {error && <div id={`${id}-error`} className="croft-error">{error}</div>}
     </div>

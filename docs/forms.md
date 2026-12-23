@@ -21,8 +21,8 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 
 ## One of a few with sentences
 
-- **The names are joined fields, and the sentence of the chosen one stands below.** While nothing is chosen, a hint
-  says so. A screen reader has each sentence on its name. The project gives: the names, the sentences and the value.
+- **The names are joined fields, and the sentence of the chosen one stands below.** While nothing is chosen, no
+  sentence stands there. A screen reader has each sentence on its name. The project gives: the names, the sentences and the value.
   (types)
 - **Names that do not fit in one row become a list**, with the sentence below in the same way. Joined fields hold up to
   four names, and their characters plus 3 for each name make at most 39: two names of 33 characters together, three
