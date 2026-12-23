@@ -2,13 +2,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CroftProvider } from '../../../src'
+import { AllOfThem } from './all'
 import { Groups } from './groups'
 import { Parts } from './parts'
 import { Places } from './places'
 import type { Props } from './shared'
 import { InSteps } from './steps'
 
-const ALL: Record<string, (props: Props) => ReactNode> = { groups: Groups, steps: InSteps, places: Places, parts: Parts }
+const ALL: Record<string, (props: Props) => ReactNode> = { groups: Groups, steps: InSteps, places: Places, parts: Parts, all: AllOfThem }
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => { const f = () => { if (location.hash.includes('/')) setHash(location.hash) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])

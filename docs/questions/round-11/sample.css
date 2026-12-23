@@ -147,6 +147,10 @@ small{font-size:var(--t-s)}
 .end-line>.croft-glyph{color:var(--bad)}
 .above{min-height:22px;margin-bottom:var(--s-2);color:var(--ink-2)}
 .above .croft-bone{width:110px;margin-top:5px}
+/* 5. what "select all" covers: the bar says it in words of its own */
+.croft-bar:has(.sel)>.croft-status{display:none}
+.sel{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-3);margin:0 var(--s-1)}
+.sel-text{font-weight:600;white-space:nowrap}
 @media(max-width:719px){
 .groups .c-name{width:auto}
 .groups .c-state{width:136px}
@@ -157,6 +161,7 @@ small{font-size:var(--t-s)}
 .groups td.in{padding-left:calc(var(--s-4) + 24px)}
 .groups td[data-state]{vertical-align:middle;text-align:right;padding-right:var(--s-4)}
 .beside{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.sel{flex-basis:100%;justify-content:center}
 .which-step{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:58px;padding:0 var(--s-4);border:1px solid var(--press-edge);border-radius:var(--r-float);background:var(--press);color:var(--ink);font:650 var(--t-l)/1.25 var(--font);text-align:left;cursor:pointer}
 /* below the drawn screen, so that it covers no message at the bottom */
 .acts{position:relative;bottom:auto;left:0;margin-bottom:68px;border-radius:0}

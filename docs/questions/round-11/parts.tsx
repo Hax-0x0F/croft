@@ -9,7 +9,7 @@ import { BoneRows, Failed, Glyph } from '../../../src/content'
 import { usePhone } from '../../../src/screen'
 import { useActs, useSaid, Win, type Props } from './shared'
 
-type Item = { id: string; name: string; who: string; when: string; rank: number; size: string; bytes: number; state: 'ok' | 'warn' | 'bad' }
+export type Item = { id: string; name: string; who: string; when: string; rank: number; size: string; bytes: number; state: 'ok' | 'warn' | 'bad' }
 const PART = 100
 const WHO = ['Jan Kos', 'Ewa Sowa', 'Marek Dudek', 'Zofia Kruk', 'Piotr Wrona', 'Iga Czapla', 'Adam Szpak', 'Lena Gil']
 const WHAT = ['Chleb żytni', 'Tort na 12 osób', 'Bułki, 40 sztuk', 'Rogale, 24 sztuki', 'Chałka', 'Drożdżówki, 30 sztuk', 'Bagietki, 20 sztuk']
@@ -17,22 +17,22 @@ const FROM = ['Komputer w biurze', 'Laptop Anny', 'Serwer w piwnicy', 'Kasa', 'T
 const two = (n: number) => String(n).padStart(2, '0')
 const stateOf = (i: number): Item['state'] => (i % 23 === 4 ? 'bad' : i % 17 === 9 ? 'warn' : 'ok')
 const day = (i: number) => `${two(23 - (i % 23))}.${two(12 - Math.floor(i / 23) % 12)}`
-const ORDERS: readonly Item[] = Array.from({ length: 268 }, (_, i) => ({ id: `z${i}`, name: `${2268 - i}`, who: WHO[(i * 5) % 8], when: WHAT[(i * 3) % 7], rank: 2268 - i, size: `${18 + ((i * 37) % 140)},00 zł`, bytes: 18 + ((i * 37) % 140), state: stateOf(i) }))
-const REPORTS: readonly Item[] = Array.from({ length: 241 }, (_, i) => ({ id: `r${i}`, name: `${day(Math.floor(i / 5))}, 02:${two((i * 11) % 60)}`, who: FROM[i % 5], when: '', rank: -i, size: `${2 + ((i * 29) % 88)} GB`, bytes: 2 + ((i * 29) % 88), state: stateOf(i) }))
+export const ORDERS: readonly Item[] = Array.from({ length: 268 }, (_, i) => ({ id: `z${i}`, name: `${2268 - i}`, who: WHO[(i * 5) % 8], when: WHAT[(i * 3) % 7], rank: 2268 - i, size: `${18 + ((i * 37) % 140)},00 zł`, bytes: 18 + ((i * 37) % 140), state: stateOf(i) }))
+export const REPORTS: readonly Item[] = Array.from({ length: 241 }, (_, i) => ({ id: `r${i}`, name: `${day(Math.floor(i / 5))}, 02:${two((i * 11) % 60)}`, who: FROM[i % 5], when: '', rank: -i, size: `${2 + ((i * 29) % 88)} GB`, bytes: 2 + ((i * 29) % 88), state: stateOf(i) }))
 
 type Step = 'idle' | 'busy' | 'failed' | 'again'
-/** A made-up slow server: it sends a hundred rows and says only whether there are more. */
-function useServer(all: readonly Item[], view: string) {
-  const [s, set] = useState<{ view: string; count: number; step: Step }>({ view, count: PART, step: 'idle' })
+/** A made-up slow server: it sends `part` rows and says only whether there are more. */
+export function useServer(all: readonly Item[], view: string, part = PART) {
+  const [s, set] = useState<{ view: string; count: number; step: Step }>({ view, count: part, step: 'idle' })
   if (s.view !== view) set({ view, count: 0, step: 'busy' })
   const breaks = useRef(false)
   useEffect(() => {
     if (s.step !== 'busy' && s.step !== 'again') return
     const timer = setTimeout(() => {
-      if (breaks.current && s.count) { breaks.current = false; set({ ...s, step: 'failed' }) } else set({ ...s, count: Math.min(s.count + PART, all.length), step: 'idle' })
+      if (breaks.current && s.count) { breaks.current = false; set({ ...s, step: 'failed' }) } else set({ ...s, count: Math.min(s.count + part, all.length), step: 'idle' })
     }, s.count ? 2600 : 700)
     return () => clearTimeout(timer)
-  }, [s, all])
+  }, [s, all, part])
   const more = s.count < all.length
   return {
     rows: s.count || s.step === 'idle' ? all.slice(0, s.count) : undefined, more, step: s.step,
@@ -44,7 +44,7 @@ function useServer(all: readonly Item[], view: string) {
 type Server = ReturnType<typeof useServer>
 
 /** The end of the list, in the box of the list. Coming into view, it asks for the next part. */
-function End({ v, server: { rows, more, step, next, retry }, kinds, columns, grid }: { v: number; server: Server; kinds: string; columns: number; grid?: boolean }) {
+export function End({ v, server: { rows, more, step, next, retry }, kinds, columns, grid }: { v: number; server: Server; kinds: string; columns: number; grid?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const phone = usePhone()
   const [body, setBody] = useState<Element | null>(null)

@@ -87,6 +87,10 @@ const Q=[
 ['parts','Lista częściami','Skąd wiadomo, że lista ma ciąg dalszy?','Serwer przysyła po 100 wierszy i nie mówi, ile jest wszystkich. Zacznij od „Przewiń na koniec”: różnica jest tam i w liczbie obok tytułu. Potem niech następna część się nie uda. Po ostatniej części liczba jest dokładna. Liczbę można wziąć z jednej wersji, a koniec listy z drugiej: napisz to w uwadze.',700,['Zamówienia','Raporty z kopii'],[
  ['Znak i szare wiersze','Nad listą stoi „100+”, a na końcu są szare wiersze w miejscu tych, które przyjdą. Cena: plus trzeba rozumieć, a szare wiersze nic nie mówią słowami.',false],
  ['Słowa','Nad listą stoi „ponad 100”, a na końcu „Wczytuję kolejne”. Cena: więcej słów na ekranie, a po wczytaniu jedna linia zamienia się w sto wierszy.',false]],0,1000],
+ ['all','Zaznacz wszystkie','Co obejmuje „Zaznacz wszystkie”, gdy lista nie jest wczytana do końca?','W próbkach ptaszek nad listą jest już naciśnięty. Zmień zakres na pasku, odznacz jeden wiersz, przewiń na koniec i użyj przycisku. Zamówień jest 40, a widać 15. Przy kopiach serwer nie mówi, ile ich jest, i usunięcia nie da się cofnąć.',700,['Zamówienia','Stare kopie'],[
+ ['Najpierw to, co wczytane','Pasek mówi „pierwsze 15 z 40” i podaje krok dalej. Cena: do całości jest jedno naciśnięcie więcej, a kto nie przeczyta paska, zrobi tylko część.',false],
+ ['Od razu wszystkie','Jeden ptaszek bierze całość, także to, czego nie widać. Cena: łatwo usunąć coś, czego się nie widziało.',false],
+ ['Przełącznik na pasku','Oba zakresy stoją obok siebie, a kolor mówi, który obowiązuje. Cena: pasek jest szerszy, a kolorowe pole przyciąga wzrok mocniej niż to, co się robi.',false]],0,1000],
 ];
 const PHONE=390,KEY='answers-11',LAST=Q.length-1,$=(s)=>document.querySelector(s);
 const tall=(h)=>Array.isArray(h)?h[panel==='b'?1:0]:h;
