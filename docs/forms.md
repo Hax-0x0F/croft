@@ -44,12 +44,13 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
   end. An empty list shows the fields of a new row. The project gives: the fields of a row, how a row reads as text,
   its sum or that there is none, and the words. (types)
 - **The open row changes the list at once**, so "Save" of the form takes what is typed in it. The button of the row or
-  Enter closes it. "Cancel" or Escape brings back what the row held, and takes a new row away. A new row in which
-  nothing was typed is dropped. (test)
+  Enter closes it. "Cancel" or Escape brings back what the row held, and takes a new row away. "Save" drops a new row
+  in which nothing was typed, and that row does not stop it. In an empty list the row stays. (test)
 - **A row is checked like a form.** A new row says nothing before its "Add" or the "Save" of the form. While a row is
   wrong, "Save" does not send: the open row stays, or else the first wrong row opens, and the focus goes to its field.
   A closed row shows its first error under its name. An error of the whole list, such as that it is empty, stands
-  under the list and does not stop "Save" by itself. The project gives: what is wrong in a row and in the list.
+  under the list. It does not stop "Save", like the error of another field, so the project checks it before it sends.
+  The project gives: what is wrong in a row and in the list.
   (types for the check of a row, test for the focus)
 - **What the server says about a row belongs to the row as it was sent.** The first refused row opens. The project
   leaves the answer out once the row changed, so that the next "Save" can send. (person)

@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, CheckboxField, ChoiceField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, Row, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
+import { Button, CheckboxField, ChoiceField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -11,6 +11,19 @@ const save = { changes: 1, onSave: () => {}, onDiscard: () => {} }
 const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
 const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {} }
+/** All that a list of rows needs. Each case below leaves one of them out or gets it wrong. */
+const list = {
+  label: 'A', add: 'A', rows: [{ id: 'a', name: 'A' }], onChange: () => {}, rowKey: (r: { id: string }) => r.id, blank: () => ({ id: 'b', name: '' }),
+  text: (r: { name: string }) => ({ name: r.name }), sum: false as const, check: () => ({}), fields: () => null,
+}
+const { text: _text, ...noText } = list
+const { sum: _sum, ...noSum } = list
+const { check: _check, ...noCheck } = list
+const { fields: _fields, ...noFields } = list
+const { add: _add, ...noAdd } = list
+
+// Not an error: the base of the cases below is complete.
+export const whole = <RowsField {...list} />
 
 export const broken = [
   // @ts-expect-error no className
@@ -131,4 +144,20 @@ export const broken = [
   <Select label="A" value="a" onChange={() => {}} options={[]} search />,
   // @ts-expect-error the same for a filter
   () => useFilter({ label: 'A', all: 'A', options: [], search: true }),
+  // @ts-expect-error the app says how a row reads as text
+  <RowsField {...noText} />,
+  // @ts-expect-error the app says whether the rows add up, with `false` when they do not
+  <RowsField {...noSum} />,
+  // @ts-expect-error the app says what is wrong in a row
+  <RowsField {...noCheck} />,
+  // @ts-expect-error the app gives the fields of a row
+  <RowsField {...noFields} />,
+  // @ts-expect-error the app gives the word of the button that adds a row
+  <RowsField {...noAdd} />,
+  // @ts-expect-error a row reads as text, not as an element
+  <RowsField {...list} text={() => ({ name: <b>A</b> })} />,
+  // @ts-expect-error what is wrong stands under a field of the row
+  <RowsField {...list} check={() => ({ nope: 'A' })} />,
+  // @ts-expect-error the fields change only what a row holds
+  <RowsField {...list} fields={(_row, set) => <Button label="A" onPress={() => set({ nope: 'A' })} />} />,
 ]

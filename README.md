@@ -144,7 +144,8 @@ const [items, setItems] = useState<readonly Item[]>(saved)
 - `rows` changes while the person types, so compare it with what is saved for `changed` of the `Form`.
 - `rowKey` must stay the same while a row is changed. Do not make it from typed text.
 - `text` gives the `name` of a row, and also `about` (a few gray words) and `value` (its end, such as a cost).
-- `onSubmit` is not called while `check` finds something in a row. The `error` of the list does not stop it.
+- `onSubmit` is not called while `check` finds something in a row. The `error` of the list does not stop it, so check
+  the list in `onSubmit`.
 - An answer of the server belongs to the row object it refused. A changed row is a new object, so the answer goes:
 
 ```tsx
