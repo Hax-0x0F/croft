@@ -200,6 +200,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   values of a thing on screen change in the right column, and "Save" there sends only what the person changed. A new
   thing with up to six fields is added there too, more on a page of its own, and no form opens in a dialog. The project
   gives: the fields, their names and the word of the button. (types, person)
+- **A list of things that a person types**, such as the items of an order, is a `RowsField`: each row is text and
+  opens to its fields in place ([rules](docs/forms.md#rows-that-repeat)). The project gives: the fields of a row and
+  how a row reads as text. (types)
 - **A field is checked on "Save"**, not while the person first types. After that, a field that was refused is checked
   again while the person corrects it, and text that cannot be read as a value stops "Save". The project gives: what is
   wrong with a value, at all times and not only after "Save". (test)

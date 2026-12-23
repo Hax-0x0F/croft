@@ -11,7 +11,7 @@ const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 const pairs = [
   ...['ground', 'sheet', 'sunken'].flatMap((bg) => [['ink', bg, 4.5], ['ink-2', bg, 4.5], ['edge', bg, 3], ['accent', bg, 4.5]]),
-  ['ok', 'sheet', 4.5], ['on-tone', 'ok', 3], ['side-icon', 'side', 3],
+  ['ok', 'sheet', 4.5], ['on-tone', 'ok', 3], ['side-icon', 'side', 3], ['bad', 'sunken', 4.5],
   ...['accent', 'warn', 'bad'].flatMap((c) => [[c, 'sheet', 4.5], [c, `${c}-soft`, 4.5], ['ink', `${c}-soft`, 4.5], ['on-tone', c, 3]]),
   ...[1, 2, 3, 4, 5, 6].flatMap((n) => [['ink', `room-${n}`, 4.5], ['accent', `room-${n}`, 3], ['ink-2', `room-${n}`, 3]]),
   ...['press', 'press-hover'].flatMap((bg) => [['ink', bg, 4.5], ['bad', bg, 4.5]]),

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
@@ -154,6 +154,32 @@ function Numbers() {
   )
 }
 
+type Reader = { id: string; mail: string; when: 'always' | 'bad' }
+const WHEN = [{ value: 'always', label: 'Zawsze' }, { value: 'bad', label: 'Przy problemie' }] as const
+let readers = 0
+/** Rows without a sum, with a list in the open one. */
+function Readers() {
+  const [rows, setRows] = useState<readonly Reader[]>(() => ['anna.lis', 'jan.kos', 'biuro'].map((who, i) => ({ id: who, mail: `${who}@example.com`, when: i === 1 ? 'bad' : 'always' })))
+  return (
+    <Section title="Lista w formularzu">
+      <Form submit="Zapisz raport" cancelHref="#/catalog" changed={false} onSubmit={() => {}}>
+        <RowsField
+          label="Odbiorcy" optional add="Dodaj odbiorcę" rows={rows} onChange={setRows} rowKey={(r) => r.id} sum={false}
+          blank={() => ({ id: `reader${readers++}`, mail: '', when: 'always' as const })}
+          text={(r) => ({ name: r.mail, about: WHEN.find((w) => w.value === r.when)!.label })}
+          check={(r) => ({ mail: /^\S+@\S+\.\S+$/.test(r.mail.trim()) ? undefined : 'Wpisz cały adres, np. jan@example.com.' })}
+          fields={(r, set, error) => (
+            <>
+              <TextField label="E-mail" type="email" value={r.mail} onChange={(mail) => set({ mail })} error={error.mail} />
+              <SelectField label="Kiedy wysyłać" value={r.when} onChange={(when) => set({ when })} options={WHEN} />
+            </>
+          )}
+        />
+      </Form>
+    </Section>
+  )
+}
+
 export function Catalog() {
   const [on, setOn] = useState(true)
   const [view, setView] = useState<'day' | 'week'>('day')
@@ -215,6 +241,7 @@ export function Catalog() {
           <Row label="Start z długą tabelą" note="46 wierszy, z czego 5 na Start" href="#/catalog/start" />
           <Row label="Filtr ze 100 wartościami" href="#/catalog/orders" />
           <Row label="Formularz z długimi listami" href="#/catalog/order" />
+          <Row label="Zamówienie z pozycjami" note="Wiersze, które się powtarzają" href="#/catalog/items" />
           <Row label="Formularz" href="#/devices/new" />
           <Row label="Logowanie" href="#/sign-in" />
           <Row label="Logowanie z kodem" href="#/sign-in/code" />
@@ -276,6 +303,7 @@ export function Catalog() {
         <Button label="Zmień" onPress={() => setEditing(true)} />
         {editing && <Rename name={name} onSave={(n) => { setName(n); setEditing(false) }} onClose={() => setEditing(false)} />}
       </Section>
+      <Readers />
       <Section title="Błąd wczytania">
         <Failed text="Nie udało się wczytać kopii" busy={tries} onRetry={() => { setTries(true); setTimeout(() => setTries(false), 1200) }} />
       </Section>

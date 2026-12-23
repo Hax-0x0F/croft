@@ -9,6 +9,7 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 |---|---|
 | A short text, or a long one | `TextField` |
 | A number with a unit | `NumberField` |
+| A list of things that each have fields, such as the items of an order | `RowsField` |
 | One of several short names, or of a long list | `SelectField` |
 | One of two to five that each need a sentence | `ChoiceField` |
 | Several of a few, or of a long list | `CheckboxField` |
@@ -36,6 +37,25 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
   its remove button. On a phone the list is a sheet at the bottom, like the menu and the filters. The keyboard waits
   until the person presses the search, and the sheet then stands above it. Fifteen is our choice, nobody measured it.
   (types, test for the place of the sheet)
+
+## Rows that repeat
+
+- **A row is text with "Change".** It opens its fields in place, one row at a time, and "Add" opens a new row at the
+  end. An empty list shows the fields of a new row. The project gives: the fields of a row, how a row reads as text,
+  its sum or that there is none, and the words. (types)
+- **The open row changes the list at once**, so "Save" of the form takes what is typed in it. The button of the row or
+  Enter closes it. "Cancel" or Escape brings back what the row held, and takes a new row away. A new row in which
+  nothing was typed is dropped. (test)
+- **A row is checked like a form.** A new row says nothing before its "Add" or the "Save" of the form. While a row is
+  wrong, "Save" does not send: the open row stays, or else the first wrong row opens, and the focus goes to its field.
+  A closed row shows its first error under its name. An error of the whole list, such as that it is empty, stands
+  under the list and does not stop "Save" by itself. The project gives: what is wrong in a row and in the list.
+  (types for the check of a row, test for the focus)
+- **What the server says about a row belongs to the row as it was sent.** The first refused row opens. The project
+  leaves the answer out once the row changed, so that the next "Save" can send. (person)
+- **"Remove" is in the open row**, and "Undo" at the bottom of the window brings the row back to its place. (test)
+- **The focus goes where the person goes on:** to the first field of an opened row, to "Change" of a finished one, and
+  after "Remove" to "Change" of the next row, or to "Add". (test)
 
 ## What may stay empty
 

@@ -4,6 +4,8 @@ import { createContext, useContext, useId, useLayoutEffect, useRef, useState } f
 export type Around = {
   /** How many times it was pressed. */
   sends: number
+  /** What was sent is not answered yet. */
+  busy?: boolean
   /** Of a page of settings only: how many times "Discard" was pressed, and where a field says that it holds typed text
    *  that cannot be read. The app has no change to count then, and the bar has to be there all the same. */
   discards?: number
@@ -25,7 +27,7 @@ export function useChecked(said: unknown, error: string | undefined, own?: Own) 
   const ref = useRef<HTMLDivElement & HTMLFieldSetElement>(null)
   // A list or a dialog that a form opens is drawn outside of it, and its fields wait for no "Save".
   const [outside, setOutside] = useState(false)
-  useLayoutEffect(() => { setOutside(!ref.current?.closest('.croft-form, .croft-edit, .croft-page[data-save]')) }, [])
+  useLayoutEffect(() => { setOutside(!ref.current?.closest('.croft-form, .croft-edit, .croft-page[data-save], .croft-band')) }, [])
   const inside = around !== undefined && !outside
   const sends = around?.sends
   // A field that appears after "Save" was pressed waits for the next one, like a field that was fine then.

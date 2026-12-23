@@ -70,6 +70,13 @@ For example (examples in code blocks are not rules):
 - **Is:** the white, bordered area that holds one group. Boxes never nest.
 - **Avoid:** tile card
 
+### Rows field
+
+- **Status:** in use
+- **Is:** a field of a form that holds a list of things which a person types. Each thing is a row of text that opens to
+  fields of its own.
+- **Is not:** a long list, where the person chooses from options that are there, or a table of saved things.
+
 ### Optional field
 
 - **Status:** in use

@@ -63,16 +63,19 @@ function useUnsaved(changed: boolean, entries = false) {
   return { ask, dialog: <AskConfirm open={open} onOpenChange={setOpen} back={back} danger title={t.leaveTitle} detail={t.leaveText} confirm={t.leave} onConfirm={() => asked?.go()} /> }
 }
 
-/** The marks of a refused field also stand on the boxes around its control, which cannot take the focus. */
-const REFUSED = '[aria-invalid="true"], [data-invalid], [data-refused] :is([role="checkbox"], [role="radio"])'
-const firstRefused = (form: HTMLElement | null) => [...(form?.querySelectorAll<HTMLElement>(REFUSED) ?? [])]
+/** The marks of a refused field also stand on the boxes around its control, which cannot take the focus. An error of a
+ *  whole list of rows marks the place where the person goes on (`data-lead`). */
+const REFUSED = '[aria-invalid="true"], [data-invalid], [data-refused] :is([role="checkbox"], [role="radio"]), [data-lead] :is(input, textarea, button)'
+/** Internal: the first control with an error. */
+export const firstRefused = (form: HTMLElement | null | undefined) => [...(form?.querySelectorAll<HTMLElement>(REFUSED) ?? [])]
   .find((el) => el.matches('input, textarea, button, [role="checkbox"], [role="radio"]') && !el.closest('[aria-hidden="true"]'))
 /** After a refused submit the focus goes to the first field with an error (WCAG 3.3.1). */
 const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFrame(() => firstRefused(form.current)?.focus())
 
 /** "Save" of a form, of the right column or of a page of settings. While it is on its way, neither the button nor Enter
  *  sends again. When it comes back, the focus goes to the first field that has an error by then, and returns to where
- *  it was when the faded button lost it. A field that holds what cannot be read as a value stops it. `sends` counts the
+ *  it was when the faded button lost it. A field that holds what cannot be read as a value stops it, and so does a
+ *  wrong row of a `RowsField`. `sends` counts the
  *  presses, for the fields, until `reset`. `reason` gives why the last one failed, while that still holds: not while the
  *  next one is on its way, and not after a press that a field has stopped. */
 function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefined, onSend: () => void) {
@@ -100,9 +103,9 @@ function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefin
     from.current = document.activeElement as HTMLElement | null
     setSends((n) => n + 1)
     // The app would send without it, and the person would not know.
-    const unreadable = !!form.current?.querySelector('[data-unreadable]')
-    setStopped(unreadable)
-    if (!unreadable) onSend()
+    const held = !!form.current?.querySelector('[data-unreadable], [data-unsendable]')
+    setStopped(held)
+    if (!held) onSend()
     toFirstError(form)
   }
   const reason = (error: string | undefined) => (busy || stopped ? undefined : error)
@@ -128,7 +131,7 @@ export function Form({ submit, cancelHref, cancelLabel, changed, busy, error, on
   const failed = reason(error)
   return (
     <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
-      <Sends.Provider value={{ sends }}>{children}</Sends.Provider>
+      <Sends.Provider value={{ sends, busy }}>{children}</Sends.Provider>
       {/* A new one for each press, so that a screen reader reads the same sentence again. */}
       {failed && <Message key={sends} tone="bad">{failed}</Message>}
       <div className="croft-actions" data-leave>
@@ -236,7 +239,7 @@ export function EditPane<T extends object>({ title, submit, busy, error, onClose
         </footer>
       }
     >
-      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={{ sends }}>{children}</Sends.Provider></form>
+      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={{ sends, busy }}>{children}</Sends.Provider></form>
       {dialog}
     </SidePanel>, frame,
   )
@@ -284,7 +287,8 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
   // The bar is gone, after "Discard" or a save: every field begins again.
   if (!changes && sends) reset()
   const settings = !!save
-  const around = useMemo(() => (settings ? { sends, discards, hold } : undefined), [settings, sends, discards, hold])
+  const busy = save?.busy
+  const around = useMemo(() => (settings ? { sends, busy, discards, hold } : undefined), [settings, sends, busy, discards, hold])
   const { dialog } = useUnsaved(changes > 0)
   const bar = save && (
     <>

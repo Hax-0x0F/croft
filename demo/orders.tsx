@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react'
-import { useState } from 'react'
-import { CheckboxField, DataGrid, Form, Page, SelectField, useFilter, useSorted, Workbench, type CellState, type GridColumn } from '../src'
+import { useEffect, useRef, useState } from 'react'
+import { CheckboxField, DataGrid, Form, NumberField, Page, RowsField, SelectField, TextField, useFilter, useSorted, Workbench, type CellState, type GridColumn, type RowErrors } from '../src'
 import { go, NOW, upper, when } from './shared'
 
 const FIRST = ['Anna', 'Jan', 'Łukasz', 'Żaneta', 'Katarzyna', 'Piotr', 'Małgorzata', 'Krzysztof', 'Agnieszka', 'Tomasz', 'Józef', 'Elżbieta', 'Paweł', 'Zofia', 'Michał', 'Wojciech', 'Grażyna', 'Stanisław', 'Dorota', 'Rafał']
@@ -62,6 +62,66 @@ export function OrderForm() {
         <CheckboxField label="Produkty" values={draft.products} onChange={(products) => setDraft({ ...draft, products })} options={PRODUCTS} error={none ? 'Wybierz co najmniej jeden produkt.' : undefined} />
         <CheckboxField label="Gratisy" optional values={gifts} onChange={setGifts} options={PRODUCTS} />
         <SelectField label="Dostawa" value={draft.delivery} onChange={(delivery) => setDraft({ ...draft, delivery })} options={DELIVERY} />
+      </Form>
+    </Page>
+  )
+}
+
+type Item = { id: string; name: string; qty: number | undefined; price: number | undefined }
+/** Made-up things for a village fair. */
+const ITEMS: readonly Item[] = ([
+  ['Namiot 3 × 6 m', 2, 450], ['Stół składany', 8, 35], ['Ławka', 16, 20], ['Obrus papierowy, rolka', 4, 28], ['Przedłużacz 25 m', 3, 40], ['Lampki, 10 m', 6, 32],
+  ['Głośnik', 2, 120], ['Mikrofon', 1, 60], ['Kosz na śmieci', 5, 18], ['Termos 5 l', 4, 45], ['Kubki papierowe, 100 sztuk', 3, 22.5], ['Worki 120 l', 2, 15],
+] as const).map(([name, qty, price], i) => ({ id: `i${i}`, name, qty, price }))
+const money = (n: number) => `${n.toLocaleString('pl-PL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0zł`
+const cost = (i: Item) => (i.qty ?? 0) * (i.price ?? 0)
+let added = 0
+const wrongIn = (i: Item): RowErrors<Item> => ({
+  name: i.name.trim() ? undefined : 'Wpisz rzecz.',
+  qty: i.qty === undefined ? 'Wpisz ilość.' : undefined,
+  price: i.price === undefined ? 'Wpisz cenę.' : undefined,
+})
+
+/** An order with rows that repeat: none, one, three or twelve of them at the start. The store has 12 benches, which
+ *  only the server knows: it says so a moment after "Zapisz". */
+export function FestOrder({ count = '3' }: { count?: string }) {
+  const [first] = useState<readonly Item[]>(() => ITEMS.slice(0, Number(count)))
+  const [items, setItems] = useState(first)
+  const [delivery, setDelivery] = useState<'fri' | 'sat'>('fri')
+  const [busy, setBusy] = useState(false)
+  // The answer belongs to the row as it was sent: a changed row is a new object.
+  const [refused, setRefused] = useState<Item>()
+  const answer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(answer.current), [])
+  const send = () => {
+    if (!items.length) return
+    setBusy(true)
+    answer.current = setTimeout(() => {
+      setBusy(false)
+      const many = items.find((i) => i.name.trim() === 'Ławka' && (i.qty ?? 0) > 12)
+      setRefused(many)
+      if (!many) go('#/catalog')
+    }, 600)
+  }
+  return (
+    <Page title="Zamówienie na festyn" back={{ href: '#/catalog', label: 'Komponenty' }}>
+      <Form submit="Zapisz zamówienie" cancelHref="#/catalog" changed={delivery !== 'fri' || JSON.stringify(items) !== JSON.stringify(first)} busy={busy} onSubmit={send}>
+        <SelectField label="Dostawa" value={delivery} onChange={setDelivery} options={[{ value: 'fri', label: 'Piątek, 25 grudnia, rano' }, { value: 'sat', label: 'Sobota, 26 grudnia, rano' }]} />
+        <RowsField
+          label="Pozycje" add="Dodaj pozycję" rows={items} onChange={setItems} rowKey={(i) => i.id}
+          blank={() => ({ id: `new${added++}`, name: '', qty: undefined, price: undefined })}
+          text={(i) => ({ name: i.name, about: `${i.qty ?? '–'} × ${i.price === undefined ? '–' : money(i.price)}`, value: money(cost(i)) })}
+          sum={(all) => money(all.reduce((sum, i) => sum + cost(i), 0))}
+          check={(i) => ({ ...wrongIn(i), ...(i === refused && { qty: 'W magazynie jest 12 ławek.' }) })}
+          error={items.length ? undefined : 'Dodaj co najmniej jedną pozycję.'}
+          fields={(i, set, error) => (
+            <>
+              <TextField label="Rzecz" value={i.name} onChange={(name) => set({ name })} error={error.name} />
+              <NumberField label="Ilość" unit="szt." min={1} whole value={i.qty} onChange={(qty) => set({ qty })} error={error.qty} />
+              <NumberField label="Cena" unit="zł" min={0} value={i.price} onChange={(price) => set({ price })} error={error.price} />
+            </>
+          )}
+        />
       </Form>
     </Page>
   )

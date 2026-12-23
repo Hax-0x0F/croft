@@ -124,6 +124,38 @@ such as `America/New_York`, the hours are shown and read in that zone.
 Limits: `TimeField` has no day, so it does not know the two nights when the clocks change. An app that sets the value
 to `undefined` cannot empty a field that is only half filled: give the form a new `key`.
 
+## Rows that repeat
+
+`RowsField` is a list of things in a form: each row is text with "Change", and opens to its fields in place. The rules
+are in [docs/forms.md](docs/forms.md#rows-that-repeat).
+
+```tsx
+const [items, setItems] = useState<readonly Item[]>(saved)
+
+<RowsField
+  label="Items" add="Add item" rows={items} onChange={setItems} rowKey={(i) => i.id}
+  blank={() => ({ id: crypto.randomUUID(), name: '' })}
+  text={(i) => ({ name: i.name })} sum={false}
+  check={(i) => ({ name: i.name ? undefined : 'Enter the thing.' })}
+  fields={(i, set, error) => <TextField label="Thing" value={i.name} onChange={(name) => set({ name })} error={error.name} />}
+/>
+```
+
+- `rows` changes while the person types, so compare it with what is saved for `changed` of the `Form`.
+- `rowKey` must stay the same while a row is changed. Do not make it from typed text.
+- `text` gives the `name` of a row, and also `about` (a few gray words) and `value` (its end, such as a cost).
+- `onSubmit` is not called while `check` finds something in a row. The `error` of the list does not stop it.
+- An answer of the server belongs to the row object it refused. A changed row is a new object, so the answer goes:
+
+```tsx
+const [refused, setRefused] = useState<{ row: Item; why: RowErrors<Item> }>()
+// in RowsField:
+check={(i) => ({ ...wrongIn(i), ...(refused?.row === i && refused.why) })}
+```
+
+Limits: for up to about 50 rows, all drawn. No ordering by dragging, no pasting of several rows, no editing as in a
+sheet, and no `RowsField` in a row of another. Two of them in one form show their "Undo" in the same place.
+
 ## Commands
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,
