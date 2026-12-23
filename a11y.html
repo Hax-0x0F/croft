@@ -161,7 +161,7 @@
           const r = el.getBoundingClientRect()
           // A long list scrolls, and what is out of its box is not covered.
           const box = el.closest('.croft-pick-list, .croft-halves')?.getBoundingClientRect()
-          if (box && (r.y + r.height / 2 < box.top || r.y + r.height / 2 > box.bottom)) continue
+          if (box && (r.y + r.height / 2 < box.top || r.y + r.height / 2 >= box.bottom)) continue
           const hit = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
           if (!el.contains(hit)) found.push({ where, rule: 'warstwy', help: 'Coś zasłania element pływający', nodes: [`${el.textContent}: ${hit?.className || hit?.tagName}`], count: 1 })
         }
