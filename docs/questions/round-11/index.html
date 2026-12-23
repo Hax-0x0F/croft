@@ -84,6 +84,9 @@ const Q=[
 ['places','Zmiana miejsca','Skąd wiadomo, w którym domu jesteś, i gdzie się go zmienia?','Zmień dom, potem przejdź na inny ekran i przewiń listę. Zobacz też „wszystkie”, długą nazwę i trwającą pracę. Okno można wziąć z jednej wersji, a telefon z drugiej: napisz to w uwadze.',720,['Trzy domy','Pięć sklepów'],[
  ['W menu','Miejsce stoi zawsze w menu: na górze paska z boku, a na telefonie na dole, pod kciukiem. Nie znika przy przewijaniu. Cena: na telefonie zajmuje jedno z pięciu miejsc, więc „Ustawienia” idą do „Więcej”, a na nazwę jest jedna krótka linia.',false],
  ['Nad tytułem','Miejsce stoi nad nazwą ekranu, tak samo w oknie i na telefonie. Cena: w oknie zabiera wiersz na każdym ekranie, na stronie znika przy przewijaniu, a na telefonie, gdy trwa praca, zostaje mu mało miejsca.',false]],0,1200],
+['parts','Lista częściami','Skąd wiadomo, że lista ma ciąg dalszy?','Serwer przysyła po 100 wierszy i nie mówi, ile jest wszystkich. Zacznij od „Przewiń na koniec”: różnica jest tam i w liczbie obok tytułu. Potem niech następna część się nie uda. Po ostatniej części liczba jest dokładna. Liczbę można wziąć z jednej wersji, a koniec listy z drugiej: napisz to w uwadze.',700,['Zamówienia','Raporty z kopii'],[
+ ['Znak i szare wiersze','Nad listą stoi „100+”, a na końcu są szare wiersze w miejscu tych, które przyjdą. Cena: plus trzeba rozumieć, a szare wiersze nic nie mówią słowami.',false],
+ ['Słowa','Nad listą stoi „ponad 100”, a na końcu „Wczytuję kolejne”. Cena: więcej słów na ekranie, a po wczytaniu jedna linia zamienia się w sto wierszy.',false]],0,1000],
 ];
 const PHONE=390,KEY='answers-11',LAST=Q.length-1,$=(s)=>document.querySelector(s);
 const tall=(h)=>Array.isArray(h)?h[panel==='b'?1:0]:h;

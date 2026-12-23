@@ -129,6 +129,24 @@ small{font-size:var(--t-s)}
 .p-over[data-bench] .p-line{top:16px}
 .p-over[data-bench] .croft-bench-head{padding-top:58px}
 .p-over[data-bench] .croft-bench-head h1{min-height:48px}
+/* 4. a list that comes in parts */
+/* The end of the list says what comes, so the line of the library with the drawn rows stays out. */
+.croft-shown:has(~.end){height:0;padding:0;overflow:visible;font-size:0}
+.end{min-height:1px}
+.end-row,.end-row:hover{cursor:default!important;background:none!important}
+.end-row td{white-space:normal}
+.end-row td::before{content:none!important}
+.end-row td,.end-row td:last-child{text-align:left;font-weight:400}
+.end-row .croft-notice{flex:1;margin:0;padding:var(--s-1) 0;font-size:var(--t-m)}
+.end-row td .croft-button{padding:0 var(--s-3);border:1px solid var(--press-edge);background:var(--press);color:var(--ink);font:500 var(--t-button)/1 var(--font)}
+.end-row td .croft-button:hover{background:var(--press-hover)}
+.end-two .croft-bone+.croft-bone{margin-top:var(--s-2)}
+.end-line{display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-2) var(--s-3);min-height:40px;color:var(--ink-2);font-size:var(--t-m)}
+.end-line>.croft-turning{color:var(--accent)}
+.end-line>p{color:var(--ink)}
+.end-line>.croft-glyph{color:var(--bad)}
+.above{min-height:22px;margin-bottom:var(--s-2);color:var(--ink-2)}
+.above .croft-bone{width:110px;margin-top:5px}
 @media(max-width:719px){
 .groups .c-name{width:auto}
 .groups .c-state{width:136px}
