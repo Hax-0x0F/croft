@@ -179,6 +179,7 @@ under the names of the groups. The owner saw the pictures on 2026-12-22 and chos
 account.
 
 Round 9, about twelve situations, has [its own record](0005-twelve-situations.md).
+So has [round 10](0006-nine-answers-about-forms.md), about forms.
 
 ## Consequences
 

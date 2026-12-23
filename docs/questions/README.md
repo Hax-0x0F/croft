@@ -2,8 +2,9 @@
 
 Ten rounds of questions about the look, asked on 2026-12-22 and 2026-12-23. Open a round's `index.html` from disk to see what
 was asked. The answers to rounds 1 to 8 are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 9
-is in [ADR 0005](../adr/0005-twelve-situations.md). Round 10, about forms, is not answered yet. Rounds 6 to 10 show live samples and need `pnpm dev`. Their samples draw with today's library, so they may no longer look as they were
-asked. The pages are in Polish because the owner answers them, and they show the names that the demos had at that
+is in [ADR 0005](../adr/0005-twelve-situations.md), and round 10, about forms, in
+[ADR 0006](../adr/0006-nine-answers-about-forms.md). Rounds 6 to 10 show live samples and need `pnpm dev`. Their
+samples draw with today's library, so they may no longer look as they were asked. The pages are in Polish because the owner answers them, and they show the names that the demos had at that
 time. A `shots.html` works only with the library of its round.
 
 ## How to make a round
