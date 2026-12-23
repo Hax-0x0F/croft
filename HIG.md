@@ -133,7 +133,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - Only things of the same kind stand **side by side**. An action button and a list expander are two
   places. (person)
 - An **icon** stands next to the name of a row, an action or a menu item. It stands alone, without a word, only
-  where all people know it: search, close, expand, zoom. It always has a name for the screen reader. (person)
+  where all people know it: search, close, expand, zoom, copy. It always has a name for the screen reader. (person)
 - The **font** is the system font. Addresses, numbers and versions have a fixed width: `Code`, and in a table `code`
   or `numeric`. Sentences and names never do. The project gives: which values are of this kind. (person)
 - **Number before chart.** `Highlights` shows up to three of the most important things. It always shows a number. It
@@ -220,6 +220,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A test that the person started** answers in its group: a green mark and a sentence, such as "The connection works"
   (`Message tone="ok"`). A new test takes the old answer away while it runs. What an action did is said in the `Toast`
   at the bottom. The project gives: the sentence and what was tested. (types for the look, person for the rest)
+- **A value that people carry elsewhere** (an address, a key, an identifier) has a copy button beside it (`Code copy`),
+  and no other number has one. It shows a check mark only after a copy. The project gives: which values, and their
+  names. (types for the button and the mark, person for which values)
 - **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
   (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
   there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)

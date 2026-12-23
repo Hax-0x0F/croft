@@ -150,7 +150,7 @@ export function Robot({ parts, care, battery, onCleaned }: { parts: readonly Par
         <>
           <Section title="Bateria" icon={<BatteryFull />}><Meter label="Naładowana" value={Number.parseInt(battery)} max={100} text={battery} limits={false} /></Section>
           <Section title="Urządzenie">
-            <Facts items={[['Nazwa', 'Robot w korytarzu'], ['Adres', <Code key="a">192.0.2.77</Code>], ['Wersja', <Code key="v">4.2.1</Code>], ['Pracuje od', '14 miesięcy']]} />
+            <Facts items={[['Nazwa', 'Robot w korytarzu'], ['Adres', <Code key="a" copy="adres">192.0.2.77</Code>], ['Wersja', <Code key="v">4.2.1</Code>], ['Pracuje od', '14 miesięcy']]} />
             <Button label={calling ? 'Robot gra…' : 'Znajdź robota'} onPress={() => { setCalling(true); setTimeout(() => setCalling(false), 3000) }} busy={calling} />
           </Section>
         </>

@@ -24,6 +24,12 @@
       const button = (text, i = 0) => (d) => [...d.querySelectorAll('button')].filter((b) => b.textContent.trim().startsWith(text))[i]?.click()
       // The sheet of filters is there only on a phone.
       const open = button
+      // A press by the test is not one of a person, so the clipboard of the frame is made up: it takes the text, or both
+      // ways refuse it.
+      const clipboard = (takes) => (d) => {
+        Object.defineProperty(d.defaultView.navigator, 'clipboard', { configurable: true, value: { writeText: () => (takes ? Promise.resolve() : Promise.reject(new Error('no'))) } })
+        if (!takes) d.execCommand = () => false
+      }
       const type = (sel, value) => (d) => { const el = d.querySelector(sel); Object.getOwnPropertyDescriptor(d.defaultView.HTMLInputElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new d.defaultView.Event('input', { bubbles: true })) }
       const press = (sel) => (d) => { const el = d.querySelector(sel); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const select = (name) => (d) => {
@@ -126,6 +132,9 @@
         // A test answers in its group, and a new one takes the old answer away while it runs.
         ['/index.html#/devices/laptop', 'test udany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="ok"]'), button('Sprawdź połączenie'), must('[data-busy]'), none('.croft-notice[data-tone="ok"]'), () => wait(1100), must('.croft-notice[data-tone="ok"]'))],
         ['/index.html#/devices/desktop', 'test nieudany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="bad"]'))],
+        // A check mark only after a copy. A refusal says so and selects the value.
+        ['/index.html#/devices/laptop', 'skopiowane', many(clipboard(true), click('.croft-copy'), must('.croft-copy[data-state="copied"]'), none('.croft-refused'))],
+        ['/index.html#/catalog', 'kopiowanie odmówione', many(clipboard(false), click('.croft-copy', 1), must('.croft-refused[role="alert"]'), none('.croft-copy[data-state="copied"]'), (d) => { if (!String(d.getSelection()).startsWith('urzadzenie-')) throw new Error('Wartość nie jest zaznaczona') })],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,

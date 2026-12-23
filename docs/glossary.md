@@ -126,6 +126,13 @@ For example (examples in code blocks are not rules):
 - **Is:** a sentence with a mark about one group, inside its box: a problem, or the answer to a test.
 - **Is not:** a notice, or the confirmation of an action, which lies at the bottom of the window.
 
+### Copy button
+
+- **Status:** in use
+- **PL:** `Kopiuj`
+- **Is:** the button beside an address, a key or an identifier that puts it into the clipboard.
+- **Is not:** a button that makes a copy of data, such as a backup.
+
 ### Answer to a test
 
 - **Status:** in use

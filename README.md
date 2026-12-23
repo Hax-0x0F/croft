@@ -39,6 +39,18 @@ table of values under a `Chart` is not cut.
 Limits: the check needs more than five rows, so an app that is tried with little data meets it later. A `DataGrid`,
 `Rows` and other lists are not cut. A column of a `DataGrid` has no `href`.
 
+## Copying
+
+`<Code copy="address">192.0.2.14</Code>` draws the value with a copy button. `copy` names the value in the words that
+follow "Copy:" and "Copied:", and only text takes it. Do not put it in a `Row` that opens something.
+
+`navigator.clipboard` is there only on https and on localhost. On plain http, as in many home networks, the button
+uses the older copy command of the browser. When both refuse, it says so, selects the value and shows no check mark.
+
+Limits: checked on localhost and on plain http in the Chromium, Firefox and WebKit of Playwright, not in Safari, not
+on a phone and with no screen reader. The older command is deprecated, so a browser may drop it. A cell of a table has
+no copy button.
+
 ## Long lists
 
 `SelectField`, `Select`, `CheckboxField` and a filter of `useFilter` with more than 15 options get a search. The app

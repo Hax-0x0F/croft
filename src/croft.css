@@ -129,6 +129,16 @@
   @keyframes croft-pulse { to { opacity: 0.45; } }
   .croft-loading { display: grid; gap: var(--s-4); padding: var(--s-2) 0; }
 
+  /* ---- a value with its copy button beside it. A long value wraps, and the button keeps its place. */
+  /* The sentence of a refusal stands under the line and does not narrow the value. */
+  .croft-copyable { display: inline-grid; justify-items: start; max-width: 100%; }
+  .croft-copyline { display: flex; align-items: center; gap: var(--s-1); }
+  .croft-copyline > .croft-code { min-width: 0; overflow-wrap: anywhere; }
+  .croft-copy.croft-icon[data-state="copied"] { color: var(--ok); }
+  .croft-copy > .croft-glyph { color: var(--warn); }
+  .croft-refused { display: block; max-width: 36ch; color: var(--warn); font-size: var(--t-s); text-align: left; }
+  .croft-facts > div:has(.croft-copyable) { align-items: baseline; }
+
   /* ---- status */
   .croft-glyph { width: 16px; height: 16px; flex: none; }
   .croft-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 5px; font: 600 var(--t-s) / 1.4 var(--font); white-space: nowrap; background: var(--ground); color: var(--ink-2); }

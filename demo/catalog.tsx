@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
@@ -224,6 +224,10 @@ export function Catalog() {
       </Section>
       <Section title="Dymek na rzeczy">
         <Facts items={[[<Tip key="kept" text="Ta kopia nie zniknie, gdy skończy się miejsce.">Zachowana</Tip>, 'Tak'], ['Rozmiar', <Tip key="size" text="Tyle miejsca zajęły nowe i zmienione pliki.">412 GB</Tip>]]} />
+      </Section>
+      {/* Only for what people carry elsewhere. A long value wraps beside its button. */}
+      <Section title="Kopiowanie">
+        <Facts items={[['Adres', <Code key="a" copy="adres">192.0.2.14</Code>], ['Identyfikator', <Code key="i" copy="identyfikator">urzadzenie-przykladowe-w-szafie-na-drugim-pietrze-0007</Code>]]} />
       </Section>
       <Section title="Wybór">
         <Actions>

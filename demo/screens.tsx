@@ -160,7 +160,7 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
             {edit('plan')}
           </Section>
           <Section title="Połączenie">
-            <Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : !good ? 'Jeszcze nie było' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
+            <Facts items={[['Adres', <Code key="a" copy="adres">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : !good ? 'Jeszcze nie było' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
             {test.answer && <Message tone={test.answer.tone}>{test.answer.text}</Message>}
             <Actions>
               <Button label="Sprawdź połączenie" busy={test.busy} disabled={offline && OFFLINE} onPress={test.run} />
