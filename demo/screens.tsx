@@ -1,7 +1,7 @@
 import { CalendarClock, ChartColumn, HardDrive, Laptop, Monitor, Pencil, Plus, RefreshCw, Server, Smartphone, Tablet } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline,
+  Actions, Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Message, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline,
   type CellState, type Failure, type Theme,
 } from '../src'
 import { DISK, gb, isFresh, isLate, KEEP, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
@@ -120,9 +120,30 @@ function DeviceEdit({ device, what, onSave, onClose }: { device: Device; what: '
   )
 }
 
+/** A pretend test of the connection. The computer in the office does not answer. A new test takes the old answer away,
+ *  so that an old "works" never stands beside a running test. A change of the address takes it away too. */
+function useTest(device: Device) {
+  const [answer, setAnswer] = useState<{ address: string; tone: 'ok' | 'bad'; text: string }>()
+  const [busy, setBusy] = useState(false)
+  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(waiting.current), [])
+  const run = () => {
+    setBusy(true)
+    setAnswer(undefined)
+    waiting.current = setTimeout(() => {
+      setBusy(false)
+      setAnswer(device.id === 'desktop'
+        ? { address: device.address, tone: 'bad', text: 'Urządzenie nie odpowiada pod tym adresem. Sprawdź, czy jest włączone.' }
+        : { address: device.address, tone: 'ok', text: 'Połączenie działa.' })
+    }, 900)
+  }
+  return { busy, run, answer: answer?.address === device.address ? answer : undefined }
+}
+
 export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data & { device: Device; onChange: (d: Device, text: string) => void; onCopy: () => void; onRemove: () => void }) {
   const { copies, running, changes, offline, unread } = data
   const [editing, setEditing] = useState<'plan' | 'name'>()
+  const test = useTest(device)
   const share = running[device.id]
   const own = copies.filter((c) => c.device === device.id)
   const good = lastGood(copies, device.id)
@@ -140,7 +161,11 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
           </Section>
           <Section title="Połączenie">
             <Facts items={[['Adres', <Code key="a">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : !good ? 'Jeszcze nie było' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
-            {edit('name')}
+            {test.answer && <Message tone={test.answer.tone}>{test.answer.text}</Message>}
+            <Actions>
+              <Button label="Sprawdź połączenie" busy={test.busy} disabled={offline && OFFLINE} onPress={test.run} />
+              {edit('name')}
+            </Actions>
           </Section>
           <Section title="Zmiany"><Timeline items={changes.filter((c) => c.device === device.id).map((c) => ({ text: c.text, who: c.who, when: upper(day(c.at)), tone: 'off' }))} /></Section>
           <Section title="Usuwanie">

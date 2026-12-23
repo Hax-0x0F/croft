@@ -185,8 +185,10 @@ export function MissingPage({ text, list }: { text: string; list: { href: string
   return <Lone tone="off" title={text}><ActionButton action={list} /></Lone>
 }
 
-/** A message about one group, inside it. Messages about the app go to `Shell notices`. */
-export function Message({ tone, children, action }: { tone: 'warn' | 'bad' | 'off'; children: string; action?: Action }) {
+/** A message about one group, inside it. Messages about the app go to `Shell notices`. `ok` is only the answer to a
+ *  test that the person started, such as "The connection works", and has nothing to press. What an action did is said
+ *  in a `Toast`. Take the old answer away while the test runs again. */
+export function Message({ tone, children, action }: { children: string } & ({ tone: 'warn' | 'bad' | 'off'; action?: Action } | { tone: 'ok'; action?: never })) {
   return (
     <div className="croft-notice" data-tone={tone} role={tone === 'bad' ? 'alert' : 'status'}>
       <Glyph tone={tone} /><p>{children}</p>{action && <ActionButton action={action} />}

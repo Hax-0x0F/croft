@@ -210,6 +210,8 @@ export function Catalog() {
         <Message tone="bad" action={{ label: 'Połącz ponownie', onPress: () => {} }}>Brak połączenia z dyskiem kopii.</Message>
         <Message tone="warn">Zostało mało miejsca. Usuń stare kopie albo dodaj dysk.</Message>
         <Message tone="off">Kopie są wstrzymane do jutra.</Message>
+        {/* Only the answer to a test that the person started. */}
+        <Message tone="ok">Połączenie działa.</Message>
       </Section>
       <Section title="Przyciski">
         <Actions>

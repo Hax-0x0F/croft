@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, CheckboxField, ChoiceField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
+import { Button, CheckboxField, ChoiceField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -160,4 +160,6 @@ export const broken = [
   <RowsField {...list} check={() => ({ nope: 'A' })} />,
   // @ts-expect-error the fields change only what a row holds
   <RowsField {...list} fields={(_row, set) => <Button label="A" onPress={() => set({ nope: 'A' })} />} />,
+  // @ts-expect-error a test that worked has nothing to press
+  <Message tone="ok" action={{ label: 'A', onPress: () => {} }}>A</Message>,
 ]

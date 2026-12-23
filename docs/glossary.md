@@ -120,6 +120,18 @@ For example (examples in code blocks are not rules):
 - **Is:** something that waits for a person, collected from the whole panel in the list that the bell opens.
 - **Is not:** a message, which belongs to one group and lies inside its box.
 
+### Message
+
+- **Status:** in use
+- **Is:** a sentence with a mark about one group, inside its box: a problem, or the answer to a test.
+- **Is not:** a notice, or the confirmation of an action, which lies at the bottom of the window.
+
+### Answer to a test
+
+- **Status:** in use
+- **Is:** what a test that the person started says: that the thing works, or what is wrong. A new test takes it away.
+- **Is not:** a confirmation that an action was done, or a state that the panel watches.
+
 ### Accent
 
 - **Status:** decided

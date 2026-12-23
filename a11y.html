@@ -123,6 +123,9 @@
         ['/index.html#/catalog/items'], ['/index.html#/catalog/items', 'wiersz otwarty', many(opened, focused(field))], ['/index.html#/catalog/items', 'wiersz nowy i klawisze', added], ['/index.html#/catalog/items', 'wiersz odrzucony', answer], ['/index.html#/catalog/items', 'wiersz usunięty', removed],
         ['/index.html#/catalog/items/0', 'bez wierszy'], ['/index.html#/catalog/items/0', 'bez wierszy, błąd listy', many(button('Zapisz'), must('.croft-repeat > .croft-error'), none('.croft-band .croft-error'), focused(field))], ['/index.html#/catalog/items/1', 'ostatni wiersz usunięty', many(click('.croft-change'), button('Usuń'), focused('.croft-add button'))], ['/index.html#/catalog/items/12', 'dwanaście wierszy'],
         ['/index.html#/catalog/items', 'wąsko, wiersz otwarty', opened, [320]], ['/index.html#/catalog', 'wiersz otwarty z listą', click('.croft-change')],
+        // A test answers in its group, and a new one takes the old answer away while it runs.
+        ['/index.html#/devices/laptop', 'test udany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="ok"]'), button('Sprawdź połączenie'), must('[data-busy]'), none('.croft-notice[data-tone="ok"]'), () => wait(1100), must('.croft-notice[data-tone="ok"]'))],
+        ['/index.html#/devices/desktop', 'test nieudany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="bad"]'))],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,

@@ -217,6 +217,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   (`Shell work`). With motion turned off the mark stands still. When the work ends, the app takes it away and puts the
   result into the notices. The page of the thing shows the progress too. The project gives: the name, the percent and
   the time left when they are known, and how to stop. (types for the mark and the list, person for the rest)
+- **A test that the person started** answers in its group: a green mark and a sentence, such as "The connection works"
+  (`Message tone="ok"`). A new test takes the old answer away while it runs. What an action did is said in the `Toast`
+  at the bottom. The project gives: the sentence and what was tested. (types for the look, person for the rest)
 - **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
   (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
   there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)
