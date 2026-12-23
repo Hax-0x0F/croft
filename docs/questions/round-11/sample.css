@@ -223,6 +223,24 @@ body .s-bottom[data-provider][data-provider][data-provider]{width:max-content;ga
 .m-words[data-tone=warn] rect{fill:var(--warn-soft)}
 .m-words[data-tone=bad] text{fill:var(--bad)}
 .m-words[data-tone=warn] text{fill:var(--warn)}
+/* 9. a thing inside a thing */
+.croft-grid.tree td:first-child{width:46%;padding-left:var(--s-3)}
+.croft-grid.tree th:first-child{padding-left:calc(var(--s-3) + 32px)}
+.t-name{display:flex;align-items:center;gap:var(--s-3);min-width:0}
+.t-name .croft-tile{margin:0}
+.tree td .t-open{display:grid;place-items:center;flex:none;width:28px;height:28px;margin-right:-8px;padding:0;border:0;border-radius:var(--r-control);background:none;color:var(--ink-2)}
+.tree td button.t-open:hover{background:var(--press-hover);color:var(--ink)}
+.t-open svg{transition:transform var(--fast) var(--ease)}
+.t-open[aria-expanded=true] svg{transform:rotate(90deg)}
+.t-words{min-width:0}
+.t-words small{margin-left:var(--s-2);color:var(--ink-2)}
+.tree tr[data-inner] .t-name{padding-left:62px}
+.tree tr[data-inner] .croft-tile{background:none}
+.of-it{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);color:var(--ink-2)}
+.in-column{display:contents}
+.in-column h2{outline:none}
+.croft-bench:not([data-over]) .in-column[data-inner] .croft-panel-head .croft-back{display:inline-flex}
+.croft-bench-detail:has(.in-column)>.in-column>.croft-panel{height:100%}
 @media(max-width:719px){
 .groups .c-name{width:auto}
 .groups .c-state{width:136px}
@@ -233,6 +251,13 @@ body .s-bottom[data-provider][data-provider][data-provider]{width:max-content;ga
 .groups td.in{padding-left:calc(var(--s-4) + 24px)}
 .groups td[data-state]{vertical-align:middle;text-align:right;padding-right:var(--s-4)}
 .beside{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.tree td,.croft-grid.tree td:first-child{height:auto;padding-block:8px;white-space:normal}
+.croft-grid.tree td:first-child{width:auto;padding-left:var(--s-1)}
+.croft-grid.tree td[data-state]{width:1%;padding-right:var(--s-3);text-align:right;white-space:nowrap}
+.tree td .t-open{width:44px;height:44px;margin-right:-12px}
+.t-words>button{display:block;text-align:left;font-size:var(--t-m);font-weight:600}
+.t-words small{display:block;margin:0}
+.tree tr[data-inner] .t-name{padding-left:44px;min-height:44px}
 .s-one{width:calc(100vw - 32px)}
 .s-said[data-lines="1"] .croft-toast{margin-bottom:74px}
 .s-said[data-lines="2"] .croft-toast{margin-bottom:138px}

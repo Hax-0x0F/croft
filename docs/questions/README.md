@@ -1,9 +1,9 @@
 # Picture questions
 
-Ten rounds of questions about the look, asked on 2026-12-22 and 2026-12-23. Open a round's `index.html` from disk to see what
+Eleven rounds of questions about the look, asked on 2026-12-22 and 2026-12-23. Open a round's `index.html` from disk to see what
 was asked. The answers to rounds 1 to 8 are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 9
 is in [ADR 0005](../adr/0005-twelve-situations.md), and round 10, about forms, in
-[ADR 0006](../adr/0006-nine-answers-about-forms.md). Rounds 6 to 10 show live samples and need `pnpm dev`. Their
+[ADR 0006](../adr/0006-nine-answers-about-forms.md). Round 11, about lists, large things and signing in, has no answers yet. Rounds 6 to 11 show live samples and need `pnpm dev`. Their
 samples draw with today's library, so they may no longer look as they were asked. The pages are in Polish because the owner answers them, and they show the names that the demos had at that
 time. A `shots.html` works only with the library of its round.
 
@@ -29,6 +29,7 @@ time. A `shots.html` works only with the library of its round.
    In `round-9` a sample names its own small buttons for states that take time to reach, such as old data, and the
    page draws them under the frame. Each version there says whether it was built on the day of the question or only proposed.
    `round-10` draws the keyboard of a phone itself, because a frame on a desktop has none.
+   In `round-11` every version has a window and a phone, and a sample opens in the state where the versions differ.
 6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
    could also save to a Claude page, so opened locally they show a red message that saving does not work.
 7. Build the answers, then look at the real screen together. A picture has misled us once.

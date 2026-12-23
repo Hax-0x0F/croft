@@ -101,6 +101,10 @@ const Q=[
  ['map','Mapa połączeń','Gdzie na mapie stoi nazwa połączenia i liczba problemów?','Naciśnij rzecz z problemem: szczegóły są zawsze po prawej, a na telefonie na dole. Przybliż i oddal, bo napisy mają zostać czytelne. Serwer w drugim przykładzie ma 12 problemów. Nazwy połączeń można wziąć z jednej wersji, a liczbę z drugiej: napisz to w uwadze.',700,['Dom','Droga kopii'],[
  ['Tabliczki i liczba na znaku','Nazwa połączenia stoi na małej tabliczce, a liczba w kolorowym znaku w rogu rzeczy. Mapa zostaje luźna. Cena: sama cyfra nie mówi, co liczy, i trzeba to raz zobaczyć w kolumnie obok.',false],
  ['Same słowa','Nazwa połączenia to zwykły napis na linii, a pod nazwą rzeczy stoi „3 problemy”. Cena: pod każdą rzeczą z problemem jest trzeci wiersz, więc na telefonie robi się ciasno.',false]],0,1000],
+ ['inside','Rzecz w rzeczy','Jak pokazać rzecz, która jest w innej rzeczy?','Folder w folderze albo dysk w komputerze, nigdy głębiej niż dwa poziomy. Otwórz folder „Zdjęcia” albo „Serwer w piwnicy”, wejdź w coś w środku i wróć. Patrz, skąd wiesz, że problem jest w środku.',700,['Foldery','Komputery i dyski'],[
+ ['Wiersz rozwija się w miejscu','Strzałka pokazuje wcięte wiersze, a nazwa otwiera szczegóły. Widać dwie rzeczy naraz i można je porównać. Cena: strzałka i nazwa to dwa różne miejsca do naciśnięcia, a długi środek rozpycha listę.',false],
+ ['Własna strona z powrotem','Naciśnięcie prowadzi na stronę tej rzeczy, z listą tego, co ma w środku. Cena: znika reszta listy, więc sprawdzenie trzech komputerów to trzy wejścia i trzy powroty.',false],
+ ['W kolumnie obok','Lista zostaje, a środek stoi w szczegółach po prawej. Cena: mieszczą się tam tylko nazwa, jedna wartość i stan, a przy dwudziestu rzeczach kolumna jest za wąska.',false]],0,1200],
 ];
 const PHONE=390,KEY='answers-11',LAST=Q.length-1,$=(s)=>document.querySelector(s);
 const tall=(h)=>Array.isArray(h)?h[panel==='b'?1:0]:h;
