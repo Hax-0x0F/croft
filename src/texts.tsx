@@ -47,7 +47,7 @@ const TEXTS = {
     noHour: (time: string) => `The clocks jump forward that night and there is no ${time}. Enter another time.`,
     twice: (time: string) => `The clocks go back that night and ${time} comes twice. Which one?`,
     summer: (time: string) => `${time} summer time`, winter: (time: string) => `${time} winter time`,
-    badNumber: 'Enter a number such as 12.5.', notWhole: 'Enter a whole number.',
+    badNumber: 'Enter a number such as 1000 or 12.5.', notWhole: 'Enter a whole number.',
     limits: (least?: string, most?: string) => (most === undefined ? `At least ${least}.` : least === undefined ? `At most ${most}.` : `From ${least} to ${most}.`),
     outside: (least?: string, most?: string) => (most === undefined ? `Enter at least ${least}.` : least === undefined ? `Enter at most ${most}.` : `Enter a number from ${least} to ${most}.`),
     badDate: 'Enter a date such as 2026-12-18.', badOrder: 'The end is before the start.', badLimit: 'This date cannot be chosen.',

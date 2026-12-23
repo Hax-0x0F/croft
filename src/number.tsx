@@ -25,7 +25,7 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
   const [left, setLeft] = useState(false)
   const read = (text: string): { value?: number; problem?: string } => {
     if (!text.trim()) return {}
-    const n = readNumber(text)
+    const n = readNumber(text, lang)
     if (n === undefined) return { problem: t.badNumber }
     if (whole && !Number.isInteger(n)) return { problem: t.notWhole }
     if ((min !== undefined && n < min) || (max !== undefined && n > max)) return { problem: t.outside(least, most) }

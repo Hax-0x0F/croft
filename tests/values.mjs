@@ -30,6 +30,14 @@ test('reads a number with a decimal comma or point', () => {
   for (const text of ['', '12a', '1.000,5', '1,000.5', '--1', ',', '5 GB']) assert.equal(readNumber(text), undefined, text)
 })
 
+test('in English a comma that looks like one between thousands is not read', () => {
+  for (const text of ['1,000', '12,500', '-1,000', '12 000,500']) assert.equal(readNumber(text, 'en'), undefined, text)
+  for (const [text, n] of [['0,125', 0.125], ['-0,125', -0.125], ['1,5', 1.5], ['1,00', 1], ['1,0000', 1], ['1.000', 1], [',500', 0.5], ['1000', 1000]]) assert.equal(readNumber(text, 'en'), n, text)
+  // In Polish the comma marks the decimals, also before three digits.
+  assert.equal(readNumber('1,000', 'pl'), 1)
+  assert.equal(readNumber('12,500'), 12.5)
+})
+
 test('an ordinary hour comes once', () => {
   assert.deepEqual(utc(moments(wall(2026, 12, 22, 14, 5), WARSAW)), ['2026-12-22T13:05:00.000Z'])
 })

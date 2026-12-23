@@ -35,8 +35,9 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 ## Numbers
 
 - **A number stands with its unit, and its limits are in the hint** before the person types. A decimal comma and a
-  point both work, and spaces group thousands. In a Polish panel thousands get a space from `10 000`. A number that
-  cannot be read, or is past a limit, stops "Save". The project gives: the unit, the limits and whether only whole
+  point both work, and spaces group thousands. In a Polish panel thousands get a space from `10 000`. In an English
+  panel `1,000` cannot be read, because the comma may stand for thousands, and the field says so. A number that cannot
+  be read, or is past a limit, stops "Save". The project gives: the unit, the limits and whether only whole
   numbers count. (types for the unit, test for reading)
 
 ## Where a thing is edited
