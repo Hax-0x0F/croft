@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardE
 import { createRoot } from 'react-dom/client'
 import { Button, CroftProvider, Form, Page, Select, SelectField, Toast } from '../../../src'
 import { usePhone } from '../../../src/screen'
+import { Few, OnPhone, SearchFrom, SeveralValues, Units } from './choice'
 import { useActs, useSaid, Win, type Act, type Props } from './shared'
 import { DayAndTime, Marks, Times } from './when'
 
@@ -337,7 +338,7 @@ function ManyForm({ v, p, count }: Props & { count: number }) {
 }
 
 const ALL: Record<string, (props: Props) => ReactNode> = {
-  many: Many, marks: Marks, time: Times, when: DayAndTime,
+  many: Many, marks: Marks, time: Times, when: DayAndTime, few: Few, unit: Units, several: SeveralValues, phone: OnPhone, search: SearchFrom,
 }
 function App() {
   const [hash, setHash] = useState(location.hash)

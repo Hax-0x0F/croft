@@ -134,3 +134,40 @@
   .dayfirst{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .dayfirst:not([data-days])>:first-child:not(:nth-last-child(2)){grid-column:1/-1}
 }
+
+/* 5. one of a few */
+.noted span{display:block}
+.noted small{display:block;color:var(--ink-2);font-size:var(--t-s)}
+.croft-item.noted{align-items:flex-start;padding-block:var(--s-2)}
+.few .croft-segments{justify-self:start}
+
+/* 6. a number with its unit */
+.bare{display:flex;align-items:center;gap:var(--s-2)}
+.bare .croft-input{width:120px;font-variant-numeric:tabular-nums}
+.bare span{color:var(--ink-2)}
+
+/* 7. several values */
+.inside{position:relative;display:flex;flex-wrap:wrap;gap:6px;min-height:var(--control);padding:5px 88px 5px 5px}
+.inside>.croft-input{position:absolute;inset:0;width:100%;height:100%;justify-content:flex-end;align-items:flex-start;gap:6px;padding:0 var(--s-3);line-height:40px}
+.inside>.croft-input>svg{margin-top:12px}
+.inside:not(:has(.croft-pill))>.croft-input{justify-content:space-between;align-items:center;line-height:1.3}
+.inside:not(:has(.croft-pill))>.croft-input>svg{margin:0}
+@media(width<720px){.inside:has(.croft-pill){padding-right:36px}.inside:has(.croft-pill)>.croft-input>span{display:none}}
+.inside>.croft-pill{position:relative}
+.below ul{list-style:none;margin:var(--s-1) 0 0;padding:0}
+.below li{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);min-height:36px;padding-left:var(--s-3);border-bottom:1px solid var(--line)}
+
+/* 8 and 9. long lists */
+.croft-pick[data-short]{height:auto;max-height:min(360px,var(--available-height,360px))}
+.croft-pick[data-short]>.croft-pick-list{padding-top:var(--s-1)}
+.sheet-list>.croft-search{display:flex;flex:none;padding:0 var(--s-3);overflow:visible;width:auto;margin:var(--s-2) var(--s-4)}
+.sheet-list{height:min(560px,calc(100dvh - 48px))}
+.croft-sheet>.sheet-rows{position:relative;display:block;flex:1;min-height:0;padding:0 var(--s-1) max(var(--s-2),env(safe-area-inset-bottom));outline:none}
+.sheet-rows .croft-item{width:100%;min-height:44px;padding-inline:var(--s-3);border:0;background:none;color:inherit;font:inherit;text-align:left}
+.sheet-rows .croft-item[aria-pressed=true]{background:var(--ground)}
+.keys{position:fixed;inset:auto 0 0;z-index:50;display:grid;gap:8px;height:260px;padding:10px 4px 28px;background:#c9ced3;color:#17201e;pointer-events:none}
+.keys>div{display:flex;justify-content:center;gap:5px}
+.keys i{flex:0 1 32px;display:grid;place-items:center;border-radius:5px;background:#fff;font:400 18px var(--font)}
+.keys .space{flex-basis:220px;font-size:14px}
+[data-keys] .croft-covering{height:calc(100dvh - 260px)!important}
+[data-keys] .sheet-list{bottom:260px;height:calc(100dvh - 300px)}
