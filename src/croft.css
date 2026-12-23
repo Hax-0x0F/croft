@@ -643,8 +643,14 @@
   .croft-clock { position: absolute; top: 0; right: 0; }
   .croft-set { margin: 0; padding: 0; border: 0; }
   .croft-moment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
-  /* "From" and "to" take the same room, so that the fields of a range stand in two columns. */
-  .croft-moment-end { width: 24px; flex: none; color: var(--ink-2); }
+  /* A range: each control with its name above it, so a line that breaks leaves none without one. */
+  .croft-span { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+  .croft-span-end { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+  /* With two days, each end has a line of its own. */
+  .croft-span:has(> .croft-span-end + .croft-span-end) > .croft-span-end { flex-basis: 100%; }
+  .croft-cell { display: grid; justify-items: start; align-content: start; gap: 2px; min-width: 0; }
+  .croft-cell > label { font-size: var(--t-s); color: var(--ink-2); }
+  .croft-another { justify-self: start; }
   /* Every half hour under each other, in a box that scrolls. As wide as the field, at least. */
   .croft-times { display: flex; flex-direction: column; width: max(var(--anchor-width), 112px); min-width: 0; height: min(280px, var(--available-height, 280px)); padding: 0; overflow: hidden; }
   .croft-halves { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--s-1); }

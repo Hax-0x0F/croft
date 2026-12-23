@@ -82,6 +82,10 @@ function Times() {
   const [pause, setPause] = useState<Range>()
   const [away, setAway] = useState<Range | undefined>({ from: at(2, 14), to: at(2, 16) })
   const [works, setWorks] = useState<Range | undefined>({ from: at(3, 8), to: at(3, 9) })
+  // More days than one, so it opens with both.
+  const [repair, setRepair] = useState<Range | undefined>({ from: at(13, 8), to: at(16, 16) })
+  // The night when the clocks go back in Warsaw: type 2:10 and 2:50 to be asked about both ends.
+  const [shift, setShift] = useState<Range | undefined>({ from: new Date(Date.UTC(2027, 9, 30, 22)), to: new Date(Date.UTC(2027, 9, 31, 4)) })
   return (
     <>
       <Section title="Godzina">
@@ -100,6 +104,8 @@ function Times() {
         <DateTimeRangeField label="Przerwa w kopiach" value={pause} onChange={setPause} today={NOW} />
         <DateTimeRangeField label="Wyjazd" value={away} onChange={setAway} today={NOW} />
         <DateTimeRangeField label="Prace w serwerowni" value={works} onChange={setWorks} today={NOW} error="W tym czasie trwa kopia serwera." />
+        <DateTimeRangeField label="Remont sali" value={repair} onChange={setRepair} today={NOW} />
+        <DateTimeRangeField label="Nocna zmiana" zone="Europe/Warsaw" value={shift} onChange={setShift} today={NOW} />
       </Section>
     </>
   )

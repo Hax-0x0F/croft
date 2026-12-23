@@ -88,6 +88,9 @@ fields are open. Two people who change the same field are not settled. The proje
 - **A field for a day or an hour is as wide as what it holds**: a date, an hour or the text of the empty field,
   whichever is widest. So it keeps its width when it gets a value, also in a row and in the right column. A long text
   of an empty field wraps before the field gets wider than the form. (types, test for the width)
+- **A range names its day once**, then "from" and "to" (`DateTimeRangeField`). One press adds a second day, and
+  another takes it back, which puts both ends on the first day. A value of two days opens with both. Each control has
+  its name above it, so an hour that wraps under its day on a narrow phone still says what it is. (types)
 - **The clocks change twice a year.** A day with an hour that does not exist is an error. An hour that comes twice is
   a question, and until the person answers it the field has no value. Nothing is guessed. (types for the fields, test
   for the two nights in Warsaw)

@@ -152,37 +152,40 @@ const said = ({ day, time, later }: Draft) => `${day?.getTime()} ${readTime(time
 /** A new day or hour asks again which of the two it is. */
 const changed = (draft: Draft, change: Partial<Draft>): Draft => ({ ...draft, later: undefined, ...change })
 
-/** One moment in its two controls, and the question when the clock shows its hour twice. */
-function Moment({ name, short, draft, zone, onChange, today, invalid, describedBy, empty, min, max }: Limits & {
-  name: string
-  /** What stands before the controls, such as "From". */
-  short?: string
-  draft: Draft; zone: string; onChange: (next: Draft) => void; today: Date
-  invalid?: Part | 'all'; describedBy?: string; empty: string
-}) {
+/** The question when the clock shows an hour twice. `end` says which end of a range it is about, where its place does
+ *  not. */
+function Which({ draft, zone, onChange, invalid, end }: { draft: Draft; zone: string; onChange: (next: Draft) => void; invalid: boolean; end?: string }) {
   const t = useTexts()
-  const lang = useContext(LangContext)
   const id = useId()
   const { twice, time } = readDraft(draft, zone, t)
-  const bad = (part: Part) => invalid === part || invalid === 'all'
+  if (!twice) return null
   return (
-    <>
-      <div className="croft-moment">
-        {short && <span className="croft-moment-end" aria-hidden="true">{short}</span>}
-        <DayPicker label={name} name={`${name}, ${t.date.toLowerCase()}: ${draft.day ? write(draft.day, lang) : empty}`} value={draft.day} today={today} min={min} max={max} empty={empty}
-          invalid={bad('day')} describedBy={describedBy} onChange={(day) => onChange(changed(draft, { day }))} />
-        <TimeBox name={name} text={draft.time} onType={(text) => onChange(changed(draft, { time: text }))}
-          input={(props) => <input {...props} aria-label={`${name}, ${t.hour.toLowerCase()}`} aria-invalid={bad('time') || undefined} aria-describedby={describedBy} onChange={(e) => onChange(changed(draft, { time: e.target.value }))} />} />
-      </div>
-      {twice && (
-        <div className="croft-which" data-refused={invalid === 'which' || undefined}>
-          <p id={id}>{t.twice(time!)}</p>
-          <RadioList labelledBy={id} value={draft.later === undefined ? undefined : draft.later ? 'later' : 'earlier'} onChange={(v) => onChange({ ...draft, later: v === 'later' })}
-            options={[{ value: 'earlier', label: t.summer(time!) }, { value: 'later', label: t.winter(time!) }]} />
-        </div>
-      )}
-    </>
+    <div className="croft-which" data-refused={invalid || undefined}>
+      <p id={id}>{end && `${end}: `}{t.twice(time!)}</p>
+      <RadioList labelledBy={id} value={draft.later === undefined ? undefined : draft.later ? 'later' : 'earlier'} onChange={(v) => onChange({ ...draft, later: v === 'later' })}
+        options={[{ value: 'earlier', label: t.summer(time!) }, { value: 'later', label: t.winter(time!) }]} />
+    </div>
   )
+}
+
+/** A day of a moment. `said` is what its button is called before the date. */
+function Day({ id, label, said, value, onChange, today, invalid, describedBy, empty, min, max }: Limits & {
+  id?: string; label: string; said: string; value: Date | undefined; onChange: (day: Date | undefined) => void
+  today: Date; invalid: boolean; describedBy?: string; empty: string
+}) {
+  const lang = useContext(LangContext)
+  return <DayPicker id={id} label={label} name={`${said}: ${value ? write(value, lang) : empty}`} value={value} today={today} min={min} max={max} empty={empty} invalid={invalid} describedBy={describedBy} onChange={onChange} />
+}
+
+/** An hour of a moment. `name` is that of its end, `said` the name of the input itself. */
+function Hour({ id, name, said, text, onType, invalid, describedBy }: { id?: string; name: string; said: string; text: string; onType: (text: string) => void; invalid: boolean; describedBy?: string }) {
+  return <TimeBox name={name} text={text} onType={onType} input={(props) => <input {...props} id={id} aria-label={said} aria-invalid={invalid || undefined} aria-describedby={describedBy} onChange={(e) => onType(e.target.value)} />} />
+}
+
+/** A control of a range with its name above it, so that it says what it is wherever the line breaks. */
+function Cell({ name, children }: { name: string; children: (id: string) => ReactNode }) {
+  const id = useId()
+  return <div className="croft-cell"><label htmlFor={id}>{name}</label>{children(id)}</div>
 }
 
 /** The name, the controls, and the hint or the error of a field that holds more than one control. */
@@ -226,54 +229,119 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
     setLeft(false)
     if (at?.getTime() !== value?.getTime()) onChange(at)
   }
+  const invalid = shown ? read.part ?? 'all' : undefined
+  const bad = (part: Part) => invalid === part || invalid === 'all'
   return (
     <Group frameRef={ref} label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={shown} unreadable={!!read.problem}
       onBlur={(e) => { if (!leaves(e)) return; setLeft(true); setTyped(read.problem ? typed && { ...typed, draft: tidy(typed.draft) } : undefined) }}>
-      {(describedBy) => <Moment name={label} draft={draft} zone={used} onChange={change} today={today} min={min} max={max} empty={empty ?? t.pickDay} describedBy={describedBy} invalid={shown ? read.part ?? 'all' : undefined} />}
+      {(describedBy) => (
+        <>
+          <div className="croft-moment">
+            <Day label={label} said={`${label}, ${t.date.toLowerCase()}`} value={draft.day} today={today} min={min} max={max} empty={empty ?? t.pickDay} invalid={bad('day')} describedBy={describedBy} onChange={(day) => change(changed(draft, { day }))} />
+            <Hour name={label} said={`${label}, ${t.hour.toLowerCase()}`} text={draft.time} invalid={bad('time')} describedBy={describedBy} onType={(time) => change(changed(draft, { time }))} />
+          </div>
+          <Which draft={draft} zone={used} onChange={change} invalid={invalid === 'which'} />
+        </>
+      )}
     </Group>
   )
 }
 
-/** From a moment to a later one, both with their hour. It gives a value only when both are there and in this order. */
+/** Both ends of a range as its controls hold them. */
+type Ends = { from: Draft; to: Draft }
+
+/** From a moment to a later one, both with their hour. The day is named once, and one press adds a second day. It gives
+ *  a value only when both ends are there and in this order. */
 export function DateTimeRangeField({ value, onChange, today, zone, min, max, label, hint, error, optional }: FieldProps & Moments & {
   value: Range | undefined; onChange: (range: Range | undefined) => void
 }) {
   const t = useTexts()
   const used = zone ?? ownZone()
   const key = (range: Range | undefined) => (range ? `${range.from.getTime()}-${range.to.getTime()}` : '')
-  const [typed, setTyped] = useState<{ from: Draft; to: Draft; was: string }>()
+  const [typed, setTyped] = useState<Ends & { was: string }>()
   const [left, setLeft] = useState(false)
+  // The person asked for a second day, or took it back.
+  const [asked, setAsked] = useState<boolean>()
   const mine = !!typed && typed.was === key(value)
-  const drafts = mine ? typed : { from: draftOf(value?.from, used), to: draftOf(value?.to, used) }
-  const read = (from: Draft, to: Draft) => {
-    const ends = [readDraft(from, used, t), readDraft(to, used, t)] as const
-    const [a, b] = ends
+  const held: Ends = mine ? typed : { from: draftOf(value?.from, used), to: draftOf(value?.to, used) }
+  const spans = !!held.from.day && !!held.to.day && held.from.day.getTime() !== held.to.day.getTime()
+  const days = spans || !!asked
+  // With one day, both ends stand on it.
+  const day = held.from.day ?? held.to.day
+  const ends: Ends = days ? held : { from: { ...held.from, day }, to: { ...held.to, day } }
+  const read = ({ from, to }: Ends) => {
+    const both = [readDraft(from, used, t), readDraft(to, used, t)] as const
+    const [a, b] = both
     // One end without the other is no range.
     const missing = (end: typeof a, other: typeof a) => (end.problem || end.at || !(other.problem || other.at) ? undefined : t.noDay)
     const problems = [a.problem ?? missing(a, b), b.problem ?? missing(b, a)] as const
+    const parts = [problems[0] ? a.part ?? 'day' : undefined, problems[1] ? b.part ?? 'day' : undefined] as const
     const backwards = !!a.at && !!b.at && b.at <= a.at
-    const problem = problems[0] ? `${t.from}: ${problems[0]}` : problems[1] ? `${t.to}: ${problems[1]}` : backwards ? t.endFirst : undefined
-    const invalid: readonly (Part | 'all' | undefined)[] = [problems[0] ? a.part ?? 'day' : undefined, problems[1] ? b.part ?? 'day' : !problems[0] && backwards ? 'all' : undefined]
+    // The one day belongs to neither end, so what is wrong with it names none.
+    const of = (i: 0 | 1) => (!days && parts[i] === 'day' ? problems[i]! : `${i ? t.to : t.from}: ${problems[i]}`)
+    const problem = problems[0] ? of(0) : problems[1] ? of(1) : backwards ? t.endFirst : undefined
+    const invalid: readonly (Part | 'all' | undefined)[] = [parts[0], parts[1] ?? (!problems[0] && backwards ? 'all' : undefined)]
     return { problem, invalid, range: a.at && b.at && !backwards ? { from: a.at, to: b.at } : undefined }
   }
-  const now = read(drafts.from, drafts.to)
-  const { ref, shown } = useChecked(`${said(drafts.from)} ${said(drafts.to)}`, error, { problem: now.problem, left, typed: mine, drop: () => { setTyped(undefined); setLeft(false) } })
+  const now = read(ends)
+  const { ref, shown } = useChecked(`${said(ends.from)} ${said(ends.to)}`, error, { problem: now.problem, left, typed: mine, drop: () => { setTyped(undefined); setLeft(false); setAsked(undefined) } })
   const note = useZoneNote(used, value?.from ?? today)
-  const change = (end: 'from' | 'to', next: Draft) => {
-    const both = { from: drafts.from, to: drafts.to, [end]: next }
-    const { range } = read(both.from, both.to)
-    setTyped({ ...both, was: key(range) })
+  const change = (next: Ends) => {
+    const { range } = read(next)
+    setTyped({ ...next, was: key(range) })
+    setLeft(false)
+    if (days) setAsked(true)
+    if (key(range) !== key(value)) onChange(range)
+  }
+  const sameDay = () => {
+    setAsked(false)
+    const to = ends.to.day?.getTime() === day?.getTime() ? ends.to : changed(ends.to, { day })
+    const next = { from: { ...ends.from, day }, to }
+    const { range } = read(next)
+    setTyped({ ...next, was: key(range) })
     setLeft(false)
     if (key(range) !== key(value)) onChange(range)
   }
+  // What is marked: the app's error marks all, a backwards range only its end.
+  const [first, second] = !shown ? [] : now.problem ? now.invalid : ['all', 'all'] as const
+  const bad = (invalid: Part | 'all' | undefined, part: Part) => invalid === part || invalid === 'all'
+  const hour = (end: 'from' | 'to', describedBy: string | undefined, id: string, saidToo?: string) => (
+    <Hour id={id} name={`${label}, ${t[end].toLowerCase()}`} said={`${label}, ${t[end].toLowerCase()}${saidToo ?? ''}`} text={ends[end].time} describedBy={describedBy}
+      invalid={bad(end === 'from' ? first : second, 'time')} onType={(time) => change({ ...ends, [end]: changed(ends[end], { time }) })} />
+  )
   return (
     <Group frameRef={ref} label={label} optional={optional} note={[note, hint].filter(Boolean).join(' ') || undefined} error={shown} unreadable={!!now.problem}
       onBlur={(e) => { if (!leaves(e)) return; setLeft(true); setTyped(now.problem ? typed && { ...typed, from: tidy(typed.from), to: tidy(typed.to) } : undefined) }}>
-      {(describedBy) => (['from', 'to'] as const).map((end, i) => (
-        <Moment key={end} name={`${label}, ${t[end].toLowerCase()}`} short={t[end]} draft={drafts[end]} zone={used} onChange={(next) => change(end, next)}
-          // The calendar of the end opens where the range begins.
-          today={(end === 'to' && drafts.from.day) || today} min={min} max={max} empty={t.pickDay} describedBy={describedBy} invalid={!shown ? undefined : now.problem ? now.invalid[i] : 'all'} />
-      ))}
+      {(describedBy) => (
+        <>
+          <div className="croft-span">
+            {days ? (['from', 'to'] as const).map((end, i) => (
+              <div key={end} className="croft-span-end">
+                <Cell name={i ? t.toDay : t.fromDay}>{(id) => (
+                  // The calendar of the end opens where the range begins.
+                  <Day id={id} label={`${label}, ${t[end].toLowerCase()}`} said={`${label}, ${(i ? t.toDay : t.fromDay).toLowerCase()}`} value={ends[end].day} today={(end === 'to' && ends.from.day) || today} min={min} max={max} empty={t.pickDay}
+                    invalid={bad(i ? second : first, 'day')} describedBy={describedBy} onChange={(next) => change({ ...ends, [end]: changed(ends[end], { day: next }) })} />
+                )}</Cell>
+                <Cell name={t.hour}>{(id) => hour(end, describedBy, id, `, ${t.hour.toLowerCase()}`)}</Cell>
+              </div>
+            )) : (
+              <>
+                <Cell name={t.day}>{(id) => (
+                  <Day id={id} label={label} said={`${label}, ${t.day.toLowerCase()}`} value={day} today={today} min={min} max={max} empty={t.pickDay} invalid={first === 'day' || first === 'all' || second === 'day'} describedBy={describedBy}
+                    onChange={(next) => change({ from: changed(ends.from, { day: next }), to: changed(ends.to, { day: next }) })} />
+                )}</Cell>
+                {/* The two hours never part: they wrap under the day together. */}
+                <div className="croft-span-end">
+                  <Cell name={t.from}>{(id) => hour('from', describedBy, id)}</Cell>
+                  <Cell name={t.to}>{(id) => hour('to', describedBy, id)}</Cell>
+                </div>
+              </>
+            )}
+          </div>
+          {(['from', 'to'] as const).map((end, i) => <Which key={end} end={days ? undefined : t[end]} draft={ends[end]} zone={used} invalid={(i ? second : first) === 'which'} onChange={(next) => change({ ...ends, [end]: next })} />)}
+          <button type="button" className="croft-link-button croft-another" onClick={days ? sameDay : () => setAsked(true)}>{days ? t.sameDay : t.anotherDay}</button>
+        </>
+      )}
     </Group>
   )
 }

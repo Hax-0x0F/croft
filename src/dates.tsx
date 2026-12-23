@@ -126,7 +126,9 @@ function DatePopup({ label, ready, children }: { label: string; ready: readonly 
 }
 
 /** Internal: a button that says the chosen day and opens the ways to choose one. */
-export function DayPicker({ label, name, value, onChange, today, ready = [], empty, min, max, invalid, describedBy }: Limits & {
+export function DayPicker({ id, label, name, value, onChange, today, ready = [], empty, min, max, invalid, describedBy }: Limits & {
+  /** For a name of its own beside the button. */
+  id?: string
   label: string
   /** What the button is called: it begins with what the field is and says the day. */
   name: string
@@ -145,7 +147,7 @@ export function DayPicker({ label, name, value, onChange, today, ready = [], emp
   const start = value ?? today
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="croft-input croft-day" aria-label={name} aria-describedby={describedBy} data-invalid={invalid ? '' : undefined}>
+      <Popover.Trigger id={id} className="croft-input croft-day" aria-label={name} aria-describedby={describedBy} data-invalid={invalid ? '' : undefined}>
         {/* It keeps the room of a date and of the empty text, so that a value does not change its width. */}
         <span className="croft-widest" data-date={write(ANY, lang)} data-empty={empty}>{value ? write(value, lang) : empty}</span><CalendarDays size={16} aria-hidden />
       </Popover.Trigger>
