@@ -9,7 +9,7 @@ export {
   Code, DataTable, Empty, Facts, Failed, FailedPage, MissingPage, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure,
 } from './content'
 export { Checkbox, CheckboxField, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
-export { RadioField, type Choice } from './choices'
+export { ChoiceField, type Choice } from './choices'
 export { NumberField } from './number'
 export { DateField, useDateFilter, type DateFilter, type Range } from './dates'
 export { DateTimeField, DateTimeRangeField, TimeField } from './times'

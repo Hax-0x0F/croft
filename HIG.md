@@ -122,8 +122,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   corner and the account are larger, because they stand alone. On a touch screen all of them are at least 44 px. Letters
   in a field are 16 px there, so that iOS does not zoom in. (types)
 - A **choice of one of 2-4 short names** is a row of joined fields, with the selected one in the accent color. For
-  more, use a list. When each choice needs a sentence, they stand one under another with round marks (`RadioField`),
-  five at most. The project gives: the names and the sentences. (types)
+  more, use a list. When each choice needs a sentence, the sentence of the chosen one stands below (`ChoiceField`),
+  five at most, and names that do not fit in one row become a list. The project gives: the names and the sentences.
+  (types)
 - **State:** a problem in one word has a colored label, a number has only the color, and a sentence is plain text with
   a colored mark, because a whole sentence or bar on red tires the eyes. What works is gray text. `Status` selects the
   form. It treats a text of more than 14 characters as a sentence. The project gives: what is a problem, and how

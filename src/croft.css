@@ -412,6 +412,10 @@
   .croft-segment:hover { background: var(--press-hover); }
   .croft-segment[data-checked] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .croft-segment:focus-visible { z-index: 1; }
+  /* One of a few in a form: on a phone narrower than the rule of fitsRow, a long name takes a second line. */
+  .croft-choice > .croft-segments { justify-self: start; }
+  .croft-choice .croft-segment { min-width: 0; padding-block: 2px; line-height: 1.2; text-align: center; }
+  .croft-choice[data-refused] > .croft-segments { border-color: var(--bad); }
 
   /* ---- floating */
   .croft-popup { min-width: 180px; max-height: var(--available-height); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); outline: none; }
@@ -670,7 +674,6 @@
   /* ---- round marks: one of a few, one under another */
   .croft-radios { display: grid; gap: var(--s-3); padding-top: var(--s-2); }
   .croft-radio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-3); align-items: start; justify-self: start; cursor: pointer; }
-  .croft-radio small { grid-column: 2; font-size: var(--t-s); color: var(--ink-2); }
   .croft-circle { width: 20px; height: 20px; margin-top: 1px; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: var(--sheet); }
   .croft-circle[data-checked] { border: 6px solid var(--accent); }
   [data-refused] .croft-circle:not([data-checked]) { border-color: var(--bad); }

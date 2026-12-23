@@ -1,7 +1,7 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, Code, DataTable, DateTimeRangeField, EditPane, Facts, Form, Meter, NumberField, Page, RadioField, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
+  Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, DataTable, DateTimeRangeField, EditPane, Facts, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
 } from '../../src'
 import { at, changesIn, day, daysTo, go, NOW, plural, upper, WEEK, when } from '../shared'
 import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Pause, type Plan, type Run, type Settled } from './data'
@@ -65,7 +65,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
         {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
         <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={draft.hour ? undefined : 'Wpisz godzinę.'} />
         <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={draft.rooms.length ? undefined : 'Wybierz co najmniej jeden pokój.'} />
-        <RadioField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={MODES} />
+        <ChoiceField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={MODES} />
         <NumberField label="Najdłużej" optional hint="Potem robot wraca do stacji." unit="min" min={10} max={180} whole value={draft.longest} onChange={(longest) => set({ longest })} />
         <Checkbox label="Plan włączony" checked={draft.on} onChange={(on) => set({ on })} />
       </Form>

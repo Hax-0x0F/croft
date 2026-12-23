@@ -10,13 +10,24 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 | A short text, or a long one | `TextField` |
 | A number with a unit | `NumberField` |
 | One of several short names, or of a long list | `SelectField` |
-| One of up to five that each need a sentence | `RadioField` |
+| One of two to five that each need a sentence | `ChoiceField` |
 | Several of a few, or of a long list | `CheckboxField` |
 | Yes or no | `Checkbox` |
 | A day | `DateField` |
 | An hour, a day with an hour, a range with hours | `TimeField`, `DateTimeField`, `DateTimeRangeField` |
 
 (person for the choice)
+
+## One of a few with sentences
+
+- **The names are joined fields, and the sentence of the chosen one stands below.** While nothing is chosen, a hint
+  says so. A screen reader has each sentence on its name. The project gives: the names, the sentences and the value.
+  (types)
+- **Names that do not fit in one row become a list**, with the sentence below in the same way. Joined fields hold up to
+  four names, and their characters plus 3 for each name make at most 39: two names of 33 characters together, three
+  of 30, four of 27. That is what a phone of 390 px has room for. The library counts the characters and does not
+  measure them, so a field looks the same on every screen. On a narrower phone a long name takes a second line.
+  (types for five at most, test for the count)
 
 ## Long lists
 

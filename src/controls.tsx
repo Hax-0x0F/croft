@@ -66,11 +66,13 @@ export function OptionList({ options, name }: { options: readonly Option<string>
     </BaseSelect.Portal>
   )
 }
-function SelectBox<V extends string>({ label, name, value, onChange, options }: { label?: string; name: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
+/** Internal: the closed field of a list, for the fields that have one. It says "Choose" while nothing is chosen. */
+export function SelectBox<V extends string>({ label, name, value, onChange, options }: { label?: string; name: string; value: V | undefined; onChange: (value: V) => void; options: readonly Option<V>[] }) {
+  const t = useTexts()
   return (
-    <ListRoot options={options} value={value} onValueChange={(v) => v !== null && onChange(v as V)}>
+    <ListRoot options={options} value={value ?? null} onValueChange={(v) => v !== null && onChange(v as V)}>
       <BaseSelect.Trigger className="croft-input" aria-label={label}>
-        <BaseSelect.Value /><ChevronDown size={16} aria-hidden />
+        <BaseSelect.Value placeholder={t.choose} /><ChevronDown size={16} aria-hidden />
       </BaseSelect.Trigger>
       <OptionList options={options} name={name} />
     </ListRoot>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, RadioField, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
@@ -117,15 +117,23 @@ const CLASH = [
   { value: 'old', label: 'Zostaw obecny', note: 'Z kopii przyjdą tylko pliki, których brakuje.' },
   { value: 'new', label: 'Zastąp', note: 'Obecny plik znika. Tego nie da się cofnąć.' },
 ] as const
+/** Names too long for one row, so they are a list. */
+const WHERE = [
+  { value: 'same', label: 'W to samo miejsce', note: 'Pliki wracają tam, skąd są z kopii.' },
+  { value: 'new', label: 'Do nowego folderu', note: 'Nic obecnego nie zostanie zmienione.' },
+  { value: 'disk', label: 'Na dysk zewnętrzny', note: 'Dysk musi być podłączony do końca.' },
+] as const
 function Choices() {
   const [empty, setEmpty] = useState<(typeof CLASH)[number]['value']>()
   const [filled, setFilled] = useState<(typeof CLASH)[number]['value'] | undefined>('both')
   const [wrong, setWrong] = useState<(typeof CLASH)[number]['value']>()
+  const [where, setWhere] = useState<(typeof WHERE)[number]['value']>()
   return (
     <Section title="Wybór z opisem">
-      <RadioField label="Gdy plik już jest" value={empty} onChange={setEmpty} options={CLASH} />
-      <RadioField label="Gdy folder już jest" hint="Dotyczy też folderów w środku" value={filled} onChange={setFilled} options={CLASH} />
-      <RadioField label="Gdy zdjęcie już jest" value={wrong} onChange={setWrong} options={CLASH} error={wrong ? undefined : 'Wybierz, co zrobić.'} />
+      <ChoiceField label="Gdy plik już jest" value={empty} onChange={setEmpty} options={CLASH} />
+      <ChoiceField label="Gdy folder już jest" hint="Dotyczy też folderów w środku" value={filled} onChange={setFilled} options={CLASH} />
+      <ChoiceField label="Gdy zdjęcie już jest" value={wrong} onChange={setWrong} options={CLASH} error={wrong ? undefined : 'Wybierz, co zrobić.'} />
+      <ChoiceField label="Dokąd przywrócić" value={where} onChange={setWhere} options={WHERE} />
     </Section>
   )
 }

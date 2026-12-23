@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, CheckboxField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, RadioField, Row, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
+import { Button, CheckboxField, ChoiceField, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Meter, NumberField, Page, Pane, Row, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -110,9 +110,13 @@ export const broken = [
   // @ts-expect-error a range has both of its ends
   <DateTimeRangeField label="A" value={{ from: new Date() }} onChange={() => {}} today={new Date()} />,
   // @ts-expect-error each choice says what it means, or it belongs in SelectField
-  <RadioField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />,
+  <ChoiceField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />,
   // @ts-expect-error one choice is no choice
-  <RadioField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', note: 'A' }]} />,
+  <ChoiceField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', note: 'A' }]} />,
+  // @ts-expect-error six choices with sentences are too many to compare
+  <ChoiceField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', note: 'A' }, { value: 'b', label: 'B', note: 'B' }, { value: 'c', label: 'C', note: 'C' }, { value: 'd', label: 'D', note: 'D' }, { value: 'e', label: 'E', note: 'E' }, { value: 'f', label: 'F', note: 'F' }]} />,
+  // @ts-expect-error the library decides by the names whether they are joined fields or a list
+  <ChoiceField label="A" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A', note: 'A' }, { value: 'b', label: 'B', note: 'B' }]} list />,
   // @ts-expect-error a number stands with its unit
   <NumberField label="A" value={1} onChange={() => {}} />,
   // @ts-expect-error a list always has a value, so it cannot be empty

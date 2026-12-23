@@ -6,6 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Sends, useChecked } from '../src/checked.ts'
 import { readNumber } from '../src/digits.ts'
+import { fitsRow } from '../src/fits.ts'
 import { moments, readTime, sameClock, wallOf } from '../src/time.ts'
 
 const WARSAW = 'Europe/Warsaw'
@@ -62,4 +63,16 @@ test('a zone is named only when its clock differs', () => {
   assert.ok(sameClock(WARSAW, 'Europe/Berlin', 2026))
   assert.ok(!sameClock(WARSAW, 'Europe/London', 2026))
   assert.ok(!sameClock('UTC', 'Europe/London', 2026))
+})
+
+test('names of a choice stand in one row only while a phone has room for them', () => {
+  // 39 is the most: each name and 3 more for it.
+  assert.ok(fitsRow(['Odkurzanie', 'Oba', 'Mop']))
+  assert.ok(fitsRow(['Zostaw oba', 'Zostaw obecny', 'Zastąp']))
+  assert.ok(fitsRow(['a'.repeat(17), 'b'.repeat(16)]))
+  assert.ok(!fitsRow(['a'.repeat(17), 'b'.repeat(17)]))
+  assert.ok(!fitsRow(['Zostaw oba', 'Zostaw obecny', 'Zastąp nowym']))
+  assert.ok(!fitsRow(['A', 'B', 'C', 'D', 'E']))
+  // A letter with a mark of its own counts once.
+  assert.ok(fitsRow(['ą'.repeat(17), 'ż'.repeat(16)]))
 })
