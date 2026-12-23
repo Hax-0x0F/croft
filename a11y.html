@@ -48,6 +48,14 @@
       // What a screen reader and the page hold: a hidden key is in neither.
       const shows = (text) => (d) => { if (!d.body.textContent.includes(text)) throw new Error(`Brakuje tekstu: ${text}`) }
       const without = (text) => (d) => { if (d.body.innerHTML.includes(text)) throw new Error(`Tekst nie powinien być na stronie: ${text}`) }
+      // Files over a place to drop them and then on it, as a person drags them from the computer.
+      const drag = (sel, types, ...files) => (d) => {
+        const data = new d.defaultView.DataTransfer()
+        for (const [name, size = 1] of files) data.items.add(new d.defaultView.File([new Uint8Array(size)], name))
+        const place = d.querySelector(sel)
+        for (const type of types) place.dispatchEvent(new d.defaultView.DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
+      }
+      const [over, drop] = [['dragenter', 'dragover'], ['dragenter', 'dragover', 'drop']]
       const menu = (d) => { const el = [...d.querySelectorAll('.croft-panel-foot > button')].at(-1); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const tick = (i) => click('.croft-tick input', i)
       // The buttons of the corner by their names: which of them a panel has differs.
@@ -141,6 +149,14 @@
         ['/index.html#/devices/laptop', 'klucz skopiowany bez pokazania', many(without('nie-jest-klucz'), clipboard(true), tap('[aria-label="Kopiuj: klucz urządzenia"]'), must('.croft-secret .croft-copy[data-state="copied"]'), without('nie-jest-klucz'))],
         ['/index.html#/devices/laptop', 'klucz pokazany', many(tap('[aria-label="Pokaż: klucz urządzenia"]'), must('[aria-label="Ukryj: klucz urządzenia"]'), shows('nie-jest-klucz-laptop-1'))],
         ['/index.html#/devices/laptop', 'okno wymiany klucza', button('Wymień klucz')],
+        // The first field of the catalog takes one PDF of 1 MB, the next several files.
+        ['/index.html#/catalog', 'plik nad miejscem', many(drag('.croft-drop', over, ['faktura.pdf']), () => wait(300), must('.croft-drop[data-over]'))],
+        ['/index.html#/catalog', 'plik złego rodzaju', many(drag('.croft-drop', drop, ['lista.xlsx']), must('.croft-file [role="alert"] p'), none('.croft-file li:has(.croft-file-name) [aria-label$="lista.xlsx"]'))],
+        ['/index.html#/catalog', 'plik za duży', many(drag('.croft-drop', drop, ['faktura.pdf', 1_000_001]), shows('ma 1,1 MB, a limit to 1 MB'))],
+        ['/index.html#/catalog', 'plik wysłany', many(drag('.croft-drop', drop, ['faktura.pdf', 2000]), () => wait(2500), shows('Wysłano: faktura.pdf'))],
+        ['/index.html#/catalog', 'plik usunięty', many(tap('[aria-label="Usuń: Oferta.pdf"]'), shows('Usunięto: Oferta.pdf.'), focused('input[type="file"]'), none('[aria-label="Usuń: Oferta.pdf"]'))],
+        ['/vacuum.html#/robot', 'zdjęcie nie wysłane', many(drag('.croft-drop', drop, ['salon.png', 2000]), () => wait(1800), must('.croft-file-failed'))],
+        ['/vacuum.html#/robot', 'ustawienia z pliku, który ich nie ma', many(drag('.croft-section:nth-of-type(3) .croft-drop', drop, ['lista.json']), () => wait(300), must('.croft-file .croft-error'))],
         ['/index.html#/catalog', 'klucz, kopiowanie odmówione', many(clipboard(false), tap('[aria-label="Kopiuj: klucz"]'), must('.croft-refused[role="alert"]'), without('to-nie-jest-klucz-7c1e'), tap('[aria-label="Pokaż: klucz"]'), (d) => { if (!String(d.getSelection()).includes('klucz-7c1e')) throw new Error('Klucz nie jest zaznaczony') })],
         ['/index.html#/catalog', 'kopiowanie odmówione', many(clipboard(false), click('.croft-copy', 1), must('.croft-refused[role="alert"]'), none('.croft-copy[data-state="copied"]'), (d) => { if (!String(d.getSelection()).startsWith('urzadzenie-')) throw new Error('Wartość nie jest zaznaczona') })],
       ]

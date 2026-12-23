@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, CheckboxField, ChoiceField, Code, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
+import { Button, CheckboxField, ChoiceField, Code, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -170,4 +170,12 @@ export const broken = [
   <Code secret>A</Code>,
   // @ts-expect-error a number is not a key
   <Code secret>{42}</Code>,
+  // @ts-expect-error a file field says which kinds it takes
+  <FileField label="A" maxMB={1} files={[]} onAdd={() => {}} />,
+  // @ts-expect-error and how large a file may be
+  <FileField label="A" kinds={['.pdf']} files={[]} onAdd={() => {}} />,
+  // @ts-expect-error a kind is an ending of a name, with its dot
+  <FileField label="A" kinds={['pdf']} maxMB={1} files={[]} onAdd={() => {}} />,
+  // @ts-expect-error a file that failed says why, and can be sent again
+  <FileField label="A" kinds={['.pdf']} maxMB={1} onAdd={() => {}} files={[{ id: '1', name: 'A', size: 1, onRemove: () => {}, state: 'failed', error: 'A' }]} />,
 ]

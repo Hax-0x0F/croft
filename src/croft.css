@@ -387,6 +387,34 @@
   .croft-row-value > div.croft-field > .croft-label > .croft-optional { font-size: var(--t-s); }
   .croft-row-value > div.croft-field > :is(.croft-hint, .croft-error) { flex-basis: 100%; }
 
+  /* A file field: the files with a state for each, and below them the place to drop more. */
+  .croft-file { position: relative; }
+  /* Nothing to say takes no room. Not `display: none`: a screen reader would then miss what comes into it. */
+  .croft-file > :is([role="status"], [role="alert"]):empty { position: absolute; }
+  .croft-file > ul { list-style: none; }
+  .croft-file li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--s-3); min-height: 40px; padding-block: var(--s-1); }
+  .croft-file li + li { border-top: 1px solid var(--line); }
+  .croft-file li > .croft-meter { grid-column: 1 / 3; overflow-wrap: anywhere; }
+  .croft-file li > .croft-icon { grid-column: 3; }
+  .croft-file-name { min-width: 0; overflow-wrap: anywhere; }
+  .croft-file-about { display: flex; align-items: center; gap: var(--s-3); color: var(--ink-2); font-size: var(--t-s); white-space: nowrap; }
+  .croft-file-about .croft-status { font-size: inherit; }
+  .croft-file-failed { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); padding-bottom: var(--s-1); }
+  .croft-file [role="alert"] > p { display: flex; }
+  .croft-drop { display: grid; justify-items: center; gap: 6px; padding: var(--s-5) var(--s-4); border: 1.5px dashed var(--edge); border-radius: var(--r-control); color: var(--ink-2); text-align: center; cursor: pointer; }
+  /* So that the pointer of a dragged file is always over the place itself, and never leaves it for a part of it. */
+  .croft-drop > * { pointer-events: none; }
+  .croft-drop > span { color: var(--ink); }
+  .croft-drop u { color: var(--accent); }
+  .croft-drop small { font-size: var(--t-s); }
+  .croft-drop:hover, .croft-drop[data-over] { border-color: var(--accent); }
+  .croft-drop[data-over] { background: var(--accent-soft); }
+  .croft-drop[data-over] > small, .croft-drop[data-over] > svg { color: var(--ink); }
+  .croft-drop-touch { display: none; }
+  @media (pointer: coarse) { .croft-drop-mouse { display: none; } .croft-drop-touch { display: inline; } }
+  input[aria-invalid="true"] + .croft-drop:not([data-over]) { border-color: var(--bad); }
+  input:focus-visible + .croft-drop { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   .croft-comments { display: grid; gap: var(--s-3); }
   .croft-comments ul { display: grid; gap: var(--s-4); list-style: none; }
   .croft-comments strong { font-weight: 600; }

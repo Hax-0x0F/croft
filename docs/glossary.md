@@ -140,6 +140,14 @@ For example (examples in code blocks are not rules):
 - **Is:** a value with which a program or a device proves who it is. A panel hides it at first.
 - **Is not:** a passkey, with which a person signs in, or a password that a person chooses and types.
 
+### File field
+
+- **Status:** in use
+- **PL:** `Plik`
+- **Is:** a field of a form or a screen with a marked place to drop a file and a link to choose one. It lists the files
+  with a state for each.
+- **Is not:** the list of files of a copy or a disk, which is a table of things that are there.
+
 ### Answer to a test
 
 - **Status:** in use

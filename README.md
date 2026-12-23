@@ -44,18 +44,14 @@ Limits: the check needs more than five rows, so an app that is tried with little
 `<Code copy="address">192.0.2.14</Code>` draws the value with a copy button. `copy` names the value in the words that
 follow "Copy:" and "Copied:", and only text takes it. Do not put it in a `Row` that opens something.
 
-`<Code copy="access key" secret>{key}</Code>` hides the value at first, with "Show" and a copy button that copies it
-without showing it. `secret="once"` shows it at once, with a sentence that it cannot be read again: use it for a key
-that was just made, and remove the component when the person is done. The rules are in
-[docs/forms.md](docs/forms.md#a-key). Hiding keeps the value off the screen and away from a screen reader. It does not
-protect it from the browser: the app holds it, so send it to the page only to a person who may read it.
+`<Code copy="access key" secret>{key}</Code>` hides the value at first ([rules and code](docs/forms.md#in-code)).
 
 `navigator.clipboard` is there only on https and on localhost. On plain http, as in many home networks, the button
 uses the older copy command of the browser. When both refuse, it says so, selects the value and shows no check mark.
 
 Limits: checked on localhost and on plain http in the Chromium, Firefox and WebKit of Playwright, not in Safari, not
-on a phone and with no screen reader. A clipboard manager of the system may keep a copied key. The older command is deprecated, so a browser may drop it. A cell of a table has
-no copy button.
+on a phone and with no screen reader. The older command is deprecated, so a browser may drop it. A clipboard manager of
+the system may keep a copied key. A cell of a table has no copy button.
 
 ## Long lists
 
@@ -142,38 +138,10 @@ such as `America/New_York`, the hours are shown and read in that zone.
 Limits: `TimeField` has no day, so it does not know the two nights when the clocks change. An app that sets the value
 to `undefined` cannot empty a field that is only half filled: give the form a new `key`.
 
-## Rows that repeat
+## Files and rows that repeat
 
-`RowsField` is a list of things in a form: each row is text with "Change", and opens to its fields in place. The rules
-are in [docs/forms.md](docs/forms.md#rows-that-repeat).
-
-```tsx
-const [items, setItems] = useState<readonly Item[]>(saved)
-
-<RowsField
-  label="Items" add="Add item" rows={items} onChange={setItems} rowKey={(i) => i.id}
-  blank={() => ({ id: crypto.randomUUID(), name: '' })}
-  text={(i) => ({ name: i.name })} sum={false}
-  check={(i) => ({ name: i.name ? undefined : 'Enter the thing.' })}
-  fields={(i, set, error) => <TextField label="Thing" value={i.name} onChange={(name) => set({ name })} error={error.name} />}
-/>
-```
-
-- `rows` changes while the person types, so compare it with what is saved for `changed` of the `Form`.
-- `rowKey` must stay the same while a row is changed. Do not make it from typed text.
-- `text` gives the `name` of a row, and also `about` (a few gray words) and `value` (its end, such as a cost).
-- `onSubmit` is not called while `check` finds something in a row. The `error` of the list does not stop it, so check
-  the list in `onSubmit`.
-- An answer of the server belongs to the row object it refused. A changed row is a new object, so the answer goes:
-
-```tsx
-const [refused, setRefused] = useState<{ row: Item; why: RowErrors<Item> }>()
-// in RowsField:
-check={(i) => ({ ...wrongIn(i), ...(refused?.row === i && refused.why) })}
-```
-
-Limits: for up to about 50 rows, all drawn. No ordering by dragging, no pasting of several rows, no editing as in a
-sheet, and no `RowsField` in a row of another. Two of them in one form show their "Undo" in the same place.
+`FileField` takes files and `RowsField` a list of things that a person types. Their rules and how an app uses them are
+in [docs/forms.md](docs/forms.md#in-code).
 
 ## Commands
 
@@ -188,7 +156,7 @@ First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and
 - `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours, own stylesheets, other
   UI libraries, and a `Page action` next to a `Form`. It exits with 1 when it finds something, so run it in the app's CI.
 
-To allow one line, say why on that line: `{/* croft-check-ignore: no file field in croft yet */}`. The check prints
+To allow one line, say why on that line: `{/* croft-check-ignore: croft has no colour field yet */}`. The check prints
 every allowed line. It reads line by line: it finds a raw control by the line with its name, also when the attributes
 stand on the next lines, and the reason goes on that line, as in `<input // croft-check-ignore: why`. It reads one file at a time, so it does not see a `Form` inside a component of your own. It also
 knows only the common UI libraries by name.

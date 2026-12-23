@@ -1,9 +1,10 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, DataTable, DateTimeRangeField, EditPane, Facts, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
+  Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, ConfirmButton, DataTable, DateTimeRangeField, EditPane, Facts, FileField, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
 } from '../../src'
 import { at, changesIn, day, daysTo, go, NOW, plural, upper, WEEK, when } from '../shared'
+import { download, useUploads } from '../uploads'
 import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Pause, type Plan, type Run, type Settled } from './data'
 import { OUTER, ROOMS, route, WALLS } from './home'
 
@@ -139,7 +140,45 @@ export function RunPage({ run, busy, onRepeat }: { run?: Run; busy: boolean; onR
   )
 }
 
-export function Robot({ parts, care, battery, onCleaned }: { parts: readonly Part[]; care: readonly Happened[]; battery: string; onCleaned: (p: Part) => void }) {
+/** The settings in a file, or nothing when the file holds something else. */
+function settingsIn(text: string): Settled | undefined {
+  try {
+    const { quiet, lock, voice, longest, report } = JSON.parse(text) as Settled
+    if (typeof quiet === 'boolean' && typeof lock === 'boolean' && ['off', 'low', 'high'].includes(voice)) return { quiet, lock, voice, longest, report }
+  } catch { /* not JSON */ }
+}
+/** Settings from a file, such as of the robot that this one replaces. Nothing changes before the person says so. */
+function Transfer({ settings, onImport }: { settings: Settled; onImport: (s: Settled) => void }) {
+  const [read, setRead] = useState<Settled>()
+  const [wrong, setWrong] = useState<string>()
+  const file = useUploads({ onSent: () => onImport(read!) })
+  const take = async (chosen: readonly File[]) => {
+    const found = settingsIn(await chosen[0].text())
+    setRead(found)
+    setWrong(found ? undefined : `„${chosen[0].name}” nie zawiera ustawień odkurzacza. Wybierz plik pobrany z tego panelu.`)
+    if (found) file.choose(chosen)
+    else file.clear()
+  }
+  const [chosen] = file.files
+  return (
+    <Section title="Przenoszenie ustawień">
+      <FileField label="Plik z ustawieniami" kinds={['.json']} maxMB={1} files={file.files} onAdd={take} error={wrong} />
+      {chosen?.state === 'chosen' && <ConfirmButton label="Zastąp ustawienia" danger title="Zastąpić ustawienia robota?" detail={`Obecne ustawienia przepadną. Nowe przyjdą z pliku „${chosen.name}”.`} confirm="Zastąp ustawienia" onConfirm={() => file.send(chosen.id)} />}
+      <Button label="Pobierz ustawienia" onPress={() => download('odkurzacz-ustawienia.json', JSON.stringify(settings, null, 2), 'application/json')} />
+    </Section>
+  )
+}
+/** Pictures of the rooms, sent at once: they replace nothing. */
+function RoomPictures() {
+  const pictures = useUploads({ fails: 'Robot nie odpowiedział. Wyślij ponownie.' })
+  return (
+    <Section title="Zdjęcia pokoi">
+      <FileField label="Zdjęcia" multiple kinds={['.jpg', '.png']} maxMB={5} files={pictures.files} onAdd={pictures.add} />
+    </Section>
+  )
+}
+
+export function Robot({ parts, care, battery, onCleaned, settings, onImport }: { parts: readonly Part[]; care: readonly Happened[]; battery: string; onCleaned: (p: Part) => void; settings: Settled; onImport: (s: Settled) => void }) {
   const [calling, setCalling] = useState(false)
   const worn = parts.find(due)
   return (
@@ -159,6 +198,8 @@ export function Robot({ parts, care, battery, onCleaned }: { parts: readonly Par
       <Section title="Części">
         {parts.map((p) => <Meter key={p.id} label={p.name} value={Math.min(p.weeks, p.every)} max={p.every} text={`${p.weeks} z ${p.every} tyg.`} limits={{ warn: 100, bad: 101 }} />)}
       </Section>
+      <RoomPictures />
+      <Transfer settings={settings} onImport={onImport} />
       <Section title="Historia"><Timeline items={care} /></Section>
     </Page>
   )

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, FileField, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
 import { CUSTOMERS, PRODUCTS } from './orders'
 import { at, NOW } from './shared'
+import { useUploads, type Upload } from './uploads'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
 const gb = (n: number) => `${n} GB`
@@ -108,6 +109,26 @@ function Times() {
         <DateTimeRangeField label="Nocna zmiana" zone="Europe/Warsaw" value={shift} onChange={setShift} today={NOW} />
       </Section>
     </>
+  )
+}
+
+/** A file in each state. They stand still; a file that is added or sent again goes on. */
+const UPLOADS: readonly Upload[] = [
+  { id: 'plan', name: 'Plan sali.png', size: 2_400_000, state: 'chosen' },
+  { id: 'photos', name: 'Zdjęcia z przeglądu.pdf', size: 8_100_000, state: 'sending', percent: 45 },
+  { id: 'list', name: 'Spis sprzętu.pdf', size: 340_000, state: 'sending' },
+  { id: 'deal', name: 'Umowa serwisowa z bardzo długą nazwą, podpisana przez obie strony.pdf', size: 1_200_000, state: 'failed', error: 'Serwer nie odpowiada. Wyślij ponownie za chwilę.' },
+  { id: 'offer', name: 'Oferta.pdf', size: 900, state: 'sent' },
+]
+function Files() {
+  const one = useUploads()
+  const many = useUploads({ start: UPLOADS })
+  return (
+    <Section title="Plik">
+      <FileField label="Faktura" kinds={['.pdf']} maxMB={1} files={one.files} onAdd={one.replace} hint="Trafi do księgowości." />
+      <FileField label="Załączniki" multiple kinds={['.pdf', '.jpg', '.png']} maxMB={10} files={many.files} onAdd={many.add} />
+      <FileField label="Mapa mieszkania" kinds={['.png']} maxMB={5} files={[]} onAdd={() => {}} error="Wybierz plik z mapą." />
+    </Section>
   )
 }
 
@@ -318,6 +339,7 @@ export function Catalog() {
         {editing && <Rename name={name} onSave={(n) => { setName(n); setEditing(false) }} onClose={() => setEditing(false)} />}
       </Section>
       <Readers />
+      <Files />
       <Section title="Błąd wczytania">
         <Failed text="Nie udało się wczytać kopii" busy={tries} onRetry={() => { setTries(true); setTimeout(() => setTries(false), 1200) }} />
       </Section>

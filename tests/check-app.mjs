@@ -65,11 +65,11 @@ for (const [name, source] of Object.entries(GOOD)) test(`accepts: ${name}`, () =
   assert.equal(status, 0, out)
 })
 test('accepts an exception on the line where a tag of several lines starts', () => {
-  const { status, out } = check('<input // croft-check-ignore: croft has no file field yet\n  type="file"\n/>')
+  const { status, out } = check('<input // croft-check-ignore: croft has no colour field yet\n  type="file"\n/>')
   assert.equal(status, 0, out)
 })
 test('accepts an exception with a reason, and prints it', () => {
-  const { status, out } = check('<input type="file" /> {/* croft-check-ignore: croft has no file field yet */}')
+  const { status, out } = check('<input type="file" /> {/* croft-check-ignore: croft has no colour field yet */}')
   assert.equal(status, 0, out)
-  assert.match(out, /1 line\(s\) excused:\n.*croft has no file field yet\n/)
+  assert.match(out, /1 line\(s\) excused:\n.*croft has no colour field yet\n/)
 })

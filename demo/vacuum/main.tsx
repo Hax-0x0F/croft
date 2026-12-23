@@ -130,7 +130,7 @@ function App() {
     plans: () => (!id ? <Plans plans={plans} pauses={pauses} onPause={(p) => { setPauses([...pauses, { ...p, id: `pause${pauses.length}` }]); setSaid({ text: 'Dodana przerwa', undo: () => setPauses(pauses) }) }} /> : id !== 'new' && !plan ? <Page title="Nie ma takiego planu" back={{ href: '#/plans', label: 'Plany' }}>{null}</Page>
       : <PlanForm key={id} plan={plan} onSave={save} onDelete={plan && (() => remove(plan))} />),
     history: () => (id ? <RunPage run={runs.find((r) => r.id === id)} busy={robot.mode !== 'docked' || !!robot.pending} onRepeat={(rooms) => { setPicked(rooms.length === ROOMS.length ? [] : [...rooms]); robot.send('start', rooms) }} /> : <History runs={runs} />),
-    robot: () => <Robot parts={parts} care={care} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} />,
+    robot: () => <Robot parts={parts} care={care} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} settings={settings} onImport={(s) => { setSettings(s); setSaid({ text: 'Zastąpione ustawienia', undo: () => setSettings(settings) }) }} />,
     settings: () => <Settings saved={settings} onSave={setSettings} />,
     link: () => (
       <Page title="Udawana łączność">

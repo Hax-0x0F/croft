@@ -1,7 +1,7 @@
 # Forms
 
 Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says who holds it in the same way:
-**types**, **test** or **person**.
+**types**, **test** or **person**. [In code](#in-code) says how an app writes three of them.
 
 ## Which field
 
@@ -14,6 +14,7 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 | One of two to five that each need a sentence | `ChoiceField` |
 | Several of a few, or of a long list | `CheckboxField` |
 | Yes or no | `Checkbox` |
+| A file or several | `FileField` |
 | A day | `DateField` |
 | An hour, a day with an hour, a range with hours | `TimeField`, `DateTimeField`, `DateTimeRangeField` |
 
@@ -114,6 +115,26 @@ A key is a value with which a program or a device proves who it is.
 
 A key that a person types is a `TextField type="password"`.
 
+## A file
+
+- **A marked place to drop a file, with a link to choose one** (`FileField`). The field is a real file input, which
+  the keyboard reaches with Tab and opens with Enter or Space. Dropping is a second way and never the only one. A
+  touch screen only says to choose. The project gives: the name of the field. (types for the look, test for the
+  keys)
+- **The allowed kinds and the largest size stand in the place**, before the choice. A file of another kind or a
+  larger one is not taken and says why, also when it is dropped. A field for one file refuses several at once. The
+  library checks the ending of the name and the size, so the server checks again. The project gives: the endings and
+  the largest size. (types for both, test for the refusal)
+- **The app sends the file, and says how it gets on**: chosen and not yet sent, on its way with its percent, failed
+  with a sentence and "Try again", or sent. The X beside a file stops it while it is on its way, and otherwise removes
+  it. A sentence says what was removed once the file has left the list, not at the press. A screen reader hears each
+  change. The project gives: the state of each file, what to do about each, and the sentence of a failure. (types for
+  what each state needs, person for true states)
+- **What else is wrong with a file**, such as content that the app cannot read, is the error of the field (`error`).
+  The project gives: the sentence. (person)
+- **A file that replaces something** is chosen first and sent by a button with `danger`, which asks. A file that only
+  adds something is sent at once. (person)
+
 ## When a field is checked
 
 - **On "Save", then while the person corrects.** A field says nothing while the person first types in it. "Save" shows
@@ -161,3 +182,64 @@ A key that a person types is a `TextField type="password"`.
   It goes away while the next send is on its way, and after a press that a field stops. The fields keep what was typed.
   The focus goes to the first field with an error, otherwise it returns to where it was. The project gives: a sentence
   that says what happened and what to do. (types for the place, person for the sentence)
+
+## In code
+
+### Key
+
+`<Code copy="access key" secret>{key}</Code>` hides the value at first, with "Show" and a copy button that copies it
+without showing it. `secret="once"` shows it at once, with a sentence that it cannot be read again: use it for a key
+that was just made, and remove the component when the person is done. The rules are in [A key](#a-key). Hiding keeps
+the value off the screen and away from a screen reader. It does not protect it from the browser: the app holds it, so
+send it to the page only to a person who may read it.
+
+### File field
+
+```tsx
+<FileField label="Attachments" multiple kinds={['.pdf', '.jpg', '.png']} maxMB={10} files={files} onAdd={send} />
+```
+
+`onAdd` gets only the files that passed the check of kind and size, and the app sends them. The app keeps the list:
+each file has `id`, `name`, `size` in bytes, `onRemove` and a `state` of `'chosen'`, `'sending'` (with `percent` when
+the server says), `'failed'` (with `error` and `onRetry`) or `'sent'`. Without `multiple` the list holds one file at
+most, and `onAdd` gets one: put it in the place of the old one, and stop an upload that the old one had. `onRemove` of a
+file on its way has to stop its upload. Rules are in [A file](#a-file).
+
+Limits: the kind is the ending of the name, `.jpg` also lets `.jpeg` through, and MB means 1 000 000 bytes. A file that
+is dropped beside the marked place is opened by the browser, as on any page. A file field has no switched-off state:
+while nothing can be sent, say why in `error` or fail the file. Checked with dropped files that a script made, in the
+Chromium, Firefox and WebKit of Playwright: not with a drag from the file manager of a system, not in Safari, on no
+phone and with no screen reader.
+
+### Rows field
+
+`RowsField` is a list of things in a form: each row is text with "Change", and opens to its fields in place. The rules
+are in [Rows that repeat](#rows-that-repeat).
+
+```tsx
+const [items, setItems] = useState<readonly Item[]>(saved)
+
+<RowsField
+  label="Items" add="Add item" rows={items} onChange={setItems} rowKey={(i) => i.id}
+  blank={() => ({ id: crypto.randomUUID(), name: '' })}
+  text={(i) => ({ name: i.name })} sum={false}
+  check={(i) => ({ name: i.name ? undefined : 'Enter the thing.' })}
+  fields={(i, set, error) => <TextField label="Thing" value={i.name} onChange={(name) => set({ name })} error={error.name} />}
+/>
+```
+
+- `rows` changes while the person types, so compare it with what is saved for `changed` of the `Form`.
+- `rowKey` must stay the same while a row is changed. Do not make it from typed text.
+- `text` gives the `name` of a row, and also `about` (a few gray words) and `value` (its end, such as a cost).
+- `onSubmit` is not called while `check` finds something in a row. The `error` of the list does not stop it, so check
+  the list in `onSubmit`.
+- An answer of the server belongs to the row object it refused. A changed row is a new object, so the answer goes:
+
+```tsx
+const [refused, setRefused] = useState<{ row: Item; why: RowErrors<Item> }>()
+// in RowsField:
+check={(i) => ({ ...wrongIn(i), ...(refused?.row === i && refused.why) })}
+```
+
+Limits: for up to about 50 rows, all drawn. No ordering by dragging, no pasting of several rows, no editing as in a
+sheet, and no `RowsField` in a row of another. Two of them in one form show their "Undo" in the same place.
