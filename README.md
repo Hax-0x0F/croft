@@ -98,12 +98,17 @@ word of its button. More fields get a page with a `Form`.
 
 Give `busy` to `Form` and `EditPane` from the press until the answer, and set it in `onSubmit` or `onSave`, before
 anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
-keep the values and say why, for example with `Message` inside the `Form`.
+keep the values and give `error`, a sentence that says why. `Form` and `EditPane` draw it above their buttons, and
+`Page save` takes `error` too, so do not add a `Message` of your own for it.
 
-Give `error` to a field whenever its value is wrong, not only after a press. In a `Form` and an `EditPane` the field
-shows it on "Save" and then while the person corrects it. An app that sets its errors inside `onSubmit` works as
-before, with one difference: `onSubmit` is not called while a field holds text that cannot be read. `Page save` does
-not hold this rule yet.
+Give `error` to a field whenever its value is wrong, not only after a press. In a `Form`, in an `EditPane` and on a
+page with `Page save` the field shows it on "Save" and then while the person corrects it. An app that sets its errors
+inside `onSubmit` works as before, with one difference: `onSubmit`, and `onSave` of a page or a column, is not called
+while a field holds text that cannot be read. An error that the app gives does not stop them, so check it there before
+you send.
+
+A field may stand in `Row control`. Give it the same `label` as the row: the row shows the name, and the hint and the
+error stand under the row.
 
 Give `optional` to each field that may stay empty. The others carry no mark and are read as required.
 
