@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Actions, Button, Chart, Checkbox, CheckboxField, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, Form, Menu, Message, Meter, MissingPage, NumberField, Page, RadioField, Row, Rows, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
   useSorted, type CellState, type Range,
@@ -17,6 +17,7 @@ const LOG_COLUMNS = [
   { header: 'Rozmiar', cell: (x: (typeof LOG)[number]) => gb(x.size), numeric: true, sort: (x: (typeof LOG)[number]) => x.size },
 ] as const
 const ADMIN = 'Może to tylko administrator. Poproś: Anna Lis.'
+const NO_ANSWER = 'Serwer nie odpowiada. Wyślij ponownie za chwilę.'
 /** Each kind of cell: a value, a state, an empty one, and a second link beside the one of the row. */
 const COPY_COLUMNS = [
   { header: 'Kopia', cell: (c: Copy) => c.id, code: true },
@@ -50,9 +51,21 @@ export const CatalogList = () => (
   </Page>
 )
 
+/** The name „Archiwum” never gets through, to show what a failed send looks like in the right column. */
 function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(name)
-  return <EditPane title="Zmień nazwę" changed={draft !== name} onSave={() => { if (draft) onSave(draft) }} onClose={onClose}><TextField label="Nazwa" value={draft} onChange={setDraft} error={draft ? undefined : 'Wpisz nazwę.'} /></EditPane>
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const answer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(answer.current), [])
+  const save = () => {
+    if (!draft) return
+    if (draft !== 'Archiwum') { onSave(draft); return }
+    setBusy(true)
+    setError(undefined)
+    answer.current = setTimeout(() => { setBusy(false); setError(NO_ANSWER) }, 1200)
+  }
+  return <EditPane title="Zmień nazwę" changed={draft !== name} busy={busy} error={error} onSave={save} onClose={onClose}><TextField label="Nazwa" value={draft} onChange={setDraft} error={draft ? undefined : 'Wpisz nazwę.'} /></EditPane>
 }
 
 /** Each field of time: empty, filled and with an error. */
@@ -205,13 +218,12 @@ export function Catalog() {
       </Section>
       <Section title="Pola">
         {/* It never gets through, to show that what was typed stays. The name „Archiwum” is refused by the answer. */}
-        <Form submit="Zapisz" cancelHref="#/catalog" changed={false} busy={sending === 'busy'} onSubmit={() => { setSending('busy'); setTimeout(() => setSending('failed'), 1200) }}>
+        <Form submit="Zapisz" cancelHref="#/catalog" changed={false} busy={sending === 'busy'} error={sending === 'failed' ? NO_ANSWER : undefined} onSubmit={() => { setSending('busy'); setTimeout(() => setSending('failed'), 1200) }}>
           <TextField label="Nazwa" hint="Widoczna na liście" value={text} onChange={setText} error={sending === 'failed' && text === 'Archiwum' ? 'Taka nazwa już jest.' : undefined} />
           <SelectField label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
           <DateField label="Termin" value={date} onChange={setDate} today={NOW} ready={[{ label: 'Jutro', date: at(1) }, { label: 'Bez terminu', date: undefined }]} empty="Bez terminu" />
           <TextField label="Opis" optional long value={long} onChange={setLong} />
           <CheckboxField label="Dni" values={days} onChange={setDays} options={[{ value: 'mon', label: 'pon.' }, { value: 'tue', label: 'wt.' }, { value: 'wed', label: 'śr.' }]} />
-          {sending === 'failed' && <Message tone="bad">Serwer nie odpowiada. Wyślij ponownie za chwilę.</Message>}
         </Form>
       </Section>
       <Section title="Pola z błędem">

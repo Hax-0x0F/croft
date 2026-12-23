@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, us
 import { createPortal } from 'react-dom'
 import { ActionButton, Submit } from './button'
 import { Sends } from './checked'
+import { Message } from './content'
 import { AskConfirm } from './overlays'
 import { Frame, GiveWay, usePhone } from './screen'
 import { SidePanel, useRoomBelow } from './side'
@@ -72,9 +73,11 @@ const toFirstError = (form: RefObject<HTMLElement | null>) => requestAnimationFr
 /** "Save" of a form, of the right column or of a page of settings. While it is on its way, neither the button nor Enter
  *  sends again. When it comes back, the focus goes to the first field that has an error by then, and returns to where
  *  it was when the faded button lost it. A field that holds what cannot be read as a value stops it. `sends` counts the
- *  presses, for the fields, until `reset`. */
+ *  presses, for the fields, until `reset`. `reason` gives why the last one failed, while that still holds: not while the
+ *  next one is on its way, and not after a press that a field has stopped. */
 function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefined, onSend: () => void) {
   const [sends, setSends] = useState(0)
+  const [stopped, setStopped] = useState(false)
   const from = useRef<HTMLElement>(null)
   const was = useRef(busy)
   useEffect(() => {
@@ -97,29 +100,37 @@ function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefin
     from.current = document.activeElement as HTMLElement | null
     setSends((n) => n + 1)
     // The app would send without it, and the person would not know.
-    if (!form.current?.querySelector('[data-unreadable]')) onSend()
+    const unreadable = !!form.current?.querySelector('[data-unreadable]')
+    setStopped(unreadable)
+    if (!unreadable) onSend()
     toFirstError(form)
   }
-  return { sends, send, reset: () => setSends(0) }
+  const reason = (error: string | undefined) => (busy || stopped ? undefined : error)
+  return { sends, send, reason, reset: () => { setSends(0); setStopped(false) } }
 }
 
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
  *  typed or chosen, so that a link, Back or a closed tab asks before it is lost. `busy` while what was sent waits for
  *  an answer: set it in `onSubmit`, before anything that takes time. The fields keep what was typed, so after a failure
  *  the person can send again. */
-export function Form({ submit, cancelHref, cancelLabel, changed, busy, onSubmit, children }: {
+export function Form({ submit, cancelHref, cancelLabel, changed, busy, error, onSubmit, children }: {
   submit: string; cancelHref: string; cancelLabel?: string; changed: boolean
   /** Sent, and not answered yet. */
   busy?: boolean
+  /** Why the last send failed, in a sentence. It stands above the buttons. */
+  error?: string
   onSubmit: () => void; children: ReactNode
 }) {
   const t = useTexts()
   const form = useRef<HTMLFormElement>(null)
   const { dialog } = useUnsaved(changed)
-  const { sends, send } = useSending(form, busy, onSubmit)
+  const { sends, send, reason } = useSending(form, busy, onSubmit)
+  const failed = reason(error)
   return (
     <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
       <Sends.Provider value={{ sends }}>{children}</Sends.Provider>
+      {/* A new one for each press, so that a screen reader reads the same sentence again. */}
+      {failed && <Message key={sends} tone="bad">{failed}</Message>}
       <div className="croft-actions" data-leave>
         <Submit label={submit} busy={busy} />
         <ActionButton action={{ label: cancelLabel ?? t.cancel, href: cancelHref }} />
@@ -160,12 +171,14 @@ export function useEdit<T extends object>(saved: T): Edit<T> {
  *  page or the list stays in view. Show it while the person edits, also when a filter or a search hides the thing in
  *  the list: the library cannot keep what the app stops drawing. More fields, or an edit that needs more room than a
  *  column, get a page with a `Form`. */
-export function EditPane<T extends object>({ title, submit, busy, onClose, children, ...kept }: {
+export function EditPane<T extends object>({ title, submit, busy, error, onClose, children, ...kept }: {
   title: string
   /** What the main button says, such as "Add" for a new thing. Without it, "Save". */
   submit?: string
   /** Sent, and not answered yet. */
   busy?: boolean
+  /** Why the last send failed, in a sentence. It stands above the buttons and stays in view with them. */
+  error?: string
   onClose: () => void; children: ReactNode
 } & (
   /** Fields kept by `useEdit`. "Save" then gives only what the person changed, so that it does not undo what somebody
@@ -184,7 +197,8 @@ export function EditPane<T extends object>({ title, submit, busy, onClose, child
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
   const { ask, dialog } = useUnsaved(changed, true)
-  const { sends, send } = useSending(form, busy, save)
+  const { sends, send, reason } = useSending(form, busy, save)
+  const failed = reason(error)
   const ready = !!frame
   const opener = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -216,6 +230,7 @@ export function EditPane<T extends object>({ title, submit, busy, onClose, child
       onKeyDown={(e) => { if (e.key !== 'Escape' || !e.currentTarget.contains(e.target as Node)) return; e.stopPropagation(); if (changed) ask(onClose); else onClose() }}
       foot={
         <footer className="croft-panel-foot">
+          {failed && <Message key={sends} tone="bad">{failed}</Message>}
           <Submit label={submit ?? t.save} busy={busy} form={id} />
           <ActionButton action={{ label: t.cancel, onPress: onClose }} />
         </footer>
@@ -233,7 +248,7 @@ export type Save = { changes: number; onSave: () => void; onDiscard: () => void
   busy?: boolean
   /** Why the last save failed. The changes stay on the page. */
   error?: string }
-function Waiting({ changes, busy, error, onSave, onDiscard, onLeft }: Save & { onLeft: () => void }) {
+function Waiting({ sends, changes, busy, error, onSave, onDiscard, onLeft }: Save & { sends: number; onLeft: () => void }) {
   const t = useTexts()
   const bar = useRef<HTMLDivElement>(null)
   useRoomBelow(bar, '--bar')
@@ -243,7 +258,7 @@ function Waiting({ changes, busy, error, onSave, onDiscard, onLeft }: Save & { o
   useEffect(() => () => { setTimeout(() => { if (document.activeElement === document.body) left.current() }) }, [])
   return (
     <div className="croft-toast croft-save" ref={bar} role="group" aria-label={t.unsaved}>
-      <p role={error ? 'alert' : undefined}>{error ?? `${t.unsaved}: ${changes}`}</p>
+      <p key={error ? sends : 'count'} role={error ? 'alert' : undefined}>{error ?? `${t.unsaved}: ${changes}`}</p>
       <ActionButton action={{ label: t.save, onPress: onSave, busy }} kind="primary" />
       <ActionButton action={{ label: t.discard, onPress: onDiscard, disabled: busy && t.saving }} />
     </div>
@@ -265,7 +280,7 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
     return next
   }), [])
   const changes = save ? save.changes || held.size : 0
-  const { sends, send, reset } = useSending(page, save?.busy, () => { setSent(true); save!.onSave() })
+  const { sends, send, reason, reset } = useSending(page, save?.busy, () => { setSent(true); save!.onSave() })
   // The bar is gone, after "Discard" or a save: every field begins again.
   if (!changes && sends) reset()
   const settings = !!save
@@ -274,7 +289,7 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
   const bar = save && (
     <>
       <span className="croft-only" role="status">{sent && changes === 0 ? t.saved : ''}</span>
-      {changes > 0 && <Waiting {...save} changes={changes} onLeft={onLeft} onSave={send}
+      {changes > 0 && <Waiting {...save} sends={sends} changes={changes} error={reason(save.error)} onLeft={onLeft} onSave={send}
         onDiscard={() => { setSent(false); setDiscards((n) => n + 1); save.onDiscard() }} />}
       {dialog}
     </>

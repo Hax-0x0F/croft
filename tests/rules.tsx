@@ -71,6 +71,10 @@ export const broken = [
   <Form submit="A" cancelHref="#" onSubmit={() => {}}>A</Form>,
   // @ts-expect-error the same for fields in the right column
   <EditPane title="A" onSave={() => {}} onClose={() => {}}>A</EditPane>,
+  // @ts-expect-error why a send failed is a sentence, which the library draws in its one place
+  <Form submit="A" cancelHref="#" changed onSubmit={() => {}} error={<b>A</b>}>A</Form>,
+  // @ts-expect-error the same for fields in the right column
+  <EditPane title="A" changed onSave={() => {}} onClose={() => {}} error={new Error('A')}>A</EditPane>,
   // @ts-expect-error fields kept by useEdit give only what changed, so a save cannot ask for the whole thing
   <EditPane title="A" edit={fields} onSave={(all: { a: string; b: string }) => all} onClose={() => {}}>A</EditPane>,
   // @ts-expect-error the fields say themselves whether something changed
