@@ -10,7 +10,7 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
   value: number | undefined; onChange: (value: number | undefined) => void
   /** What the number counts, such as "dni", "GB" or "%". */
   unit: string
-  /** The limits, which the field says before the person types. */
+  /** The limits, which the field says before the person types, except a least value of 0 alone. */
   min?: number; max?: number
   /** Only whole numbers. */
   whole?: boolean
@@ -41,7 +41,8 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
     setLeft(false)
     if (n !== value) onChange(n)
   }
-  const limits = least === undefined && most === undefined ? undefined : t.limits(least, most)
+  // A least value of 0 alone tells the person nothing. It still holds.
+  const limits = max === undefined && (min === undefined || min === 0) ? undefined : t.limits(least, most)
   return (
     <FieldFrame frameRef={ref} label={label} optional={optional} unit={unit} hint={[limits, hint].filter(Boolean).join(' ') || undefined} error={shown}>
       <label className="croft-number" data-unreadable={problem ? '' : undefined}>

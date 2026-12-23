@@ -114,8 +114,8 @@ inside the row.
 Give `optional` to each field that may stay empty. The others carry no mark and are read as required.
 
 `NumberField` gives a number, and `undefined` also while the number is past `min` or `max`. A unit is required, and
-the field writes the limits into its hint. Give the unit in a form that reads well after any number, such as `GB` or
-`min`.
+the field writes the limits into its hint, except a `min` of 0 without a `max`. Give the unit in a form that reads well
+after any number, such as `GB` or `min`.
 
 `TimeField` gives an hour as text, `"09:30"`. `DateTimeField` gives a `Date`, and `DateTimeRangeField`
 `{ from, to }` with `to` after `from`. Each gives `undefined` while it is empty or cannot be read. With `zone`, a name
