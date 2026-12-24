@@ -15,6 +15,47 @@ who holds it in the same way: **types**, **test** or **person**.
 - An error says what happened and what to do. The project gives: the cause and the way out of it. A button says what
   will happen: "Delete with backups", not "OK". (person)
 
+## Long texts
+
+A text that does not fit is cut at the end, in one line, and ends in "…". While it is cut, and only then, a tip has the
+whole of it. The whole text stays on the page, so a screen reader reads it. A title wraps. The app has no setting for
+this. (types for no setting, test for the cut)
+
+A **long text** has more than 40 characters. In a table, a row and a field, only a long text is cut, and a shorter one
+wraps as words do. (test)
+
+| Where | What is cut |
+|---|---|
+| `DataTable` with room | a long text, to one line. Its column takes what the others leave, and they stay in one line |
+| `DataTable` that is tight | a long text, to two lines |
+| `DataTable` in a narrow place | a long text, to one line |
+| `DataGrid` | a long value, at the width of about 40 letters. In the column with `fill` and in the name on a phone: any text, at the end of its room |
+| Menu | any name, to one line. In the bar of a phone: a long name |
+| `Row value`, `Select` | a long text, to one line. The name of the row keeps up to half of the row |
+
+**The border of a tight table.** A table with a long text has room while each other column stays in one line and the
+column of the long text is at least 180 px wide. When that does not fit, the table is tight: its columns stand closer,
+states and words wrap, and a long text takes two lines at most. A table with two columns of long texts is tight. (test)
+
+**How a person reads the whole text.**
+
+- **Pointer:** on the cut text. In the menu and in a row of a table, also in a cell that a press on leads elsewhere.
+- **Keyboard:** the link or the button around the text is the one stop, and it shows the tip on focus. Where nothing
+  around it takes the focus, such as in a `DataTable` without `rowHref`, the cut text is a stop itself. Escape closes
+  the tip alone. (test)
+- **Touch:** a tap on a row, a link or a menu entry leads there. Where nothing opens, a tap on the cut text opens the
+  tip. (test)
+
+**The project gives** the whole of each such text in the details of its entry, in a title or in `Facts`, which wrap.
+A touch screen has no other way to it. (person)
+
+Limits:
+
+- Names that differ only at the end look the same.
+- In a row that opens something, the keyboard reads the other cut cells in the details, not in the list.
+- The border of a long text counts characters, not width. A shorter text in a narrow column wraps over more lines.
+- `Facts`, `Timeline`, `Comments`, rows of a `RowsField`, notices, search results and the lists of choices wrap.
+
 ## Times
 
 The app gives a moment (a `Date`) and never a text, so that what a list sorts by and what a person reads cannot

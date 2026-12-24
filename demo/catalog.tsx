@@ -303,6 +303,7 @@ export function Catalog() {
           <Row label="Liczby i dwie kolumny" href="#/" />
           <Row label="Lista" href="#/devices" />
           <Row label="Czas i liczby" note="Każdy rodzaj czasu i liczby z jednostką" href="#/catalog/formats" />
+          <Row label="Długie nazwy" note="Nazwy po 120 znaków, ucięte na końcu" href="#/catalog/long" />
           <Row label="Start z długą tabelą" note={`${f.count(46, { pl: { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' } })}, z czego 5 na Start`} href="#/catalog/start" />
           <Row label="Filtr ze 100 wartościami" href="#/catalog/orders" />
           <Row label="Formularz z długimi listami" href="#/catalog/order" />

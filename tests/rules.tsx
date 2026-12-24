@@ -196,6 +196,12 @@ export const broken = [
   <FileField label="A" kinds={['pdf']} maxMB={1} files={[]} onAdd={() => {}} />,
   // @ts-expect-error a file that failed says why, and can be sent again
   <FileField label="A" kinds={['.pdf']} maxMB={1} onAdd={() => {}} files={[{ id: '1', name: 'A', size: 1, onRemove: () => {}, state: 'failed', error: 'A' }]} />,
+  // @ts-expect-error the app has no say on how a long text is cut
+  <DataTable {...table} columns={[{ header: 'A', cell: (r) => r, wrap: true }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error the same for a column of a queue
+  <DataGrid label="A" rows={['a']} rowKey={(r) => r} onSelect={() => {}} empty="A" columns={[{ header: 'A', cell: (r) => r, cut: false }]} />,
+  // @ts-expect-error a name in the menu is text, which the library can cut and show whole
+  <Shell name="A" current="#" nav={[{ href: '#', label: <b>A</b>, icon: null }]}>A</Shell>,
   // @ts-expect-error a time is a moment, which the library writes, not a text of the app
   <Timeline items={[{ text: 'A', when: 'dziś, 09:10', tone: 'ok' }]} />,
   // @ts-expect-error the same for a comment

@@ -330,6 +330,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   knows that it was checked. What is the same in every row, such as one server for all, does not stand in the row. The
   project gives: the value or the state, and `''` when there is none. (types for one value and no second line, person
   for what stays out of the row)
+- **A long text is cut** at the end in a table, a list on a phone, the menu and the value of a row, and a tip has the
+  whole of it ([rules](docs/text.md#long-texts)). A title wraps. The project gives: the whole of each such text in the
+  details of its entry, for touch. (types for no setting, test for the cut, person for the details)
 - **A cell of a `DataTable` may have its own link** (`href` of the column). A press on it opens that address, and a
   press elsewhere in the row opens `rowHref`, which is also the link of the first column. The project gives: the
   address of each link. (types for the first column, test for what a press opens)

@@ -8,6 +8,7 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { Check, ChevronDown } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useChecked } from './checked'
+import { Cut, isLongText } from './cut'
 import { useTexts } from './texts'
 import { isLong, ListRoot, ManyBox, SearchedList } from './longlist'
 import { Tipped } from './tip'
@@ -69,10 +70,12 @@ export function OptionList({ options, name }: { options: readonly Option<string>
 /** Internal: the closed field of a list, for the fields that have one. It says "Choose" while nothing is chosen. */
 export function SelectBox<V extends string>({ label, name, value, onChange, options }: { label?: string; name: string; value: V | undefined; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   const t = useTexts()
+  const chosen = options.find((o) => o.value === value)?.label ?? ''
+  const shown = <BaseSelect.Value placeholder={t.choose} />
   return (
     <ListRoot options={options} value={value ?? null} onValueChange={(v) => v !== null && onChange(v as V)}>
       <BaseSelect.Trigger className="croft-input" aria-label={label}>
-        <BaseSelect.Value placeholder={t.choose} /><ChevronDown size={16} aria-hidden />
+        {isLongText(chosen) ? <Cut text={chosen}>{shown}</Cut> : shown}<ChevronDown size={16} aria-hidden />
       </BaseSelect.Trigger>
       <OptionList options={options} name={name} />
     </ListRoot>

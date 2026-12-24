@@ -3,8 +3,9 @@ import { ChevronLeft, Search, SlidersHorizontal, X } from 'lucide-react'
 import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
-import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, type EmptyState, type Failure } from './content'
+import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, wordsOf, type EmptyState, type Failure } from './content'
 import { InSheet } from './controls'
+import { Cut, isLongText } from './cut'
 import { DownloadButton, DownloadStatus, DownloadTool, type Download } from './download'
 import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
 import { numberText } from './format'
@@ -290,9 +291,16 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     // As a press, so that unsaved fields in the right column can ask first.
     if (chosen) buttons[next].click()
   }
-  const draw = (row: T, c: GridColumn<T>) => <CellValue value={c.cell(row)} code={c.code} />
+  // `any`: cut whatever its length, where the column takes what is left. Each row opens its entry, which has the whole
+  // of each text, so a cut one needs no stop of its own.
+  const draw = (row: T, c: GridColumn<T>, any?: boolean) => {
+    const value = c.cell(row)
+    const words = wordsOf(value)
+    const shown = <CellValue value={value} code={c.code} />
+    return words && (any || isLongText(words)) ? <Cut text={words}>{shown}</Cut> : shown
+  }
   // The name of a row is its button, at every width.
-  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</button>
+  const button = (row: T, key: string, name: string, c: GridColumn<T>, any?: boolean) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c, any)}</span> : draw(row, c, any)}</button>
   const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
   if (phone) {
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
@@ -320,9 +328,9 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                 return (
                   <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 1 : undefined} onClick={() => pick(row)}>
                     {tick(key, name)}
-                    <td>
-                      {button(row, key, name, main)}
-                      {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span><CellValue value={value} code={c.code} /></Fragment>)}</small>}
+                    <td data-main>
+                      {button(row, key, name, main, true)}
+                      {second.length > 0 && <small>{second.map(({ c }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span>{draw(row, c)}</Fragment>)}</small>}
                     </td>
                     {end && <td data-end>{draw(row, end)}</td>}
                   </tr>
@@ -358,7 +366,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                   {tick(key, name)}
                   {columns.map((c, i) => (
                     <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
-                      {i === 0 ? button(row, key, name, c) : draw(row, c)}
+                      {i === 0 ? button(row, key, name, c, c.fill) : draw(row, c, c.fill)}
                     </td>
                   ))}
                 </tr>

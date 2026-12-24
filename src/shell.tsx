@@ -5,6 +5,7 @@ import { Tooltip } from '@base-ui/react/tooltip'
 import { Bell, ChevronRight, CircleHelp, Ellipsis, LoaderCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph, Meter } from './content'
+import { Cut, isLongText } from './cut'
 import { percentText } from './format'
 import { useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
@@ -106,7 +107,7 @@ function MorePlaces({ first, groups, current, account, initials, main }: {
   const [left, follow] = useFollow(() => setOpen(false))
   const trigger = useRef<HTMLButtonElement>(null)
   const here = [...first, ...groups.flatMap((g) => g.items)].some((n) => n.href === current)
-  const link = (n: NavItem) => <a key={n.href} href={n.href} aria-current={n.href === current ? 'page' : undefined} onClick={() => follow(n.href)}>{n.icon}{n.label}</a>
+  const link = (n: NavItem) => <a key={n.href} href={n.href} aria-current={n.href === current ? 'page' : undefined} onClick={() => follow(n.href)}>{n.icon}<Cut text={n.label} /></a>
   const item = ({ label, icon, disabled, danger, href, onPress }: MenuItem) => {
     const look = { 'data-danger': danger || undefined, children: <>{icon}{label}</> }
     if (disabled) return <Tipped key={label} text={disabled}><button type="button" aria-disabled="true" {...look} /></Tipped>
@@ -278,7 +279,8 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
     const props = { href: n.href, 'aria-current': n.href === current ? 'page' as const : undefined }
     return icons
       ? <Named key={n.href} name={n.label} side="right"><a {...props} aria-label={n.label}>{n.icon}</a></Named>
-      : <a key={n.href} {...props}>{n.icon}{n.label}</a>
+      // In the bar of a phone a short name may take two lines, so that all of it is seen.
+      : <a key={n.href} {...props}>{n.icon}{phone && !isLongText(n.label) ? n.label : <Cut text={n.label} side={phone ? undefined : 'right'} />}</a>
   }
   const buttons = [search?.length, work?.length, bell, help].filter(Boolean).length
   const person = account && (

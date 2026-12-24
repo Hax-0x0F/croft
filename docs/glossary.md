@@ -57,6 +57,13 @@ For example (examples in code blocks are not rules):
 - **Is:** what one column says about one row: one value or one state.
 - **Is not:** a place for markup or for a second line.
 
+### Long text
+
+- **Status:** in use
+- **Is:** a text of more than 40 characters. A list cuts it at the end where it would take many lines, and a tip has
+  the whole of it.
+- **Is not:** a long list, which is a list of many rows.
+
 ### State
 
 - **Status:** in use

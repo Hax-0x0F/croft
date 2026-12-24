@@ -4,6 +4,7 @@ import { ActionButton } from './button'
 import { HighlightRow, type Highlights } from './charts'
 import { Sends } from './checked'
 import { Select } from './controls'
+import { Cut, isLongText } from './cut'
 import { useCopy } from './copy'
 import { DownloadButton, DownloadStatus, type Download } from './download'
 import { Secret } from './secret'
@@ -50,6 +51,8 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
 
 /** Internal: whether a cell has nothing to show. A date that cannot be read is nothing too. */
 export const isEmpty = (value: Cell) => (isMoment(value) ? Number.isNaN(partsOf(value).at.getTime()) : (typeof value === 'object' ? value.text : value) === '')
+/** Internal: the words of a cell, which may be too long for it. A number and a time are never cut. */
+export const wordsOf = (value: Cell) => (typeof value === 'string' ? value : typeof value === 'object' && !isMoment(value) ? value.text : '')
 /** Internal: the one way a cell is drawn, the empty one too. `code`: a number that is a name, such as a port, and is
  *  not grouped. `keepHour`: a moment of an earlier day has its hour too. */
 export function CellValue({ value, code, keepHour }: { value: Cell; code?: boolean; keepHour?: boolean }) {
@@ -144,7 +147,7 @@ export function Row({ label, note, icon, value, href, onPress, control, tip }: R
     <>
       {icon && <Tile>{icon}</Tile>}
       <div className="croft-row-name">{tip ? <Tip text={tip}>{label}</Tip> : label}{note && <small>{note}</small>}</div>
-      <div className="croft-row-value" data-control={control ? '' : undefined}>{control ?? shownValue(value)}{(href || onPress) && <ChevronRight size={18} aria-hidden />}</div>
+      <div className="croft-row-value" data-control={control ? '' : undefined}>{control ?? (typeof value === 'string' && isLongText(value) ? <Cut text={value} stop={!href && !onPress} /> : shownValue(value))}{(href || onPress) && <ChevronRight size={18} aria-hidden />}</div>
     </>
   )
   if (onPress) return <button type="button" className="croft-row" onClick={onPress}><Still value={true}>{body}</Still></button>
@@ -367,8 +370,11 @@ export function useRefocus() {
 }
 
 const LONG_WORD = /\S{21}/
+/** The least width of a column with a long text that is cut in one line. With less, the table is too narrow. */
+const ROOM = 180
 
-/** A table wider than its box gets `data-tight`, one step at a time, and croft.css says what each step gives up. */
+/** A table wider than its box, or too narrow for a long text in one line, gets `data-tight`, one step at a time, and
+ *  croft.css says what each step gives up. */
 function useFit(table: RefObject<HTMLTableElement | null>) {
   useLayoutEffect(() => {
     const own = table.current
@@ -380,7 +386,11 @@ function useFit(table: RefObject<HTMLTableElement | null>) {
       const room = box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
       // WebKit gives a table in a grid the width of the grid while its cells reach out: only `scrollWidth` says so. It
       // may be one pixel over in a table that fits, so that pixel does not count.
-      for (const step of ['columns', 'words']) if (Math.max(own.offsetWidth, own.scrollWidth - 1) > room + 0.5) own.dataset.tight = step
+      const wide = () => Math.max(own.offsetWidth, own.scrollWidth - 1) > room + 0.5
+      // A narrow list has no columns, so there a long text has the whole row.
+      const squeezed = () => [...own.querySelectorAll<HTMLElement>('td[data-cut]')].some((td) => td.offsetWidth < ROOM && getComputedStyle(td).display === 'table-cell')
+      if (wide() || squeezed()) own.dataset.tight = 'columns'
+      if (wide()) own.dataset.tight = 'words'
     }
     fit()
     // In the next frame: a change of size inside the observer is an error of the browser.
@@ -481,11 +491,18 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
                   const value = c.cell(row)
                   const shown = <CellValue value={value} code={c.code} />
                   const href = i > 0 && !isEmpty(value) && c.href?.(row)
+                  const words = wordsOf(value)
+                  const cuts = isLongText(words)
+                  // Without a link of its own or of its row, the cut text is what the keyboard stops on.
+                  const body = cuts ? <Cut text={words} stop={!href && !rowHref}>{shown}</Cut> : shown
                   return (
-                    <td key={c.header} data-long={LONG_WORD.test(typeof value === 'object' && value && 'text' in value ? value.text : String(value)) || undefined} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
-                      {i > 0 ? (href ? <a className="croft-cell-link" href={href}>{shown}</a> : shown) : (
+                    <td key={c.header} data-long={LONG_WORD.test(words) || undefined} data-cut={cuts || undefined} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
+                      {i > 0 ? (href ? <a className="croft-cell-link" href={href}>{body}</a>
+                        // Over the cover of the row's link, so that the pointer reaches the text. A press still opens the
+                        // row, and the keyboard has the link of the row for that.
+                        : cuts && rowHref ? <a className="croft-cell-cover" href={rowHref(row)} tabIndex={-1}>{body}</a> : body) : (
                         <span className="croft-named">
-                          {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{shown}</a> : shown}
+                          {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{body}</a> : body}
                         </span>
                       )}
                     </td>
