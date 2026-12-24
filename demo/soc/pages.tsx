@@ -55,6 +55,7 @@ export function Start({ alerts, incidents }: { alerts: Alert[]; incidents: Incid
   )
 }
 
+// The rows of incidents and of older alerts open nothing, so their lists write the whole time themselves.
 export function Incidents({ incidents }: { incidents: Incident[] }) {
   return (
     <Page title="Incydenty">
@@ -62,7 +63,7 @@ export function Incidents({ incidents }: { incidents: Incident[] }) {
         label="Incydenty" rows={incidents} rowKey={(i) => i.id} empty={{ title: 'Nie ma otwartych incydentów', icon: <CircleCheck size={36} strokeWidth={1.5} /> }}
         columns={[
           { header: 'Incydent', cell: (i) => `${i.id} ${i.title}` }, { header: 'Zakład', cell: (i) => clientName(i.client) },
-          { header: 'Stan', cell: (i) => ({ tone: i.tone, text: i.state }) }, { header: 'Prowadzi', cell: (i) => i.owner }, { header: 'Ostatnia zmiana', cell: (i) => i.changed },
+          { header: 'Stan', cell: (i) => ({ tone: i.tone, text: i.state }) }, { header: 'Prowadzi', cell: (i) => i.owner }, { header: 'Ostatnia zmiana', cell: (i) => f.stamp(i.changed) },
         ]}
       />
     </Page>
@@ -212,7 +213,7 @@ export function Search({ alerts }: { alerts: Alert[] }) {
         <Section title={`Wyniki: ${f.number(found.length)}`}>
           <Message tone="warn">Wodociągi Olszyna nie odpowiedziały. Wyniki są niepełne.</Message>
           <DataTable label="Wyniki" rows={found.slice(0, 20)} rowKey={(a) => a.id} empty={{ title: 'Nic nie znaleziono', text: 'Sprawdź pisownię albo wydłuż okres.' }}
-            columns={[{ header: 'Alert', cell: (a) => a.title }, { header: 'Ważność', cell: (a) => SEVERITY[a.severity].label }, { header: 'Zakład', cell: (a) => clientName(a.client) }, { header: 'Host', cell: (a) => a.host }, { header: 'Czas', cell: (a) => a.raised, numeric: true }]} />
+            columns={[{ header: 'Alert', cell: (a) => a.title }, { header: 'Ważność', cell: (a) => SEVERITY[a.severity].label }, { header: 'Zakład', cell: (a) => clientName(a.client) }, { header: 'Host', cell: (a) => a.host }, { header: 'Czas', cell: (a) => f.stamp(a.raised) }]} />
         </Section>
       )}
     </Page>
