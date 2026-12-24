@@ -1,11 +1,11 @@
 // Tries the package the way an app gets it: packs it, puts the files of the tarball into node_modules of a small app
-// outside this repo, and there reads its pages, checks its types and runs `croft-check`. Then it builds that app with
+// outside this repo, and there reads its pages, checks its types and runs `croft-check` and `croft-skill`. Then it builds that app with
 // Vite and opens it in a browser.
 //   node scripts/check-package.mjs [chromium|firefox|webkit]
 // The app gets only what the packed package.json names, so an import of anything else fails. Those packages are linked
 // from this repo, in the versions of the lockfile, so the check needs no network. Exit codes are as in check-a11y.mjs.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -51,7 +51,7 @@ const TSCONFIG = {
   include: ['src'],
 }
 /** The pages that an app needs. A page that one of them links to is found by the check of the links. */
-const PAGES = ['README.md', 'HIG.md', 'docs/forms.md', 'docs/accessibility.md', 'docs/text.md']
+const PAGES = ['skill/SKILL.md', 'README.md', 'HIG.md', 'docs/forms.md', 'docs/accessibility.md', 'docs/text.md']
 
 /** Runs node in the small app and gives what it said, whether it passed or not. */
 function node(dir, ...args) {
@@ -105,6 +105,16 @@ function checkCroftCheck(dir, { packed, croft }) {
   if (clean.status !== 0 || found.status !== 1) throw new Error(`croft-check of the package does not work in an app.\n${clean.said}${found.said}`)
 }
 
+/** `croft-skill` as package.json of the package names it: a second run changes nothing, and through the link an agent
+ *  finds a skill with a name and a description. */
+function checkSkill(dir, { packed, croft }) {
+  const runs = [1, 2].map(() => node(dir, join(croft, packed.bin['croft-skill'])))
+  const link = join(dir, '.claude/skills/croft')
+  if (runs.some((run) => run.status !== 0)) throw new Error(`croft-skill of the package does not work in an app.\n${runs.map((run) => run.said).join('')}`)
+  if (process.platform !== 'win32' && readlinkSync(link) !== '../../node_modules/croft/skill') throw new Error('croft-skill made a link that does not follow the version of the package.')
+  if (!/^---\nname: croft\ndescription: \S.*\n---\n/.test(readFileSync(join(link, 'SKILL.md'), 'utf8'))) throw new Error('The skill of the package has no name and description.')
+}
+
 async function checkBrowser(dir) {
   writeFileSync(join(dir, 'index.html'), '<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Probe</title><div id="root"></div><script type="module" src="./app.js"></script>\n')
   writeFileSync(join(dir, 'app.js'), APP)
@@ -144,8 +154,9 @@ try {
   checkPages(app)
   checkTypes(dir)
   checkCroftCheck(dir, app)
+  checkSkill(dir, app)
   await checkBrowser(dir)
-  console.log(`package: in an app that installs it, the pages, the types and croft-check work, and it draws in ${name}`)
+  console.log(`package: in an app that installs it, the pages, the types, croft-check and the skill work, and it draws in ${name}`)
 } catch (e) {
   console.error(e.message)
   process.exitCode = 1

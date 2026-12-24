@@ -1,0 +1,38 @@
+---
+name: croft
+description: Use before you build, change, review or move a screen of a web panel in an app that installs the package croft, such as a start page, a list, details, a form, settings, a queue, a map or sign-in, and before you write a React component, CSS or a colour for one.
+---
+
+# Panels with Croft
+
+Croft is a set of rules (the HIG), a React library and checks. This page is the order of work. The rules and the parts
+are in the installed package, and they change with its version, so read them there and not from memory.
+
+The paths start at the folder of the app:
+
+- `node_modules/croft/HIG.md`: the rules. Read all of it before the first screen.
+- `node_modules/croft/README.md`: how an app installs and uses the library.
+- `node_modules/croft/dist/index.d.ts`: all that the library exports. Each line names the file beside it, whose types
+  and comments say what a part takes.
+
+## For each screen
+
+Write the first three down before any code, and give them to the user with the work.
+
+1. **The question** that the screen answers for the person.
+2. **The screen type** for that question, from the table of the HIG under "Before you build a screen".
+3. **The person:** what they do here, what they need for it, and what you leave out.
+4. **The rules** of the HIG that touch this screen, with the pages that it links for forms and for words.
+5. **The parts.** Find each in the types of the library. Do not guess a property from memory or from another library.
+6. **A part that Croft lacks:** report it, do not build it. The HIG says under "What Croft decides and what a project
+   decides" what the report holds. When the person cannot do their task without it, ask the user before you go on.
+7. **The checks:** the type check of the app, and `pnpm exec croft-check` on the folder of its sources. Fix what they
+   find.
+8. **The look:** open the screen in a browser at 1200 and 390 px, in the light and the dark theme, with each state
+   that it has, such as loading, empty and failed. Look at the pictures. If you cannot open a browser, say that
+   nobody looked.
+9. **What a person checks** is at the end of the HIG, under "WCAG 2.2 AA". Say which of it was done and which was not.
+
+## A new app
+
+Set it up as the README says under "Use", and run its check of the app in CI. Then build screen by screen.

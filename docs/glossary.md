@@ -256,3 +256,16 @@ For example (examples in code blocks are not rules):
 - **Is:** a panel at the bottom of a phone that rises over the screen, such as the filters of a list, a long list of a
   field or the column of a map.
 - **Is not:** a bar, which holds one row, or a dialog, which asks before something happens.
+
+### Package
+
+- **Status:** in use
+- **Is:** the packed file of one version of Croft, which an app installs: the library, the checks, the HIG and the
+  skill.
+- **Is not:** one of the packages that Croft depends on.
+
+### Skill
+
+- **Status:** in use
+- **Is:** a page that a coding agent loads before a kind of work and that gives the order of it.
+- **Is not:** the HIG, which holds the rules. A skill leads to them and repeats none.

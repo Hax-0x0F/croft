@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 
 const LINK = /\[((?:[^[\]]|\[[^\]]*\])*)\]\(<?([^)\s>]+)>?\)/g
 /** A folder of the repo at the start of a path, or a way out of the folder. */
-const PATH = /(?<![\w/.-])(?:\.\.\/|(?:demo|src|tests|scripts|skills|docs|\.github|\.baseline)\/)[\w./-]*/g
+const PATH = /(?<![\w/.-])(?:\.\.\/|(?:demo|src|tests|scripts|skill|skills|docs|\.github|\.baseline)\/)[\w./-]*/g
 const INSTALLED = /node_modules\/croft\/([\w./-]*)/g
 
 /** The anchors of a page, as GitHub makes them from its headings. */

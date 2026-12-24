@@ -11,6 +11,8 @@
   "files": [
     "dist",
     "scripts/check-app.mjs",
+    "scripts/link-skill.mjs",
+    "skill",
     "HIG.md",
     "docs/forms.md",
     "docs/accessibility.md",
@@ -18,7 +20,8 @@
     "THIRD-PARTY-LICENSES.txt"
   ],
   "bin": {
-    "croft-check": "scripts/check-app.mjs"
+    "croft-check": "scripts/check-app.mjs",
+    "croft-skill": "scripts/link-skill.mjs"
   },
   "exports": {
     ".": {

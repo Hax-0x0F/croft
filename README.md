@@ -15,7 +15,18 @@ pnpm add ./croft-0.1.0.tgz
 ```
 
 Releases on GitHub will hold that file. Before the first release, `pnpm pack` in a clone of Croft makes it. The
-package holds the library, `croft-check`, this page and the [HIG](HIG.md) with the pages it links.
+package holds the library, `croft-check`, this page, the [HIG](HIG.md) with the pages it links, and
+[a skill](skill/SKILL.md) that tells a coding agent the order of work.
+
+Then run this in the folder of the app, and commit what it makes:
+
+```sh
+pnpm exec croft-skill
+```
+
+It links `.claude/skills/croft` to the skill of the installed package, so the skill changes with the version and is
+there after each `pnpm install`. Claude Code reads skills from that folder. Another agent finds the skill by a line in
+`AGENTS.md`, which the command prints. On Windows the link holds the whole path, so each person makes it again.
 
 ```tsx
 import { defineBrand, Page, Row, Rows, Section, Shell, CroftProvider } from 'croft'
@@ -29,14 +40,13 @@ installed with it. `dist/` holds only the code of Croft, and the app needs no pa
 [A check](https://github.com/Hax-0x0F/croft/blob/v0.1.0/scripts/check-package.mjs) installs the packed file into a small app and opens it in a browser.
 
 Croft works under a strict Content Security Policy. It needs `script-src 'self'` and `style-src 'self'`, when the app
-serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. The dev server of Vite adds inline styles
-of its own, so test the policy on a build.
+serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. Test the policy on a build, because the dev
+server of Vite adds inline styles.
 
 ## Checking an app
 
 `pnpm exec croft-check src` finds `className`, inline styles, raw controls, raw colours, own stylesheets, other UI
-libraries, own formats of times and numbers, and a `Page action` next to a `Form`. It exits with 1 when it finds
-something, so run it in the app's CI.
+libraries, own formats of times and numbers, and a `Page action` next to a `Form`. It exits with 1, so run it in CI.
 
 To allow one line, say why on that line: `{/* croft-check-ignore: croft has no colour field yet */}`. The check prints
 every allowed line. It reads line by line: it finds a raw control by the line with its name, also when the attributes
@@ -129,7 +139,8 @@ it.
 
 ## Forms
 
-The rules for fields and forms are in [docs/forms.md](docs/forms.md).
+The rules for fields and forms are in [docs/forms.md](docs/forms.md), and it says [how an app writes](docs/forms.md#in-code)
+a key, `FileField` and `RowsField`.
 
 A new thing with up to six fields opens in the right column: an `EditPane` with `submit`, such as `"Add"`, for the
 word of its button. More fields get a page with a `Form`.
@@ -170,19 +181,15 @@ Give `busy` while it does, and `error`, a sentence, when there is none. Leave `d
 did not load.
 
 On a phone a `Workbench` has the button in its row of tools, after "Filters". Beside a search field only its icon
-stays. A failure stands under the row.
-
-Limits: the library knows nothing about the file and its format. A table inside a group of a page has no download of
-its own.
-
-## Files and rows that repeat
-
-`FileField` takes files and `RowsField` a list of things that a person types. Their rules and how an app uses them are
-in [docs/forms.md](docs/forms.md#in-code).
+stays. A failure stands under the row. Limits: the library knows nothing about the file and its format. A table inside
+a group of a page has no download of its own.
 
 ## Commands
 
 The sections from here to the licence are for work on Croft itself, in a clone of [its repo](https://github.com/Hax-0x0F/croft/tree/v0.1.0/).
+
+[docs/adr](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/adr/) holds the decisions, [docs/findings](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/findings/) what we learned, and
+[docs/research](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/research/) the full reports. The picture questions in [docs/questions](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/questions/) open from disk.
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,
 `pnpm exec playwright install chromium`.
@@ -203,10 +210,9 @@ First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and
 
 After each change of `main` that passes the checks, CI publishes the demos, without the test, to GitHub Pages:
 [backups](https://hax-0x0f.github.io/croft/), [vacuum](https://hax-0x0f.github.io/croft/vacuum.html),
-[tasks](https://hax-0x0f.github.io/croft/tasks.html) and [SOC](https://hax-0x0f.github.io/croft/soc.html).
-This needs GitHub Actions as the source of Pages in the settings of the repo. The build writes
-[LICENSES.txt](https://hax-0x0f.github.io/croft/LICENSES.txt), the licences of Croft and of the packages in the
-bundle, React included, and each page names it in its source.
+[tasks](https://hax-0x0f.github.io/croft/tasks.html) and [SOC](https://hax-0x0f.github.io/croft/soc.html). This needs
+GitHub Actions as the source of Pages in the repo. The build writes the licences of all the code in the bundle to
+[LICENSES.txt](https://hax-0x0f.github.io/croft/LICENSES.txt), and each page names that file in its source.
 
 ## The screen test
 
@@ -228,11 +234,6 @@ Without the browser, the step of `check.sh` says `SKIP` on your machine and fail
 
 Limits: the WebKit of Playwright is not Safari, so a pass says nothing sure about Safari or an iPhone. CI runs on
 Linux, whose fonts differ from those of a Mac, so a layout can pass in one place and fail in the other.
-
-## Why it is like this
-
-[docs/adr](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/adr/) holds the decisions, [docs/findings](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/findings/) what we learned, and
-[docs/research](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/research/) the full reports. The picture questions in [docs/questions](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/questions/) open from disk.
 
 ## Changing the library
 
