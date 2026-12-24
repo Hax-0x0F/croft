@@ -17,6 +17,7 @@
     "docs/forms.md",
     "docs/accessibility.md",
     "docs/text.md",
+    "docs/moving.md",
     "THIRD-PARTY-LICENSES.txt"
   ],
   "bin": {

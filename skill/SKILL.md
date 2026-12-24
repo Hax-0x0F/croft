@@ -36,3 +36,7 @@ Write the first three down before any code, and give them to the user with the w
 ## A new app
 
 Set it up as the README says under "Use", and run its check of the app in CI. Then build screen by screen.
+
+## A panel that exists
+
+Read `node_modules/croft/docs/moving.md` first, and write its plan before you change a screen.
