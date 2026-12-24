@@ -161,6 +161,8 @@ end it and give `error`, which `Page save` takes too, so do not add a `Message` 
 `onSubmit`, and `onSave` of a page or a column, is not called while a field holds text that cannot be read. An error
 that the app gives does not stop them, so check it there before you send.
 
+`SignIn` with `login="name"` asks for a user name in place of an e-mail, and its errors follow.
+
 A field may stand in `Row control`. Give it the same `label` as the row: the row shows the name, and the hint and the
 error stand under the row. `DateTimeField`, `DateTimeRangeField` and a `CheckboxField` with a short list keep them
 inside the row.

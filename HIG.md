@@ -259,8 +259,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   is a second step (`code`): six boxes over one field, "Send a new code" below them and another way to sign in under
   the button. Six digits do not send by themselves. The library writes the errors, so that an app cannot reveal who
   has an account. After signing in, the app returns to the address that the person came from. The project gives:
-  whether it was refused or the server did not answer, the passkey, the way back, and for a code where it went, how
-  to send a new one and the other way in. (types for the order and the errors, person for the way back)
+  an e-mail or a user name (`login`), whether it was refused or the server did not answer, the passkey, the way back,
+  and for a code where it went, how to send a new one and the other way in. (types for the order and the errors, person for the way back)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
 - An **empty list** is one of three kinds, each with an icon in the center and one sentence. **Nothing yet** has the
   first step as a button, when there is one. **Nothing matches** a filter or a search: the library says so and offers

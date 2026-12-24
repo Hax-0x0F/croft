@@ -65,15 +65,18 @@ function CodeStep({ heading, problem, busy, code: { sentTo, onSubmit, onResend, 
 /** The sign-in screen, in place of the Shell. The name stands on the accent, with room for a `picture` of what the panel
  *  is about. The library writes the errors, because an app could say which of the two was wrong and so reveal who has
  *  an account. After signing in, the app returns to the address that the person came from. @beta */
-export function SignIn({ name, logo, picture, problem, busy, forgotHref, onSubmit, onPasskey, code }: {
+export function SignIn({ name, logo, picture, login = 'email', problem, busy, forgotHref, onSubmit, onPasskey, code }: {
   name: string; logo?: ReactNode
   /** Drawn in `currentColor`. It decorates, so a screen reader skips it, and a phone has no room for it. */
   picture?: ReactNode
+  /** What a person signs in with, beside the password: an e-mail address or a user name of the panel. */
+  login?: 'email' | 'name'
   problem?: 'refused' | 'unreachable'
   /** Sent, and not answered yet. */
   busy?: boolean
   forgotHref?: string
-  onSubmit: (email: string, password: string) => void
+  /** `who` is the e-mail or the user name, without the spaces around it. */
+  onSubmit: (who: string, password: string) => void
   /** Leave it out when the panel has no passkeys. */
   onPasskey?: () => void
   /** Set when the password was right and the server asks for a code. `problem` and `busy` then speak about the code. */
@@ -82,7 +85,8 @@ export function SignIn({ name, logo, picture, problem, busy, forgotHref, onSubmi
   const t = useTexts()
   const heading = useScreen(`${code ? t.code : t.signIn} – ${name}`)
   const form = useRef<HTMLFormElement>(null)
-  const [email, setEmail] = useState('')
+  const byName = login === 'name'
+  const [who, setWho] = useState('')
   const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
   // Back from the code, the button that was pressed is gone, and the focus must not fall out of the page.
@@ -94,7 +98,7 @@ export function SignIn({ name, logo, picture, problem, busy, forgotHref, onSubmi
   }, [code, heading])
   const submit = () => {
     setSent(true)
-    if (email.trim() && password) onSubmit(email.trim(), password)
+    if (who.trim() && password) onSubmit(who.trim(), password)
     else requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]')?.focus())
   }
   return (
@@ -102,10 +106,11 @@ export function SignIn({ name, logo, picture, problem, busy, forgotHref, onSubmi
       <div className="croft-gate-side"><p>{logo}{name}</p>{picture && <div aria-hidden="true">{picture}</div>}</div>
       <main>
         {code ? <CodeStep heading={heading} problem={problem} busy={busy} code={code} /> : (
-        <form ref={form} noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) submit() }}>
+        // A phone would start a user name with a capital and correct it. The fields take both from the form.
+        <form ref={form} noValidate autoCapitalize={byName ? 'none' : undefined} spellCheck={byName ? false : undefined} onSubmit={(e) => { e.preventDefault(); if (!busy) submit() }}>
           <h1 ref={heading} tabIndex={-1}>{t.signIn}</h1>
-          <Problem text={problem && !busy ? t[problem] : undefined} />
-          <TextField label={t.email} type="email" autoComplete="username" value={email} onChange={setEmail} error={sent && !email.trim() ? t.noEmail : undefined} />
+          <Problem text={!problem || busy ? undefined : problem === 'refused' && byName ? t.refusedName : t[problem]} />
+          <TextField label={byName ? t.userName : t.email} type={byName ? 'text' : 'email'} autoComplete="username" value={who} onChange={setWho} error={sent && !who.trim() ? (byName ? t.noUserName : t.noEmail) : undefined} />
           <TextField label={t.password} type="password" autoComplete="current-password" value={password} onChange={setPassword} error={sent && !password ? t.noPassword : undefined} />
           <Submit label={t.signIn} busy={busy} />
           {forgotHref && <a href={forgotHref}>{t.forgot}</a>}

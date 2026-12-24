@@ -138,7 +138,7 @@ function App() {
       </Page>
     ),
   }
-  if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={THEME}><Door name="Odkurzacz" logo={<Bot size={26} aria-hidden />} picture={<FloorPlan />} /></CroftProvider>
+  if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={THEME}><Door name="Odkurzacz" login="name" logo={<Bot size={26} aria-hidden />} picture={<FloorPlan />} /></CroftProvider>
   const item = (href: string, label: string, Icon: typeof Bot) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
     <CroftProvider lang="pl" now={now} theme={THEME}>

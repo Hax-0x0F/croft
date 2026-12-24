@@ -17,12 +17,12 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const name = process.argv[2] ?? 'chromium'
 const [browser] = await requireBrowsers([name], 'PACKAGE')
 
-// Three screens of an app that routes with the part after "#", as most first panels do: a long list, its entries.
-// Entry 30 is as long as the list, and the others are short. The app brings no code that scrolls or moves the focus. Without JSX, so it needs no plugin.
+// Three screens of an app that routes with the part after "#", as most first panels do: a long list, its entries and
+// sign-in. Entry 30 is as long as the list, and the others are short. The app brings no code that scrolls or moves the focus. Without JSX, so it needs no plugin.
 const APP = `
 import { createElement as h, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Button, CroftProvider, DataTable, Page, Row, Rows, Section, Select, Shell, useAddress } from 'croft'
+import { Button, CroftProvider, DataTable, Page, Row, Rows, Section, Select, Shell, SignIn, useAddress } from 'croft'
 import 'croft/croft.css'
 import { House } from 'lucide-react'
 
@@ -48,10 +48,15 @@ function List() {
     h(Button, { label: mark === 'no' ? 'Mark' : 'Marked', onPress: () => setMark('yes') }))
 }
 
+function Door() {
+  const [problem, setProblem] = useState()
+  return h(SignIn, { name: 'Probe', login: 'name', problem, onSubmit: () => setProblem('refused') })
+}
+
 function App() {
   const [, section, id] = useHash().split('?')[0].split('/')
   const icon = h(House, { size: 20, 'aria-hidden': true })
-  return h(CroftProvider, { lang: 'en' },
+  return h(CroftProvider, { lang: 'en' }, section === 'sign-in' ? h(Door) :
     h(Shell, { name: 'Probe', current: '#/', nav: [{ href: '#/', label: 'Start', icon }] },
       section === 'item'
         ? h(Page, { title: 'Item ' + id, back: { href: '#/', label: 'All items' } }, h(Section, { title: 'Facts' }, h(Rows, null, (id === '30' ? ROWS : ['1']).map((row) => h(Row, { key: row, label: 'Fact ' + row, value: row })))))
@@ -172,6 +177,21 @@ async function checkScreens(page, shown) {
   }
 }
 
+/** Sign-in with a user name. */
+async function checkSignIn(page, shown) {
+  await page.evaluate(() => { location.hash = '#/sign-in' })
+  const field = page.getByRole('textbox', { name: 'User name' })
+  await shown(field)
+  const is = await field.evaluate((el) => [el.type, el.getAttribute('autocomplete'), el.form.getAttribute('autocapitalize')].join(' '))
+  if (is !== 'text username none') throw new Error(`The field of the user name is "${is}".`)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await shown(page.getByText('Enter your user name.'))
+  await field.fill('anna')
+  await page.getByLabel('Password').fill('wrong')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await shown(page.getByText('The user name or the password is wrong.'))
+}
+
 async function checkBrowser(dir) {
   writeFileSync(join(dir, 'index.html'), '<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Probe</title><div id="root"></div><script type="module" src="./app.js"></script>\n')
   writeFileSync(join(dir, 'app.js'), APP)
@@ -198,6 +218,7 @@ async function checkBrowser(dir) {
     await page.getByRole('option', { name: 'Second' }).click()
     await shown(page.getByRole('combobox', { name: 'Choice' }).filter({ hasText: 'Second' }))
     await checkScreens(page, shown)
+    await checkSignIn(page, shown)
     if (errors.length) throw new Error('The page reported errors.')
   } catch (e) {
     throw new Error([`The built package does not work in an app, in ${name}. ${e.message}`, ...errors].join('\n'))

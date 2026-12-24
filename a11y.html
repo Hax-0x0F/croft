@@ -195,6 +195,7 @@
         ['/vacuum.html#/robot', 'ustawienia z pliku, który ich nie ma', many(drag('.croft-section:nth-of-type(3) .croft-drop', drop, ['lista.json']), () => wait(300), must('.croft-file .croft-error'))],
         ['/index.html#/catalog', 'klucz, kopiowanie odmówione', many(clipboard(false), tap('[aria-label="Kopiuj: klucz"]'), must('.croft-refused[role="alert"]'), without('to-nie-jest-klucz-7c1e'), tap('[aria-label="Pokaż: klucz"]'), sees((d) => String(d.getSelection()).includes('klucz-7c1e'), 'Klucz nie jest zaznaczony'))],
         ['/index.html#/catalog', 'kopiowanie odmówione', many(clipboard(false), click('.croft-copy', 1), must('.croft-refused[role="alert"]'), none('.croft-copy[data-state="copied"]'), sees((d) => String(d.getSelection()).startsWith('urzadzenie-'), 'Wartość nie jest zaznaczona'))],
+        ['/vacuum.html#/sign-in', 'błędy', many(button('Zaloguj'), shows('Wpisz nazwę użytkownika.'))],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,

@@ -33,8 +33,8 @@ const TEXTS = {
     limits: (least?: string, most?: string) => (most === undefined ? `Najmniej ${least}.` : least === undefined ? `Najwyżej ${most}.` : `Od ${least} do ${most}.`),
     outside: (least?: string, most?: string) => (most === undefined ? `Wpisz co najmniej ${least}.` : least === undefined ? `Wpisz najwyżej ${most}.` : `Wpisz liczbę od ${least} do ${most}.`),
     badDate: 'Wpisz datę, np. 18.12.2026.', badOrder: 'Koniec jest przed początkiem.', badLimit: 'Tej daty nie można wybrać.',
-    signIn: 'Zaloguj się', email: 'E-mail', password: 'Hasło', passkey: 'Użyj klucza dostępu', forgot: 'Nie pamiętam hasła', or: 'lub',
-    noEmail: 'Wpisz e-mail.', noPassword: 'Wpisz hasło.', refused: 'E-mail albo hasło się nie zgadza.', unreachable: 'Serwer nie odpowiada. Spróbuj za chwilę.',
+    signIn: 'Zaloguj się', email: 'E-mail', userName: 'Nazwa użytkownika', password: 'Hasło', passkey: 'Użyj klucza dostępu', forgot: 'Nie pamiętam hasła', or: 'lub',
+    noEmail: 'Wpisz e-mail.', noUserName: 'Wpisz nazwę użytkownika.', refusedName: 'Nazwa użytkownika albo hasło się nie zgadza.', noPassword: 'Wpisz hasło.', refused: 'E-mail albo hasło się nie zgadza.', unreachable: 'Serwer nie odpowiada. Spróbuj za chwilę.',
     code: 'Wpisz kod', codeLabel: 'Kod, 6 cyfr', sentTo: 'Wysłaliśmy go na', resend: 'Wyślij nowy kod', resent: 'Wysłaliśmy nowy kod.', codeShort: 'Kod ma 6 cyfr.', codeRefused: 'Kod się nie zgadza.', otherWay: 'Zaloguj się inaczej', signingIn: 'Trwa logowanie.',
   },
   en: {
@@ -66,8 +66,8 @@ const TEXTS = {
     limits: (least?: string, most?: string) => (most === undefined ? `At least ${least}.` : least === undefined ? `At most ${most}.` : `From ${least} to ${most}.`),
     outside: (least?: string, most?: string) => (most === undefined ? `Enter at least ${least}.` : least === undefined ? `Enter at most ${most}.` : `Enter a number from ${least} to ${most}.`),
     badDate: 'Enter a date such as 2026-12-18.', badOrder: 'The end is before the start.', badLimit: 'This date cannot be chosen.',
-    signIn: 'Sign in', email: 'Email', password: 'Password', passkey: 'Use a passkey', forgot: 'I forgot my password', or: 'or',
-    noEmail: 'Enter your email.', noPassword: 'Enter your password.', refused: 'The email or the password is wrong.', unreachable: 'The server does not answer. Try again in a moment.',
+    signIn: 'Sign in', email: 'Email', userName: 'User name', password: 'Password', passkey: 'Use a passkey', forgot: 'I forgot my password', or: 'or',
+    noEmail: 'Enter your email.', noUserName: 'Enter your user name.', refusedName: 'The user name or the password is wrong.', noPassword: 'Enter your password.', refused: 'The email or the password is wrong.', unreachable: 'The server does not answer. Try again in a moment.',
     code: 'Enter the code', codeLabel: 'Code, 6 digits', sentTo: 'We sent it to', resend: 'Send a new code', resent: 'We sent a new code.', codeShort: 'The code has 6 digits.', codeRefused: 'The code is wrong.', otherWay: 'Sign in another way', signingIn: 'Signing in.',
   },
 }

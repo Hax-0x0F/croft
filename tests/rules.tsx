@@ -112,6 +112,8 @@ export const broken = [
   <Timeline items={[{ text: 'A', when: 'A' }]} />,
   // @ts-expect-error an app does not write why signing in failed: it could reveal who has an account
   <SignIn name="A" onSubmit={() => {}} problem="No such email" />,
+  // @ts-expect-error a person signs in with an e-mail or a user name
+  <SignIn name="A" onSubmit={() => {}} login="phone" />,
   // @ts-expect-error on a phone only the icon of this button stays
   <Workbench title="A" add={{ label: 'A', href: '#' }}>A</Workbench>,
   // @ts-expect-error something that failed to load can be tried again

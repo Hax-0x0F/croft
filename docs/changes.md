@@ -30,6 +30,7 @@ this already.
 | `cell` of `DataTable` and `DataGrid` | a text, a number, a moment or `{ tone, text }`, not markup | return `{ tone, text }` for a `Status`, use `code` on the column for `Code` and `href` on a `DataTable` column for a link. `''` is an empty cell |
 | A link in a `DataGrid` cell | gone | put it in the details |
 | Columns that stand on their own | `columns` of a `DataTable` takes one to five, which a plain array does not say | give them the type `TableColumns<T>`, also in place of `UpTo5<Column<T>>` |
+| `SignIn` | new, optional `login`; `onSubmit` gets the e-mail or the user name | a panel with user names gives `login="name"` |
 | A `DataTable` on a `Page` with `state` | draws five rows | give all rows and `allHref`. With more rows and no `allHref` it throws in development |
 | `Form` | `changed` is required | say whether the person changed something |
 | `<Highlights items>` | gone, `Highlights` is only a type | `<Page highlights={[…]}>` |
