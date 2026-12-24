@@ -149,6 +149,8 @@
       // A press on a row gives it the focus, also a press beside its button, so that the arrows go on from there.
       const row = (n) => `.croft-grid tbody tr:nth-child(${n})`
       const pressedRow = many(tap(`${row(2)} td:last-child`), focused(`${row(2)} [data-key]`), key('ArrowDown'), focused(`${row(3)} [data-key]`))
+      // As Safari before 27, where a row does not hold what is placed in it: the link of each row still takes its row.
+      const loose = async (d) => { await find(d, '.croft-row-link'); for (const tr of d.querySelectorAll('.croft-table tr')) tr.style.position = 'static' }
       // An open list must stay in a low window too, so these have a height of their own.
       const LOW = [[1200, 500], [390, 600]]
       const S = [
@@ -190,6 +192,7 @@
         ['/vacuum.html#/history/dom5', 'godziny przebiegu', sees((d) => { const all = [...d.querySelectorAll('.croft-timeline-when')]; return all.length > 0 && all.every((e) => /\d\d:\d\d/.test(e.textContent)) }, 'Krok przebiegu nie ma godziny')],
         // Every kind of time. Outside a list, a press on a time shows the whole of it. In a list it opens the row.
         ['/index.html#/catalog/formats'], ['/index.html#/catalog/formats', 'wąsko', undefined, [320]], ['/index.html#/catalog/formats', 'dymek czasu', many(tap('.croft-when'), must('.croft-tip'))],
+        ...['/index.html#/catalog/list', '/index.html#/catalog/start', '/index.html#/catalog', '/index.html#/devices', '/soc.html#/clients'].map((url) => [url, 'wiersz nie trzyma linku', loose, [1200, 900]]),
         ['/index.html#/copies', 'czas w liście otwiera wiersz', many(tap('.croft-grid time'), must('.croft-bench-detail'), none('.croft-tip'))],
         ['/index.html#/catalog/items'], ['/index.html#/catalog/items', 'wiersz otwarty', many(opened, focused(field))], ['/index.html#/catalog/items', 'wiersz nowy i klawisze', added], ['/index.html#/catalog/items', 'wiersz odrzucony', answer], ['/index.html#/catalog/items', 'wiersz usunięty', removed],
         ['/index.html#/catalog/items/0', 'bez wierszy'], ['/index.html#/catalog/items/0', 'bez wierszy, błąd listy', many(button('Zapisz'), must('.croft-repeat > .croft-error'), none('.croft-band .croft-error'), focused(field))], ['/index.html#/catalog/items/1', 'ostatni wiersz usunięty', many(click('.croft-change'), button('Usuń'), focused('.croft-add button'))], ['/index.html#/catalog/items/12', 'dwanaście wierszy'],
@@ -429,6 +432,19 @@
         // A time in a list is text: no tip and no stop for the Tab key.
         const stops = d.querySelectorAll('.croft-table .croft-when, .croft-grid .croft-when')
         if (stops.length) found.push({ where, rule: 'czas w liście', help: 'Czas w liście ma dymek', nodes: [stops[0].textContent], count: stops.length })
+        // The link of a row takes its row from top to bottom, and nothing above or under it.
+        if (state === 'wiersz nie trzyma linku') {
+          for (const name of d.querySelectorAll('.croft-table .croft-row-link')) {
+            name.scrollIntoView({ block: 'center' })
+            const row = name.closest('tr'), r = row.getBoundingClientRect(), last = row.lastElementChild.getBoundingClientRect()
+            const [first, end] = [name.getBoundingClientRect(), last.x + last.width / 2]
+            const at = (x, y) => d.elementFromPoint(x, y)?.closest('a')
+            // Over the last cell, unless it has a link of its own.
+            const own = [[first.x + 2, first.y + first.height / 2], ...(row.lastElementChild.querySelector('a') ? [] : [[end, r.top + 3], [end, r.bottom - 3]])]
+            const beside = [[first.x + 2, r.top - 3], [first.x + 2, r.bottom + 3], [end, r.top - 3], [end, r.bottom + 3]]
+            if (own.some(([x, y]) => at(x, y) !== name) || beside.some(([x, y]) => at(x, y) === name)) { found.push({ where, rule: 'linki', help: 'Link wiersza nie bierze dokładnie swojego wiersza', nodes: [name.textContent], count: 1 }); break }
+          }
+        }
         // A link of a cell answers at its own centre, and the rest of its row is the link of the row.
         const links = d.querySelectorAll('.croft-cell-link')
         if ((state === 'krótka tabela' || url.endsWith('/list')) && !links.length) found.push({ where, rule: 'błąd testu', help: 'Brakuje linków w komórkach', nodes: [], count: 1 })
