@@ -29,14 +29,20 @@ Write the first three down before any code, and give them to the user with the w
 7. **The checks:** the type check of the app, and `pnpm exec croft-check` on the folder of its sources. Fix what they
    find.
 8. **The look:** open the screen in a browser at 1200 and 390 px, in the light and the dark theme, with each state
-   that it has, such as loading, empty and failed. Look at the pictures. If you cannot open a browser, say that
-   nobody looked.
+   that it has, such as loading, empty and failed. Look at the pictures. Then open it in one more engine: in
+   Chromium and in Firefox or WebKit. In both, go from one screen to another and back, and keep the console
+   empty: an error there is yours to fix. Say which browsers you used. If you cannot open one, say that nobody
+   looked.
 9. **What a person checks** is at the end of the HIG, under "WCAG 2.2 AA". Say which of it you or the user did, and
    which nobody did.
 
 ## A new app
 
-Set it up as the README says under "Use", and run its check of the app in CI. Then build screen by screen.
+1. Install the package as the README says under "Use".
+2. Run `pnpm exec croft-skill` in the folder of the app, and commit what it makes. Without it, the next agent does
+   not find this page. That you have read it here is not enough.
+3. Run `pnpm exec croft-check` on the folder of the sources in CI.
+4. Build screen by screen.
 
 ## A new version of the package
 
