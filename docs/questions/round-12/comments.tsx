@@ -17,7 +17,7 @@ const TASK = (v: number) => [
   said('4', 'Kasia Sowa', 'dziś, 9:15', 'Mogę odebrać namioty w sobotę rano.'),
   said('5', HERE, 'dziś, 14:05', 'Zamówione: dwa duże i jeden mały, odbiór od 8:00.'),
 ]
-const ORDER = (v: number) => [
+export const ORDER = (v: number) => [
   said('1', 'Marek Wrona', 'wczoraj, 11:30', 'Klientka prosi o jeden bilecik na całe zamówienie, nie na każdy kubek.'),
   said('2', HERE, 'wczoraj, 12:05', 'Bilecik jest gotowy, leży przy kasie.', { fixed: 'Poprawiony wczoraj o 12:20.' }),
   ...old(v, said('3', HERE, 'wczoraj, 15:40', '', { gone: true })),
@@ -64,11 +64,11 @@ function OnOrder({ v }: { v: number }) {
   )
 }
 
-export function useThread(start: readonly Said[], v: number) {
+export function useThread(start: readonly Said[], v: number, me = HERE) {
   const [items, setItems] = useState(start)
   const [fixing, fix] = useState<string>()
   const [undo, setUndo] = useState<readonly Said[]>()
-  const mine = items.filter((x) => x.who === HERE && !x.gone)
+  const mine = items.filter((x) => x.who === me && !x.gone)
   const change = (id: string, to: Partial<Said>) => setItems(items.map((x) => (x.id === id ? { ...x, ...to } : x)))
   const remove = (id: string) => {
     fix(undefined)
@@ -80,12 +80,12 @@ export function useThread(start: readonly Said[], v: number) {
   const last = mine.at(-1)
   const acts = useActs(last ? [['fix', 'Popraw ostatni'], ['remove', 'Usuń ostatni']] : [], (id) => { if (last) (id === 'fix' ? fix : remove)(last.id) })
   return {
-    items, fixing, fix, change, remove, add: (text: string) => setItems([...items, said(`n${items.length}`, HERE, 'dziś, 14:20', text)]),
+    me, items, fixing, fix, change, remove, add: (text: string) => setItems([...items, said(`n${items.length}`, me, 'dziś, 14:20', text)]),
     after: <>{undo && <Toast onClose={() => setUndo(undefined)} action={{ label: 'Cofnij', onPress: () => { setItems(undo); setUndo(undefined); document.querySelector<HTMLElement>('.c-list')?.focus({ preventScroll: true }) } }}>Usunięto komentarz.</Toast>}{acts}</>,
   }
 }
 
-export function Thread({ v, items, fixing, fix, change, remove, add }: Omit<ReturnType<typeof useThread>, 'after'> & { v: number }) {
+export function Thread({ v, me, items, fixing, fix, change, remove, add }: Omit<ReturnType<typeof useThread>, 'after'> & { v: number }) {
   const [draft, setDraft] = useState('')
   const list = useRef<HTMLUListElement>(null)
   // The pressed button leaves with its comment. The focus stays on the thread.
@@ -95,7 +95,7 @@ export function Thread({ v, items, fixing, fix, change, remove, add }: Omit<Retu
     <div className="croft-comments">
       <ul role="list" ref={list} tabIndex={-1} className="c-list">
         {items.map((x) => {
-          const mine = x.who === HERE && !x.gone && fixing !== x.id
+          const mine = x.who === me && !x.gone && fixing !== x.id
           return (
             <li key={x.id} data-id={x.id}>
               <div className="c-head">

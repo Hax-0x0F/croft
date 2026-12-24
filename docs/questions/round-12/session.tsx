@@ -16,10 +16,10 @@ type Order = typeof EMPTY
 /** `in`: Anna works. `out`: her session has ended. `other`: somebody else has signed in. */
 type State = 'in' | 'out' | 'other'
 
-export function Session({ v, p }: Props) {
+export function Session({ v, p, other: who = true }: Props & { other?: boolean }) {
   const [state, setState] = useState<State>('out')
   // The versions differ in what a different person reads, so the box opens there.
-  const [other, setOther] = useState(true)
+  const [other, setOther] = useState(who)
   const [saved, setSaved] = useState<Home>(HOME)
   const [home, setHome] = useState<Home>({ ...HOME, name: 'Dom nad stawem', heat: 19 })
   const [order, setOrder] = useState<Order>({ who: 'Ewa Zima', what: 'kubek', many: 6, note: 'Zapakować na prezent, jeden bilecik na całość.' })
@@ -100,12 +100,10 @@ function SignInBox({ v, open, other, onOther, dirty, busy, onEnter }: { v: numbe
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [tried, setTried] = useState(false)
-  // The sample opens with the box, and must not take the focus from the page of questions.
-  const first = useRef(true)
   const at = `${open}/${other}`
   const [shown, setShown] = useState(at)
   if (shown !== at) { setShown(at); setEmail(''); setPass(''); setTried(false) }
-  useEffect(() => { if (first.current) { first.current = false; return } if (open) form.current?.querySelector('input')?.focus() }, [open, other])
+  useEffect(() => { if (open) form.current?.querySelector('input')?.focus() }, [open, other])
   const send = () => {
     setTried(true)
     if (other && !email.trim()) form.current?.querySelectorAll('input')[0].focus()

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Quiz 6</title>
-<meta name="claude:search" content="A quiz in Polish about the look of web panels, with eight questions. Each question shows two or three live versions of one screen, in a window and on a phone, that can be pressed and tried. A person picks a version, writes a note and copies all answers as text. The page is dark gray, one question at a time.">
+<meta name="claude:search" content="A quiz in Polish about the look of web panels, with eight questions about columns, shortcut keys, comments and words. Each question shows two or three live versions of one screen, in a window and on a phone, that can be pressed and tried. A person picks a version, writes a note and copies all answers as text. The page is dark gray, one question at a time.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <!-- Live samples from the library: `pnpm dev`, /docs/questions/round-12/index.html, or the folder that vite.config.ts builds. -->
@@ -60,11 +60,16 @@ body:has(.big){overflow:hidden}
 .big{position:fixed;z-index:9;inset:52px 0 0;max-width:none;border-radius:0;outline:0!important;overflow:auto}
 #small{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:flex-end;height:52px;padding:4px 16px;background:#39423f}
 #small[hidden]{display:none}
+.short{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;max-width:960px;margin-top:28px}
+h3{font-size:20px}
+.d>p{max-width:76ch}
+.yes{display:flex;gap:28px}
+.d textarea{margin-top:0}
 .end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
 #out{flex-basis:100%}
 #out textarea{max-width:900px;resize:none;margin-top:12px}
 #out[hidden]{display:none}
-@media(max-width:1000px){#steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.frame[data-w=phone]{order:-1}#steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px){.page{padding-top:12px}#steps{gap:4px 10px;margin:8px 0 20px}#steps button{font-size:13px;min-height:44px}#steps span{display:none}h2{font-size:26px}.pick b{font-size:18px}.pick em{margin-left:8px}}
 @media(max-width:480px){#steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#steps button{min-height:38px;padding-top:5px}}
 </style>
@@ -80,6 +85,7 @@ body:has(.big){overflow:hidden}
 <script>
 {
 // wide: the least width of the window that a frame shows. phone: whether the versions differ on a phone.
+// end: on a narrow screen the window starts at its right end, where the versions differ.
 // opts: name, what it is and costs, whether it is how the library works today. pick: the index of my pick.
 const Q=[
 {id:'lines',name:'Linie kolumn',ask:'Czy między kolumnami ma być widać linię?',note:'Każda wersja ma dwie listy: gęstą, do pracy, i zwykłą tabelę. Przyciskiem pod próbką otwórz szczegóły, bo wtedy kolumny są najciaśniej, i zobacz też ciemny motyw. Na telefonie lista nie ma kolumn, więc nic się tam nie zmienia.',height:680,wide:1200,panels:['Gęsta lista zadań','Zwykła tabela urządzeń'],pick:2,opts:[
@@ -90,11 +96,11 @@ const Q=[
  ['Uchwyt widać dopiero przy myszy, inne kolumny ustępują','Gdy mysz wejdzie na nagłówek, kreski ciemnieją, a ta pod nią robi się niebieska. Lista zawsze mieści się na ekranie. Cena: kto nie najedzie na nagłówek, nie dowie się, że można.'],
  ['Uchwyt widać zawsze, inne kolumny ustępują','Na każdej kresce stoi mały uchwyt. Reszta jak w pierwszej wersji. Cena: w każdej liście jest pięć znaków, których używa się raz na jakiś czas.'],
  ['Uchwyt widać dopiero przy myszy, lista przewija się w bok','Zmienia się tylko ta jedna kolumna, a nazwa wiersza zostaje na miejscu. Cena: część kolumn, na przykład stan, ucieka za prawą krawędź.']]},
-{id:'keys',name:'Klawisze',ask:'Skąd dowiesz się, który klawisz co robi?',note:'Naciśnij wiersz w próbce, żeby słuchała klawiatury, i przejdź kilka spraw bez myszy: J następna, potem litera działania. Zacznij też pisać komentarz: wtedy litery są tylko literami. We wszystkich wersjach pełna lista jest w pomocy, otwiera ją „?”, a skróty można tam wyłączyć. Telefon nie ma klawiatury, więc nic się na nim nie zmienia.',height:720,wide:1200,panels:['Zadania','Zamówienia do spakowania'],pick:1,opts:[
+{id:'keys',end:true,name:'Klawisze',ask:'Skąd dowiesz się, który klawisz co robi?',note:'Naciśnij wiersz w próbce, żeby słuchała klawiatury, i przejdź kilka spraw bez myszy: J następna, potem litera działania. Zacznij też pisać komentarz: wtedy litery są tylko literami. We wszystkich wersjach pełna lista jest w pomocy, otwiera ją „?”, a skróty można tam wyłączyć. Telefon nie ma klawiatury, więc nic się na nim nie zmienia.',height:720,wide:1200,panels:['Zadania','Zamówienia do spakowania'],pick:1,opts:[
  ['Tylko z listy w pomocy','Przyciski zostają takie jak dziś. Cena: trzeba wiedzieć, że skróty są, i samemu zajrzeć do pomocy.'],
  ['Z dymku przy przycisku','Klawisz pokazuje się w dymku, gdy najedziesz na przycisk albo dojdziesz do niego klawiaturą. W menu „Więcej” stoi obok nazwy. Cena: kto pracuje bez zatrzymywania myszy na przycisku, długo go nie zobaczy.'],
  ['Z samego przycisku','Klawisz stoi na przycisku zawsze, więc uczysz się go, nie szukając. Cena: przyciski są szersze, a na ekranie jest więcej znaków, także dla kogoś, kto skrótów nie używa.']]},
-{id:'comments',phone:true,name:'Komentarze',ask:'Jak poprawia się i usuwa swój komentarz?',note:'Popraw komentarz, a potem usuń go i cofnij. We wszystkich wersjach tak samo: tylko autor widzi „Popraw” i „Usuń”, komentarz poprawia się w tym samym miejscu, poprawiony mówi o tym obok czasu, a usunięcie można cofnąć. Miejsce przycisków można wziąć z jednej wersji, a ślad po usunięciu z trzeciej: napisz to w uwadze.',height:720,wide:1200,panels:['Zadanie','Zamówienie'],pick:0,opts:[
+{id:'comments',end:true,phone:true,name:'Komentarze',ask:'Jak poprawia się i usuwa swój komentarz?',note:'Popraw komentarz, a potem usuń go i cofnij. We wszystkich wersjach tak samo: tylko autor widzi „Popraw” i „Usuń”, komentarz poprawia się w tym samym miejscu, poprawiony mówi o tym obok czasu, a usunięcie można cofnąć. Miejsce przycisków można wziąć z jednej wersji, a ślad po usunięciu z trzeciej: napisz to w uwadze.',height:720,wide:1200,panels:['Zadanie','Zamówienie'],pick:0,opts:[
  ['Dwa słowa pod komentarzem, po usunięciu nic nie zostaje','„Popraw” i „Usuń” stoją zawsze pod Twoim komentarzem. Cena: każdy Twój komentarz jest o wiersz wyższy.'],
  ['Menu przy komentarzu, po usunięciu nic nie zostaje','Trzy kropki obok nazwiska otwierają „Popraw” i „Usuń”. Rozmowa jest krótsza i spokojniejsza. Cena: jedno naciśnięcie więcej, a kropki nic nie mówią, dopóki się ich nie naciśnie.'],
  ['Dwa słowa pod komentarzem, po usunięciu zostaje ślad','W miejscu komentarza stoi „Komentarz usunięty” z „Cofnij”, więc odpowiedzi innych dalej mają sens. Cena: po każdej pomyłce w rozmowie zostaje szary wiersz.']]},
@@ -108,8 +114,15 @@ const Q=[
  ['Tak: „Utwórz” i „Dodaj”, „Odłącz” i „Usuń”','Jedno słowo wystarcza, żeby wiedzieć, co się stanie, a „Usuń” zawsze znaczy: na zawsze. Cena: „Odłącz” nie pasuje do wszystkiego. Przy lampie brzmi jak wyjęcie wtyczki, przy osobie w zespole też dziwnie.'],
  ['Nie: „Dodaj” i „Usuń” z dopiskiem','To dwa słowa, które każdy zna, a różnicę robi reszta przycisku: „Dodaj nowy plan”, „Usuń z planu”. Pasuje do każdej rzeczy. Cena: „Usuń z planu” i „Usuń plan” wyglądają prawie tak samo, a tylko drugie niszczy.']]},
 ];
-const D=[];
-const PHONE=390,KEY='answers-12',LAST=Q.length-1+(D.length?1:0),$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
+// The last page: one proposal each, with a small live example. id, name, proposal, height of the example.
+const D=[
+{id:'old',name:'Najstarsze przeglądarki',text:'Panel działa w wersjach z ostatnich dwóch lat. Dziś to Chrome i Edge od 131, Firefox od 133 i Safari od 18.2, a granica przesuwa się raz na pół roku. Starsza przeglądarka zamiast zepsutego ekranu pokazuje taką stronę. Cena: w Safari starszym niż 27 linki w tabelach mają dziś błąd, więc trzeba go najpierw naprawić.',height:430},
+{id:'set',name:'Zestaw klawiszy',text:'Osiem klawiszy znaczy to samo w każdym panelu. Panel dodaje najwyżej pięć liter dla swoich działań, zwykle pierwszą literę słowa. Usuwanie na zawsze nigdy nie ma klawisza, a skróty z Ctrl, Alt i ⌘ zostają dla przeglądarki. Wyjątkiem jest szukanie w całym panelu, które już tak działa. Naciśnij próbkę, a potem klawisze.',height:440},
+{id:'author',name:'Cudzy komentarz',text:'Komentarz poprawia i usuwa tylko ten, kto go napisał. Administrator też nie może zmienić cudzych słów. Przełącz osobę i zobacz, przy czym stoją przyciski.',height:470},
+{id:'new',name:'Słowo „Nowy”',text:'„Nowy plan” to tytuł formularza, nigdy przycisk. Przycisk mówi, co zrobi: „Utwórz plan” albo „Dodaj nowy plan”, zależnie od pytania o słowa.',height:560,wide:1200},
+{id:'blur',name:'Strona po końcu sesji',text:'Gdy sesja się skończy, strona za pudełkiem do logowania jest zamazana, aż ktoś się zaloguje. Widać, że praca czeka, ale nikt obok jej nie przeczyta. Dotąd strona miała być tylko przyciemniona.',height:560},
+];
+const PHONE=390,PART='part',KEY='answers-12',LAST=Q.length-1+(D.length?1:0),$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
 let state={},at=0,panel='a',lines='',dark=false;
 try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
@@ -124,22 +137,23 @@ const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i
   b.lastChild.textContent=Q[i]?nameOf(Q[i]):`${D.filter(yesOf).length} z ${D.length}`}
  $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
 // A frame is drawn at the width of a real window and made smaller, but not below what can be read.
-const fit=()=>{for(const f of all('.frame')){const big=f.classList.contains('big'),w=f.clientWidth,phone=f.dataset.w==='phone',natural=phone?Math.min(PHONE,w):Math.max(+f.dataset.w,w),k=Math.min(1,Math.max(w/natural,phone?0:big?.75:.55)),
+const fit=()=>{for(const f of all('.frame')){const big=f.classList.contains('big'),w=f.clientWidth,phone=f.dataset.w==='phone',part=f.dataset.w===PART,natural=phone?Math.min(PHONE,w):part?Math.max(w<720?0:+f.dataset.wide,w):Math.max(+f.dataset.w,w),k=Math.min(1,Math.max(w/natural,phone?0:big?.75:.55)),
   // Beside a phone a window made smaller gets taller, so that less of the page stays empty under it.
-  h=big?Math.max(+f.dataset.h,f.clientHeight/k):!phone&&f.nextElementSibling&&f.nextElementSibling.offsetTop===f.offsetTop?Math.min(+f.dataset.h/k,Math.max(+f.dataset.h,880)):+f.dataset.h+(phone&&w<360?80:0),box=f.firstElementChild,i=box.firstElementChild;
+  h=big?Math.max(+f.dataset.h,f.clientHeight/k):!phone&&f.nextElementSibling&&f.nextElementSibling.offsetTop===f.offsetTop?Math.min(+f.dataset.h/k,Math.max(+f.dataset.h,880)):+f.dataset.h+(phone&&w<360?80:part&&w<720?200:0),box=f.firstElementChild,i=box.firstElementChild;
  i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;box.style.width=Math.floor(natural*k)+'px';box.style.height=Math.floor(h*k)+'px';f.style.height=big?'':Math.floor(h*k)+'px';
  // On a phone the box starts past the menu, at what the question is about.
- const moves=Math.floor(natural*k)>w;if(moves&&!f.hasAttribute('data-moves'))requestAnimationFrame(()=>{f.scrollLeft=224*k});f.toggleAttribute('data-moves',moves)}};
-const frame=(title,url,w,h)=>`<div class="frame" data-w="${w}" data-h="${h}"><div><iframe title="${title}" src="${url}"></iframe></div></div>`;
+ const moves=Math.floor(natural*k)>w;if(moves&&!f.hasAttribute('data-moves'))requestAnimationFrame(()=>{f.scrollLeft=Q[at]?.end?f.scrollWidth:(natural<1100?64:224)*k});f.toggleAttribute('data-moves',moves)}};
+const frame=(title,url,w,h,wide=0)=>`<div class="frame" data-w="${w}" data-wide="${wide}" data-h="${h}"><div><iframe title="${title}" src="${url}"></iframe></div></div>`;
 const area=(label,id)=>`<textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${label}" data-for="${id}"></textarea>`;
 const under=(n)=>`<p class="hint">Okno jest szersze niż ekran. Przesuń je w bok.</p><div class="more"><span class="acts"></span><button type="button" data-again aria-label="Od nowa: ${n}">Od nowa</button><button type="button" data-big aria-label="Na całe okno: ${n}">Na całe okno</button></div>`;
 const radios=(name,label,items,on)=>`<div class="panels" role="radiogroup" aria-label="${label}">${name==='lines'?`<span>${label}:</span>`:''}${items.map(([v,n])=>`<label><input type="radio" name="${name}" value="${v}" ${v===on?'checked':''}>${n}</label>`).join('')}</div>`;
 const question=()=>{const q=Q[at],{id,ask,note,height,wide,phone,opts,pick}=q,mine=state[id]??{};
  return `<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p>${radios('panel','Przykład',q.panels.map((n,i)=>['ab'[i],n]),panel)}${q.lines?radios('lines','Linie z pytania 1',[['1','krótkie, blade'],['2','w nagłówku'],['3','przez całą listę']],rule()):''}<div class="set" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d,now],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}${now?'<em>Tak jest dziś</em>':''}</b><small>${d}${i===pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frame(n,src(id,i+1),wide,height)}${phone?frame(`${n}, telefon`,src(id,i+1),'phone',height):''}</div>${under(n)}</div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label>${area(ask,id)}`};
-const show=()=>{$('#here').innerHTML=question();
+const short=()=>`<h2 id="ask" tabindex="-1">Krótkie decyzje</h2><p id="note">To moje propozycje. Przy każdej jest mały przykład, który działa, oraz „Tak” albo „Nie”.</p><div class="short">${D.map(({id,name,text,height,wide})=>`<section class="v d"><h3 id="h-${id}">${name}</h3><p>${text}</p><div class="yes" role="radiogroup" aria-labelledby="h-${id}">${[['yes','Tak'],['no','Nie']].map(([v,l])=>`<label><input type="radio" name="d-${id}" value="${v}" ${state['d-'+id]?.choice===v?'checked':''}>${l}</label>`).join('')}</div><div class="frames">${frame(name,src('d-'+id,1),PART,height,wide)}</div>${under(name)}${area(name,'d-'+id)}</section>`).join('')}</div>`;
+const show=()=>{$('#here').innerHTML=Q[at]?question():short();
  for(const t of all('#here textarea'))t.value=state[t.dataset.for]?.note??'';fit();steps()};
 // The hash of a frame changes and its page stays. The sample listens to it.
-const turn=()=>{all('.v').forEach((v,i)=>{for(const f of all('iframe',v)){const url=src(f.dataset.d??Q[at].id,f.dataset.d?1:i+1);f.contentWindow.location.replace(new URL(url,document.baseURI).href);f.dataset.src=url}})};
+const turn=()=>{all('.v').forEach((v,i)=>{for(const f of all('iframe',v)){const url=Q[at]?src(Q[at].id,i+1):src('d-'+D[i].id,1);f.contentWindow.location.replace(new URL(url,document.baseURI).href);f.dataset.src=url}})};
 const small=()=>{const f=$('.big');if(!f)return;f.classList.remove('big');$('#small').hidden=true;fit();f.closest('.v').querySelector('[data-big]').focus()};
 const go=(i)=>{at=i;panel='a';$('#out').hidden=true;show();scrollTo(0,0);$('#ask').focus({preventScroll:true})};
 // A sample says which buttons stand under it, and a press goes back to it (to the window and the phone alike).

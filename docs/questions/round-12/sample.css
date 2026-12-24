@@ -105,3 +105,22 @@ body .s-bottom{left:0;right:0;bottom:0;translate:none;grid-template-columns:minm
 .s-ways{display:grid}
 .s-ways>.croft-link-button{min-height:32px;margin:0;justify-self:center}
 }
+
+/* 8. short decisions */
+.o-page{display:grid;place-items:center;min-height:100dvh;padding:var(--s-5) var(--s-4)}
+.o-page>div{display:grid;justify-items:center;gap:var(--s-3);max-width:480px;text-align:center}
+.o-page .croft-glyph{width:44px;height:44px}
+.o-page h1{margin:0;font-size:1.5rem;font-weight:650;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.o-page p{color:var(--ink-2)}
+.o-page ul{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-5);margin-bottom:var(--s-3);list-style:none}
+.o-page b{font-weight:600}
+.o-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--s-5);align-items:start;padding:var(--s-5)}
+.o-set h2{margin:0 0 var(--s-2) var(--s-4);font-size:var(--t-m);font-weight:600}
+.o-set section>div{display:grid;border:1px solid var(--line);border-radius:var(--r-float);background:var(--sheet);overflow:hidden}
+.o-set button{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:42px;padding:0 var(--s-4);border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background var(--fast)}
+.o-set button+button{border-top:1px solid var(--line)}
+.o-set button:focus-visible{outline-offset:-3px}
+.o-set [data-now]{background:var(--accent-soft)}
+.o-set [data-now] .k-key{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.o-talk{max-width:640px;margin:auto;padding:var(--s-4)}
+.o-who{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3)}

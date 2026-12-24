@@ -1,6 +1,6 @@
 // Question 7: one word for one action. The words stand on real buttons, with what happens after a press.
 import { Boxes, CalendarClock, House } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Actions, ConfirmButton, EditPane, Menu, Page, Row, Rows, Section, TextField, Toast, Button } from '../../../src'
 import { useSaid, Win, type Props } from './shared'
 
@@ -18,7 +18,7 @@ const KITS = {
   },
 } as const
 
-export function Words({ v, p }: Props) {
+export function Words({ v, p, form }: Props & { form?: boolean }) {
   const kit = KITS[p]
   const [groups, setGroups] = useState<readonly Group[]>(kit.groups)
   const [all, setAll] = useState<readonly string[]>(kit.all)
@@ -26,6 +26,8 @@ export function Words({ v, p }: Props) {
   const [tried, setTried] = useState(false)
   const [undo, setUndo] = useState<{ text: string; back: readonly Group[] }>()
   const [said, say] = useSaid()
+  // The last page opens it with the form.
+  useEffect(() => { if (form) document.querySelector<HTMLElement>('.croft-head .croft-button')?.click() }, [form])
   const own = v === 1
   const words = own
     ? { create: `Utwórz ${kit.group}`, submit: 'Utwórz', created: 'Utworzono', out: 'Odłącz', gone: (x: string) => `Odłączono od ${kit.of}: ${x}.` }

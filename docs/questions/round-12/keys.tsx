@@ -96,15 +96,8 @@ export function Keys({ v, p }: Props) {
   const latest = useRef(press)
   useEffect(() => { latest.current = press })
   useEffect(() => { const f = (e: KeyboardEvent) => latest.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
-  // The first version differs only in what is not beside the actions, so it opens with the list. The focus stays with the page.
-  useEffect(() => {
-    if (v !== 1) return
-    const real = HTMLElement.prototype.focus
-    HTMLElement.prototype.focus = () => {}
-    help()
-    const t = setTimeout(() => { HTMLElement.prototype.focus = real }, 150)
-    return () => { clearTimeout(t); HTMLElement.prototype.focus = real }
-  }, [v])
+  // The first version differs only in what is not beside the actions, so it opens with the list.
+  useEffect(() => { if (v === 1) help() }, [v])
   const helping = !!useSlot('.croft-help')
   const acts = useActs([['help', helping ? 'Schowaj listę klawiszy' : 'Pokaż listę klawiszy']], help)
   const shown = on ? v : 1

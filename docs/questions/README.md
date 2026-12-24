@@ -1,10 +1,11 @@
 # Picture questions
 
-Eleven rounds of questions about the look, asked on 2026-12-22 and 2026-12-23. Open a round's `index.html` from disk to see what
+Twelve rounds of questions about the look, asked from 2026-12-22 to 2026-12-24. Open a round's `index.html` from disk to see what
 was asked. The answers to rounds 1 to 8 are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 9
 is in [ADR 0005](../adr/0005-twelve-situations.md), and round 10, about forms, in
 [ADR 0006](../adr/0006-nine-answers-about-forms.md). Round 11, about lists, large things and signing
-in, is in [ADR 0007](../adr/0007-nine-answers-about-lists-and-signing-in.md). Rounds 6 to 11 show live samples and need `pnpm dev`. Their
+in, is in [ADR 0007](../adr/0007-nine-answers-about-lists-and-signing-in.md). Round 12, about columns, keys, comments
+and words, has no answers yet. Rounds 6 to 12 show live samples and need `pnpm dev`. Their
 samples draw with today's library, so they may no longer look as they were asked. The pages are in Polish because the owner answers them, and they show the names that the demos had at that
 time. A `shots.html` works only with the library of its round.
 
@@ -19,7 +20,8 @@ time. A `shots.html` works only with the library of its round.
    `window.shots.list` to a file. Run `cut.sh` on them.
 4. Look at the contact sheet. Repeat a picture that cuts something off, or its version gets a worse chance.
 5. Copy the newest `round-N/index.html`, replace the list `Q` and the images, and give its `localStorage` key a new
-   number. The owner opens it under `pnpm dev`: `/docs/questions/round-N/index.html`. Do not publish it.
+   number. The owner opens it under `pnpm dev`: `/docs/questions/round-N/index.html`. Publish it only when the owner
+   asks for that, as with `round-12`.
    The page must not look like the samples: `round-6` has a dark page of its own, one question at a time, and no box
    around a box. Its first version used the look of Croft for both, and the owner could not tell them apart.
    When a version has to be tried and not only seen, skip steps 2 to 4 and build it live, as `round-7` does: `sample.tsx`
@@ -31,6 +33,11 @@ time. A `shots.html` works only with the library of its round.
    page draws them under the frame. Each version there says whether it was built on the day of the question or only proposed.
    `round-10` draws the keyboard of a phone itself, because a frame on a desktop has none.
    In `round-11` every version has a window and a phone, and a sample opens in the state where the versions differ.
+   `round-12` can also be published as a private Claude artifact.
+   `pnpm exec vite build --config docs/questions/round-12/vite.config.ts` puts it into `work/round-12`, as static files
+   with relative addresses. The artifact runs in a sandbox. So the page and its samples talk with `postMessage` and
+   never reach into each other, "Od nowa" makes a new frame, and a large view opens on the page itself, not in a new
+   window. Test the built folder under the policy of the artifact server, also in an `iframe` with `sandbox`.
 6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
    could also save to a Claude page, so opened locally they show a red message that saving does not work.
 7. Build the answers, then look at the real screen together. A picture has misled us once.
