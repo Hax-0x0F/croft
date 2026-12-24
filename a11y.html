@@ -20,61 +20,82 @@
       // Runs axe on every demo screen: light and dark, desktop and phone. Only under the dev server: `pnpm dev`, or
       // `pnpm check:screens`, which runs it without a person.
       // axe finds a part of the problems; HIG.md lists what a person checks.
-      const click = (sel, i = 0) => (d) => d.querySelectorAll(sel)[i]?.dispatchEvent(new d.defaultView.MouseEvent('click', { bubbles: true }))
-      const button = (text, i = 0) => (d) => [...d.querySelectorAll('button')].filter((b) => b.textContent.trim().startsWith(text))[i]?.click()
-      // The sheet of filters is there only on a phone.
-      const open = button
+      // A step waits for the thing it needs, up to 5 s, and says what did not come. A pause of a fixed length is not
+      // enough: after a busy spell WebKit runs a timer that is due before the message that React draws on, so what a press
+      // does after an `await` may still be missing (docs/findings/screen-test.md). The limit counts looks and not time, so
+      // a busy spell does not use it up.
+      const until = async (look, missing) => {
+        for (let looks = 0; looks <= 100; looks++) {
+          const seen = look()
+          if (seen) return seen
+          await wait(50)
+        }
+        throw new Error(missing)
+      }
+      const find = (d, sel, i = 0) => until(() => d.querySelectorAll(sel)[i], `Brakuje: ${sel}${i ? `, numer ${i + 1}` : ''}`)
+      const named = (d, text, i = 0) => [...d.querySelectorAll('button')].filter((b) => b.textContent.trim().startsWith(text))[i]
+      const click = (sel, i = 0) => async (d) => (await find(d, sel, i)).dispatchEvent(new d.defaultView.MouseEvent('click', { bubbles: true }))
+      const button = (text, i = 0) => async (d) => (await until(() => named(d, text, i), `Brakuje przycisku: ${text}`)).click()
+      // Some things are on one kind of screen only: the sheet of filters and the button that selects the rest on a phone,
+      // a sort button in the header on a wide one. On the other kind the step presses nothing, on purpose.
+      const narrow = (d) => d.defaultView.innerWidth < 720
+      const onPhone = (step) => (d) => (narrow(d) ? step(d) : undefined)
+      const onWide = (step) => (d) => (narrow(d) ? undefined : step(d))
+      const open = (text) => onPhone(button(text))
       // A press by the test is not one of a person, so the clipboard of the frame is made up: it takes the text, or both
       // ways refuse it.
       const clipboard = (takes) => (d) => {
         Object.defineProperty(d.defaultView.navigator, 'clipboard', { configurable: true, value: { writeText: () => (takes ? Promise.resolve() : Promise.reject(new Error('no'))) } })
         if (!takes) d.execCommand = () => false
       }
-      const type = (sel, value) => (d) => { const el = d.querySelector(sel); Object.getOwnPropertyDescriptor(d.defaultView.HTMLInputElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new d.defaultView.Event('input', { bubbles: true })) }
-      const press = (sel) => (d) => { const el = d.querySelector(sel); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
-      const select = (name) => (d) => {
-        const el = d.querySelector(`[role="combobox"][aria-label="${name}"]`)
+      const type = (sel, value) => async (d) => { const el = await find(d, sel); Object.getOwnPropertyDescriptor(d.defaultView.HTMLInputElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new d.defaultView.Event('input', { bubbles: true })) }
+      const press = (sel) => async (d) => { const el = await find(d, sel); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
+      const select = (name) => async (d) => {
+        const el = await find(d, `[role="combobox"][aria-label="${name}"]`)
         el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 }))
         el.click()
       }
       // A box of the library does not take the made-up mouse event of `click`, and a link cannot be stopped from following
       // one. A press has neither fault.
-      const tap = (sel) => (d) => d.querySelector(sel)?.click()
+      const tap = (sel) => async (d) => (await find(d, sel)).click()
+      // The pause between steps decides nothing that can be waited for. It is there for what cannot, such as that an error
+      // does not show before "Save".
       const many = (...steps) => async (d) => { for (const step of steps) { await step(d); await wait(250) } }
       // For what is there only for a moment, before the checks of the layout get to it.
-      const must = (sel) => (d) => { if (!d.querySelector(sel)) throw new Error(`Brakuje: ${sel}`) }
-      const focused = (sel) => (d) => { if (!d.activeElement?.matches(sel)) throw new Error(`Focus nie jest w: ${sel}`) }
-      const none = (sel) => (d) => { if (d.querySelector(sel)) throw new Error(`Nie powinno być: ${sel}`) }
+      const sees = (test, missing) => (d) => until(() => test(d), missing)
+      const must = (sel) => (d) => find(d, sel)
+      const focused = (sel) => sees((d) => d.activeElement?.matches(sel), `Focus nie jest w: ${sel}`)
+      const none = (sel) => sees((d) => !d.querySelector(sel), `Nie powinno być: ${sel}`)
       // What a screen reader and the page hold: a hidden key is in neither.
-      const shows = (text) => (d) => { if (!d.body.textContent.includes(text)) throw new Error(`Brakuje tekstu: ${text}`) }
+      const shows = (text) => sees((d) => d.body.textContent.includes(text), `Brakuje tekstu: ${text}`)
       const without = (text) => (d) => { if (d.body.innerHTML.includes(text)) throw new Error(`Tekst nie powinien być na stronie: ${text}`) }
       // Files over a place to drop them and then on it, as a person drags them from the computer.
-      const drag = (sel, types, ...files) => (d) => {
+      const drag = (sel, types, ...files) => async (d) => {
         const data = new d.defaultView.DataTransfer()
         for (const [name, size = 1] of files) data.items.add(new d.defaultView.File([new Uint8Array(size)], name))
-        const place = d.querySelector(sel)
+        const place = await find(d, sel)
         for (const type of types) place.dispatchEvent(new d.defaultView.DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
       }
       const [over, drop] = [['dragenter', 'dragover'], ['dragenter', 'dragover', 'drop']]
-      const menu = (d) => { const el = [...d.querySelectorAll('.croft-panel-foot > button')].at(-1); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
+      const menu = async (d) => { const el = await until(() => [...d.querySelectorAll('.croft-panel-foot > button')].at(-1), 'Brakuje menu szczegółów'); el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 })); el.click() }
       const tick = (i) => click('.croft-tick input', i)
       // The buttons of the corner by their names: which of them a panel has differs.
       const [bell, help, work, lens] = ['^="Komunikaty"', '="Pomoc"', '^="Trwa"', '="Szukaj w panelu"'].map((name) => `.croft-corner [aria-label${name}]`)
-      const options = (...names) => many(...names.map((name) => (d) => [...d.querySelectorAll('[role="option"]')].find((o) => o.textContent === name)?.click()))
+      const options = (...names) => many(...names.map((name) => async (d) => (await until(() => [...d.querySelectorAll('[role="option"]')].find((o) => o.textContent === name), `Brakuje opcji: ${name}`)).click()))
       // The field of a form is named by its label, not by itself.
-      const pick = (label) => (d) => {
-        const el = [...d.querySelectorAll('.croft-field')].find((f) => f.querySelector('.croft-label')?.textContent === label).querySelector('[role="combobox"]')
+      const pick = (label) => async (d) => {
+        const el = await until(() => [...d.querySelectorAll('.croft-field')].find((f) => f.querySelector('.croft-label')?.textContent === label)?.querySelector('[role="combobox"]'), `Brakuje pola: ${label}`)
         // As a person does: the field is in view before it is pressed.
         el.scrollIntoView({ block: 'center' })
         el.dispatchEvent(new d.defaultView.MouseEvent('mousedown', { bubbles: true, button: 0 }))
         el.click()
       }
       // Which hour of the open list holds the focus, and a key that moves it.
-      const at = (hour) => (d) => { if (d.activeElement?.textContent !== hour) throw new Error(`Focus nie jest na godzinie ${hour}, tylko na: ${d.activeElement?.textContent}`) }
+      const at = (hour) => (d) => until(() => d.activeElement?.textContent === hour, `Focus nie jest na godzinie ${hour}`).catch((e) => { throw new Error(`${e.message}, tylko na: ${d.activeElement?.textContent}`) })
       const key = (name) => (d) => d.activeElement.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: name, bubbles: true }))
       const escape = (d) => d.activeElement.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
       // Only in the open list: a long list stays drawn after it closes, with the same names in it.
-      const take = (name) => (d) => [...d.querySelectorAll('.croft-pick[data-open] [role="option"]')].find((o) => o.textContent === name).click()
+      const take = (name) => async (d) => (await until(() => [...d.querySelectorAll('.croft-pick[data-open] [role="option"]')].find((o) => o.textContent === name), `Brakuje opcji w otwartej liście: ${name}`)).click()
       const wrong = (n) => `.croft-form > .croft-field:nth-of-type(${n}) .croft-error`
       // A list of one value and of several: nothing before "Save", then what is wrong while it is corrected.
       const checked = many(pick('Klient'), take('Katarzyna Nowak'), tap('.croft-clear'), none('.croft-error'), button('Zapisz'), must(wrong(1)), must(wrong(2)), none(wrong(3)),
@@ -91,16 +112,18 @@
         button('Odrzuć'), none('.croft-save'), type(hour, '99'), none('.croft-error'), button('Zapisz'), must('.croft-row .croft-error'), focused(hour))
       // A send that fails: the sentence stands above the buttons, goes away with the next press and comes again, and the
       // fields keep what was typed. A field that the answer refuses gets the focus.
-      const held = (sel, value) => (d) => { if (d.querySelector(sel)?.value !== value) throw new Error(`Pole nie trzyma wpisu: ${sel}`) }
-      const twice = (field, submit, alert, busy) => many(type(field, 'Archiwum'), tap(submit), none(alert), () => wait(1200), must(alert), held(field, 'Archiwum'),
-        tap(submit), must(busy), none(alert), () => wait(1200), must(alert), held(field, 'Archiwum'))
+      const held = (sel, value) => sees((d) => d.querySelector(sel)?.value === value, `Pole nie trzyma wpisu: ${sel}`)
+      const twice = (field, submit, alert, busy) => many(type(field, 'Archiwum'), tap(submit), none(alert), must(alert), held(field, 'Archiwum'),
+        tap(submit), must(busy), none(alert), must(alert), held(field, 'Archiwum'))
       const [formAlert, paneAlert] = ['.croft-form > .croft-notice[role="alert"]:has(+ .croft-actions)', '.croft-panel-foot > .croft-notice[role="alert"]:first-child']
       // Rows that repeat: a new row is quiet until it is finished, and the focus goes where the person goes on.
       const [opened, field] = [click('.croft-change', 1), '.croft-band input']
       const added = many(button('Dodaj pozycję'), focused(field), none('.croft-band .croft-error'), key('Enter'), must('.croft-band .croft-error'), focused(field), escape, none('.croft-band'), focused('.croft-add button'), key('Enter'))
       // The server refuses one row: it opens, and its field has the focus. A closed row then says why.
-      const answer = many(button('Zapisz'), () => wait(900), must('.croft-band .croft-error'), focused(field), button('Anuluj'), must('.croft-repeat li .croft-error'), focused('.croft-change'), button('Zapisz'), must('.croft-band .croft-error'), focused(field))
+      const answer = many(button('Zapisz'), must('.croft-band .croft-error'), focused(field), button('Anuluj'), must('.croft-repeat li .croft-error'), focused('.croft-change'), button('Zapisz'), must('.croft-band .croft-error'), focused(field))
       const removed = many(opened, button('Usuń'), must('.croft-repeat .croft-toast'), focused('.croft-change'))
+      // The robot answers a moment after the press, and only then does it clean.
+      const cleaning = sees((d) => named(d, 'Pauza'), 'Robot nie zaczął sprzątać')
       // An open list must stay in a low window too, so these have a height of their own.
       const LOW = [[1200, 500], [390, 600]]
       const S = [
@@ -110,9 +133,9 @@
         ['/index.html#/'], ['/index.html#/devices'], ['/index.html#/devices/desktop'], ['/index.html#/devices/desktop', 'okno usuwania', button('Usuń urządzenie')],
         ['/index.html#/devices/new', 'błędy formularza', button('Dodaj urządzenie')],
         // A field is checked on "Save", not before, and then while it is corrected.
-        ['/index.html#/devices/new', 'kiedy pole jest sprawdzane', many(type('.croft-form input', 'x'), type('.croft-form input', ''), none('.croft-error'), button('Dodaj urządzenie'), must('.croft-field:nth-of-type(1) .croft-error'), type('.croft-form input', 'x'), none('.croft-field:nth-of-type(1) .croft-error'), type('.croft-form input', ''), must('.croft-field:nth-of-type(1) .croft-error'))], ['/index.html#/devices/server'], ['/index.html#/devices/laptop', 'edycja', button('Zmień')], ['/index.html#/devices/laptop', 'okno wyjścia', many(button('Zmień'), tap('.croft-panel .croft-box'), tap('.croft-nav a'))], ['/index.html#/copies', 'daty', many(open('Filtry'), press('.croft-input[aria-label^="Kiedy"]'))], ['/index.html#/faults', 'brak połączenia', many(select('Połączenie'), options('Zerwane na stałe'), select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 1), click('.croft-table a'))], ['/index.html#/faults', 'lista bez danych', many(select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 2))], ['/index.html#/sign-in'], ['/index.html#/sign-in', 'błędy', button('Zaloguj')], ['/index.html#/sign-in/code'], ['/index.html#/sign-in/code', 'krótki kod', button('Zaloguj')], ['/index.html#/sign-in/code', 'błędny kod', many(type('.croft-otp input', '000000'), button('Zaloguj'), () => wait(900))], ['/index.html#/sign-in/code', 'nowy kod', many(button('Wyślij nowy kod'), () => wait(900))], ['/index.html#/disk'], ['/index.html#/disk', 'wartości', click('.croft-more summary')],
-        ['/index.html#/copies/K-129', 'szczegóły z adresu'], ['/index.html#/files/K-130'], ['/index.html#/files/K-130/Dokumenty', 'szczegóły', click('.croft-grid [data-key]', 3)], ['/index.html#/files/K-130/Dokumenty', 'zaznaczone', tick(2)], ['/index.html#/files/K-130/Dokumenty', 'okno przywracania', many(tick(2), button('Przywróć'))], ['/index.html#/settings'], ['/index.html#/settings', 'niezapisane', click('.croft-switch')], ['/index.html#/settings', 'odmowa w ustawieniach', refused], ['/vacuum.html#/settings', 'odmowa w ustawieniach, pole puste', refused], ['/vacuum.html#/settings', 'odmowa w ustawieniach, godzina', refusedHour], ['/index.html#/settings', 'dymek wiersza', button('Tylko przy ładowaniu')], ['/index.html#/first'], ['/index.html#/first', 'pierwsza kopia', many(tap('.croft-head a'), type('.croft-form input', 'Laptop'), (d) => type('.croft-form .croft-field:nth-of-type(2) input', '192.0.2.14')(d), button('Dodaj urządzenie'))], ['/index.html#/devices/nope', 'brak wpisu'], ['/index.html#/catalog', 'edycja', button('Zmień', 1)], ['/index.html#/catalog'], ['/index.html#/catalog', 'lista godzin', many(click('[aria-label="Godzina testu dysku: Wybierz godzinę"]'), at('14:00'), key('End'), at('23:30'), key('Home'), at('00:00'), key('ArrowDown'), at('00:30'))], ['/index.html#/catalog', 'liczba całkowita nieczytelna', many(type('.croft-number input[inputmode="numeric"]', 'abc'), (d) => d.querySelector('.croft-number input[inputmode="numeric"]').dispatchEvent(new d.defaultView.FocusEvent('focusout', { bubbles: true })), (d) => { if (![...d.querySelectorAll('.croft-error')].some((e) => e.textContent === 'Wpisz liczbę całkowitą.')) throw new Error('Brakuje prośby o liczbę całkowitą') })], ['/index.html#/catalog', 'która godzina', type('input[aria-label="Kopia w noc zmiany czasu, godzina"]', '2:30')], ['/index.html#/catalog', 'która godzina w zakresie', many(type('input[aria-label="Nocna zmiana, od"]', '2:10'), type('input[aria-label="Nocna zmiana, do"]', '2:50'), must('.croft-which + .croft-which [role="radio"]'))], ['/index.html#/catalog', 'drugi dzień', many(button('Kończy się innego dnia'), must('.croft-span-end + .croft-span-end'), button('Kończy się tego samego dnia'), (d) => { if (d.querySelector('.croft-set .croft-span').querySelectorAll('.croft-span-end').length !== 1) throw new Error('Drugi dzień został') }, button('Kończy się innego dnia'), must('.croft-span-end + .croft-span-end'))], ['/index.html#/catalog', 'wybrane z opisem', many(tap('.croft-choice [role="radio"]'), must('.croft-choice [role="radio"][aria-checked="true"]'))], ['/index.html#/catalog', 'lista wyboru z opisem', pick('Dokąd przywrócić')], ['/index.html#/catalog', 'wysyłanie', many(button('Zapisz'), must('.croft-form [type="submit"][data-busy]:disabled'))], ['/index.html#/catalog', 'nieudane wysłanie', many(twice('.croft-form input', '.croft-form [type="submit"]', formAlert, '.croft-form [type="submit"][data-busy]'), focused('.croft-form input'))], ['/index.html#/catalog', 'nieudana zmiana w prawej kolumnie', many(button('Zmień', 1), twice('.croft-edit input', '.croft-panel-foot [type="submit"]', paneAlert, '.croft-panel-foot [type="submit"][data-busy]'))], ['/index.html#/catalog', 'dymek przycisku', button('Niedostępny')], ['/index.html#/catalog', 'dymek przełącznika', click('.croft-switch[aria-disabled]')], ['/index.html#/catalog', 'dymek wartości', button('412 GB')], ['/index.html#/catalog', 'pusty komentarz', button('Dodaj komentarz')], ['/index.html#/catalog/failed'], ['/index.html#/catalog/missing'], ['/index.html#/catalog', 'menu', (d) => [...d.querySelectorAll('.croft-main button')].find((b) => b.textContent.trim() === 'Więcej')?.click()], ['/index.html#/catalog', 'okno usuwania', button('Usuń')],
-        ['/index.html#/copies'], ['/index.html#/copies', 'zamknięte szczegóły', many(click('.croft-grid [data-key]'), click('.croft-bench-detail .croft-panel-head .croft-icon'))], ['/index.html#/copies', 'zaznaczone', many(click('.croft-grid th button', 1), tick(1), tick(2))], ['/index.html#/copies', 'zaznaczone wszystkie', many(tick(1), button('Zaznacz wszystkie'))],
+        ['/index.html#/devices/new', 'kiedy pole jest sprawdzane', many(type('.croft-form input', 'x'), type('.croft-form input', ''), none('.croft-error'), button('Dodaj urządzenie'), must('.croft-field:nth-of-type(1) .croft-error'), type('.croft-form input', 'x'), none('.croft-field:nth-of-type(1) .croft-error'), type('.croft-form input', ''), must('.croft-field:nth-of-type(1) .croft-error'))], ['/index.html#/devices/server'], ['/index.html#/devices/laptop', 'edycja', button('Zmień')], ['/index.html#/devices/laptop', 'okno wyjścia', many(button('Zmień'), tap('.croft-panel .croft-box'), tap('.croft-nav a'))], ['/index.html#/copies', 'daty', many(open('Filtry'), press('.croft-input[aria-label^="Kiedy"]'))], ['/index.html#/faults', 'brak połączenia', many(select('Połączenie'), options('Zerwane na stałe'), select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 1), click('.croft-table a'))], ['/index.html#/faults', 'lista bez danych', many(select('Lista kopii'), options('Nie wczytuje się'), click('.croft-nav a', 2))], ['/index.html#/sign-in'], ['/index.html#/sign-in', 'błędy', button('Zaloguj')], ['/index.html#/sign-in/code'], ['/index.html#/sign-in/code', 'krótki kod', button('Zaloguj')], ['/index.html#/sign-in/code', 'błędny kod', many(type('.croft-otp input', '000000'), button('Zaloguj'), must('.croft-otp ~ .croft-error'))], ['/index.html#/sign-in/code', 'nowy kod', many(button('Wyślij nowy kod'), shows('Wysłaliśmy nowy kod.'))], ['/index.html#/disk'], ['/index.html#/disk', 'wartości', click('.croft-more summary')],
+        ['/index.html#/copies/K-129', 'szczegóły z adresu'], ['/index.html#/files/K-130'], ['/index.html#/files/K-130/Dokumenty', 'szczegóły', click('.croft-grid [data-key]', 3)], ['/index.html#/files/K-130/Dokumenty', 'zaznaczone', tick(2)], ['/index.html#/files/K-130/Dokumenty', 'okno przywracania', many(tick(2), button('Przywróć'))], ['/index.html#/settings'], ['/index.html#/settings', 'niezapisane', click('.croft-switch')], ['/index.html#/settings', 'odmowa w ustawieniach', refused], ['/vacuum.html#/settings', 'odmowa w ustawieniach, pole puste', refused], ['/vacuum.html#/settings', 'odmowa w ustawieniach, godzina', refusedHour], ['/index.html#/settings', 'dymek wiersza', button('Tylko przy ładowaniu')], ['/index.html#/first'], ['/index.html#/first', 'pierwsza kopia', many(tap('.croft-head a'), type('.croft-form input', 'Laptop'), (d) => type('.croft-form .croft-field:nth-of-type(2) input', '192.0.2.14')(d), button('Dodaj urządzenie'), sees((d) => d.querySelector('h1')?.textContent.startsWith('Zrób pierwszą kopię'), 'Start nie prowadzi do pierwszej kopii'))], ['/index.html#/devices/nope', 'brak wpisu'], ['/index.html#/catalog', 'edycja', button('Zmień', 1)], ['/index.html#/catalog'], ['/index.html#/catalog', 'lista godzin', many(click('[aria-label="Godzina testu dysku: Wybierz godzinę"]'), at('14:00'), key('End'), at('23:30'), key('Home'), at('00:00'), key('ArrowDown'), at('00:30'))], ['/index.html#/catalog', 'liczba całkowita nieczytelna', many(type('.croft-number input[inputmode="numeric"]', 'abc'), (d) => d.querySelector('.croft-number input[inputmode="numeric"]').dispatchEvent(new d.defaultView.FocusEvent('focusout', { bubbles: true })), (d) => { if (![...d.querySelectorAll('.croft-error')].some((e) => e.textContent === 'Wpisz liczbę całkowitą.')) throw new Error('Brakuje prośby o liczbę całkowitą') })], ['/index.html#/catalog', 'która godzina', type('input[aria-label="Kopia w noc zmiany czasu, godzina"]', '2:30')], ['/index.html#/catalog', 'która godzina w zakresie', many(type('input[aria-label="Nocna zmiana, od"]', '2:10'), type('input[aria-label="Nocna zmiana, do"]', '2:50'), must('.croft-which + .croft-which [role="radio"]'))], ['/index.html#/catalog', 'drugi dzień', many(button('Kończy się innego dnia'), must('.croft-span-end + .croft-span-end'), button('Kończy się tego samego dnia'), (d) => { if (d.querySelector('.croft-set .croft-span').querySelectorAll('.croft-span-end').length !== 1) throw new Error('Drugi dzień został') }, button('Kończy się innego dnia'), must('.croft-span-end + .croft-span-end'))], ['/index.html#/catalog', 'wybrane z opisem', many(tap('.croft-choice [role="radio"]'), must('.croft-choice [role="radio"][aria-checked="true"]'))], ['/index.html#/catalog', 'lista wyboru z opisem', pick('Dokąd przywrócić')], ['/index.html#/catalog', 'wysyłanie', many(button('Zapisz'), must('.croft-form [type="submit"][data-busy]:disabled'))], ['/index.html#/catalog', 'nieudane wysłanie', many(twice('.croft-form input', '.croft-form [type="submit"]', formAlert, '.croft-form [type="submit"][data-busy]'), focused('.croft-form input'))], ['/index.html#/catalog', 'nieudana zmiana w prawej kolumnie', many(button('Zmień', 1), twice('.croft-edit input', '.croft-panel-foot [type="submit"]', paneAlert, '.croft-panel-foot [type="submit"][data-busy]'))], ['/index.html#/catalog', 'dymek przycisku', button('Niedostępny')], ['/index.html#/catalog', 'dymek przełącznika', click('.croft-switch[aria-disabled]')], ['/index.html#/catalog', 'dymek wartości', button('412 GB')], ['/index.html#/catalog', 'pusty komentarz', button('Dodaj komentarz')], ['/index.html#/catalog/failed'], ['/index.html#/catalog/missing'], ['/index.html#/catalog', 'menu', async (d) => (await until(() => [...d.querySelectorAll('.croft-main button')].find((b) => b.textContent.trim() === 'Więcej'), 'Brakuje przycisku: Więcej')).click()], ['/index.html#/catalog', 'okno usuwania', button('Usuń')],
+        ['/index.html#/copies'], ['/index.html#/copies', 'zamknięte szczegóły', many(click('.croft-grid [data-key]'), click('.croft-bench-detail .croft-panel-head .croft-icon'))], ['/index.html#/copies', 'zaznaczone', many(onWide(click('.croft-grid th button', 1)), tick(1), tick(2))], ['/index.html#/copies', 'zaznaczone wszystkie', many(tick(1), onPhone(button('Zaznacz wszystkie')))],
         ['/index.html#/', 'komunikaty', click(bell)], ['/index.html#/', 'pomoc', click(help)], ['/index.html#/devices/new', 'pomoc', click(help)],
         ...['/soc.html#/blackboxes', '/soc.html#/packs', '/soc.html#/map', '/index.html#/files/K-130/Dokumenty'].map((url) => [url, 'wąsko', undefined, [320]]),
         ...['/soc.html#/blackboxes/bb-topola-1', '/index.html#/copies/K-129'].map((url) => [url, 'wąsko, szczegóły', undefined, [320]]),
@@ -121,21 +144,21 @@
         ['/index.html#/copies', 'szczegóły i komunikaty', many(click('.croft-grid [data-key]', 2), click(bell))],
         ['/index.html#/copies', 'zaznaczone i szczegóły', many(tick(1), tick(2), click('.croft-grid [data-key]', 2))],
         ['/index.html#/copies', 'menu szczegółów', many(click('.croft-grid [data-key]', 2), menu)], ['/index.html#/copies', 'okno z menu szczegółów', many(click('.croft-grid [data-key]', 2), menu, click('.croft-popup .croft-item'))],
-        ['/tasks.html#/'], ['/tasks.html#/tasks'], ['/tasks.html#/tasks/Z-48', 'szczegóły'], ['/tasks.html#/tasks', 'zaznaczone i komunikat', many(tick(1), button('Zakończ'), tick(2))], ['/tasks.html#/tasks', 'zrobione', click('.croft-segment', 1)],
+        ['/tasks.html#/'], ['/tasks.html#/tasks'], ['/tasks.html#/tasks/Z-48', 'szczegóły'], ['/tasks.html#/tasks', 'zaznaczone i komunikat', many(tick(1), button('Zakończ'), tick(2))], ['/tasks.html#/tasks', 'zrobione', many(open('Filtry'), click('.croft-segment', 1), onPhone(tap('.croft-sheet [data-kind="primary"]')))],
         ['/tasks.html#/tasks/Z-48', 'edycja', button('Zmień')], ['/tasks.html#/tasks/Z-48', 'edycja, zadanie poza wyszukiwaniem', many(button('Zmień'), type('.croft-search input', 'qqqq'))], ['/tasks.html#/tasks/Z-48', 'edycja i termin', many(button('Zmień'), press('.croft-input[aria-label^="Termin"]'))], ['/tasks.html#/tasks', 'filtry', open('Filtry')], ['/tasks.html#/tasks/new', 'błędy formularza', button('Dodaj zadanie')], ['/tasks.html#/trials'], ['/tasks.html#/trials', 'próba', button('Rozpocznij')],
-        ['/tasks.html#/tasks?widok=zrobione', 'długa lista'], ['/tasks.html#/tasks?widok=zrobione', 'długa lista, pominięcie', (d) => d.querySelector('.croft-skip-rows')?.focus()], ['/tasks.html#/tasks?szukaj=qqqq', 'nic nie pasuje'], ['/tasks.html#/tasks?osoba=Anna+Lis&sort=-termin&wpis=Z-48', 'widok z adresu'], ['/tasks.html#/tasks', 'wszystko zrobione', many((d) => (d.querySelector('.croft-grid th input') ?? d.querySelector('.croft-tick input')).click(), button('Zaznacz wszystkie'), button('Zakończ'))], ['/index.html#/catalog', 'posortowana tabela', button('Rozmiar')],
+        ['/tasks.html#/tasks?widok=zrobione', 'długa lista'], ['/tasks.html#/tasks?widok=zrobione', 'długa lista, pominięcie', async (d) => (await find(d, '.croft-skip-rows')).focus()], ['/tasks.html#/tasks?szukaj=qqqq', 'nic nie pasuje'], ['/tasks.html#/tasks?osoba=Anna+Lis&sort=-termin&wpis=Z-48', 'widok z adresu'], ['/tasks.html#/tasks', 'wszystko zrobione', many((d) => (d.querySelector('.croft-grid th input') ?? d.querySelector('.croft-tick input')).click(), onPhone(button('Zaznacz wszystkie')), button('Zakończ'))], ['/index.html#/catalog', 'posortowana tabela', button('Rozmiar')],
         ['/soc.html#/'], ['/soc.html#/alerts'], ['/soc.html#/alerts', 'lista wyboru', many(open('Filtry'), select('Ważność'))], ['/soc.html#/alerts/jesionka', 'lista wyboru i pastylki', many(open('Filtry'), select('Ważność'), options('Krytyczna', 'Średnia'))],
         ['/soc.html#/alerts', 'zaznaczone i komunikat', many(tick(1), button('Przejmij'), tick(2))], ['/soc.html#/alerts', 'szczegóły i komunikat', many(click('.croft-grid [data-key]'), button('Przejmij'))],
         ['/soc.html#/packs', 'zaznaczone', tick(1)], ['/soc.html#/packs', 'okno bez czerwieni', many(tick(1), button('Wdróż'))],
-        ['/soc.html#/alerts', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/soc.html#/incidents'], ['/soc.html#/clients', 'wczytywanie'], ['/soc.html#/clients', 'lista', async (d) => { await wait(600) }],
+        ['/soc.html#/alerts', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/soc.html#/incidents'], ['/soc.html#/clients', 'wczytywanie'], ['/soc.html#/clients', 'lista', must('.croft-row-link')],
         ['/soc.html#/clients/jesionka'], ['/soc.html#/clients/jesionka', 'komunikaty', click(bell)], ['/soc.html#/alerts', 'pomoc', click(help)], ['/soc.html#/', 'konto', (d) => (d.querySelector('.croft-account') ? press('.croft-account') : tap('.croft-nav button'))(d)], ['/soc.html#/', 'zwinięte menu', click('.croft-brand .croft-icon')], ['/soc.html#/blackboxes'], ['/soc.html#/packs'],
         ['/soc.html#/search'], ['/soc.html#/map'], ['/soc.html#/map', 'urządzenie', click('.croft-node', 4)],
         // The rest of a phone menu with the account, also on a screen that stands there and in a menu short enough to stand
         // in the bar whole. Then the bar on the narrowest phone.
         ...[['/soc.html#/', 'arkusz menu'], ['/tasks.html#/', 'arkusz menu'], ['/soc.html#/blackboxes', 'arkusz menu na bieżącym'], ['/index.html#/settings', 'arkusz menu na bieżącym']].map(([url, state]) => [url, state, tap('.croft-nav button'), [390, 320]]),
         ...['/vacuum.html#/', '/tasks.html#/'].map((url) => [url, 'wąsko, pasek', undefined, [320]]),
-        ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', button('Sprzątaj')], ['/vacuum.html#/', 'pomoc', click(help)],
-        ['/vacuum.html#/plans'], ['/vacuum.html#/plans', 'edycja nowej przerwy', button('Dodaj przerwę')], ['/vacuum.html#/plans', 'edycja nowej przerwy, błędy', many(button('Dodaj przerwę'), tap('.croft-panel-foot [type="submit"]'), must('.croft-edit .croft-error'))], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), () => wait(1000))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), () => wait(900), click(bell))], ['/vacuum.html#/sign-in'],
+        ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', many(button('Sprzątaj'), cleaning)], ['/vacuum.html#/', 'pomoc', click(help)],
+        ['/vacuum.html#/plans'], ['/vacuum.html#/plans', 'edycja nowej przerwy', button('Dodaj przerwę')], ['/vacuum.html#/plans', 'edycja nowej przerwy, błędy', many(button('Dodaj przerwę'), tap('.croft-panel-foot [type="submit"]'), must('.croft-edit .croft-error'))], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), must('.croft-save [role="alert"]'))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), cleaning, click(bell))], ['/vacuum.html#/sign-in'],
         ['/index.html#/catalog/start', 'krótka tabela'], ['/index.html#/catalog/list'],
         ['/index.html#/catalog/items'], ['/index.html#/catalog/items', 'wiersz otwarty', many(opened, focused(field))], ['/index.html#/catalog/items', 'wiersz nowy i klawisze', added], ['/index.html#/catalog/items', 'wiersz odrzucony', answer], ['/index.html#/catalog/items', 'wiersz usunięty', removed],
         ['/index.html#/catalog/items/0', 'bez wierszy'], ['/index.html#/catalog/items/0', 'bez wierszy, błąd listy', many(button('Zapisz'), must('.croft-repeat > .croft-error'), none('.croft-band .croft-error'), focused(field))], ['/index.html#/catalog/items/1', 'ostatni wiersz usunięty', many(click('.croft-change'), button('Usuń'), focused('.croft-add button'))], ['/index.html#/catalog/items/12', 'dwanaście wierszy'],
@@ -165,8 +188,8 @@
         ['/index.html#/catalog', 'plik usunięty', many(tap('[aria-label="Usuń: Oferta.pdf"]'), shows('Usunięto: Oferta.pdf.'), focused('input[type="file"]'), none('[aria-label="Usuń: Oferta.pdf"]'))],
         ['/vacuum.html#/robot', 'zdjęcie nie wysłane', many(drag('.croft-drop', drop, ['salon.png', 2000]), () => wait(1800), must('.croft-file-failed'))],
         ['/vacuum.html#/robot', 'ustawienia z pliku, który ich nie ma', many(drag('.croft-section:nth-of-type(3) .croft-drop', drop, ['lista.json']), () => wait(300), must('.croft-file .croft-error'))],
-        ['/index.html#/catalog', 'klucz, kopiowanie odmówione', many(clipboard(false), tap('[aria-label="Kopiuj: klucz"]'), must('.croft-refused[role="alert"]'), without('to-nie-jest-klucz-7c1e'), tap('[aria-label="Pokaż: klucz"]'), (d) => { if (!String(d.getSelection()).includes('klucz-7c1e')) throw new Error('Klucz nie jest zaznaczony') })],
-        ['/index.html#/catalog', 'kopiowanie odmówione', many(clipboard(false), click('.croft-copy', 1), must('.croft-refused[role="alert"]'), none('.croft-copy[data-state="copied"]'), (d) => { if (!String(d.getSelection()).startsWith('urzadzenie-')) throw new Error('Wartość nie jest zaznaczona') })],
+        ['/index.html#/catalog', 'klucz, kopiowanie odmówione', many(clipboard(false), tap('[aria-label="Kopiuj: klucz"]'), must('.croft-refused[role="alert"]'), without('to-nie-jest-klucz-7c1e'), tap('[aria-label="Pokaż: klucz"]'), sees((d) => String(d.getSelection()).includes('klucz-7c1e'), 'Klucz nie jest zaznaczony'))],
+        ['/index.html#/catalog', 'kopiowanie odmówione', many(clipboard(false), click('.croft-copy', 1), must('.croft-refused[role="alert"]'), none('.croft-copy[data-state="copied"]'), sees((d) => String(d.getSelection()).startsWith('urzadzenie-'), 'Wartość nie jest zaznaczona'))],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       // ?part=1/3 checks every third layout, so that three runs share the work. A page checks one layout at a time,

@@ -194,7 +194,9 @@ bundle, React included, and each page names it in its source.
 `pnpm check:screens` opens `/a11y.html` in a headless browser and fails on any finding. It checks every demo screen
 and its states, light and dark, at 1200 and 390 px, open long lists at 1200 × 500 and
 390 × 600: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
-parts, the phone menu and a few more. A finding names the rule, the screen, the theme and the width:
+parts, the phone menu and a few more. A step of a state waits up to 5 s for what it needs and names what did not come,
+because [a pause of a fixed length is not enough](docs/findings/screen-test.md#webkit-runs-a-due-timer-before-a-waiting-message).
+A finding names the rule, the screen, the theme and the width:
 
 ```text
 chromium: button-name: Buttons must have discernible text (1), /index.html#/catalog, light, 390 px. …
