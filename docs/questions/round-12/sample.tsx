@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CroftProvider } from '../../../src'
+import { Access } from './access'
 import { Remarks } from './comments'
 import { Keys } from './keys'
 import { Lines } from './lines'
@@ -12,7 +13,7 @@ import { Widths } from './widths'
 // "Od nowa" loads the sample again and must not ask about its made-up changes.
 addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true)
 
-const ALL: Record<string, (props: Props) => ReactNode> = { lines: Lines, widths: Widths, keys: Keys, comments: Remarks, session: Session }
+const ALL: Record<string, (props: Props) => ReactNode> = { lines: Lines, widths: Widths, keys: Keys, comments: Remarks, session: Session, access: Access }
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => { const f = () => { if (location.hash.includes('/')) setHash(location.hash) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
