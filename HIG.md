@@ -55,14 +55,14 @@ the work. (person)
 
 | Question of the person | Screen type | Built from | Width | Example |
 |---|---|---|---|---|
-| What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/screens.tsx), `Overview`, and [`demo/tasks/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/tasks/screens.tsx), `Mine` |
-| What do I have? | List | `Page`, `DataTable` | as two columns | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/screens.tsx), `Devices` |
-| What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/screens.tsx), `DevicePage` |
-| How do I add what has many fields, or change much of a thing? | Form | `Page back`, `Form` | narrow | [`demo/vacuum/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/vacuum/screens.tsx), `PlanForm` |
-| How must it work? | Settings | `Page save`, `Section`, `Rows` | narrow | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/screens.tsx), `Settings` |
-| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | [`demo/tasks/list.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/tasks/list.tsx), `TaskList` |
-| Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | whole window | [`demo/vacuum/main.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/vacuum/main.tsx) |
-| How do I get in? | Sign in | `SignIn`, in place of `Shell` | whole window | [`demo/door.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/door.tsx) |
+| What matters most now? | Start | `Page state highlights aside`, `Section` | two columns | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/screens.tsx), `Overview`, and [`demo/tasks/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/tasks/screens.tsx), `Mine` |
+| What do I have? | List | `Page`, `DataTable` | as two columns | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/screens.tsx), `Devices` |
+| What is known about this thing? | Details | `Page back aside`, `Section`, `Facts`, `Rows` | two columns | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/screens.tsx), `DevicePage` |
+| How do I add what has many fields, or change much of a thing? | Form | `Page back`, `Form` | narrow | [`demo/vacuum/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/vacuum/screens.tsx), `PlanForm` |
+| How must it work? | Settings | `Page save`, `Section`, `Rows` | narrow | [`demo/screens.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/screens.tsx), `Settings` |
+| What do I do now? | Queue | `Workbench`, `DataGrid`, `Pane` | whole window | [`demo/tasks/list.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/tasks/list.tsx), `TaskList` |
+| Where is it and what does it do? | Map | `MapScreen`, `MapCanvas` | whole window | [`demo/vacuum/main.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/vacuum/main.tsx) |
+| How do I get in? | Sign in | `SignIn`, in place of `Shell` | whole window | [`demo/door.tsx`](https://github.com/Hax-0x0F/croft/blob/main/demo/door.tsx) |
 
 **The screen type sets the width.** The library reads it from the components, and there is no setting for it.
 Two columns take up to 1264 px, settings 864 px and a form 640 px, all centered beside the menu. The title, the
@@ -338,7 +338,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Motion says something:** it answers a click or shows what changed. Nothing slides in only to look
   nicer. (person)
 - **Short:** the answer to a press takes 120 ms, a change of place 220 ms. The times are in
-  [`tokens.css`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/src/tokens.css). (types)
+  [`tokens.css`](https://github.com/Hax-0x0F/croft/blob/main/src/tokens.css). (types)
 - Only what works now moves **without end**: the spinner in a button after you send, the ring around the robot, the
   mark of running work, the loading sketch. An error never blinks. The project gives: what works now. (person)
 - **A queue closes its gaps:** after a decision the rows slide to their new places, and new rows light up for a
@@ -357,8 +357,8 @@ The rules for words and the tables of how times, numbers, sizes, durations and c
 The library meets most criteria by itself: [what it does for each](docs/accessibility.md). In a form the project gives
 `autoComplete` on each `TextField` about the person, so that the browser can fill it in. (person)
 
-An automated check finds only a part of the problems. The accessibility test is at [`/a11y.html`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/a11y.html), and
-[`scripts/check.sh`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/scripts/check.sh) runs it. Before you call a screen done, a person checks:
+An automated check finds only a part of the problems. The accessibility test is at [`/a11y.html`](https://github.com/Hax-0x0F/croft/blob/main/a11y.html), and
+[`scripts/check.sh`](https://github.com/Hax-0x0F/croft/blob/main/scripts/check.sh) runs it. Before you call a screen done, a person checks:
 
 1. the whole task with the keyboard only, with visible focus
 2. the main task with VoiceOver
@@ -370,26 +370,26 @@ An automated check finds only a part of the problems. The accessibility test is 
 Anyone can propose a rule. The owner of Croft accepts it, and an agent never does. A new rule needs three times yes:
 
 1. **Do at least two different kinds of panel have the problem?** If only one has it, the project decides. Croft
-   makes no rules for one trade ([roadmap](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/roadmap.md)).
+   makes no rules for one trade ([roadmap](https://github.com/Hax-0x0F/croft/blob/main/docs/roadmap.md)).
 2. **Would two sensible people do it differently?** If not, nobody needs the rule.
 3. **Can someone check that it was broken?** If not, write it again until someone can.
 
-[ADR 0001](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/adr/0001-a-library-that-holds-the-rules.md) says who holds an accepted rule. Looks are chosen
-[from pictures](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/adr/0002-the-look-is-chosen-with-pictures.md).
+[ADR 0001](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0001-a-library-that-holds-the-rules.md) says who holds an accepted rule. Looks are chosen
+[from pictures](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0002-the-look-is-chosen-with-pictures.md).
 
 **To change a rule,** answer the three questions again and get the owner's yes. The commit message says what an app
 must change, or that no app has to change.
 
 **To withdraw a rule,** show that one of the answers is now no, or that the rule did harm in a real panel. When the
 owner agrees, one commit deletes the rule with its types and tests, and its message says why. An ADR behind the rule
-stays and gets a new status ([AGENTS.md](https://github.com/Hax-0x0F/croft/blob/v0.1.0/AGENTS.md#where-knowledge-lives)).
+stays and gets a new status ([AGENTS.md](https://github.com/Hax-0x0F/croft/blob/main/AGENTS.md#where-knowledge-lives)).
 
 ## Where the rules come from
 
-- Decisions: [docs/adr/](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/adr/).
-- Structure and behavior: [how to build a HIG](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/research/building-a-hig.md).
-- Text: [research on interface text](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/research/interface-text.md).
-- Look and behavior: [docs/questions/](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/questions/), seven rounds of picture questions and live samples, 58
+- Decisions: [docs/adr/](https://github.com/Hax-0x0F/croft/tree/main/docs/adr/).
+- Structure and behavior: [how to build a HIG](https://github.com/Hax-0x0F/croft/blob/main/docs/research/building-a-hig.md).
+- Text: [research on interface text](https://github.com/Hax-0x0F/croft/blob/main/docs/research/interface-text.md).
+- Look and behavior: [docs/questions/](https://github.com/Hax-0x0F/croft/tree/main/docs/questions/), seven rounds of picture questions and live samples, 58
   answers, 2026-12-22.
 - **Unverified:** whether 8 columns are faster than 5, and details beside the list faster than details on their own.
   The timed trials at [`/tasks.html#/trials`](https://hax-0x0f.github.io/croft/tasks.html#/trials) measure both.

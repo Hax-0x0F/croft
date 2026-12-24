@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
 import { requireBrowsers } from './browsers.mjs'
-import { packedPageProblems } from './packed-pages.mjs'
+import { homeOf, packedPageProblems, refProblem } from './packed-pages.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const name = process.argv[2] ?? 'chromium'
@@ -64,7 +64,8 @@ function install(dir) {
   execFileSync('pnpm', ['pack', '--pack-destination', dir], { cwd: ROOT, stdio: 'pipe' })
   const modules = join(dir, 'node_modules')
   mkdirSync(modules)
-  const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+  const { version, docsRef } = manifest
   execFileSync('tar', ['-xzf', join(dir, `croft-${version}.tgz`), '-C', modules])
   renameSync(join(modules, 'package'), join(modules, 'croft'))
   const packed = JSON.parse(readFileSync(join(modules, 'croft/package.json'), 'utf8'))
@@ -78,12 +79,12 @@ function install(dir) {
     symlinkSync(realpathSync(join(ROOT, 'node_modules', own)), join(modules, own), 'dir')
   }
   writeFileSync(join(dir, 'package.json'), '{ "private": true, "type": "module" }\n')
-  return { packed, croft: join(modules, 'croft'), version, home: packed.repository.url.replace(/^git\+|\.git$/g, '') }
+  return { packed, croft: join(modules, 'croft'), version, docsRef, home: homeOf(manifest) }
 }
 
-function checkPages({ croft, version, home }) {
+function checkPages({ croft, version, docsRef, home }) {
   const missing = PAGES.filter((page) => !existsSync(join(croft, page))).map((page) => `${page}: not in the package`)
-  const problems = [...missing, ...packedPageProblems(croft, ROOT, version, home)]
+  const problems = [refProblem(ROOT, version, docsRef), ...missing, ...packedPageProblems(croft, ROOT, docsRef, home)].filter(Boolean)
   if (problems.length) throw new Error(['The pages of the package do not work in an app.', ...problems].join('\n'))
 }
 

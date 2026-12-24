@@ -85,7 +85,7 @@ Rules for fields and forms. They are part of the [HIG](../HIG.md), and each says
 | A new thing with up to six fields | the right column, where "Save" says what it does, such as "Add" | `EditPane` with `submit` | person |
 | A new thing with more fields, or an edit that needs more room than a column | a page of its own | `Page back`, `Form` | person |
 
-Nothing is added or changed in a dialog ([ADR 0005](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/adr/0005-twelve-situations.md)).
+Nothing is added or changed in a dialog ([ADR 0005](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0005-twelve-situations.md)).
 
 **A field in a row** (`Row control`) goes by the name of the row. The label of the field is there for screen readers,
 and the hint and the error stand under the row. The mark of a field that may stay empty stands after the name of the
