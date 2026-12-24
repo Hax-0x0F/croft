@@ -1,5 +1,5 @@
 // A list of things that a person types in a form, one row of text each (docs/forms.md).
-import { useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useContext, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from './button'
 import { Sends, useChecked, type Around } from './checked'
 import { OptionalMark, type FieldProps } from './controls'
@@ -17,6 +17,35 @@ export type RowErrors<T> = { readonly [K in keyof T]?: string }
 type Open<T> = { key: string; was: T; fresh: boolean; typed: boolean; tries: number }
 
 const has = (errors: object | undefined) => !!errors && Object.values(errors).some(Boolean)
+
+/** The "Undo" messages of all lists that are up, the oldest first. Each stands above those before it, so that none
+ *  covers the button of another and none moves under the hand when a new one comes. */
+const up: HTMLElement[] = []
+function stack() {
+  let height = 0
+  for (const el of up) {
+    el.style.setProperty('--stack', `${height}px`)
+    height += el.offsetHeight + 8
+  }
+  // The end of the page gives room for all of them.
+  const root = document.documentElement.style
+  if (up.length > 1) root.setProperty('--stacked', `${height - up[0].offsetHeight - 8}px`)
+  else root.removeProperty('--stacked')
+}
+/** The message of one list after a removal. */
+function Removed(props: ComponentProps<typeof Toast>) {
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current!.firstElementChild as HTMLElement
+    up.push(el)
+    // Also when one of them wraps to another height.
+    const seen = new ResizeObserver(stack)
+    seen.observe(el)
+    stack()
+    return () => { seen.disconnect(); up.splice(up.indexOf(el), 1); stack() }
+  }, [])
+  return <div ref={box} className="croft-removed"><Toast {...props} /></div>
+}
 
 /** The fields of the open row. They have a "Save" of their own, so that they are checked like the fields of a form. */
 function OpenFields({ tries, children }: { tries: number; children: ReactNode }) {
@@ -246,7 +275,7 @@ export function RowsField<T extends object>({ label, hint, error: given, optiona
       </div>
       {hint && <div id={`${id}-hint`} className="croft-hint">{hint}</div>}
       {error && <div id={`${id}-error`} className="croft-error">{error}</div>}
-      {gone && <Toast action={{ label: t.undo, onPress: undo }} onClose={() => { setGone(undefined); to.current = 'add' }}>{t.removed(text(gone.row).name)}</Toast>}
+      {gone && <Removed action={{ label: t.undo, onPress: undo }} onClose={() => { setGone(undefined); to.current = 'add' }}>{t.removed(text(gone.row).name)}</Removed>}
     </div>
   )
 }

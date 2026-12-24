@@ -688,7 +688,7 @@
   .croft-search > [data-hint] > input, .croft-search > [data-hint]::after { grid-area: 1 / 1; }
   .croft-search > [data-hint]::after { content: attr(data-hint); visibility: hidden; height: 0; overflow: hidden; padding-right: var(--s-1); white-space: pre; font: 400 var(--t-field) / 1.3 var(--font); }
   .croft-search input::placeholder { color: var(--ink-2); opacity: 1; }
-  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - var(--beside)) / 2); bottom: calc(var(--s-5) + var(--under) + var(--lost, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - var(--beside) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
+  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - var(--beside)) / 2); bottom: calc(var(--s-5) + var(--under) + var(--lost, 0px) + var(--stack, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - var(--beside) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
 
   /* From the bottom: the bar of selected rows or of settings, then the lost connection, then on a phone the entries that
      came, then what just happened. */
@@ -812,8 +812,10 @@
   .croft-repeat-foot p span { margin-right: var(--s-2); color: var(--ink-2); }
   .croft-repeat-foot strong { font-weight: 650; }
   /* While "Undo" is up, the end of the page can be brought above it. */
-  html:has(.croft-repeat .croft-toast) { scroll-padding-bottom: 140px; }
-  .croft-page:has(.croft-repeat .croft-toast) { padding-bottom: 160px; }
+  html:has(.croft-repeat .croft-toast) { scroll-padding-bottom: calc(140px + var(--stacked, 0px)); }
+  .croft-page:has(.croft-repeat .croft-toast) { padding-bottom: calc(160px + var(--stacked, 0px)); }
+  /* The box that the stack of messages measures. Not an item of the field, which would add a gap. */
+  .croft-removed { display: contents; }
   /* In a narrow place a row takes two lines, as in every dense list: the name and one value, the rest below. */
   @container main (width < 560px) {
     .croft-repeat ul { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -1058,7 +1060,7 @@
     .croft-notices, .croft-find { max-height: calc(var(--available-height) - 60px - env(safe-area-inset-bottom)); }
     .croft-bench-list { margin: 0 var(--s-2) var(--s-2); }
     :is(.croft-bench, .croft-map) { height: calc(100dvh - 60px - env(safe-area-inset-bottom)); }
-    .croft-toast { bottom: calc(68px + var(--under) + var(--lost, 0px) + var(--fresh, 0px) + env(safe-area-inset-bottom)); }
+    .croft-toast { bottom: calc(68px + var(--under) + var(--lost, 0px) + var(--fresh, 0px) + var(--stack, 0px) + env(safe-area-inset-bottom)); }
     .croft-lost { bottom: calc(68px + var(--under) + env(safe-area-inset-bottom)); }
     .croft-save { bottom: calc(68px + env(safe-area-inset-bottom)); }
     /* Two lines for each entry: its name and one value, then the rest in grey. */

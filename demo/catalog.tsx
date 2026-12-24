@@ -205,11 +205,14 @@ function Numbers() {
 }
 
 type Reader = { id: string; mail: string; when: 'always' | 'bad' }
+type Watched = { id: string; address: string }
 const WHEN = [{ value: 'always', label: 'Zawsze' }, { value: 'bad', label: 'Przy problemie' }] as const
 let readers = 0
-/** Rows without a sum, with a list in the open one. */
+let watched = 0
+/** Two lists of rows without a sum in one form, the first with a list in the open one. */
 function Readers() {
   const [rows, setRows] = useState<readonly Reader[]>(() => ['anna.lis', 'jan.kos', 'biuro'].map((who, i) => ({ id: who, mail: `${who}@example.com`, when: i === 1 ? 'bad' : 'always' })))
+  const [hosts, setHosts] = useState<readonly Watched[]>(() => ['192.0.2.14', '192.0.2.20'].map((address) => ({ id: address, address })))
   return (
     <Section title="Lista w formularzu">
       <Form submit="Zapisz raport" cancelHref="#/catalog" changed={false} onSubmit={() => {}}>
@@ -224,6 +227,13 @@ function Readers() {
               <SelectField label="Kiedy wysyłać" value={r.when} onChange={(when) => set({ when })} options={WHEN} />
             </>
           )}
+        />
+        <RowsField
+          label="Sprawdzane adresy" optional add="Dodaj adres" rows={hosts} onChange={setHosts} rowKey={(h) => h.id} sum={false}
+          blank={() => ({ id: `watched${watched++}`, address: '' })}
+          text={(h) => ({ name: h.address })}
+          check={(h) => ({ address: h.address.trim() ? undefined : 'Wpisz adres.' })}
+          fields={(h, set, error) => <TextField label="Adres" value={h.address} onChange={(address) => set({ address })} error={error.address} />}
         />
       </Form>
     </Section>

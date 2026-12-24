@@ -132,6 +132,13 @@
       // The server refuses one row: it opens, and its field has the focus. A closed row then says why.
       const answer = many(button('Zapisz'), must('.croft-band .croft-error'), focused(field), button('Anuluj'), must('.croft-repeat li .croft-error'), focused('.croft-change'), button('Zapisz'), must('.croft-band .croft-error'), focused(field))
       const removed = many(opened, button('Usuń'), must('.croft-repeat .croft-toast'), focused('.croft-change'))
+      // A removal in each of two lists of one form: both messages stand, and each "Undo" brings its row back. The check of
+      // floating things below says whether one covers a button of the other.
+      const inList = (i, sel) => async (d) => (await until(() => d.querySelectorAll('.croft-repeat')[i]?.querySelector(sel), `Brakuje w liście ${i + 1}: ${sel}`)).click()
+      const rowsIn = (i, n) => sees((d) => d.querySelectorAll('.croft-repeat')[i].querySelectorAll('li').length === n, `W liście ${i + 1} nie ma ${n} wierszy`)
+      const removeAt = (i) => many(inList(i, '.croft-change'), inList(i, '.croft-band .croft-actions button:nth-child(3)'))
+      const bothRemoved = many(removeAt(0), removeAt(1), must('.croft-repeat ~ .croft-repeat .croft-toast'), rowsIn(0, 2), rowsIn(1, 1))
+      const bothBack = many(bothRemoved, inList(0, '.croft-toast .croft-button'), inList(1, '.croft-toast .croft-button'), rowsIn(0, 3), rowsIn(1, 2), none('.croft-toast'))
       // The robot answers a moment after the press, and only then does it clean.
       const cleaning = sees((d) => named(d, 'Pauza'), 'Robot nie zaczął sprzątać')
       // An open list must stay in a low window too, so these have a height of their own.
@@ -177,7 +184,7 @@
         ['/index.html#/copies', 'czas w liście otwiera wiersz', many(tap('.croft-grid time'), must('.croft-bench-detail'), none('.croft-tip'))],
         ['/index.html#/catalog/items'], ['/index.html#/catalog/items', 'wiersz otwarty', many(opened, focused(field))], ['/index.html#/catalog/items', 'wiersz nowy i klawisze', added], ['/index.html#/catalog/items', 'wiersz odrzucony', answer], ['/index.html#/catalog/items', 'wiersz usunięty', removed],
         ['/index.html#/catalog/items/0', 'bez wierszy'], ['/index.html#/catalog/items/0', 'bez wierszy, błąd listy', many(button('Zapisz'), must('.croft-repeat > .croft-error'), none('.croft-band .croft-error'), focused(field))], ['/index.html#/catalog/items/1', 'ostatni wiersz usunięty', many(click('.croft-change'), button('Usuń'), focused('.croft-add button'))], ['/index.html#/catalog/items/12', 'dwanaście wierszy'],
-        ['/index.html#/catalog/items', 'wąsko, wiersz otwarty', opened, [320]], ['/index.html#/catalog', 'wiersz otwarty z listą', click('.croft-change')],
+        ['/index.html#/catalog/items', 'wąsko, wiersz otwarty', opened, [320]], ['/index.html#/catalog', 'wiersz otwarty z listą', click('.croft-change')], ['/index.html#/catalog', 'usunięte z dwóch list', bothRemoved], ['/index.html#/catalog', 'dwa razy cofnięte', bothBack],
         // A test answers in its group, and a new one takes the old answer away while it runs.
         ['/index.html#/devices/laptop', 'test udany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="ok"]'), button('Sprawdź połączenie'), must('[data-busy]'), none('.croft-notice[data-tone="ok"]'), () => wait(1100), must('.croft-notice[data-tone="ok"]'))],
         ['/index.html#/devices/desktop', 'test nieudany', many(button('Sprawdź połączenie'), () => wait(1100), must('.croft-notice[data-tone="bad"]'))],
