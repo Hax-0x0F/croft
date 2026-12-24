@@ -505,6 +505,8 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
                           {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{body}</a> : body}
                         </span>
                       )}
+                      {/* The part of the row's link in this cell, for a pointer alone (croft.css). */}
+                      {i > 0 && rowHref && <a className="croft-row-cover" href={rowHref(row)} tabIndex={-1} aria-hidden="true" />}
                     </td>
                   )
                 })}

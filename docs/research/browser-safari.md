@@ -64,7 +64,7 @@ Versions come from MDN's compatibility data 8.1.14 [S: BCD].
 | `prefers-contrast` | 14.1 | not used in Croft |
 | `prefers-reduced-transparency` | never | not needed: Croft has no see-through surfaces except the backdrop |
 
-**Row links.** Before 27.0 a table row was no reference box for absolute children [S: 240961, release notes 27.0]. The next box up is the main area or the shell. The overlay of the last row then lies on top of the others and of the page content [J]. Tables narrower than 560 px are safe, because their rows are a grid there [P]. Since 2026-12-24 a wider table no longer needs a row that holds: the first cell holds the cover, and the screen test takes the rule of the row away (`src/croft.css`, `a11y.html`). Not seen in a real Safari 26.
+**Row links.** Before 27.0 a table row was no reference box for absolute children [S: 240961, release notes 27.0]. The next box up is the main area or the shell. The overlay of the last row then lies on top of the others and of the page content [J]. Tables narrower than 560 px are safe, because their rows are a grid there [P]. Since 2026-12-25 a wider table no longer needs a row that holds: each cell holds its part of the link, and the screen test takes the rule of the row away (`src/croft.css`, `src/content.tsx`, `a11y.html`). Not seen in a real Safari 26.
 
 ## 4. Behavior that changes a design
 

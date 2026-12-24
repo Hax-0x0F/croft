@@ -99,6 +99,12 @@ async function forcedColours(browser, name) {
     expect(await edged(asked.locator('.croft-dialog')), at('a dialog has no edge'))
     await asked.close()
 
+    const long = await go('/index.html#/catalog/long')
+    await long.locator('.croft-row-link').first().evaluate((el) => el.focus({ focusVisible: true }))
+    await long.locator('.croft-whole').waitFor()
+    expect(await edged(long.locator('.croft-whole')), at('the tip of a cut text has no edge'))
+    await long.close()
+
     const list = await go('/index.html#/copies')
     await list.locator('.croft-grid [data-key]').nth(1).click()
     await list.locator('.croft-grid tr[data-selected]').waitFor()

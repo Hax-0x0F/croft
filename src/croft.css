@@ -325,18 +325,14 @@
   .croft-row-link:hover { color: var(--accent); }
   .croft-table tr:has(.croft-row-link) { position: relative; }
   .croft-row-link::after { content: ""; position: absolute; inset: 0; }
-  /* Safari before 27 does not let a table row hold what is placed in it: the cover of each link would take the page. A
-     narrow table is fine, because its rows are grids. In one with columns the first cell holds the cover, as high as the
-     row, and the box of the table gives it its width. Clipping a wider cover is no way: it still counts in the
-     `scrollWidth` of the table, by which `useFit` squeezes it. */
+  /* Safari before 27 does not let a table row hold what is placed in it: the cover of the row's link would take the page.
+     A narrow table is fine, because its rows are grids. In one with columns each cell holds a cover of its own: the link
+     covers the first cell, and `croft-row-cover`, the same address again, each of the others. Not one wide cover sized
+     by a query container: WebKit then keeps the old widths of the columns (docs/findings/browsers.md). */
+  .croft-row-cover { display: none; }
   @container main (width >= 560px) {
-    :has(> .croft-table .croft-row-link):not(:has(.croft-toast)) { container-type: inline-size; }
-    .croft-table td:first-child:has(> * > .croft-row-link) { position: relative; }
-    .croft-table .croft-row-link::after { right: auto; width: 100cqw; }
-    .croft-page > .croft-table .croft-row-link::after { width: calc(100cqw - 2 * (var(--s-4) + 1px)); }
-    /* Before 18.4 such a box would also keep a message that is fixed to the window, so a box with one is left alone,
-       and the cover takes the first cell only. */
-    :has(.croft-toast) > .croft-table .croft-row-link::after { right: 0; width: auto; }
+    .croft-table tr:has(.croft-row-link) > td { position: relative; }
+    .croft-row-cover { display: block; position: absolute; inset: 0; }
   }
   .croft-table tbody tr:has(.croft-row-link):hover { background: var(--sunken); }
   .croft-cell-link { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 24px; margin-block: -2px; text-underline-offset: 3px; }

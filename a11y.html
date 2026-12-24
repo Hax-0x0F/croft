@@ -192,7 +192,7 @@
         ['/vacuum.html#/history/dom5', 'godziny przebiegu', sees((d) => { const all = [...d.querySelectorAll('.croft-timeline-when')]; return all.length > 0 && all.every((e) => /\d\d:\d\d/.test(e.textContent)) }, 'Krok przebiegu nie ma godziny')],
         // Every kind of time. Outside a list, a press on a time shows the whole of it. In a list it opens the row.
         ['/index.html#/catalog/formats'], ['/index.html#/catalog/formats', 'wąsko', undefined, [320]], ['/index.html#/catalog/formats', 'dymek czasu', many(tap('.croft-when'), must('.croft-tip'))],
-        ...['/index.html#/catalog/list', '/index.html#/catalog/start', '/index.html#/catalog', '/index.html#/devices', '/soc.html#/clients'].map((url) => [url, 'wiersz nie trzyma linku', loose, [1200, 900]]),
+        ...['/index.html#/catalog/list', '/index.html#/catalog/start', '/index.html#/catalog', '/index.html#/devices', '/soc.html#/clients', '/index.html#/catalog/long'].map((url) => [url, 'wiersz nie trzyma linku', loose, [1200, 900]]),
         ['/index.html#/copies', 'czas w liście otwiera wiersz', many(tap('.croft-grid time'), must('.croft-bench-detail'), none('.croft-tip'))],
         ['/index.html#/catalog/items'], ['/index.html#/catalog/items', 'wiersz otwarty', many(opened, focused(field))], ['/index.html#/catalog/items', 'wiersz nowy i klawisze', added], ['/index.html#/catalog/items', 'wiersz odrzucony', answer], ['/index.html#/catalog/items', 'wiersz usunięty', removed],
         ['/index.html#/catalog/items/0', 'bez wierszy'], ['/index.html#/catalog/items/0', 'bez wierszy, błąd listy', many(button('Zapisz'), must('.croft-repeat > .croft-error'), none('.croft-band .croft-error'), focused(field))], ['/index.html#/catalog/items/1', 'ostatni wiersz usunięty', many(click('.croft-change'), button('Usuń'), focused('.croft-add button'))], ['/index.html#/catalog/items/12', 'dwanaście wierszy'],
@@ -442,7 +442,7 @@
             // Over the last cell, unless it has a link of its own.
             const own = [[first.x + 2, first.y + first.height / 2], ...(row.lastElementChild.querySelector('a') ? [] : [[end, r.top + 3], [end, r.bottom - 3]])]
             const beside = [[first.x + 2, r.top - 3], [first.x + 2, r.bottom + 3], [end, r.top - 3], [end, r.bottom + 3]]
-            if (own.some(([x, y]) => at(x, y) !== name) || beside.some(([x, y]) => at(x, y) === name)) { found.push({ where, rule: 'linki', help: 'Link wiersza nie bierze dokładnie swojego wiersza', nodes: [name.textContent], count: 1 }); break }
+            if (own.some(([x, y]) => at(x, y)?.href !== name.href) || beside.some(([x, y]) => at(x, y)?.href === name.href)) { found.push({ where, rule: 'linki', help: 'Link wiersza nie bierze dokładnie swojego wiersza', nodes: [name.textContent], count: 1 }); break }
           }
         }
         // A link of a cell answers at its own centre, and the rest of its row is the link of the row.
@@ -454,13 +454,13 @@
           if (!time.checkVisibility()) continue
           time.scrollIntoView({ block: 'center' })
           const name = time.closest('tr').querySelector('.croft-row-link')
-          if (hit(time) !== name) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w czas nie otwiera wiersza', nodes: [time.textContent], count: 1 }); break }
+          if (hit(time)?.href !== name.href) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w czas nie otwiera wiersza', nodes: [time.textContent], count: 1 }); break }
         }
         // Not under a list, a dialog or a panel that lies over the page: what they cover is out of reach on purpose.
         for (const link of top || d.querySelector('.croft-shell > .croft-panel') ? [] : links) {
           link.scrollIntoView({ block: 'center' })
           const row = link.closest('tr'), name = row.querySelector('.croft-row-link')
-          if (hit(link) !== link || (name && (hit(name) !== name || hit(row.lastElementChild) !== name))) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w wierszu nie trafia w swój link', nodes: [link.textContent], count: 1 }); break }
+          if (hit(link) !== link || (name && (hit(name) !== name || hit(row.lastElementChild)?.href !== name.href))) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w wierszu nie trafia w swój link', nodes: [link.textContent], count: 1 }); break }
         }
         f.remove()
       }
