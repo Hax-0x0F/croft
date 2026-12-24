@@ -112,6 +112,14 @@
       const hour = '.croft-row .croft-time input'
       const refusedHour = many(type(hour, '99'), must('.croft-save'), none('.croft-error'), button('Zapisz'), must('.croft-row .croft-error'), focused(hour),
         button('Odrzuć'), none('.croft-save'), type(hour, '99'), none('.croft-error'), button('Zapisz'), must('.croft-row .croft-error'), focused(hour))
+      // "Saved" is for a save that worked. A refused change that is taken back leaves nothing to save and says nothing,
+      // and the same after it was saved and changed back. The robot takes the settings on the second try.
+      const said = (text) => sees((d) => d.querySelector('.croft-page > .croft-only[role="status"]')?.textContent === text, `Strona nie mówi: „${text}”`)
+      const change = click('.croft-switch', 1)
+      const refusedSave = many(change, button('Zapisz'), must('.croft-save [role="alert"]'), change, none('.croft-save'), () => wait(300), said(''))
+      const savedSave = many(change, button('Zapisz'), must('.croft-save [role="alert"]'), button('Zapisz'), none('.croft-save'), said('Zapisano'), change, said(''), change, () => wait(300), said(''))
+      // Taken back while the save is still on its way, which then fails: nothing waits, and nothing was saved.
+      const takenBack = many(change, button('Zapisz'), change, () => wait(1200), none('.croft-save'), said(''))
       // A send that fails: the sentence stands above the buttons, goes away with the next press and comes again, and the
       // fields keep what was typed. A field that the answer refuses gets the focus.
       const held = (sel, value) => sees((d) => d.querySelector(sel)?.value === value, `Pole nie trzyma wpisu: ${sel}`)
@@ -160,7 +168,7 @@
         ...[['/soc.html#/', 'arkusz menu'], ['/tasks.html#/', 'arkusz menu'], ['/soc.html#/blackboxes', 'arkusz menu na bieżącym'], ['/index.html#/settings', 'arkusz menu na bieżącym']].map(([url, state]) => [url, state, tap('.croft-nav button'), [390, 320]]),
         ...['/vacuum.html#/', '/tasks.html#/'].map((url) => [url, 'wąsko, pasek', undefined, [320]]),
         ['/vacuum.html#/'], ['/vacuum.html#/', 'wybrane pokoje', click('.croft-area', 1)], ['/vacuum.html#/', 'sprzątanie', many(button('Sprzątaj'), cleaning)], ['/vacuum.html#/', 'pomoc', click(help)],
-        ['/vacuum.html#/plans'], ['/vacuum.html#/plans', 'edycja nowej przerwy', button('Dodaj przerwę')], ['/vacuum.html#/plans', 'edycja nowej przerwy, błędy', many(button('Dodaj przerwę'), tap('.croft-panel-foot [type="submit"]'), must('.croft-edit .croft-error'))], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), must('.croft-save [role="alert"]'))], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), cleaning, click(bell))], ['/vacuum.html#/sign-in'],
+        ['/vacuum.html#/plans'], ['/vacuum.html#/plans', 'edycja nowej przerwy', button('Dodaj przerwę')], ['/vacuum.html#/plans', 'edycja nowej przerwy, błędy', many(button('Dodaj przerwę'), tap('.croft-panel-foot [type="submit"]'), must('.croft-edit .croft-error'))], ['/vacuum.html#/plans/dom'], ['/vacuum.html#/plans/new', 'błędy formularza', button('Dodaj plan')], ['/vacuum.html#/history'], ['/vacuum.html#/history/dom1'], ['/vacuum.html#/robot'], ['/vacuum.html#/robot', 'komunikat', button('Filtr wyczyszczony')], ['/vacuum.html#/settings', 'nieudany zapis', many(click('.croft-switch', 1), button('Zapisz'), must('.croft-save [role="alert"]'))], ['/vacuum.html#/settings', 'odmowa i stara wartość', refusedSave], ['/vacuum.html#/settings', 'udany zapis', savedSave], ['/vacuum.html#/settings', 'cofnięte w locie', takenBack], ['/vacuum.html#/', 'sprzątanie i komunikaty', many(button('Sprzątaj'), cleaning, click(bell))], ['/vacuum.html#/sign-in'],
         ['/index.html#/catalog/start', 'krótka tabela'], ['/index.html#/catalog/list'],
         // A cleaning older than yesterday: each step of its course has its hour.
         ['/vacuum.html#/history/dom5', 'godziny przebiegu', sees((d) => { const all = [...d.querySelectorAll('.croft-timeline-when')]; return all.length > 0 && all.every((e) => /\d\d:\d\d/.test(e.textContent)) }, 'Krok przebiegu nie ma godziny')],

@@ -274,7 +274,8 @@ function Waiting({ sends, changes, busy, error, onSave, onDiscard, onLeft }: Sav
 export function useSettings(save: Save | undefined, onLeft: () => void) {
   const t = useTexts()
   const page = useRef<HTMLDivElement>(null)
-  const [sent, setSent] = useState(false)
+  // Where the last "Save" got to: pressed, on its way, or worked. A refused one is forgotten.
+  const [saving, setSaving] = useState<'sent' | 'busy' | 'saved'>()
   const [discards, setDiscards] = useState(0)
   // Fields that hold typed text which cannot be read.
   const [held, setHeld] = useState<ReadonlySet<string>>(new Set())
@@ -285,18 +286,29 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
     return next
   }), [])
   const changes = save ? save.changes || held.size : 0
-  const { sends, send, reason, reset } = useSending(page, save?.busy, () => { setSent(true); save!.onSave() })
+  const { sends, send, reason, reset } = useSending(page, save?.busy, () => { setSaving('sent'); save!.onSave() })
   // The bar is gone, after "Discard" or a save: every field begins again.
   if (!changes && sends) reset()
   const settings = !!save
   const busy = save?.busy
+  // It worked when nothing waits once nothing is on its way. It was refused when changes are left then and the save has
+  // ended, or the app or a field says why. Without this, a person who takes a refused change back would hear "Saved".
+  const error = save?.error
+  useEffect(() => {
+    if (saving === 'saved') { if (changes) setSaving(undefined) }
+    else if (!saving) return
+    else if (busy) setSaving('busy')
+    // Nothing waits also when the person took the change back while it was on its way, and then it was refused.
+    else if (!changes && !(saving === 'busy' && error)) setSaving('saved')
+    else if (saving === 'busy' || error || firstRefused(page.current)) setSaving(undefined)
+  })
   const around = useMemo(() => (settings ? { sends, busy, discards, hold } : undefined), [settings, sends, busy, discards, hold])
   const { dialog } = useUnsaved(changes > 0)
   const bar = save && (
     <>
-      <span className="croft-only" role="status">{sent && changes === 0 ? t.saved : ''}</span>
+      <span className="croft-only" role="status">{saving === 'saved' && changes === 0 ? t.saved : ''}</span>
       {changes > 0 && <Waiting {...save} sends={sends} changes={changes} error={reason(save.error)} onLeft={onLeft} onSave={send}
-        onDiscard={() => { setSent(false); setDiscards((n) => n + 1); save.onDiscard() }} />}
+        onDiscard={() => { setSaving(undefined); setDiscards((n) => n + 1); save.onDiscard() }} />}
       {dialog}
     </>
   )
