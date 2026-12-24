@@ -22,6 +22,7 @@ demo/       demo apps: backups and catalog, vacuum, tasks (timed trials), soc
 tests/      rules.tsx: code that must not compile, check-app.mjs: code that croft-check must report
 scripts/    check.sh, contrast check, croft-check for apps, the screen test without a person
 docs/       roadmap, ADRs, findings, research, picture questions
+skill/      the skill for agents in an app that installs croft, packed with the library
 .baseline/  managed checks (do not edit)
 ```
 
@@ -36,6 +37,7 @@ docs/       roadmap, ADRs, findings, research, picture questions
   light and dark. The full check runs `/a11y.html` in Chromium, and CI also in Firefox and WebKit
   ([README](README.md#the-screen-test)).
 - Ask the owner about looks with pictures of one area in several versions, not with words ([ADR 0002](docs/adr/0002-the-look-is-chosen-with-pictures.md)).
+- A change that gives an app work adds its line to `docs/changes.md`, in the same commit.
 - All data in the demos is made up.
 
 <!-- baseline:begin (managed: do not edit; see .baseline.json) -->
