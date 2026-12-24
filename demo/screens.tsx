@@ -1,13 +1,14 @@
 import { CalendarClock, ChartColumn, HardDrive, Laptop, Monitor, Pencil, Plus, RefreshCw, Server, Smartphone, Tablet } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Message, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline,
-  type CellState, type Failure, type Theme,
+  Actions, Button, Chart, Checkbox, Code, ConfirmButton, DataTable, EditPane, Empty, Facts, Form, Message, Meter, MissingPage, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Status, Switch, TextField, Timeline, useAddress, useFilter, useSorted,
+  type CellState, type Failure, type TableColumns, type Theme,
 } from '../src'
 import { DISK, gb, isFresh, isLate, KEEP, keyOf, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
 import { OFFLINE } from './faults'
 import type { BrandName } from './main'
 import { at, changesIn, daysTo, f, HOURS, MONTHS, NOW, SINCE_DAYS, upper } from './shared'
+import { download } from './uploads'
 
 const ICONS: Record<string, ReactNode> = { laptop: <Laptop />, desktop: <Monitor />, server: <Server />, phone: <Smartphone />, tablet: <Tablet /> }
 const iconOf = (d: Device) => ICONS[d.id] ?? <HardDrive />
@@ -66,19 +67,34 @@ export function Overview(data: Data & { onCopy: (device: string) => void }) {
   )
 }
 
+const STATE_OPTIONS = [{ value: 'ok', label: 'Aktualna' }, { value: 'warn', label: 'Zaległa' }, { value: 'off', label: 'Wyłączona' }, { value: 'busy', label: 'Kopiowanie' }] as const
+
+/** A list that is the whole page: its search, filters and order stand in one row above the table and in the address. */
 export function Devices(data: Data) {
+  const [text, setText] = useAddress('szukaj', '')
+  const state = useFilter({ label: 'Stan', all: 'Każdy stan', options: STATE_OPTIONS, address: 'stan' })
+  const plan = useFilter({ label: 'Plan', all: 'Każdy plan', options: REPEAT, address: 'plan' })
+  const columns: TableColumns<Device> = [
+    { header: 'Nazwa', cell: (d) => d.name, sort: (d) => d.name },
+    { header: 'Stan', cell: (d) => stateCell(d, data), sort: (d) => stateCell(d, data).text },
+    { header: 'Plan', cell: planOf },
+    { header: 'Ostatnia kopia', cell: (d) => last(d, data.copies), sort: (d) => lastGood(data.copies, d.id) ?? new Date(0) },
+    { header: 'Rozmiar', cell: (d) => (d.size ? gb(d.size) : ''), numeric: true, sort: (d) => d.size },
+  ]
+  const needle = text.trim().toLocaleLowerCase('pl')
+  const list = useSorted(data.devices.filter((d) => state.has(stateOf(d, data.copies, data.running).tone as (typeof STATE_OPTIONS)[number]['value']) && plan.has(d.repeat) && d.name.toLocaleLowerCase('pl').includes(needle)), columns, { by: 'Nazwa' }, { address: 'sort' })
+  const make = (what: 'shown' | 'all') => {
+    const lines = [['Urządzenie', 'Adres', 'Plan', 'Rozmiar (GB)'], ...(what === 'shown' ? list.rows : data.devices).map((d) => [d.name, d.address, planOf(d), String(d.size)])]
+    // With a mark of its encoding, so that a sheet reads the Polish letters.
+    download('urzadzenia.csv', `\ufeff${lines.map((line) => line.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';')).join('\r\n')}`, 'text/csv;charset=utf-8')
+  }
   return (
     <Page title="Urządzenia" action={{ label: 'Dodaj urządzenie', icon: <Plus size={18} aria-hidden />, href: '#/devices/new' }}>
       <DataTable
-        label="Urządzenia" rows={data.devices} rowKey={(d) => d.id} rowHref={(d) => `#/devices/${d.id}`}
-        rowIcon={iconOf} empty={{ title: 'Nie ma jeszcze żadnego urządzenia' }}
-        columns={[
-          { header: 'Nazwa', cell: (d) => d.name },
-          { header: 'Stan', cell: (d) => stateCell(d, data) },
-          { header: 'Plan', cell: planOf },
-          { header: 'Ostatnia kopia', cell: (d) => last(d, data.copies) },
-          { header: 'Rozmiar', cell: (d) => (d.size ? gb(d.size) : ''), numeric: true },
-        ]}
+        label="Urządzenia" {...list} rowKey={(d) => d.id} rowHref={(d) => `#/devices/${d.id}`}
+        rowIcon={iconOf} empty={{ title: 'Nie ma jeszcze żadnego urządzenia' }} columns={columns}
+        search={{ label: 'Szukaj urządzenia', value: text, onChange: setText }} filters={[state, plan]}
+        download={{ shown: list.rows.length, all: data.devices.length, onDownload: make }}
       />
     </Page>
   )

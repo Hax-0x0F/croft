@@ -77,9 +77,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 
 - A **group** has its name above a white box with a light shadow. A box is never inside a box. The project gives: the
   groups and their names. (person)
-- **One ground.** The page, the list of a queue and the map lie on the same cool gray ground, without bars.
-  The content is in white boxes. Only the right column and the form side of the sign-in screen are white
-  themselves. (types)
+- **One ground.** The page, the list of a queue and the map lie on the same cool gray ground, without bars. The content
+  is in white boxes. Only the right column and the form side of the sign-in screen are white themselves. (types)
 - **The right column** holds the details of an entry, the state beside a map, help, or the fields that change a
   thing or add a small one. It is one white panel from the top of the window to the bottom and to its right edge, with a line on its
   left. Lines divide its parts, not boxes. The title and the close button stay at the top, the actions at the
@@ -91,11 +90,14 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   a phone the account is not there.
   When the right column is open, the corner stands to the left of it and covers nothing. On a narrow phone the title
   stays beside the corner: a long title, or a long way back, wraps in the room that is left. (types)
-- **The tools of a list or a map** have their own row under the title, in line with the box. They act on the
-  box, and the corner acts on the whole panel, so the two never share a row. A `Workbench` takes them as `search`,
-  `add`, `tools`, `filters` and `fresh`. Its `add` is not a main button. The search field is as wide as its hint,
-  from 220 to 360 px, and on a phone as wide as the buttons leave. A hint that does not fit ends in "…". The project
-  gives: an icon for `add`, because on a phone only the icon stays. (types)
+- **The tools of a list or a map** have their own row under the title, in line with the box. They act on the box, and
+  the corner acts on the whole panel, so the two never share a row. A `Workbench` takes them as `search`, `add`,
+  `tools`, `filters` and `fresh`. Its `add` is not a main button. The search field is as wide as its hint, from 220 to
+  360 px, and on a phone as wide as the buttons leave. A hint that does not fit ends in "…". The project gives: an icon
+  for `add`, because on a phone only the icon stays. A `DataTable` on a `Page` takes `search`, `filters` and `download`.
+  Its row stands above its box, in a group under the name, and holds all that hides its rows. A group has one such
+  table. A list to look things up in stays a `Page`. One to work through, with details beside it or actions on many
+  rows, is a `Workbench`. (types for the row, person for one table and for the screen type)
 - The **account** is at the bottom of the sidebar, with name and role, or only the avatar when the sidebar is
   folded. It stays there when a long menu scrolls. A phone has no sidebar, so there it is the last group of "More" in
   the menu, under its name: the avatar with name and role, which is not a link, then what the account offers. An
@@ -121,17 +123,15 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Buttons and fields are 32 px high**, with letters of 14 px and icons of 16 px. Menu items in the sidebar, the
   corner and the account are larger, because they stand alone. On a touch screen all of them are at least 44 px. Letters
   in a field are 16 px there, so that iOS does not zoom in. (types)
-- A **choice of one of 2-4 short names** is a row of joined fields, with the selected one in the accent color. For
-  more, use a list. When each choice needs a sentence, the sentence of the chosen one stands below (`ChoiceField`),
-  five at most, and names that do not fit in one row become a list. The project gives: the names and the sentences.
-  (types)
+- A **choice of one of 2-4 short names** is a row of joined fields, with the selected one in the accent color. For more,
+  use a list. When each choice needs a sentence, the sentence of the chosen one stands below (`ChoiceField`), five at
+  most, and names that do not fit in one row become a list. The project gives: the names and the sentences. (types)
 - **State:** a problem in one word has a colored label, a number has only the color, and a sentence is plain text with
   a colored mark, because a whole sentence or bar on red tires the eyes. What works is gray text. `Status` selects the
   form. It treats a text of more than 14 characters as a sentence. The project gives: what is a problem, and how
   serious it is: the `tone` of a `Status`, a `MapNode` or a `MapLink`, or the `limits` of a `Meter`. None of them
   compiles without it. (types for the look and for the answer, person for the right answer)
-- Only things of the same kind stand **side by side**. An action button and a list expander are two
-  places. (person)
+- Only things of the same kind stand **side by side**. An action button and a list expander are two places. (person)
 - An **icon** stands next to the name of a row, an action or a menu item. It stands alone, without a word, only
   where all people know it: search, close, expand, zoom, copy. It always has a name for the screen reader. (person)
 - The **font** is the system font. Addresses, numbers and versions have a fixed width: `Code`, and in a table `code`
@@ -223,9 +223,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A value that people carry elsewhere** (an address, a key, an identifier) has a copy button beside it (`Code copy`),
   and no other number has one. It shows a check mark only after a copy. A [key](docs/forms.md#a-key) is hidden at
   first. The project gives: which values, and their names. (types for the button and the mark, person for which values)
-- **A list is downloaded** with "Download" in its tools or head (`download` of `Workbench` and `Page`), on a phone
-  too. While filters hide rows it asks for those shown or all, each with its number. The app makes the file. The project
-  gives: both numbers, the file and why it failed. (types for the button and the menu, person for the file)
+- **A list is downloaded** with "Download" in its tools or head (`download` of `Workbench`, `Page` and a `DataTable`
+  with a row), on a phone too. While filters hide rows it asks for those shown or all, each with its number. The app
+  makes the file. The project gives: both numbers, the file and why it failed. (types for the button and the menu,
+  person for the file)
 - **A group that did not load** says so in a sentence with the red mark and "Try again", without a color fill
   (`Failed`, and `failed` on `DataTable` and `DataGrid`). It never looks like an empty list, which would say that
   there is nothing. The project gives: the sentence and how to try again. (types for the look, person for using it)
@@ -264,10 +265,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
 - An **empty list** is one of three kinds, each with an icon in the center and one sentence. **Nothing yet** has the
   first step as a button, when there is one. **Nothing matches** a filter or a search: the library says so and offers
-  "Clear filters", which also empties the search. **All done** is a calm sentence with nothing to press (`done`).
-  The project gives: the sentences of the first and the last kind, which of the two it is, and the first step.
-  Outside a `Workbench`, also `onClearFilters` while a filter hides rows. (types for the look and for no button on
-  "all done", person for the kind)
+  "Clear filters", which also empties the search. **All done** is a calm sentence with nothing to press (`done`). The
+  project gives: the sentences of the first and the last kind, which of the two it is, and the first step. For a list
+  outside a `Workbench` and without a row, also `onClearFilters` while a filter hides rows. (types for the look and for
+  no button on "all done", person for the kind)
 - **On a phone** the main button stands next to the title. It goes under the title only when it does not
   fit. After a `state` sentence, it is always under the sentence. (types)
 - **A dense list on a phone** has two lines for each entry: the name and one value, and the rest in gray below. The
@@ -277,33 +278,32 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   or `'hide'`. (types)
 - **Filters on a phone:** the search stays in view. A "Filters" button opens a sheet from the bottom with the `tools`,
   the filters and the order. The button says how many values are chosen, as in "Filters: 2". The list has no pills. The
-  add button is only its icon, and so is "Download" beside a search. `Workbench` does this from its props. (types)
-- **A queue does not move under your hand.** New entries wait behind a button (`Workbench fresh`). On a phone it
-  lies at the bottom center. The project gives: the new entries, and `yields` for each column that the details repeat.
-  (person)
+  add button is only its icon, and so is "Download" beside a search. `Workbench` and `DataTable` do this from their
+  props. A table without filters has no sheet. (types)
+- **A queue does not move under your hand.** New entries wait behind a button (`Workbench fresh`). On a phone it lies at
+  the bottom center. The project gives: the new entries, and `yields` for each column that the details repeat. (person)
 - **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the accent
-  color, and a press turns it. The first press puts the largest number or the letter A on top. This holds for
-  `DataGrid` and `DataTable`, and all rows are put in order, also those not drawn yet. `useSorted` gives the app the
-  order on screen, for example for the next entry. The project gives: `sort` for each column that people compare,
-  with a number for a rank or a time, and the first order. A narrow list has no headers to press. There a `DataGrid`
-  on a phone has the order and the direction in the sheet of filters, and a `DataTable` has one choice above it.
-  (types for the look, person for `sort`)
+  color, and a press turns it. The first press puts the largest number or the letter A on top. This holds for `DataGrid`
+  and `DataTable`, and all rows are put in order, also those not drawn yet. `useSorted` gives the app the order on
+  screen, for example for the next entry. The project gives: `sort` for each column that people compare, with a number
+  for a rank or a time, and the first order. A narrow list has no headers to press. There a `DataGrid` on a phone has
+  the order and the direction in the sheet of filters, and a `DataTable` has one choice above it, or both in the sheet
+  of its filters. (types for the look, person for `sort`)
 - **A long list** draws its rows in portions while the person scrolls, without a press (`DataGrid`, `DataTable`). It
   says how many rows are drawn and how many there are, under the last drawn row. Sorting, search, filters and "Select
   all" work on all rows. The keyboard can skip the list, and the next rows come before the focus reaches the end. The
-  app holds all rows: a list that a server gives in parts is not covered. The project gives: the total beside the
-  title (`Workbench count`), and it puts little or nothing after a long table. (types for the drawing, person for
-  `count`)
+  app holds all rows: a list that a server gives in parts is not covered. The project gives: the total beside the title
+  (`Workbench count`), and it puts little or nothing after a long table. (types for the drawing, person for `count`)
 - **The address** holds the filters, the order, the search and the open entry of a list, so that a reload, Back and a
   copied link show the same. It holds only what differs from the first view, under short names. Typing and filtering
   change the current step of the history. Opening an entry adds a step, so that Back closes it. A new path is a new
   screen: top, focus on the title, and Back returns to the place (test). A secret never goes into the address. A value
   that is not among the options is left out. The project gives: `address` on `useFilter`, `useDateFilter` and
   `useSorted`, `useAddress` for the search, `useOpenEntry` for the open entry, and what is secret. (person)
-- **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
-  button, and "Clear" at the end. Nothing chosen means everything. The filter in use is darker
-  and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. A range of dates shows
-  in its own field and gets no pill. A phone has no pills on the list, only the number on "Filters". (types)
+- **A filter with several values** shows each chosen value as a pill after the filters, with its own remove button, and
+  "Clear" at the end. Nothing chosen means everything. The filter in use is darker and its name is bold. `filters` of a
+  `Workbench` or a `DataTable` draw the pills, so a filter cannot work unseen. A range of dates shows in its own field
+  and gets no pill. A phone has no pills on the list, only the number on "Filters". (types)
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its last
   row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
   lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons

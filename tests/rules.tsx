@@ -9,6 +9,7 @@ const pane = { title: 'A', onClose: () => {}, children: null }
 const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
 const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
 const save = { changes: 1, onSave: () => {}, onDiscard: () => {} }
+const search = { label: 'A', value: '', onChange: () => {} }
 const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
 const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {} }
@@ -25,6 +26,12 @@ const { add: _add, ...noAdd } = list
 
 // Not an error: the base of the cases below is complete.
 export const whole = <RowsField {...list} />
+
+// Not an error: a table with a search and a download of its own, and one that the page narrows.
+export const narrowed = [
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} search={search} download={{ all: 1, shown: 1, onDownload: () => {} }} />,
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} onClearFilters={() => {}} />,
+]
 
 // Not an error: columns that stand on their own, with the name of their type, also in `useSorted`.
 const columns: TableColumns<string> = [{ header: 'A', cell: (r) => r, sort: (r) => r }, { header: 'B', cell: (r) => r.length, href: (r) => `#/${r}` }]
@@ -106,6 +113,16 @@ export const broken = [
   <EditPane title="A" edit={fields} changed onSave={() => {}} onClose={() => {}}>A</EditPane>,
   // @ts-expect-error a table that shows an order must also let the person change it
   <DataTable {...table} columns={[c]} empty={{ title: 'A' }} sort={{ by: 'A' }} />,
+  // @ts-expect-error a table with filters clears them itself, so all that hides its rows stands in its row
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} filters={[]} onClearFilters={() => {}} />,
+  // @ts-expect-error the same with a search
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} search={search} onClearFilters={() => {}} />,
+  // @ts-expect-error without a search or filters a table has no row, and the export of a page stands in its head
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} download={{ all: 1, shown: 1, onDownload: () => {} }} />,
+  // @ts-expect-error a search shows what it holds and says what changes it, so that it cannot hide rows unseen
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} search={{ label: 'A', value: 'a' }} />,
+  // @ts-expect-error a filter is one that the library draws, not a control of the app
+  <DataTable {...table} columns={[c]} empty={{ title: 'A' }} filters={[<Switch label="A" checked onChange={() => {}} />]} />,
   // @ts-expect-error all done is a calm sentence, with nothing to press
   <Empty done title="A" action={{ label: 'A', onPress: () => {} }} />,
   // @ts-expect-error the app says whether what happened was good or bad

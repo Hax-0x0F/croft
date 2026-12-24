@@ -1,13 +1,12 @@
-import { Dialog } from '@base-ui/react/dialog'
-import { ChevronLeft, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronLeft, X } from 'lucide-react'
 import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
 import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, wordsOf, type EmptyState, type Failure } from './content'
 import { InSheet } from './controls'
 import { Cut, isLongText } from './cut'
-import { DownloadButton, DownloadStatus, DownloadTool, type Download } from './download'
-import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
+import { DownloadStatus, type Download } from './download'
+import type { AnyFilter } from './filter'
 import { numberText } from './format'
 import { Still } from './moment'
 import { useNoticed, useSettlingRows } from './motion'
@@ -15,6 +14,7 @@ import { GiveWay, useMedia, usePhone, useScreen } from './screen'
 import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
 import { SortButton, SortFields, type Sort, type SortValue } from './sort'
 import { LangContext, useTexts } from './texts'
+import { narrowingOf, toolRow, type SearchBox } from './tools'
 import type { Action, Cell } from './types'
 
 const NARROW = '(width < 1160px)'
@@ -65,7 +65,6 @@ function Fresh({ action }: { action: Action }) {
   return <div className="croft-fresh" ref={box}><ActionButton action={action} /></div>
 }
 
-type SearchBox = { label: string; value: string; onChange: (value: string) => void }
 type Tools = {
   /** Finds by text. It stays in view at every width. */
   search?: SearchBox
@@ -80,38 +79,6 @@ type Tools = {
   /** The export of the list. It ends the row of tools. On a phone it stands after the button of filters, and beside a
    *  search field only its icon stays. */
   download?: Download
-}
-/** On a phone: the search and the buttons in one row. The rest opens from the bottom, over the list. */
-function PhoneTools({ search, add, tools, filters = [], download, count, sorts, setPlace }: Omit<Tools, 'fresh'> & { count?: string; sorts: boolean; setPlace: (el: HTMLElement | null) => void }) {
-  const t = useTexts()
-  const used = inUse(filters)
-  // Without tools, filters and an order there is no button: a sheet called "Filters" would hold none.
-  const sheet = !!tools || filters.length > 0 || sorts
-  return (
-    <>
-      {search && <SearchField {...search} />}
-      {sheet && (
-        <Dialog.Root>
-          <Dialog.Trigger className="croft-button"><SlidersHorizontal size={16} aria-hidden />{used ? `${t.filter}: ${used}` : t.filter}</Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="croft-backdrop" />
-            <Dialog.Popup className="croft-sheet">
-              <header><Dialog.Title>{t.filter}</Dialog.Title><Dialog.Close className="croft-icon" aria-label={t.close}><X size={18} aria-hidden /></Dialog.Close></header>
-              <InSheet value={true}>
-                <div>{tools}<SheetFilters filters={filters} /><div className="croft-order" ref={setPlace} /></div>
-              </InSheet>
-              <footer>
-                <Dialog.Close className="croft-button" data-kind="primary">{count === undefined ? t.show : `${t.show}: ${count}`}</Dialog.Close>
-                {used > 0 && <ActionButton action={{ label: t.clear, onPress: () => clearAll(filters) }} />}
-              </footer>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-      )}
-      {download && <DownloadButton {...download} iconOnly={!!search} />}
-      {add && <ActionButton action={add} iconOnly />}
-    </>
-  )
 }
 
 /** The work-queue screen: a list that keeps its place and the details of one entry.
@@ -153,16 +120,9 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
     return () => { setTimeout(() => { if (!pane.current && document.activeElement === document.body) el?.focus({ preventScroll: true }) }, 200) }
   }, [shown])
   // What hides rows of the list: the list starts from the top when it changes, and an empty one offers to clear it.
-  const chosen = filters ?? []
-  const narrowing = {
-    view: [search?.value ?? '', ...chosen.map((f) => ('range' in f ? `${f.range?.from.getTime()}-${f.range?.to.getTime()}` : f.values.join()))].join('\n'),
-    clear: search?.value.trim() || inUse(chosen) > 0 ? () => { search?.onChange(''); clearAll(chosen) } : undefined,
-  }
+  const narrowing = narrowingOf(search, filters)
   const show = fresh && { label: `${t.showNew}: ${numberText(fresh.count, lang)}`, onPress: fresh.onShow, disabled: fresh.count === 0 && t.nothing }
-  const row = phone
-    ? (search || add || tools || filters || sorts || download) && <PhoneTools {...{ search, add, tools, filters, download, count, sorts, setPlace }} />
-    // Always there, so that the first new entry does not push the filters aside.
-    : (search || add || tools || filters || show || download) && <>{add && <ActionButton action={add} />}{search && <SearchField {...search} />}{tools}{show && <ActionButton action={show} />}{filters && <Filters filters={filters} />}{download && <DownloadTool {...download} />}</>
+  const row = toolRow(phone, { search, add, tools, filters, download, show, count, sorts, setPlace })
   return (
     <div className="croft-bench" ref={bench} data-over={over || undefined} data-detail={!!detail || undefined}>
       <BenchHead title={title} count={count} back={back} inert={covered}>{row}</BenchHead>
@@ -380,17 +340,6 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
       </Still>
       {long.after}
     </>
-  )
-}
-
-/** @beta */
-export function SearchField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <label className="croft-search">
-      <Search size={16} aria-hidden />
-      {/* An unseen copy of the hint gives the field its width: no engine but Chromium sizes a field to its hint. */}
-      <span data-hint={label}><input type="search" size={1} aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} /></span>
-    </label>
   )
 }
 

@@ -1,7 +1,7 @@
 import { BatteryFull, CalendarPlus, CheckCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import {
-  Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, ConfirmButton, DataTable, DateTimeRangeField, EditPane, Facts, FileField, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
+  Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, ConfirmButton, DataTable, DateTimeRangeField, EditPane, Facts, FileField, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, useFilter, useSorted, type Happened, type Point, type Range, type TableColumns,
 } from '../../src'
 import { at, changesIn, daysTo, f, go, MONTHS, NOW, upper, WEEK } from '../shared'
 import { download, useUploads } from '../uploads'
@@ -75,9 +75,21 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
   )
 }
 
-const FIRST = 8
+const RESULTS = [{ value: 'done', label: RESULT.done }, { value: 'stopped', label: RESULT.stopped }, { value: 'stuck', label: RESULT.stuck }] as const
+const RUN_COLUMNS: TableColumns<Run> = [
+  { header: 'Kiedy', cell: (r) => r.at, sort: (r) => r.at }, { header: 'Pokoje', cell: (r) => roomNames(r.rooms) },
+  { header: 'Wynik', cell: (r) => ({ tone: r.result === 'done' ? 'ok' : r.result === 'stuck' ? 'warn' : 'off', text: RESULT[r.result] }) },
+  { header: 'Powierzchnia', cell: (r) => metres(r.cleaned), numeric: true, sort: (r) => r.cleaned }, { header: 'Czas', cell: (r) => f.duration(r.minutes * 60), numeric: true, sort: (r) => r.minutes },
+]
+/** Every room of a run, also of one of the whole flat, which its cell does not name one by one. */
+const roomsOf = (r: Run) => ROOMS.filter((x) => r.rooms.includes(x.id)).map((x) => x.name).join(' ').toLocaleLowerCase('pl')
+
+/** A table that is one group among others: its search and filters stand between the name of the group and its box. */
 export function History({ runs }: { runs: readonly Run[] }) {
-  const [all, setAll] = useState(false)
+  const [room, setRoom] = useState('')
+  const result = useFilter({ label: 'Wynik', all: 'Każdy wynik', options: RESULTS })
+  const needle = room.trim().toLocaleLowerCase('pl')
+  const list = useSorted(runs.filter((r) => result.has(r.result) && roomsOf(r).includes(needle)), RUN_COLUMNS, { by: 'Kiedy', down: true })
   const week = inDays(runs, 7)
   const broken = inDays(runs, 30).filter((r) => r.result !== 'done').length
   const month = Array.from({ length: 30 }, (_, i) => i - 29).map((d) => ({ label: f.day(at(d)), value: runs.filter((r) => daysTo(r.at) === d).reduce((s, r) => s + r.cleaned, 0) }))
@@ -105,14 +117,9 @@ export function History({ runs }: { runs: readonly Run[] }) {
       </Section>
       <Section title="Sprzątania">
         <DataTable
-          label="Sprzątania" rows={all ? runs : runs.slice(0, FIRST)} rowKey={(r) => r.id} rowHref={(r) => `#/history/${r.id}`} empty={{ title: 'Robot jeszcze nie sprzątał' }}
-          columns={[
-            { header: 'Kiedy', cell: (r) => r.at }, { header: 'Pokoje', cell: (r) => roomNames(r.rooms) },
-            { header: 'Wynik', cell: (r) => ({ tone: r.result === 'done' ? 'ok' : r.result === 'stuck' ? 'warn' : 'off', text: RESULT[r.result] }) },
-            { header: 'Powierzchnia', cell: (r) => metres(r.cleaned), numeric: true }, { header: 'Czas', cell: (r) => f.duration(r.minutes * 60), numeric: true },
-          ]}
+          label="Sprzątania" {...list} rowKey={(r) => r.id} rowHref={(r) => `#/history/${r.id}`} empty={{ title: 'Robot jeszcze nie sprzątał' }} columns={RUN_COLUMNS}
+          search={{ label: 'Szukaj pokoju', value: room, onChange: setRoom }} filters={[result]}
         />
-        {!all && runs.length > FIRST && <Button label={`Pokaż wszystkie (${f.number(runs.length)})`} onPress={() => setAll(true)} />}
       </Section>
     </Page>
   )

@@ -1,7 +1,7 @@
 import { ChartColumn, Database, HardDrive, Layers, LayoutGrid, Settings as Cog, ShieldCheck, Unplug } from 'lucide-react'
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { defineBrand, FailedPage, MissingPage, Shell, CroftProvider, type HelpItem, type Notice, type Work } from '../src'
+import { AddressProvider, defineBrand, FailedPage, hashAddress, MissingPage, Shell, CroftProvider, type HelpItem, type Notice, type Work } from '../src'
 import { CHANGES, COPIES, DEVICES, isLate, lastGood, YOU, type Copy, type Device } from './backups'
 import { Catalog, CatalogFailed, CatalogList, CatalogMissing, CatalogStart, CatalogWide } from './catalog'
 import { Copies, Files } from './copies'
@@ -90,7 +90,9 @@ function App({ blank }: { blank: boolean }) {
   const [server, setServer] = useState(!blank)
   const running: Record<string, number> = { ...(server ? { server: 62 } : {}), ...copying.shares }
   const data = { devices, copies, running, changes, offline: !!faults.lost, unread: faults.failed('Nie udało się wczytać kopii') }
-  const [, section = '', id, ...rest] = hash.split('/').map(decodeURIComponent)
+  // Without the view of a list, which `hashAddress` keeps after "?".
+  const [route] = hash.split('?')
+  const [, section = '', id, ...rest] = route.split('/').map(decodeURIComponent)
   const nameOf = (d: string) => devices.find((x) => x.id === d)?.name ?? ''
 
   const ready = Object.keys(copying.shares).find((d) => copying.shares[d] >= 100)
@@ -135,4 +137,4 @@ function App({ blank }: { blank: boolean }) {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><AddressProvider address={hashAddress}><Root /></AddressProvider></StrictMode>)

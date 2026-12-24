@@ -60,9 +60,11 @@ name. Of [an own format](docs/text.md#what-croft-check-finds) it finds less than
 
 ## Tables
 
-A cell of `DataTable` and `DataGrid` is a text, a number, a time (a `Date`) or a state, `{ tone, text }`, never markup. `''` is an empty
-cell, drawn as a dash. A column of a `DataTable` may have a link of its own, `href: (row) => address`. The link of
-the first column is `rowHref`, which covers the rest of the row.
+A cell of `DataTable` and `DataGrid` is a text, a number, a time (a `Date`) or a state, `{ tone, text }`, never markup.
+`''` is an empty cell, drawn as a dash. A column of a `DataTable` may have a link of its own, `href: (row) => address`.
+The link of the first column is `rowHref`, which covers the rest of the row. A `DataTable` takes `search`, `filters` and
+`download` as a `Workbench` does, and the app still picks the rows, with `has` of each filter and its own match for the
+search.
 
 On Start, a `Page` with `state`, a `DataTable` draws five rows. Give it all rows and `allHref`, the address of the
 whole list. When there are more and `allHref` is missing, it throws in development (`process.env.NODE_ENV`, which
@@ -182,12 +184,10 @@ to `undefined` cannot empty a field that is only half filled: give the form a ne
 
 ## Downloading a list
 
-`download={{ shown, all, onDownload, busy, error }}` on `Workbench` or `Page` draws "Download". `shown` and `all` count rows:
-when they differ it is a menu, and `onDownload` gets `'shown'` or `'all'`. The app makes the file. Give `busy` while it
-does, and `error`, a sentence, when it fails. Leave `download` out while the list loads or if it did not load.
-
-Limits: the library knows nothing about the file and its format. A table inside a group of a page has no download of
-its own.
+`download={{ shown, all, onDownload, busy, error }}` on `Workbench`, `Page` or a `DataTable` with a search or filters draws
+"Download". `shown` and `all` count rows: when they differ it is a menu, and `onDownload` gets `'shown'` or `'all'`. The app
+makes the file, and the library knows nothing about its format. Give `busy` while it does, and `error`, a sentence, when it
+fails. Leave `download` out while the list loads or if it did not load.
 
 ## Commands
 

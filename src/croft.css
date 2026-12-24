@@ -88,6 +88,8 @@
   .croft-section > h2 { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); font-size: var(--t-m); font-weight: 600; }
   .croft-section > h2 svg { width: 18px; height: 18px; color: var(--accent); }
   .croft-section > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
+  /* Where a table puts its search and filters, above the box. It has no box of its own. */
+  .croft-section > .croft-tools-place { display: contents; }
   :is(.croft-section > div, .croft-page > :is(.croft-table, .croft-form, .croft-empty, .croft-notice)) {
     padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet);
     box-shadow: 0 1px 2px color-mix(in oklab, var(--shadow) 40%, transparent);
@@ -620,6 +622,11 @@
   .croft-bench-head small { margin-left: var(--s-2); font-size: var(--t-m); font-weight: 400; color: var(--ink-2); }
   .croft-bench-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
   .croft-filters { display: contents; }
+  /* The row of a table on a page or in a group. */
+  .croft-page > .croft-bench-tools { margin-bottom: var(--s-3); }
+  .croft-tools-place > .croft-bench-tools { margin-bottom: var(--s-1); }
+  /* There before it has anything to say, so that a screen reader hears it, and it takes no room until then. */
+  .croft-tools-status:not(:has(.croft-status)) { position: absolute; }
   /* A choice above a list or a map is a filter: grey without an edge, quieter than a button. In a form or a row the same
      choice is a white field. The edge is unseen until forced colours remove the background. */
   .croft-bench-tools button.croft-input { width: auto; gap: 6px; border-color: transparent; background: var(--filter); font-size: var(--t-button); }

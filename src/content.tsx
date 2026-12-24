@@ -1,21 +1,24 @@
 import { ChevronLeft, ChevronRight, CircleCheck, Inbox, SearchX } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
 import { HighlightRow, type Highlights } from './charts'
 import { Sends } from './checked'
-import { Select } from './controls'
+import { InSheet, Select } from './controls'
 import { Cut, isLongText } from './cut'
 import { useCopy } from './copy'
 import { DownloadButton, DownloadStatus, type Download } from './download'
 import { Secret } from './secret'
 import { useSettings, type Save } from './edit'
+import type { AnyFilter } from './filter'
 import { isMoment, numberText, partsOf, type Moment } from './format'
 import { Still, Time } from './moment'
 import { useNoticed } from './motion'
-import { useScreen } from './screen'
-import { isCounted, SortButton, type Sort, type SortValue } from './sort'
+import { usePhone, useScreen } from './screen'
+import { isCounted, SortButton, SortFields, type Sort, type SortValue } from './sort'
 import { LangContext, useTexts } from './texts'
 import { Tip } from './tip'
+import { narrowingOf, toolRow, type SearchBox } from './tools'
 import type { Action, Cell, Tone, UpTo5 } from './types'
 
 // The bundler of the app replaces it, as it does for React.
@@ -113,13 +116,19 @@ export function Page({ title, status, state, back, action, save, highlights, asi
   )
 }
 
+/** Internal: where a table in a `Section` puts its search and filters: between the name of the group and its box.
+ *  `null` until the place is there, `undefined` outside a group. */
+const ToolsPlace = createContext<HTMLElement | null | undefined>(undefined)
+
 /** A named group in one box. @beta */
 export function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
   const id = useId()
+  const [place, setPlace] = useState<HTMLElement | null>(null)
   return (
     <section className="croft-section" aria-labelledby={id}>
       <h2 id={id}>{icon}{title}</h2>
-      <div>{children}</div>
+      <div className="croft-tools-place" ref={setPlace} />
+      <div><ToolsPlace value={place}>{children}</ToolsPlace></div>
     </section>
   )
 }
@@ -433,10 +442,26 @@ function TableOrder<T>({ columns, rows, sort, onSort }: { columns: readonly Colu
  *  list of any length and refuses it. */
 export type TableColumns<T> = UpTo5<Column<T>, Column<T> & { href?: never }>
 
+/** What hides rows of a table and stands in a row above its box. With a search or filters the table clears them
+ *  itself, so it takes no `onClearFilters`: all that hides its rows is in that row. */
+type TableTools =
+  | { search?: never; filters?: never; download?: never
+    /** Give it while a filter or a search of the page hides rows. An empty table then says that nothing matches, and
+     *  offers to clear them. A table in a `Workbench` knows this by itself. */
+    onClearFilters?: () => void }
+  | ({ onClearFilters?: never
+    /** The export of the list. It ends the row. */
+    download?: Download } & (
+    /** `search` finds by text and stays in view at every width. `filters` take several values or days, and each chosen
+     *  value gets a pill. On a phone they are in a sheet, with the order of the table. */
+    | { search: SearchBox; filters?: readonly AnyFilter[] }
+    | { search?: SearchBox; filters: readonly AnyFilter[] }
+  ))
+
 /** At most five columns; the rest belongs on the row's own page (`rowHref`). `empty` is required.
  *  `rows` undefined means they are still loading. A long table draws its rows while the person scrolls. On Start, which
  *  is a `Page` with `state`, it draws five rows and links to the whole list (`allHref`). @beta */
-export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, rowIcon, failed, empty, sort, onSort, onClearFilters }: {
+export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, rowIcon, failed, empty, sort, onSort, onClearFilters, search, filters, download }: {
   /** The rows could not be read. It stands in place of the table. */
   failed?: Failure
   label: string; columns: TableColumns<T>; rows: readonly T[] | undefined; rowKey: (row: T) => string
@@ -444,18 +469,24 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
   /** The page with the whole list. On Start a table with more than five rows needs it, and says how many there are.
    *  Give all rows: the table takes the first five itself. */
   allHref?: string
-  /** Give it while a filter or a search of the page hides rows. An empty table then says that nothing matches, and
-   *  offers to clear them. A table in a `Workbench` knows this by itself. */
-  onClearFilters?: () => void
-} & ({ sort?: undefined; onSort?: undefined } | {
+} & TableTools & ({ sort?: undefined; onSort?: undefined } | {
   /** Both together, from `useSorted`, which also gives `rows`. */
   sort: Sort; onSort: (next: Sort) => void
 })) {
   const t = useTexts()
   const [waited] = useState(!rows)
-  const narrowing = useContext(Narrowing)
+  const around = useContext(Narrowing)
+  // A table with a search or filters of its own knows what they hide, and takes nothing from around it.
+  const tooled = !!(search || filters)
+  const narrowing = tooled ? narrowingOf(search, filters) : around
   const clear = onClearFilters ?? narrowing.clear
   const lang = useContext(LangContext)
+  const phone = usePhone()
+  const place = useContext(ToolsPlace)
+  const [sortPlace, setSortPlace] = useState<HTMLElement | null>(null)
+  // With filters, a phone has the order in their sheet and not above the table.
+  const sorts = !!sort && columns.some((c) => c.sort)
+  const inSheet = phone && !!filters?.length && sorts
   const most = useContext(OnStart) ? ON_START : undefined
   const long = useDrawn({ rows, rowKey, most, view: `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}` })
   const refocus = useRefocus()
@@ -464,12 +495,28 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
   if (cut && !allHref && process.env.NODE_ENV !== 'production') {
     throw new Error(`The DataTable "${label}" stands on Start (a Page with state) and has ${rows.length} rows. Start shows ${most}: give the table allHref, the address of the page with the whole list.`)
   }
-  if (failed) return <Failed {...failed} />
-  if (rows?.length === 0) return <>{long.status}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...empty} />}</>
-  return (
+  const row = tooled && (
+    <>
+      <search className="croft-bench-tools" aria-label={label}>
+        {toolRow(phone, { search, filters, download, count: rows && numberText(rows.length, lang), sorts: inSheet, setPlace: setSortPlace })}
+      </search>
+      {phone && download && <DownloadStatus className="croft-tools-status" busy={download.busy} error={download.error} />}
+    </>
+  )
+  // The row stays where it is, whatever the table below says, so that the search keeps the focus while the person types.
+  const framed = (body: ReactNode) => (
+    <>
+      {row && (place === undefined ? row : place && createPortal(row, place))}
+      {body}
+      {inSheet && sortPlace && createPortal(<InSheet value={true}><SortFields columns={columns} rows={rows} sort={sort!} onSort={onSort!} /></InSheet>, sortPlace)}
+    </>
+  )
+  if (failed) return framed(<Failed {...failed} />)
+  if (rows?.length === 0) return framed(<>{long.status}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...empty} />}</>)
+  return framed(
     <>
       {long.status}
-      {sort && columns.some((c) => c.sort) && <TableOrder columns={columns} rows={rows} sort={sort} onSort={onSort} />}
+      {sorts && !inSheet && <TableOrder columns={columns} rows={rows} sort={sort} onSort={onSort!} />}
       {long.before}
       {/* A time in a list is text alone: no tip and no stop for the Tab key, and a press on it is one on the row. */}
       <Still value={true}>
@@ -520,6 +567,6 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
         ? <ActionButton action={{ label: `${t.showAll} (${numberText(rows.length, lang)})`, href: allHref }} />
         // Only a build for production comes here without the link: it says that there is more.
         : <p className="croft-shown">{t.shown}: {most} {t.outOf} {numberText(rows.length, lang)}</p>)}
-    </>
+    </>,
   )
 }
