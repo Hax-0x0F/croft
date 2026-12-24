@@ -93,6 +93,12 @@ async function forcedColours(browser, name) {
     expect(!(await edged(items.last(), 'outline')), at('every item of a menu looks highlighted'))
     await catalog.close()
 
+    const asked = await go('/index.html#/catalog')
+    await asked.getByRole('button', { name: 'Usuń', exact: true }).first().click()
+    await asked.locator('.croft-dialog').waitFor()
+    expect(await edged(asked.locator('.croft-dialog')), at('a dialog has no edge'))
+    await asked.close()
+
     const list = await go('/index.html#/copies')
     await list.locator('.croft-grid [data-key]').nth(1).click()
     await list.locator('.croft-grid tr[data-selected]').waitFor()

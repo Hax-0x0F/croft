@@ -1130,6 +1130,9 @@
     .croft-places > div a[aria-current] { border: 2px solid Highlight; }
     .croft-grid tbody tr[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
 
+    /* What floats with a shadow alone keeps an edge. */
+    .croft-dialog, .croft-tip, .croft-sheet { border: 1px solid; }
+
     /* Meters and the bars of charts. */
     .croft-meter-track { border: 1px solid CanvasText; }
     .croft-meter-fill, .croft-meter[data-tone] .croft-meter-fill, .croft-plot i, .croft-trend i, .croft-lying i { background: CanvasText; }
