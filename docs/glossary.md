@@ -233,7 +233,7 @@ For example (examples in code blocks are not rules):
 ### Timeline
 
 - **Status:** not shown
-- **Is:** marks on a line that show what happened to one thing and who did it, newest first.
+- **Is:** marks on a line that show what happened to one thing and who did it, newest first, each step with its hour.
 - **Is not:** comments, which people write.
 
 ### Moment

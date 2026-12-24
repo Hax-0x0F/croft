@@ -151,6 +151,20 @@ test('a sentence has no minutes', () => {
   assert.equal(plain(whenText(warsaw(2026, 12, 22, 9, 55), seen(NOW))), 'dziś, 09:55')
 })
 
+test('a step of a timeline keeps the hour of an earlier day', () => {
+  const step = (moment, lang = 'pl') => plain(timeText(moment, { ...seen(NOW, lang), keepHour: true }))
+  for (const [at, pl, en] of [
+    [warsaw(2026, 12, 16, 14, 16), '16.12, 14:16', '16 Dec, 14:16'], [warsaw(2025, 10, 28, 14, 16), '28.10.2025, 14:16', '28 Oct 2025, 14:16'],
+    [warsaw(2026, 12, 21, 14, 5), 'wczoraj, 14:05', 'yesterday, 14:05'], [warsaw(2026, 12, 22, 9, 55), '5 min temu', '5 min ago'],
+  ]) assert.deepEqual([step(at), step(at, 'en')], [pl, en])
+  // By the clock of its zone, and a day alone stays without an hour.
+  assert.equal(step({ at: warsaw(2026, 12, 16, 14, 16), zone: 'Europe/London' }), '16.12, 13:16 (czas: Wielka Brytania)')
+  assert.match(step({ at: warsaw(2026, 12, 16, 14, 16), zone: 'Europe/London' }, 'en'), /^16 Dec, 13:16 \((British|United Kingdom) Time\)$/)
+  assert.equal(step({ at: warsaw(2026, 12, 16, 0), day: true }), '16.12')
+  // In a list and in a sentence the date stands alone.
+  assert.equal(plain(whenText(warsaw(2026, 12, 16, 14, 16), seen(NOW))), '16.12')
+})
+
 test('since a moment of today is the hour alone', () => {
   const since = (at, now = NOW, lang = 'pl') => plain(sinceText(at, seen(now, lang)))
   assert.equal(since(warsaw(2026, 12, 22, 9, 42)), '09:42')

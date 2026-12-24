@@ -50,12 +50,12 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
 /** Internal: whether a cell has nothing to show. A date that cannot be read is nothing too. */
 export const isEmpty = (value: Cell) => (isMoment(value) ? Number.isNaN(partsOf(value).at.getTime()) : (typeof value === 'object' ? value.text : value) === '')
 /** Internal: the one way a cell is drawn, the empty one too. `code`: a number that is a name, such as a port, and is
- *  not grouped. */
-export function CellValue({ value, code }: { value: Cell; code?: boolean }) {
+ *  not grouped. `keepHour`: a moment of an earlier day has its hour too. */
+export function CellValue({ value, code, keepHour }: { value: Cell; code?: boolean; keepHour?: boolean }) {
   const t = useTexts()
   const lang = useContext(LangContext)
   if (isEmpty(value)) return <span className="croft-none"><span aria-hidden="true">–</span><span className="croft-only">{t.none}</span></span>
-  if (isMoment(value)) return <Time value={value} />
+  if (isMoment(value)) return <Time value={value} keepHour={keepHour} />
   if (typeof value === 'number' && !code) return numberText(value, lang)
   return typeof value === 'object' ? <Status tone={value.tone}>{value.text}</Status> : value
 }

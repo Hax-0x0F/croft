@@ -252,7 +252,7 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A range of dates** is chosen from ready ranges, two typed fields and a calendar in one popup (`useDateFilter`,
   in `Workbench filters`). A single date in a form looks the same (`DateField`). The project gives: today, what the
   field says while there is no date, and the ready answers of a single date. (types)
-- **History** of one thing is marks on a line, newest first, with who did it (`Timeline`). The project gives: the
+- **History** of one thing is marks on a line, newest first, with who did it (`Timeline`). Each step has its hour, however old. The project gives: the
   entries in this order, who did each when it is known, and whether it was good or bad: `tone` is required. (types
   for the look and for the answer, person for the order and the right answer)
 - **Sign-in** asks for the password, with the passkey below it when the panel has one (`SignIn`). A one-time code

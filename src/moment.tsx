@@ -31,12 +31,13 @@ function watch(changed: () => void) {
   }
 }
 
-/** Internal: a moment as a value. `since`: it follows a word that says since when, so it has no "5 min ago". */
-export function Time({ value, since }: { value: Moment; since?: boolean }) {
+/** Internal: a moment as a value. `since`: it follows a word that says since when, so it has no "5 min ago".
+ *  `keepHour`: an earlier day has its hour too. */
+export function Time({ value, since, keepHour }: { value: Moment; since?: boolean; keepHour?: boolean }) {
   const lang = useContext(LangContext)
   const now = useContext(NowContext)
   const still = useContext(Still)
-  const read = () => (since ? sinceText : timeText)(value, { now: now(), lang })
+  const read = () => (since ? sinceText : timeText)(value, { now: now(), lang, keepHour })
   const text = useSyncExternalStore(watch, read, read)
   const { tone } = partsOf(value)
   const shown = <time dateTime={isoText(value)}>{text}</time>

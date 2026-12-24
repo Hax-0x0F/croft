@@ -32,6 +32,7 @@ differ. The library writes it, in Polish and English. (types)
 | Earlier, another year | `28.10.2025` | `28 Oct 2025` |
 | After tomorrow | `24.12, 08:00` | `24 Dec, 08:00` |
 | Today, after `od` in the bar of a lost connection | `od 09:42` | `since 09:42` |
+| Earlier, in a step of a `Timeline` | `16.12, 14:16`, `28.10.2025, 14:16` | `16 Dec, 14:16`, `28 Oct 2025, 14:16` |
 | A day without an hour, `{ at, day: true }` | `dziś, jutro, 18.12` | `today, tomorrow, 18 Dec` |
 | By the clock of another zone, `{ at, zone }` | `dziś, 07:00 (czas: Wielka Brytania)` | `today, 07:00 (British Time)` |
 | The whole time, in the tip | `wtorek, 22 grudnia 2026, 09:55` | `Tuesday, 22 December 2026, 09:55` |
@@ -55,9 +56,11 @@ differ. The library writes it, in Polish and English. (types)
 - **A small letter.** A time in a value stands as in the table. Where it starts a sentence or a name, the project
   gives it a capital. (person)
 
-Limits: from the day before yesterday on, an earlier time shows its date alone, so the steps of one `Timeline` of
-such a day all read the same, and the hours are in the tips. Each time with a tip is one more stop for the Tab key in
-a list.
+- **A step of a `Timeline` has its hour,** however old, so that the steps of one day can be told apart. A day without
+  an hour stays without one. (test)
+
+Limits: from the day before yesterday on, an earlier time in a list, in `Facts`, `Row value` and `Comments` shows its
+date alone, and the hour is in the tip. Each time with a tip is one more stop for the Tab key in a list.
 
 ## Numbers, sizes, durations and counts
 

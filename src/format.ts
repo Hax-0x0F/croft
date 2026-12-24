@@ -58,6 +58,8 @@ function shortDate(wall: Wall, now: Wall, lang: Lang) {
 export type TimeOptions = {
   now: Date
   lang: Lang
+  /** An earlier day keeps its hour too, as in a step of a `Timeline`. */
+  keepHour?: boolean
   /** The zone of the person. Only the tests give it. */
   own?: string
 }
@@ -69,8 +71,8 @@ function shownIn(moment: Moment, own: string) {
 }
 
 /** The day and the hour, never "5 min ago": "dziś, 14:05", "wczoraj, 14:05", "jutro, 22:00", then the date. A date to
- *  come keeps its hour, because a person plans by it. For a sentence, which is not drawn again as time goes by. */
-export function whenText(moment: Moment, { now, lang, own = ownZone() }: TimeOptions): string {
+ *  come keeps its hour, because a person plans by it, and a past one only with `keepHour`. For a sentence, which is not drawn again as time goes by. */
+export function whenText(moment: Moment, { now, lang, keepHour, own = ownZone() }: TimeOptions): string {
   const { at, day } = partsOf(moment)
   const { zone, foreign } = shownIn(moment, own)
   const [wall, today] = [wallOf(at, zone), wallOf(now, zone)]
@@ -80,7 +82,7 @@ export function whenText(moment: Moment, { now, lang, own = ownZone() }: TimeOpt
   if (day) return named ?? shortDate(wall, today, lang)
   const hour = clockText(wall.hour, wall.minute)
   // The day does not leave its hour, as a number does not leave its unit.
-  const text = named ? `${named},\u00a0${hour}` : days < 0 ? shortDate(wall, today, lang) : `${shortDate(wall, today, lang)},\u00a0${hour}`
+  const text = named ? `${named},\u00a0${hour}` : days < 0 && !keepHour ? shortDate(wall, today, lang) : `${shortDate(wall, today, lang)},\u00a0${hour}`
   return foreign ? `${text} (${zoneName(at, zone, lang, lang === 'pl' ? 'shortGeneric' : 'longGeneric')})` : text
 }
 
