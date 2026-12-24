@@ -335,6 +335,8 @@ export function Catalog() {
       </Section>
       <Section title="Pola z błędem">
         <TextField label="Adres" value="192.0.2" onChange={() => {}} error="Adres ma mieć cztery części, np. 192.0.2.14." />
+        <TextField label="Uwagi do przywracania" long value={'Przywrócić tylko folder z fakturami.\nReszta ma zostać bez zmian.'} onChange={() => {}} error="Skróć uwagi do jednego zdania." />
+        <DateField label="Przegląd kopii" value={at(-1)} onChange={() => {}} today={NOW} empty="Bez terminu" error="Ten dzień już minął." />
         <CheckboxField label="Foldery" values={[]} onChange={() => {}} options={[{ value: 'docs', label: 'Dokumenty' }, { value: 'photos', label: 'Zdjęcia' }]} error="Wybierz co najmniej jeden folder." />
       </Section>
       <Times />
@@ -373,6 +375,10 @@ export function Catalog() {
       <Files />
       <Section title="Błąd wczytania">
         <Failed text="Nie udało się wczytać kopii" busy={tries} onRetry={() => { setTries(true); setTimeout(() => setTries(false), 1200) }} />
+      </Section>
+      <Section title="Tabela, która się nie wczytała">
+        <DataTable label="Kopie z serwera" rows={undefined as string[] | undefined} rowKey={(r) => r} columns={ONE} empty={{ title: 'Nie ma jeszcze żadnej kopii' }}
+          failed={{ text: 'Nie udało się wczytać listy kopii', busy: tries, onRetry: () => { setTries(true); setTimeout(() => setTries(false), 1200) } }} />
       </Section>
       <Section title="Wczytywanie">
         <DataTable label="Urządzenia" rows={undefined as string[] | undefined} rowKey={(r) => r} columns={[{ header: 'Nazwa', cell: (r) => r }, { header: 'Stan', cell: (r) => r }, { header: 'Rozmiar', cell: (r) => r, numeric: true }]} empty={{ title: 'Pusto' }} />

@@ -393,7 +393,7 @@ stays and gets a new status ([AGENTS.md](https://github.com/Hax-0x0F/croft/blob/
 - Decisions: [docs/adr/](https://github.com/Hax-0x0F/croft/tree/main/docs/adr/).
 - Structure and behavior: [how to build a HIG](https://github.com/Hax-0x0F/croft/blob/main/docs/research/building-a-hig.md).
 - Text: [research on interface text](https://github.com/Hax-0x0F/croft/blob/main/docs/research/interface-text.md).
-- Look and behavior: [docs/questions/](https://github.com/Hax-0x0F/croft/tree/main/docs/questions/), seven rounds of picture questions and live samples, 58
-  answers, 2026-12-22.
+- Look and behavior: [docs/questions/](https://github.com/Hax-0x0F/croft/tree/main/docs/questions/), twelve rounds of picture questions and live samples,
+  2026-12-22 to 2026-12-24.
 - **Unverified:** whether 8 columns are faster than 5, and details beside the list faster than details on their own.
   The timed trials at [`/tasks.html#/trials`](https://hax-0x0f.github.io/croft/tasks.html#/trials) measure both.
