@@ -36,3 +36,19 @@ export const DEVICES: readonly Device[] = [
   device('d7', 'Telefon Kasi', '', 9999, 0, 0, { tone: 'off', text: 'Nowe' }),
 ]
 export const gb = (n: number) => (n === 0 ? '' : n >= 1000 ? `${(n / 1000).toLocaleString('pl', { maximumFractionDigits: 1 })} TB` : `${n.toLocaleString('pl', { maximumFractionDigits: 1 })} GB`)
+
+export type File = { id: string; name: string; folder: string; who: string; size: number; versions: number; changed: string; ago: number; text: string }
+const file = (id: string, name: string, folder: string, who: string, size: number, versions: number, changed: string, ago: number, text: string): File => ({ id, name, folder, who, size, versions, changed, ago, text })
+export const FILES: readonly File[] = [
+  file('f1', 'Umowa najmu sali na festyn, wersja po uwagach drugiej strony.pdf', 'Umowy', 'Anna Lis', 0.4, 6, 'dziś, 9:20', 5, 'Dokument PDF'),
+  file('f2', 'Kosztorys.xlsx', 'Festyn', 'Marek Wrona', 0.1, 14, 'dziś, 8:05', 6, 'Arkusz'),
+  file('f3', 'Zdjęcia z zeszłorocznego festynu, wybrane do druku i na stronę.zip', 'Zdjęcia', 'Kasia Sowa', 1840, 2, 'wczoraj, 17:40', 20, 'Archiwum'),
+  file('f4', 'Plakat A3.pdf', 'Festyn', 'Kasia Sowa', 38.2, 9, 'wczoraj, 12:15', 26, 'Dokument PDF'),
+  file('f5', 'Lista wolontariuszy z telefonami i godzinami dyżurów.xlsx', 'Festyn', 'Jan Kos', 0.2, 21, '22.12', 50, 'Arkusz'),
+  file('f6', 'Regulamin.docx', 'Biuro', 'Anna Lis', 0.1, 4, '19.12', 120, 'Dokument'),
+  file('f7', 'Protokół z przeglądu gaśnic i instalacji w budynku.pdf', 'Biuro', 'Marek Wrona', 2.6, 1, '12.12', 290, 'Dokument PDF'),
+  file('f8', 'Mapa stoisk.png', 'Festyn', 'Jan Kos', 5.1, 7, '10.12', 330, 'Obraz'),
+  file('f9', 'Nagranie próby zespołu, sala przy ogrodzie.wav', 'Festyn', 'Jan Kos', 412, 1, '8.12', 380, 'Dźwięk'),
+  file('f10', 'Faktury za listopad.zip', 'Biuro', 'Anna Lis', 11.8, 3, '2.12', 520, 'Archiwum'),
+]
+export const mb = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('pl', { maximumFractionDigits: 1 })} GB` : `${n.toLocaleString('pl')} MB`)

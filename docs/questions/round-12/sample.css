@@ -12,3 +12,35 @@
 [data-lines="2"] .croft-table th:not(:last-child){background:linear-gradient(var(--edge),var(--edge)) right 12px top calc(50% - 4px)/1px 18px no-repeat}
 [data-lines="3"] .croft-table :is(th,td):not(:last-child){background:linear-gradient(var(--rule),var(--rule)) right 12px top/1px 100% no-repeat}
 }
+
+/* 2. the width of a column: the line is the handle */
+.w-grid{table-layout:fixed}
+.w-grid :is(th,td){min-width:0}
+.w-in{display:block;overflow:hidden;text-overflow:ellipsis}
+.w-grid td .w-in>button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.w-grid[data-measure] .w-in{width:max-content}
+.w-grid[data-measure] .w-in *{max-width:none!important;overflow:visible!important}
+.w-grid th .w-in>button{max-width:100%}
+.w-grid th .w-in>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.w-grid th .w-in>button>svg{flex:none}
+.w-grid th .w-in>button:focus-visible{outline-offset:-2px}
+/* 24 px wide, which is the room between two columns, so that a finger and a tired hand find it (WCAG 2.5.8). */
+.croft-grid th .w-edge{position:absolute;z-index:3;top:0;right:-12px;display:block;width:24px;height:100%;min-height:0;padding:0;border:0;background:none;cursor:col-resize;touch-action:none;outline:none}
+.croft-grid th .w-edge[data-last]{right:0;width:14px}
+.w-edge::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-2px;border-radius:2px;background:none;transition:background var(--fast)}
+.w-edge[data-last]::before{left:auto;right:0}
+/* The pointer in the header wakes all handles up, and the one under it is in the accent. */
+[data-grip=near] thead:is(:hover,:focus-within) .w-edge::before{top:7px;bottom:7px;background:var(--edge)}
+[data-grip=always] .w-edge::before{top:7px;bottom:7px;width:7px;margin-left:-4px;border:1px solid var(--edge);border-radius:4px;background:var(--sheet)}
+body .widths .w-edge:is(:hover,:focus-visible,[data-open],[data-held])::before{top:3px;bottom:3px;border-color:var(--accent);background:var(--accent)}
+body .widths .w-edge:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
+body .widths .w-edge[data-held]::before{top:0;bottom:auto;width:3px;margin-left:-2px;border:0;border-radius:0;height:var(--tall)}
+body:has(.w-edge[data-held]){cursor:col-resize;user-select:none;-webkit-user-select:none}
+.w-line{height:1px;margin:var(--s-1) 0;background:var(--line)}
+/* version 3: the list moves sideways and the name of the row stays */
+[data-scrolls] .w-grid :is(th,td):first-child{position:sticky;left:0}
+[data-scrolls] .w-grid td:first-child{z-index:1;background:var(--sheet);transition:background var(--fast)}
+[data-scrolls] .w-grid tbody tr:hover td:first-child{background:var(--sunken)}
+[data-scrolls] .w-grid tbody tr[data-selected] td:first-child{background:color-mix(in oklab,var(--accent) 13%,var(--sheet))}
+.croft-grid .w-none{padding:0!important}
+.croft-grid :is(th,td):has(+.w-none){padding-right:var(--s-3)}
