@@ -149,8 +149,9 @@
         ['/index.html#/devices/laptop', 'klucz skopiowany bez pokazania', many(without('nie-jest-klucz'), clipboard(true), tap('[aria-label="Kopiuj: klucz urządzenia"]'), must('.croft-secret .croft-copy[data-state="copied"]'), without('nie-jest-klucz'))],
         ['/index.html#/devices/laptop', 'klucz pokazany', many(tap('[aria-label="Pokaż: klucz urządzenia"]'), must('[aria-label="Ukryj: klucz urządzenia"]'), shows('nie-jest-klucz-laptop-1'))],
         ['/index.html#/devices/laptop', 'okno wymiany klucza', button('Wymień klucz')],
-        // "Download" of a list. On a phone it lies in the sheet of filters, which the first step opens.
-        ['/index.html#/copies/desktop', 'menu pobierania', many(open('Filtry'), press('.croft-download-button'), () => wait(300), must('[role="menuitem"]'))],
+        // "Download" of a list, in its row of tools at every width.
+        ['/index.html#/copies/desktop', 'menu pobierania', many(press('.croft-download-button'), () => wait(300), must('[role="menuitem"]'))],
+        ['/index.html#/faults', 'pobieranie nieudane na liście', many(select('Połączenie'), options('Zerwane na stałe'), click('.croft-nav a', 2), tap('.croft-download-button'), () => wait(1200), must('.croft-bench [role="status"] .croft-status'), none('.croft-download-button[data-busy]'))],
         ['/index.html#/catalog/list', 'pobieranie w toku', many(tap('.croft-download-button'), must('.croft-download-button[data-busy]'), shows('Trwa przygotowanie pliku.'))],
         ['/index.html#/catalog/list', 'pobieranie nieudane', many(tap('.croft-download-button'), () => wait(1300), must('.croft-head-status .croft-status'), none('.croft-download-button[data-busy]'))],
         ['/index.html#/catalog/list', 'menu pobierania przy tytule', many(tap('.croft-box'), press('.croft-download-button'), () => wait(300), must('[role="menuitem"]'))],

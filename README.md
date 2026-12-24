@@ -145,9 +145,11 @@ numbers of rows: when they differ it is a menu, and `onDownload` gets `'shown'` 
 Give `busy` while it does, and `error`, a sentence, when there is none. Leave `download` out while the list loads or
 did not load.
 
-Limits: the library knows nothing about the file and its format. On a phone a `Workbench` with tools or filters has
-the button in their sheet, and a failure also shows on the page once the sheet is closed. A table inside a group of a
-page has no download of its own.
+On a phone a `Workbench` has the button in its row of tools, after "Filters". Beside a search field only its icon
+stays. A failure stands under the row.
+
+Limits: the library knows nothing about the file and its format. A table inside a group of a page has no download of
+its own.
 
 ## Files and rows that repeat
 

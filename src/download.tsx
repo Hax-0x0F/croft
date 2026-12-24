@@ -31,23 +31,25 @@ export function DownloadStatus({ busy, error, className }: Pick<Download, 'busy'
 }
 
 /** Internal: "Download" of a list. While filters hide rows it is a menu that asks what to take, and otherwise one
- *  button. While the file is made it turns and keeps the focus. The `DownloadStatus` beside it says how it went. */
-export function DownloadButton({ shown, all, onDownload, busy }: Download) {
+ *  button. While the file is made it turns and keeps the focus. A `DownloadStatus` says how it went. With `iconOnly`
+ *  the word and the number are only its name. */
+export function DownloadButton({ shown, all, onDownload, busy, iconOnly }: Download & { iconOnly?: boolean }) {
   const t = useTexts()
   const lang = useContext(LangContext)
   const [open, setOpen] = useState(false)
   const number = (n: number) => n.toLocaleString(lang)
   const none = !busy && all === 0 && t.nothingToDownload
-  const face = <>{busy ? <LoaderCircle className="croft-turning" size={16} aria-hidden /> : <Down size={16} aria-hidden />}{t.download}</>
+  const icon = busy ? <LoaderCircle className="croft-turning" size={16} aria-hidden /> : <Down size={16} aria-hidden />
+  const one = all > 0 ? `${t.download} (${number(all)})` : t.download
   return shown === all || all === 0 ? (
     <Tipped text={none}>
-      <button type="button" className="croft-button croft-download-button" data-busy={busy || undefined} aria-disabled={busy || none ? true : undefined} onClick={() => { if (!busy && !none) onDownload('all') }}>
-        {face}{all > 0 && ` (${number(all)})`}
+      <button type="button" className="croft-button croft-download-button" aria-label={iconOnly ? one : undefined} data-busy={busy || undefined} aria-disabled={busy || none ? true : undefined} onClick={() => { if (!busy && !none) onDownload('all') }}>
+        {iconOnly ? icon : <>{icon}{one}</>}
       </button>
     </Tipped>
   ) : (
     <BaseMenu.Root open={open && !busy} onOpenChange={(next) => setOpen(next && !busy)}>
-      <BaseMenu.Trigger className="croft-button croft-download-button" data-busy={busy || undefined} aria-disabled={busy || undefined}>{face}<ChevronDown size={16} aria-hidden /></BaseMenu.Trigger>
+      <BaseMenu.Trigger className="croft-button croft-download-button" aria-label={iconOnly ? t.download : undefined} data-busy={busy || undefined} aria-disabled={busy || undefined}>{icon}{!iconOnly && <>{t.download}<ChevronDown size={16} aria-hidden /></>}</BaseMenu.Trigger>
       <MenuList align="end" items={[
         { label: `${t.shown} (${number(shown)})`, disabled: shown === 0 && t.noMatch, onPress: () => onDownload('shown') },
         { label: `${t.everything} (${number(all)})`, onPress: () => onDownload('all') },
@@ -56,7 +58,7 @@ export function DownloadButton({ shown, all, onDownload, busy }: Download) {
   )
 }
 
-/** Internal: the button with its status, for a row of tools and a sheet. */
+/** Internal: the button with its status, for the row of tools of a wide screen. */
 export function DownloadTool(props: Download) {
   return <div className="croft-download"><DownloadButton {...props} /><DownloadStatus busy={props.busy} error={props.error} /></div>
 }
