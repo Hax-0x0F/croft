@@ -68,6 +68,9 @@ table of values under a `Chart` is not cut.
 Limits: the check needs more than five rows, so an app that is tried with little data meets it later. A `DataGrid`,
 `Rows` and other lists are not cut. A column of a `DataGrid` has no `href`.
 
+Columns that stand on their own take the type `TableColumns`, also with `useSorted`, as in
+`const columns: TableColumns<Task> = [ … ]`. Without it the compiler cannot count them and refuses the table.
+
 ## Times and numbers
 
 The library writes every time, number, size, duration and count. An app gives a `Date` where the library takes a value,
@@ -142,25 +145,15 @@ it.
 The rules for fields and forms are in [docs/forms.md](docs/forms.md), and it says [how an app writes](docs/forms.md#in-code)
 a key, `FileField` and `RowsField`.
 
-A new thing with up to six fields opens in the right column: an `EditPane` with `submit`, such as `"Add"`, for the
-word of its button. More fields get a page with a `Form`.
+Set `busy` of `Form` and `EditPane` in `onSubmit` or `onSave`, before anything that takes time. When sending fails,
+end it and give `error`, which `Page save` takes too, so do not add a `Message` of your own.
 
-Give `busy` to `Form` and `EditPane` from the press until the answer, and set it in `onSubmit` or `onSave`, before
-anything that takes time. While it is on, the button turns and Enter does nothing. When sending fails, end `busy`,
-keep the values and give `error`, a sentence that says why. `Form` and `EditPane` draw it above their buttons, and
-`Page save` takes `error` too, so do not add a `Message` of your own for it.
-
-Give `error` to a field whenever its value is wrong, not only after a press. In a `Form`, in an `EditPane` and on a
-page with `Page save` the field shows it on "Save" and then while the person corrects it. An app that sets its errors
-inside `onSubmit` works as before, with one difference: `onSubmit`, and `onSave` of a page or a column, is not called
-while a field holds text that cannot be read. An error that the app gives does not stop them, so check it there before
-you send.
+`onSubmit`, and `onSave` of a page or a column, is not called while a field holds text that cannot be read. An error
+that the app gives does not stop them, so check it there before you send.
 
 A field may stand in `Row control`. Give it the same `label` as the row: the row shows the name, and the hint and the
 error stand under the row. `DateTimeField`, `DateTimeRangeField` and a `CheckboxField` with a short list keep them
 inside the row.
-
-Give `optional` to each field that may stay empty. The others carry no mark and are read as required.
 
 `NumberField` gives a number, and `undefined` also while the number is past `min` or `max`. A unit is required, and
 the field writes the limits into its hint, except a `min` of 0 without a `max`. Give the unit in a form that reads well
@@ -180,16 +173,14 @@ numbers of rows: when they differ it is a menu, and `onDownload` gets `'shown'` 
 Give `busy` while it does, and `error`, a sentence, when there is none. Leave `download` out while the list loads or
 did not load.
 
-On a phone a `Workbench` has the button in its row of tools, after "Filters". Beside a search field only its icon
-stays. A failure stands under the row. Limits: the library knows nothing about the file and its format. A table inside
-a group of a page has no download of its own.
+Limits: the library knows nothing about the file and its format. A table inside a group of a page has no download of
+its own.
 
 ## Commands
 
 The sections from here to the licence are for work on Croft itself, in a clone of [its repo](https://github.com/Hax-0x0F/croft/tree/main/).
 
-[docs/adr](https://github.com/Hax-0x0F/croft/tree/main/docs/adr/) holds the decisions, [docs/findings](https://github.com/Hax-0x0F/croft/tree/main/docs/findings/) what we learned, and
-[docs/research](https://github.com/Hax-0x0F/croft/tree/main/docs/research/) the full reports. The picture questions in [docs/questions](https://github.com/Hax-0x0F/croft/tree/main/docs/questions/) open from disk.
+[docs/adr](https://github.com/Hax-0x0F/croft/tree/main/docs/adr/) holds the decisions. The picture questions in [docs/questions](https://github.com/Hax-0x0F/croft/tree/main/docs/questions/) open from disk.
 
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,
 `pnpm exec playwright install chromium`.
@@ -221,11 +212,7 @@ and its states, light and dark, at 1200 and 390 px, open long lists at 1200 × 5
 390 × 600: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
 parts, the phone menu and a few more. A step of a state waits up to 5 s for what it needs and names what did not come,
 because [a pause of a fixed length is not enough](https://github.com/Hax-0x0F/croft/blob/main/docs/findings/screen-test.md#webkit-runs-a-due-timer-before-a-waiting-message).
-A finding names the rule, the screen, the theme and the width:
-
-```text
-chromium: button-name: Buttons must have discernible text (1), /index.html#/catalog, light, 390 px. …
-```
+A finding names the rule, the screen, the theme and the width.
 
 [`scripts/check.sh`](https://github.com/Hax-0x0F/croft/blob/main/scripts/check.sh) runs it in Chromium, and CI runs `check.sh` once for
 each of Chromium, Firefox and WebKit. To do the same here, install that browser and set `SCREENS=webkit` for

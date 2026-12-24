@@ -6,7 +6,7 @@ export { Chart, type ChartPoint } from './chart'
 export { Comments, type Comment } from './comments'
 export type { Highlight, Highlights, Share, Trend } from './charts'
 export {
-  Code, DataTable, Empty, Facts, Failed, FailedPage, MissingPage, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure,
+  Code, DataTable, Empty, Facts, Failed, FailedPage, MissingPage, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure, type TableColumns,
 } from './content'
 export { Checkbox, CheckboxField, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
 export { ChoiceField, type Choice } from './choices'

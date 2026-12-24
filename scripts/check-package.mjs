@@ -38,13 +38,19 @@ createRoot(document.getElementById('root')).render(h(App))
 
 // What the compiler sees of the package in an app.
 const TYPED = `
-import { Button, CroftProvider, Page, defineBrand } from 'croft'
+import { Button, CroftProvider, DataTable, Page, defineBrand, useSorted, type TableColumns } from 'croft'
 import 'croft/croft.css'
 
 const brand = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' })
 export const page = <CroftProvider lang="en" brand={brand}><Page title="A"><Button label="A" onPress={() => {}} /></Page></CroftProvider>
 // @ts-expect-error a button that cannot be used says why: this line passes only with the types of the package
 export const wrong = <Button label="A" onPress={() => {}} disabled />
+
+const columns: TableColumns<string> = [{ header: 'A', cell: (r) => r, sort: (r) => r }]
+export function Table() {
+  const sorted = useSorted(['a'], columns, { by: 'A' })
+  return <DataTable label="A" {...sorted} columns={columns} rowKey={(r) => r} empty={{ title: 'A' }} />
+}
 `
 const TSCONFIG = {
   compilerOptions: { target: 'ES2023', lib: ['ES2023', 'DOM'], module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx', strict: true, noEmit: true, types: ['vite/client'] },

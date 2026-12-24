@@ -418,13 +418,18 @@ function TableOrder<T>({ columns, rows, sort, onSort }: { columns: readonly Colu
   )
 }
 
+/** The columns of a `DataTable`: from one to five, and the first one without `href`, because its link is `rowHref`. Give
+ *  columns that stand on their own this type, `const columns: TableColumns<Task> = [ … ]`: without it the compiler sees a
+ *  list of any length and refuses it. */
+export type TableColumns<T> = UpTo5<Column<T>, Column<T> & { href?: never }>
+
 /** At most five columns; the rest belongs on the row's own page (`rowHref`). `empty` is required.
  *  `rows` undefined means they are still loading. A long table draws its rows while the person scrolls. On Start, which
  *  is a `Page` with `state`, it draws five rows and links to the whole list (`allHref`). @beta */
 export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, rowIcon, failed, empty, sort, onSort, onClearFilters }: {
   /** The rows could not be read. It stands in place of the table. */
   failed?: Failure
-  label: string; columns: UpTo5<Column<T>, Column<T> & { href?: never }>; rows: readonly T[] | undefined; rowKey: (row: T) => string
+  label: string; columns: TableColumns<T>; rows: readonly T[] | undefined; rowKey: (row: T) => string
   rowHref?: (row: T) => string; rowIcon?: (row: T) => ReactNode; empty: EmptyState
   /** The page with the whole list. On Start a table with more than five rows needs it, and says how many there are.
    *  Give all rows: the table takes the first five itself. */

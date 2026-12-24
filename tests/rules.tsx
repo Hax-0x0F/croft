@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
 import { formats } from '../src'
-import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
+import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter, useSorted, type TableColumns } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -25,6 +25,17 @@ const { add: _add, ...noAdd } = list
 
 // Not an error: the base of the cases below is complete.
 export const whole = <RowsField {...list} />
+
+// Not an error: columns that stand on their own, with the name of their type, also in `useSorted`.
+const columns: TableColumns<string> = [{ header: 'A', cell: (r) => r, sort: (r) => r }, { header: 'B', cell: (r) => r.length, href: (r) => `#/${r}` }]
+export function Sorted() {
+  const sorted = useSorted(['a'], columns, { by: 'A' })
+  return <DataTable {...table} {...sorted} columns={columns} empty={{ title: 'A' }} />
+}
+// @ts-expect-error six columns that stand on their own
+export const six: TableColumns<string> = [c, c, c, c, c, c]
+// @ts-expect-error the link of the first column is rowHref, also in columns that stand on their own
+export const linked: TableColumns<string> = [{ ...c, href: () => '#' }]
 
 export const broken = [
   // @ts-expect-error no className
