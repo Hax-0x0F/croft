@@ -1,21 +1,21 @@
 // What the vacuum, backup and task demos share.
 import { useEffect, useState } from 'react'
+import { formats } from '../src'
 
 /** The clock of the demos stands still on a Tuesday, so that every picture and test shows the same. */
 export const NOW = new Date(2026, 11, 22, 10, 0)
 export const at = (days: number, hour = 0, minute = 0) => new Date(2026, 11, 22 + days, hour, minute)
-const two = (n: number) => String(n).padStart(2, '0')
-export const clock = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`
+/** What the demos give to `CroftProvider now`. */
+export const now = () => NOW
+/** The formats of the library, for text that a demo makes outside of a component. */
+export const f = formats('pl', now)
 /** Whole days from today: -1 is yesterday. */
 export const daysTo = (d: Date) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - at(0).getTime()) / 86_400_000)
-export const day = (d: Date) => ({ [-1]: 'wczoraj', 0: 'dziś', 1: 'jutro' })[daysTo(d)] ?? `${two(d.getDate())}.${two(d.getMonth() + 1)}`
-export const when = (d: Date) => `${day(d)}, ${clock(d)}`
 /** From Monday, as a person reads a week. `value` is what `getDay` returns. */
 export const WEEK = [
   { value: '1', label: 'pon.' }, { value: '2', label: 'wt.' }, { value: '3', label: 'śr.' }, { value: '4', label: 'czw.' }, { value: '5', label: 'pt.' }, { value: '6', label: 'sob.' }, { value: '0', label: 'niedz.' },
 ] as const
-export const weekday = (d: Date) => WEEK.find((w) => w.value === String(d.getDay()))!.label
-export const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${two(h)}:00` }))
+export const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: f.clock(at(0, h)) }))
 export const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many)
 /** For a page of settings: how many values differ from the saved ones. */
 export const changesIn = <T extends object>(draft: T, saved: T) => (Object.keys(draft) as (keyof T)[]).filter((k) => draft[k] !== saved[k]).length

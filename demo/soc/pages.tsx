@@ -4,7 +4,8 @@ import {
   Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, Section, Select, SelectField, Status,
   TextField, useSorted, Workbench, type CellState, type GridColumn, type Notice,
 } from '../../src'
-import { BLACKBOXES, CLIENTS, clientName, PACK, plural, SEVERITY, show, type Alert, type Blackbox, type Client, type Incident } from './data'
+import { at } from '../shared'
+import { BLACKBOXES, CLIENTS, clientName, f, PACK, plural, SEVERITY, show, type Alert, type Blackbox, type Client, type Incident } from './data'
 
 const GROUP_ICON: Record<string, ReactNode> = { 'Wodociągi': <Droplets />, 'Ochrona zdrowia': <HeartPulse />, 'Szkoły': <GraduationCap />, 'Urzędy': <Landmark />, 'Kultura': <Library /> }
 const isOpen = (a: Alert) => a.state !== 'closed'
@@ -13,8 +14,8 @@ const clientStatus = (c: Client) => <Status tone={clientState(c).tone}>{clientSt
 
 /** Alerts of the last 24 hours by the hour they were raised, oldest first; the mock-up's clock stands at 09:54. */
 const byHour = (alerts: Alert[]) => Array.from({ length: 24 }, (_, i) => {
-  const hour = String((10 + i) % 24).padStart(2, '0')
-  return { label: `${hour}:00`, value: alerts.filter((a) => a.raised.startsWith(hour)).length }
+  const hour = (10 + i) % 24
+  return { label: f.clock(at(0, hour)), value: alerts.filter((a) => a.raised.getHours() === hour).length }
 })
 
 export function Start({ alerts, incidents }: { alerts: Alert[]; incidents: Incident[] }) {
@@ -96,7 +97,7 @@ export const NOTICES: Notice[] = [
   ...CLIENTS.flatMap((c) => (c.problem ? [{ id: c.id, tone: c.problem.tone, text: c.problem.text, note: c.name, href: `#/clients/${c.id}` }] : [])),
   ...BLACKBOXES.filter((b) => b.disk >= DISK_FULL).map((b) => ({ id: `disk-${b.id}`, tone: 'bad' as const, text: `Dysk zajęty w ${b.disk} %`, note: `${clientName(b.client)}, pełny za około 3 dni`, href: `#/clients/${b.client}` })),
   { id: 'cert', tone: 'warn', text: 'Certyfikat syslog wygasa za 12 dni', note: 'Klinika Jesionka', href: '#/clients/jesionka' },
-  { id: 'plan', tone: 'off', text: 'Serwis jutro, 20:00–22:00', note: 'Klinika Jesionka' },
+  { id: 'plan', tone: 'off', text: `Serwis ${f.when(at(1, 20))}–${f.clock(at(1, 22))}`, note: 'Klinika Jesionka' },
 ]
 
 export function ClientPage({ id, alerts }: { id: string; alerts: Alert[] }) {

@@ -1,5 +1,6 @@
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { useLayoutEffect, type ReactNode } from 'react'
+import { NowContext } from './moment'
 import { LangContext, type Lang } from './texts'
 
 export type Theme = 'system' | 'light' | 'dark'
@@ -62,10 +63,14 @@ export function defineBrand(brand: Brand): Brand {
   return brand
 }
 const DEFAULT = defineBrand({ accent: '#0a5ba8', accentDark: '#7db8f2' })
+const browserClock = () => new Date()
 
 /** Applies language, theme and brand to the document. Put it once, around the app. `lang` is the language of the app's
  *  own words. It is required, because a screen reader reads the whole page in it (WCAG 3.1.1). */
-export function CroftProvider({ lang, theme = 'system', brand = DEFAULT, children }: { lang: Lang; theme?: Theme; brand?: Brand; children: ReactNode }) {
+export function CroftProvider({ lang, theme = 'system', brand = DEFAULT, now = browserClock, children }: { lang: Lang; theme?: Theme; brand?: Brand
+  /** The clock by which "5 min ago" and "today" are counted. Give it when the clock of the server differs from that of
+   *  the browser: `() => new Date(Date.now() + ahead)`. Without it, the clock of the browser. */
+  now?: () => Date; children: ReactNode }) {
   useLayoutEffect(() => { document.documentElement.lang = lang }, [lang])
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -81,5 +86,5 @@ export function CroftProvider({ lang, theme = 'system', brand = DEFAULT, childre
   }, [theme, brand])
   // Base UI would put a <style> into the page for a list that lies over its field, and a strict policy blocks it. Our
   // lists open below the field, so nothing needs that style.
-  return <LangContext value={lang}><CSPProvider disableStyleElements>{children}</CSPProvider></LangContext>
+  return <LangContext value={lang}><NowContext value={now}><CSPProvider disableStyleElements>{children}</CSPProvider></NowContext></LangContext>
 }

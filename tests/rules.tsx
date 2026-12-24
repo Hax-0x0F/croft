@@ -1,5 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
-import { Button, CheckboxField, ChoiceField, Code, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
+import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -182,4 +182,14 @@ export const broken = [
   <FileField label="A" kinds={['pdf']} maxMB={1} files={[]} onAdd={() => {}} />,
   // @ts-expect-error a file that failed says why, and can be sent again
   <FileField label="A" kinds={['.pdf']} maxMB={1} onAdd={() => {}} files={[{ id: '1', name: 'A', size: 1, onRemove: () => {}, state: 'failed', error: 'A' }]} />,
+  // @ts-expect-error a time is a moment, which the library writes, not a text of the app
+  <Timeline items={[{ text: 'A', when: 'dziś, 09:10', tone: 'ok' }]} />,
+  // @ts-expect-error the same for a comment
+  <Comments items={[{ who: 'A', when: '5 min temu', text: 'A' }]} draft="" onDraft={() => {}} onAdd={() => {}} />,
+  // @ts-expect-error the same for the time of the data on screen
+  <Shell name="A" current="#" nav={[n]} lost={{ since: '09:42', onRetry: () => {} }}>A</Shell>,
+  // @ts-expect-error a cell takes a moment as a date, not as a text
+  <DataTable {...table} columns={[{ header: 'A', cell: () => ({ at: '2026-12-22' }) }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error a day alone has no zone to name
+  <Timeline items={[{ text: 'A', when: { at: new Date(), day: true, zone: 'Europe/London' }, tone: 'ok' }]} />,
 ]

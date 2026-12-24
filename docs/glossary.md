@@ -236,6 +236,13 @@ For example (examples in code blocks are not rules):
 - **Is:** marks on a line that show what happened to one thing and who did it, newest first.
 - **Is not:** comments, which people write.
 
+### Moment
+
+- **Status:** in use
+- **Is:** a point in time as the app gives it: a `Date`, or a date with its zone, or one of which only the day counts.
+  The library writes it.
+- **Is not:** the text that a person reads, such as "5 min temu".
+
 ### Time zone
 
 - **Status:** in use

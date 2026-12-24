@@ -209,8 +209,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)
-- **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since 09:42"
-  and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
+- **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since today,
+  09:42" and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
   data on screen, how to try again, and what it switches off. (types for the bar, person for switching off)
 - **Work that runs for minutes or longer** shows a turning mark beside the bell on every screen, only while it runs.
   The mark opens its own list, "Running", with the progress, the time left and "Stop" when the work can stop
@@ -348,14 +348,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 
 ## Text
 
-- A name says what the thing is. Help goes into `note`, `hint` or a tip, and only when the name is not enough.
-- **Order:** remove repeats, put in order, and hide only at the end. Cut explanations, not the data that a decision
-  needs. The project gives: which data a decision needs. (person)
-- Text does not describe the app or its functions. Before you finish, do a separate step: what can you
-  remove? (person)
-- No repeats: no subtitles that say the same thing, and no technical names next to usual names.
-- An error says what happened and what to do. The project gives: the cause and the way out of it. A button says what
-  will happen: "Delete with backups", not "OK".
+The rules for words and the table of how a time is written are in [docs/text.md](docs/text.md). The library writes
+every time: the project gives a moment, never a text. (types)
 
 ## WCAG 2.2 AA
 

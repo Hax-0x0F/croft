@@ -1,5 +1,5 @@
 // Made-up requests for the timed trials. The right answer always follows from the fields shown on screen.
-import { random, shuffle } from '../shared'
+import { at, f, random, shuffle } from '../shared'
 
 export type Weight = 'urgent' | 'high' | 'normal' | 'low'
 export type Verdict = 'task' | 'no'
@@ -37,14 +37,14 @@ export function makeSet(seed: number): Request[] {
     const night = kind.endsWith('night')
     const [source, channel] = kind === 'tester' ? [TESTER, 'Automat'] : kind === 'near-tester' ? ['Automat płatności', 'Automat'] : night ? ['Import poczty', 'Automat'] : pick(OUTSIDE)
     const hour = kind === 'night' ? 2 : kind === 'late-night' ? 4 + Math.floor(next() * 5) : Math.floor(next() * 24)
-    const time = `${String(hour).padStart(2, '0')}:${String(Math.floor(next() * 60)).padStart(2, '0')}`
+    const time = f.clock(at(0, hour, Math.floor(next() * 60)))
     const account = night ? 'import' : pick(ACCOUNTS)
     const page = pick(PAGES)
     const votes = 1 + Math.floor(next() * 240)
     return {
       id: `${seed}-${i}`, weight: pick(WEIGHTS), title: titles[i], page, source, channel, account, votes, time,
       copy: kind === 'copy' ? `Z-${100 + Math.floor(next() * 900)}` : undefined,
-      log: [[`${time}:04`, `Przyjęte: ${channel.toLowerCase()}`], [`${time}:19`, `Strona ${page}`], [`${time}:20`, 'Czeka na decyzję']],
+      log: [[time, `Przyjęte: ${channel.toLowerCase()}`], [time, `Strona ${page}`], [time, 'Czeka na decyzję']],
     }
   })
   return requests.toSorted((a, b) => ORDER[a.weight] - ORDER[b.weight] || b.time.localeCompare(a.time) || a.id.localeCompare(b.id))

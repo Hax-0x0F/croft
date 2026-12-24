@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
+import type { Lang } from './format'
 
-export type Lang = 'pl' | 'en'
+export type { Lang }
 /** The library's own words. An app writes only its content, so the same control has the same name everywhere. */
 const TEXTS = {
   pl: {

@@ -192,6 +192,7 @@
   .croft-tip { max-width: min(280px, var(--available-width)); padding: 5px 9px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: var(--t-s); }
   /* A name or a value with a tip: the dotted line says that there is something to read. */
   .croft-tipped { min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: underline dotted var(--edge) 2px; text-underline-offset: 4px; cursor: help; }
+  .croft-when .croft-status { font-size: inherit; }
 
   /* ---- right column: details, the side of a map and help. White to the edge of the window, lines instead of boxes */
   .croft-panel { container: main / inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); background: var(--sheet); }
@@ -299,6 +300,8 @@
   .croft-table :is(th, td):last-child { padding-right: 0; }
   .croft-table [data-end] { text-align: right; white-space: nowrap; }
   /* Only the link of the row covers it. Another link of a cell lies above that cover and keeps its own address. */
+  /* Above the link that covers its row, like a link of a cell. */
+  .croft-table .croft-when { position: relative; z-index: 1; margin-block: -2px; }
   .croft-row-link { color: inherit; text-decoration: none; }
   .croft-row-link:hover { color: var(--accent); }
   .croft-table tr:has(.croft-row-link) { position: relative; }
@@ -619,6 +622,7 @@
   .croft-grid tbody tr:hover { background: var(--sunken); }
   .croft-grid tbody tr[data-selected] { background: color-mix(in oklab, var(--accent) 13%, var(--sheet)); }
   .croft-grid td button { padding: var(--s-1) 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; scroll-margin: 40px 0; }
+  .croft-grid td button.croft-when { padding: 0; cursor: help; }
 
   .croft-search { display: flex; align-items: center; gap: var(--s-2); width: 220px; min-height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--sheet); color: var(--ink-2); }
   .croft-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -652,7 +656,7 @@
   .croft-timeline li:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 24px; bottom: -1px; width: 2px; background: var(--line); }
   .croft-timeline .croft-glyph { margin-top: 3px; }
   .croft-timeline small { display: block; color: var(--ink-2); font-size: var(--t-s); }
-  .croft-timeline time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .croft-timeline-when { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
   /* ---- running work: its turning mark beside the bell, and its list */
   .croft-mark { color: var(--accent); }
@@ -1007,6 +1011,8 @@
     .croft-lines td:has(.croft-tick) + td { padding-left: var(--s-1); }
     .croft-lines td button { padding: 0; font-size: var(--t-m); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
     .croft-lines small { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--t-s); }
+    /* A time is a button for its tip and looks like the words around it, not like the name of the row. */
+    .croft-lines td .croft-when { font: inherit; text-align: inherit; }
     .croft-lines small :is(.croft-code, .croft-status) { font-size: inherit; }
     .croft-lines td[data-end] { width: 1%; color: var(--ink-2); font-family: inherit; font-size: var(--t-m); white-space: nowrap; }
     /* The search takes what the two buttons leave. Without a least width of its own the text field would hold it. */

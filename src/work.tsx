@@ -7,6 +7,7 @@ import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, 
 import { InSheet } from './controls'
 import { DownloadButton, DownloadStatus, DownloadTool, type Download } from './download'
 import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
+import { Still } from './moment'
 import { useNoticed, useSettlingRows } from './motion'
 import { GiveWay, useMedia, usePhone, useScreen } from './screen'
 import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
@@ -277,7 +278,9 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
     if (!step) return
     const buttons = [...body.current!.querySelectorAll<HTMLElement>('[data-key]')]
-    const next = buttons.indexOf(document.activeElement as HTMLElement) + step
+    // From the row that holds the focus, also when it is on its box or on a time.
+    const row = (document.activeElement as HTMLElement).closest('tr')
+    const next = buttons.findIndex((button) => button.closest('tr') === row) + step
     e.preventDefault()
     if (!buttons[next]) return
     buttons[next].focus()
@@ -286,7 +289,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   }
   const draw = (row: T, c: GridColumn<T>) => <CellValue value={c.cell(row)} />
   // The name of a row is its button, at every width.
-  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</button>
+  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}><Still value={true}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</Still></button>
   const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
   if (phone) {
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]

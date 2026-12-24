@@ -1,6 +1,8 @@
-// How fields read what a person types, and what the clocks do on the two nights when they change in Warsaw.
+// How fields read what a person types, how times are written, and what the clocks do on the two nights when they
+// change in Warsaw.
 // Loaded by check-app.mjs, so that `pnpm check` runs it.
 import assert from 'node:assert/strict'
+import { registerHooks } from 'node:module'
 import { test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -8,6 +10,15 @@ import { Sends, useChecked } from '../src/checked.ts'
 import { readNumber } from '../src/digits.ts'
 import { fitsRow } from '../src/fits.ts'
 import { moments, readTime, sameClock, wallOf } from '../src/time.ts'
+
+// The library imports its own files without an ending, as the bundler reads them. Node needs the ending.
+registerHooks({
+  resolve(specifier, context, next) {
+    const own = specifier.startsWith('.') && !/\.\w+$/.test(specifier) && context.parentURL?.includes('/src/')
+    return next(own ? `${specifier}.ts` : specifier, context)
+  },
+})
+const { formats, fullText, isoText, timeText, whenText } = await import('../src/format.ts')
 
 const WARSAW = 'Europe/Warsaw'
 const wall = (year, month, day, hour, minute = 0) => ({ year, month: month - 1, day, hour, minute })
@@ -75,4 +86,98 @@ test('names of a choice stand in one row only while a phone has room for them', 
   assert.ok(!fitsRow(['A', 'B', 'C', 'D', 'E']))
   // A letter with a mark of its own counts once.
   assert.ok(fitsRow(['ą'.repeat(17), 'ż'.repeat(16)]))
+})
+
+/** Written with plain spaces, so that the cases read well. */
+const plain = (text) => text.replaceAll('\u00a0', ' ')
+/** A moment of the wall of Warsaw. */
+const warsaw = (year, month, day, hour, minute = 0, second = 0) => new Date(moments(wall(year, month, day, hour, minute), WARSAW)[0].getTime() + second * 1000)
+const seen = (now, lang = 'pl') => ({ now, lang, own: WARSAW })
+const NOW = warsaw(2026, 12, 22, 10)
+const said = (moment, now = NOW, lang = 'pl') => plain(timeText(moment, seen(now, lang)))
+
+test('a time up to an hour away is said in minutes, then by its day', () => {
+  for (const [at, text] of [
+    [warsaw(2026, 12, 22, 10), 'teraz'], [warsaw(2026, 12, 22, 9, 59, 1), 'teraz'], [warsaw(2026, 12, 22, 9, 59), '1 min temu'],
+    [warsaw(2026, 12, 22, 9, 55), '5 min temu'], [warsaw(2026, 12, 22, 9, 0, 1), '59 min temu'], [warsaw(2026, 12, 22, 9), 'dziś, 09:00'],
+    [warsaw(2026, 12, 22, 0), 'dziś, 00:00'], [warsaw(2026, 12, 21, 23, 59), 'wczoraj, 23:59'], [warsaw(2026, 12, 21, 14, 5), 'wczoraj, 14:05'],
+    [warsaw(2026, 12, 20, 14, 5), '20.12'], [warsaw(2026, 1, 1, 0), '01.01'], [warsaw(2025, 12, 31, 23, 59), '31.12.2025'], [warsaw(2025, 10, 28, 11, 2), '28.10.2025'],
+  ]) assert.equal(said(at), text, at.toISOString())
+})
+
+test('a time to come says "za", tomorrow, and a later date with its hour', () => {
+  for (const [at, text] of [
+    [warsaw(2026, 12, 22, 10, 1), 'za 1 min'], [warsaw(2026, 12, 22, 10, 5), 'za 5 min'], [warsaw(2026, 12, 22, 11), 'dziś, 11:00'],
+    [warsaw(2026, 12, 23, 22), 'jutro, 22:00'], [warsaw(2026, 12, 24, 8), '24.12, 08:00'], [warsaw(2027, 1, 2, 8), '02.01.2027, 08:00'],
+  ]) assert.equal(said(at), text, at.toISOString())
+})
+
+test('a clock of the server a little ahead does not turn what happened into a plan', () => {
+  assert.equal(said(new Date(NOW.getTime() + 59_000)), 'teraz')
+  assert.equal(said(new Date(NOW.getTime() + 61_000)), 'za 1 min')
+})
+
+test('around midnight minutes come first, then the day of the calendar', () => {
+  const night = warsaw(2026, 12, 22, 0, 10)
+  assert.equal(said(warsaw(2026, 12, 21, 23, 50), night), '20 min temu')
+  assert.equal(said(warsaw(2026, 12, 21, 23, 0), night), 'wczoraj, 23:00')
+  const evening = warsaw(2026, 12, 22, 23, 50)
+  assert.equal(said(warsaw(2026, 12, 23, 0, 10), evening), 'za 20 min')
+  assert.equal(said(warsaw(2026, 12, 23, 2), evening), 'jutro, 02:00')
+  // At the turn of the year a day of last year that is yesterday is still "wczoraj".
+  assert.equal(said(warsaw(2026, 12, 31, 12), warsaw(2027, 1, 1, 12)), 'wczoraj, 12:00')
+})
+
+test('"wczoraj" is a day of the calendar, also on the two nights when the clocks change', () => {
+  // 28 March 2027 has 23 hours: from 27 March 00:30 to 28 March 23:30 are two dates and 46 hours.
+  assert.equal(said(warsaw(2027, 3, 27, 0, 30), warsaw(2027, 3, 28, 23, 30)), 'wczoraj, 00:30')
+  assert.equal(said(warsaw(2027, 3, 27, 23, 30), warsaw(2027, 3, 29, 0, 45)), '27.03')
+  // 31 October 2027 has 25 hours: more than 24 hours after "wczoraj" it is still "wczoraj".
+  assert.equal(said(warsaw(2027, 10, 30, 0, 10), warsaw(2027, 10, 31, 23, 50)), 'wczoraj, 00:10')
+  assert.equal(said(warsaw(2027, 10, 31, 0, 30), warsaw(2027, 10, 31, 23, 30)), 'dziś, 00:30')
+  // Minutes go by the moments, not by the clock that was turned back.
+  const [earlier, later] = moments(wall(2027, 10, 31, 2, 30), WARSAW)
+  assert.equal(said(earlier, new Date(earlier.getTime() + 5 * 60_000)), '5 min temu')
+  assert.equal(said(earlier, later), 'dziś, 02:30')
+})
+
+test('a day alone says only the day', () => {
+  for (const [at, text] of [[NOW, 'dziś'], [warsaw(2026, 12, 23, 0), 'jutro'], [warsaw(2026, 12, 21, 23), 'wczoraj'], [warsaw(2026, 12, 25, 0), '25.12'], [warsaw(2027, 1, 1, 0), '01.01.2027']]) {
+    assert.equal(said({ at, day: true }), text, at.toISOString())
+  }
+})
+
+test('a sentence has no minutes', () => {
+  assert.equal(plain(whenText(warsaw(2026, 12, 22, 9, 55), seen(NOW))), 'dziś, 09:55')
+})
+
+test('a zone is named only when it is not the person\'s own', () => {
+  const at = warsaw(2026, 12, 22, 8)
+  assert.equal(said({ at, zone: 'Europe/Berlin' }), 'dziś, 08:00')
+  assert.equal(said({ at, zone: 'Europe/London' }), 'dziś, 07:00 (czas: Wielka Brytania)')
+  assert.equal(said({ at, zone: 'Europe/London' }, NOW, 'en'), 'today, 07:00 (British Time)')
+  // Minutes are the same in every zone.
+  assert.equal(said({ at: warsaw(2026, 12, 22, 9, 55), zone: 'America/New_York' }), '5 min temu')
+  // "Today" is that of the zone: in Tokyo it is already the next day.
+  assert.equal(said({ at, zone: 'Asia/Tokyo' }, warsaw(2026, 12, 22, 20)), 'wczoraj, 16:00 (czas: Japonia)')
+  assert.equal(fullText({ at, zone: 'Europe/London' }, seen(NOW)), 'wtorek, 22 grudnia 2026, 08:00 Twojego czasu')
+  assert.equal(fullText({ at, zone: 'Europe/Berlin' }, seen(NOW)), 'wtorek, 22 grudnia 2026, 08:00')
+})
+
+test('the tip has the whole time', () => {
+  assert.equal(fullText(warsaw(2026, 12, 22, 9, 55), seen(NOW)), 'wtorek, 22 grudnia 2026, 09:55')
+  assert.equal(fullText({ at: warsaw(2026, 12, 18, 0), day: true }, seen(NOW)), 'piątek, 18 grudnia 2026')
+  assert.equal(fullText(warsaw(2026, 12, 22, 9, 55), seen(NOW, 'en')), 'Tuesday, 22 December 2026, 09:55')
+  assert.equal(isoText(NOW), '2026-12-22T09:00:00.000Z')
+})
+
+test('the same in English', () => {
+  for (const [at, text] of [[warsaw(2026, 12, 22, 9, 55), '5 min ago'], [warsaw(2026, 12, 22, 10, 5), 'in 5 min'], [warsaw(2026, 12, 21, 14, 5), 'yesterday, 14:05'], [warsaw(2026, 12, 18, 9), '18 Dec'], [warsaw(2025, 10, 28, 9), '28 Oct 2025']]) {
+    assert.equal(said(at, NOW, 'en'), text)
+  }
+})
+
+test('a date as a field writes it, and a time for a file', () => {
+  const at = new Date(2026, 11, 8, 9, 5)
+  assert.deepEqual([formats('pl').date(at), formats('pl').stamp(at), formats('en').date(at), formats('pl').clock(at)], ['08.12.2026', '08.12.2026 09:05', '2026-12-08', '09:05'])
 })

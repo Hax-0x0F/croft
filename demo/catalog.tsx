@@ -5,7 +5,7 @@ import {
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
 import { CUSTOMERS, PRODUCTS } from './orders'
-import { at, NOW } from './shared'
+import { at, f, NOW } from './shared'
 import { useUploads, type Upload } from './uploads'
 
 const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
@@ -14,7 +14,7 @@ const gb = (n: number) => `${n} GB`
 const LOG = Array.from({ length: 180 }, (_, i) => ({ id: i, name: ['Laptop Ani', 'Komputer w biurze', 'Serwer zdjęć', 'Telefon Łukasza'][(i * 7) % 4], day: at(-Math.floor(i / 4)), size: 1 + ((i * 37) % 41) }))
 const LOG_COLUMNS = [
   { header: 'Urządzenie', cell: (x: (typeof LOG)[number]) => x.name, sort: (x: (typeof LOG)[number]) => x.name },
-  { header: 'Dzień', cell: (x: (typeof LOG)[number]) => x.day.toLocaleDateString('pl'), sort: (x: (typeof LOG)[number]) => x.day.getTime() },
+  { header: 'Dzień', cell: (x: (typeof LOG)[number]) => ({ at: x.day, day: true }) as const, sort: (x: (typeof LOG)[number]) => x.day },
   { header: 'Rozmiar', cell: (x: (typeof LOG)[number]) => gb(x.size), numeric: true, sort: (x: (typeof LOG)[number]) => x.size },
 ] as const
 const ADMIN = 'Może to tylko administrator. Poproś: Anna Lis.'
@@ -220,7 +220,7 @@ export function Catalog() {
   const [view, setView] = useState<'day' | 'week'>('day')
   const [text, setText] = useState('')
   const [picked, setPicked] = useState('')
-  const [said, setSaid] = useState([{ who: 'Jan Kos', when: 'wczoraj, 14:10', text: 'Dysk jest już podłączony.' }])
+  const [said, setSaid] = useState([{ who: 'Jan Kos', when: at(-1, 14, 10), text: 'Dysk jest już podłączony.' }])
   const [draft, setDraft] = useState('')
   const [long, setLong] = useState('')
   const [date, setDate] = useState<Date | undefined>(at(1))
@@ -253,7 +253,7 @@ export function Catalog() {
           <Button label="Zmień" onPress={() => {}} /><Button label="Wysyłam…" onPress={() => {}} busy /><Button label="Niedostępny" onPress={() => {}} disabled={ADMIN} />
           <Menu label="Więcej" items={[{ label: 'Zmień nazwę', onPress: () => setPicked('Zmień nazwę') }, { label: 'Odłącz', onPress: () => setPicked('Odłącz') }, { label: 'Usuń dziennik', danger: true, onPress: () => setPicked('Usuń dziennik') }]} />
           <ConfirmButton label="Wstrzymaj kopie" danger={false} title="Wstrzymać kopie wszystkich urządzeń?" detail="Nowe kopie nie powstaną, dopóki ich nie wznowisz." confirm="Wstrzymaj" onConfirm={() => setPicked('Wstrzymaj kopie')} />
-          <ConfirmButton label="Usuń" danger title="Usunąć kopię z 4 grudnia?" detail="Tego nie da się cofnąć." confirm="Usuń kopię" onConfirm={() => setPicked('Usuń')} />
+          <ConfirmButton label="Usuń" danger title={`Usunąć kopię z ${f.day(at(-18))}?`} detail="Tego nie da się cofnąć." confirm="Usuń kopię" onConfirm={() => setPicked('Usuń')} />
         </Actions>
         {picked && <p>Wybrano: {picked}</p>}
       </Section>
@@ -331,7 +331,7 @@ export function Catalog() {
         <CheckboxField label="Gratisy" values={none} onChange={setNone} options={PRODUCTS} error={none.length ? undefined : 'Wybierz co najmniej jeden produkt.'} />
       </Section>
       <Section title="Komentarze">
-        <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: 'teraz', text }])} />
+        <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: NOW, text }])} />
       </Section>
       <Section title="Zajętość">
         <Meter label="Zdjęcia" value={40} max={100} text="40 %" limits={{ warn: 80, bad: 95 }} />
@@ -345,7 +345,7 @@ export function Catalog() {
         <Chart kind="compare" label="Zajęte przez urządzenia" names={['Urządzenie', 'Zajęte']} format={gb} points={[{ label: 'Serwer zdjęć', value: 1130 }, { label: 'Komputer w biurze', value: 412 }, { label: 'Laptop Ani', value: 184 }]} />
       </Section>
       <Section title="Historia">
-        <Timeline items={[{ text: 'Dysk podłączony', who: 'Jan Kos', when: 'Dziś, 09:10', tone: 'ok' }, { text: 'Test przerwany', who: 'Plan', when: 'Wczoraj, 03:20', tone: 'bad' }, { text: 'Test rozpoczęty', who: 'Plan', when: 'Wczoraj, 03:00', tone: 'off' }]} />
+        <Timeline items={[{ text: 'Dysk podłączony', who: 'Jan Kos', when: at(0, 9, 10), tone: 'ok' }, { text: 'Test przerwany', who: 'Plan', when: at(-1, 3, 20), tone: 'bad' }, { text: 'Test rozpoczęty', who: 'Plan', when: at(-1, 3), tone: 'off' }]} />
       </Section>
       <Section title="Zmiana w prawej kolumnie">
         <Rows><Row label="Nazwa" value={name} /></Rows>

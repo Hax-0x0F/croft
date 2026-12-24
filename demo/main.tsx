@@ -9,7 +9,7 @@ import { Door, Shelf } from './door'
 import { FestOrder, OrderForm, Orders } from './orders'
 import { Faults, useFault } from './faults'
 import { DeviceForm, DevicePage, Devices, Disk, NoDevice, Overview, Settings, type Data, type Settled } from './screens'
-import { daysTo, go, NOW, upper, useHash, when } from './shared'
+import { daysTo, f, go, now, NOW, upper, useHash } from './shared'
 import { THEME } from './theme'
 
 export const BRANDS = {
@@ -38,7 +38,7 @@ function noticesOf({ devices, copies }: Pick<Data, 'devices' | 'copies'>, blank:
   const failed = copies.filter((c) => c.state === 'failed')
   return [
     ...devices.filter((d) => isLate(d, copies)).map((d) => { const good = lastGood(copies, d.id); return { id: `late-${d.id}`, tone: 'bad' as const, text: good ? `Brak świeżej kopii od ${-daysTo(good)} dni` : 'Nie ma jeszcze kopii', note: d.name, href: `#/devices/${d.id}` } }),
-    ...(failed.length ? [{ id: 'failed', tone: 'warn' as const, text: `Nieudane kopie: ${failed.length}`, note: `Ostatnia ${when(failed[0].at)}`, href: `#/copies/${failed[0].id}` }] : []),
+    ...(failed.length ? [{ id: 'failed', tone: 'warn' as const, text: `Nieudane kopie: ${failed.length}`, note: `Ostatnia ${f.when(failed[0].at)}`, href: `#/copies/${failed[0].id}` }] : []),
     ...devices.filter((d) => d.repeat === 'off').map((d) => ({ id: `off-${d.id}`, tone: 'warn' as const, text: 'Kopie są wyłączone', note: d.name, href: `#/devices/${d.id}` })),
     ...(blank ? [] : [{ id: 'disk', tone: 'off' as const, text: 'Test dysku w niedzielę, 03:00', note: 'Dysk w szafie', href: '#/disk' }]),
   ]
@@ -119,11 +119,11 @@ function App({ blank }: { blank: boolean }) {
     catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : <Catalog />),
     faults: () => <Faults {...faults} />,
   }
-  if (section === 'sign-in') return <CroftProvider lang="pl" theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>
-  const good = ended.map((c): Notice => ({ id: `made-${c.id}`, tone: 'off', text: `Kopia gotowa: ${nameOf(c.device)}`, note: upper(when(c.at)), href: `#/copies/${c.id}` }))
+  if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>
+  const good = ended.map((c): Notice => ({ id: `made-${c.id}`, tone: 'off', text: `Kopia gotowa: ${nameOf(c.device)}`, note: upper(f.when(c.at)), href: `#/copies/${c.id}` }))
   const item = (href: string, label: string, Icon: typeof Database) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
-    <CroftProvider lang="pl" theme={look.theme} brand={BRANDS[look.brand]}>
+    <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}>
       <Shell
         name="Kopie" notices={[...noticesOf(data, blank), ...good]} work={work} lost={faults.lost} account={{ name: YOU, items: [{ label: 'Wyloguj się', href: '#/sign-in' }] }} help={section === 'settings' ? undefined : HELP[section] ?? HELP['']} logo={<Database size={20} aria-hidden />} current={section === 'files' ? '#/copies' : section && section !== 'first' ? `#/${section}` : '#/'}
         nav={[item('#/', 'Stan', ShieldCheck), item('#/devices', 'Urządzenia', HardDrive), item('#/copies', 'Kopie', Layers), item('#/disk', 'Dysk', ChartColumn), item('#/settings', 'Ustawienia', Cog)]}

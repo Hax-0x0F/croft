@@ -1,11 +1,8 @@
 import { CircleCheck, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Button, DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, Status, TextField, useEdit, type Cell, type Highlights } from '../../src'
-import { at, changesIn, daysTo, NOW, plural, weekday } from '../shared'
-import { byDue, dueText, DUES, isLate, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
-
-export const dueCell = (t: Task): Cell => (isLate(t) ? { tone: 'warn', text: dueText(t) } : dueText(t))
-export const due = (t: Task) => (isLate(t) ? <Status tone="warn">{dueText(t)}</Status> : dueText(t))
+import { Button, DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, TextField, useEdit, type Highlights } from '../../src'
+import { at, changesIn, daysTo, f, NOW, plural } from '../shared'
+import { byDue, due, DUES, isLate, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
 
 /** The next thing to do, not the worst state: this panel watches nothing. */
 export function Mine({ tasks }: { tasks: readonly Task[] }) {
@@ -15,7 +12,7 @@ export function Mine({ tasks }: { tasks: readonly Task[] }) {
   const later = mine.filter((t) => !late.includes(t) && !today.includes(t))
   const waiting = tasks.filter((t) => t.who !== ME && t.state === 'waiting').toSorted(byDue)
   const ended = tasks.filter((t) => t.who === ME && t.ended)
-  const week = Array.from({ length: 7 }, (_, i) => i - 6).map((n) => ({ label: weekday(at(n)), value: ended.filter((t) => daysTo(t.ended!) === n).length }))
+  const week = Array.from({ length: 7 }, (_, i) => i - 6).map((n) => ({ label: f.weekday(at(n)), value: ended.filter((t) => daysTo(t.ended!) === n).length }))
   const n = late.length + today.length
   const title = n ? `${n} ${plural(n, 'zadanie', 'zadania', 'zadań')} na dziś` : 'Na dziś wszystko zrobione'
   const numbers: Highlights = [

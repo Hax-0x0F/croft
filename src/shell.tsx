@@ -8,6 +8,7 @@ import { Glyph, Meter } from './content'
 import { useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
 import { ActionButton } from './button'
+import { Time } from './moment'
 import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen'
 import { PanelSearch, type SearchEntry } from './search'
 import { SidePanel, useRoomBelow } from './side'
@@ -29,8 +30,8 @@ export type Work = { id: string; label: string
   /** The page of the thing it works on. */
   href?: string
   onStop?: () => void }
-/** `since` is the time of the data on screen, as the app writes a time. */
-export type Lost = { since: string; onRetry: () => void
+/** `since` is the time of the data on screen. */
+export type Lost = { since: Date; onRetry: () => void
   /** Trying now. */
   busy?: boolean }
 export type HelpItem = { title: string; text: string }
@@ -60,7 +61,7 @@ function LostBar({ since, onRetry, busy }: Lost) {
   const t = useTexts()
   const bar = useRef<HTMLDivElement>(null)
   useRoomBelow(bar, '--lost')
-  return <div className="croft-toast croft-lost" ref={bar}><Glyph tone="warn" /><p>{t.lost} {since}</p><ActionButton action={{ label: t.connect, onPress: onRetry, busy }} /></div>
+  return <div className="croft-toast croft-lost" ref={bar}><Glyph tone="warn" /><p>{t.lost} <Time value={since} exact /></p><ActionButton action={{ label: t.connect, onPress: onRetry, busy }} /></div>
 }
 
 /** One long work in the list of running work. */

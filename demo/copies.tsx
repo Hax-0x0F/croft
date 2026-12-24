@@ -6,7 +6,7 @@ import {
 } from '../src'
 import { find, gb, mb, STATES, type Copy, type Device, type Entry } from './backups'
 import { OFFLINE } from './faults'
-import { clock, go, NOW, plural, upper, when } from './shared'
+import { f, go, NOW, plural, upper } from './shared'
 import { download } from './uploads'
 
 const state = (c: Copy): CellState => ({ tone: STATES[c.state].tone, text: STATES[c.state].label })
@@ -19,7 +19,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
   const columns: readonly GridColumn<Copy>[] = [
     { header: 'Kopia', cell: (c) => c.id, code: true, phone: 'hide', sort: (c) => c.id }, { header: 'Urządzenie', cell: (c) => nameOf(c.device), fill: true, phone: 'name', sort: (c) => nameOf(c.device) },
     { header: 'Stan', cell: state, phone: 'end', sort: (c) => STATES[c.state].rank }, { header: 'Zachowana', cell: (c) => (c.kept ? 'Tak' : ''), phone: 'hide', yields: true, sort: (c) => Number(c.kept) },
-    { header: 'Kiedy', cell: (c) => upper(when(c.at)), numeric: true, sort: (c) => c.at.getTime() }, { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : ''), numeric: true, yields: true, sort: (c) => c.size },
+    { header: 'Kiedy', cell: (c) => c.at, numeric: true, sort: (c) => c.at }, { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : ''), numeric: true, yields: true, sort: (c) => c.size },
   ]
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
   const [undo, setUndo] = useState<{ text: string; before?: readonly Copy[] }>()
@@ -40,7 +40,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
     setTimeout(() => {
       setMaking(false)
       if (offline) { setNoFile('Nie ma pliku, bo brakuje połączenia z serwerem. Pobierz ponownie, gdy wróci.'); return }
-      const lines = [['Kopia', 'Urządzenie', 'Stan', 'Kiedy', 'Rozmiar (GB)'], ...rows.map((c) => [c.id, nameOf(c.device), STATES[c.state].label, c.at.toLocaleString('pl'), String(c.size)])]
+      const lines = [['Kopia', 'Urządzenie', 'Stan', 'Kiedy', 'Rozmiar (GB)'], ...rows.map((c) => [c.id, nameOf(c.device), STATES[c.state].label, f.stamp(c.at), String(c.size)])]
       // With a mark of its encoding, so that a sheet reads the Polish letters.
       download('kopie.csv', `\ufeff${lines.map((line) => line.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';')).join('\r\n')}`, 'text/csv;charset=utf-8')
     }, 900)
@@ -56,6 +56,8 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
     if (next) setFocus({ key: next.id })
   }
   const failed = open?.state === 'failed'
+  /** When the open copy did something, so many seconds after it began. */
+  const after = (seconds: number) => new Date(open!.at.getTime() + seconds * 1000)
   return (
     <>
       <Workbench
@@ -79,14 +81,14 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
             ]}
           >
             <Section title="Kopia">
-              <Facts items={[['Numer', <Code key="n">{open.id}</Code>], ['Kiedy', upper(when(open.at))], ['Rozmiar', open.size ? gb(open.size) : 'Brak'], ['Zachowana', open.kept ? 'Tak' : 'Nie'], ...(open.note ? [['Opis', open.note] as const] : [])]} />
+              <Facts items={[['Numer', <Code key="n">{open.id}</Code>], ['Kiedy', open.at], ['Rozmiar', open.size ? gb(open.size) : 'Brak'], ['Zachowana', open.kept ? 'Tak' : 'Nie'], ...(open.note ? [['Opis', open.note] as const] : [])]} />
             </Section>
             <Section title="Przebieg">
               <Timeline items={[
-                failed ? { text: 'Przerwana: brak połączenia', when: clock(new Date(open.at.getTime() + 60_000)), tone: 'bad' } : { text: 'Gotowa', when: clock(new Date(open.at.getTime() + open.size * 150_000)), tone: 'ok' },
-                { text: 'Rozpoczęta', when: clock(open.at), tone: 'off' },
+                failed ? { text: 'Przerwana: brak połączenia', when: after(60), tone: 'bad' } : { text: 'Gotowa', when: after(open.size * 150), tone: 'ok' },
+                { text: 'Rozpoczęta', when: open.at, tone: 'off' },
               ]} />
-              <More label="Dziennik"><Raw label="Dziennik">{`${clock(open.at)}:03 start ${open.id}\n${clock(open.at)}:04 wersja 4.2.1\n${failed ? `${clock(open.at)}:34 błąd: brak połączenia` : 'gotowe'}`}</Raw></More>
+              <More label="Dziennik"><Raw label="Dziennik">{`${after(3).toISOString()} start ${open.id}\n${after(4).toISOString()} wersja 4.2.1\n${failed ? `${after(34).toISOString()} błąd: brak połączenia` : 'gotowe'}`}</Raw></More>
             </Section>
           </Pane>
         )}
@@ -102,7 +104,7 @@ const files = (n: number) => `${n} ${plural(n, 'element', 'elementy', 'elementó
 // Folders stay above files, also when the order turns.
 const FILE_COLUMNS: readonly GridColumn<Entry>[] = [
   { header: 'Nazwa', cell: (e) => e.name, fill: true, sort: (e) => e.name },
-  { header: 'Zmieniony', cell: (e) => upper(when(e.changed)), numeric: true, yields: true, sort: (e) => e.changed.getTime() },
+  { header: 'Zmieniony', cell: (e) => e.changed, numeric: true, yields: true, sort: (e) => e.changed },
   { header: 'Rozmiar', cell: (e) => mb(e.size), numeric: true, phone: 'end', sort: (e) => e.size },
 ]
 
@@ -120,14 +122,14 @@ export function Files({ copy, device, older, path }: { copy: Copy; device: strin
   const picked = rows.filter((e) => checked.has(e.name))
   const open = rows.find((e) => e.name === openName)
   const back = path.length
-    ? { href: filesOf(copy.id, path.slice(0, -1)), label: path.length > 1 ? path[path.length - 2] : `${device}, ${when(copy.at)}` }
+    ? { href: filesOf(copy.id, path.slice(0, -1)), label: path.length > 1 ? path[path.length - 2] : `${device}, ${f.when(copy.at)}` }
     : { href: `#/copies/${copy.id}`, label: `Kopia ${copy.id}` }
   if (!here?.items) return <MissingPage text="Nie ma takiego folderu" list={{ href: filesOf(copy.id, []), label: 'Pokaż pliki' }} />
   const restore = (what: string) => `Zastąpi obecny stan na urządzeniu „${device}”: ${what}. Tego nie da się cofnąć.`
   return (
     <>
       <Workbench
-        title={path.length ? here.name : `${device}, ${when(copy.at)}`} count={files(here.items.length)} back={back}
+        title={path.length ? here.name : `${device}, ${f.when(copy.at)}`} count={files(here.items.length)} back={back}
         search={{ label: 'Szukaj w folderze', value: query, onChange: setQuery }}
         selection={{ count: picked.length, onClear: () => setChecked(new Set()), actions: (
           <ConfirmButton label="Przywróć…" danger title={`Przywrócić ${files(picked.length)}?`} detail={restore(picked.map((e) => e.name).join(', '))} confirm="Przywróć"
@@ -136,9 +138,9 @@ export function Files({ copy, device, older, path }: { copy: Copy; device: strin
         detail={open && (
           <Pane title={open.name} onClose={() => { setFocus({ key: open.name }); setOpenName(undefined) }}
             actions={[{ label: 'Przywróć…', icon: <RotateCcw size={18} aria-hidden />, danger: true, question: { title: `Przywrócić „${open.name}”?`, detail: restore(open.name), confirm: 'Przywróć', onConfirm: () => setSaid(`Przywracanie: ${open.name}`) } }]}>
-            <Section title="Plik"><Facts items={[['Folder', path.join(' / ') || 'Pliki'], ['Zmieniony', upper(when(open.changed))], ['Rozmiar', mb(open.size)]]} /></Section>
+            <Section title="Plik"><Facts items={[['Folder', path.join(' / ') || 'Pliki'], ['Zmieniony', open.changed], ['Rozmiar', mb(open.size)]]} /></Section>
             <Section title="W starszych kopiach">
-              <Rows>{older.slice(0, 4).map((c) => <Row key={c.id} label={upper(when(c.at))} value={c.at < open.changed ? 'Wcześniejsza wersja' : 'Ta sama wersja'} href={filesOf(c.id, path)} />)}</Rows>
+              <Rows>{older.slice(0, 4).map((c) => <Row key={c.id} label={upper(f.when(c.at))} value={c.at < open.changed ? 'Wcześniejsza wersja' : 'Ta sama wersja'} href={filesOf(c.id, path)} />)}</Rows>
             </Section>
           </Pane>
         )}

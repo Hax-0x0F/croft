@@ -65,7 +65,7 @@ export function Trial({ variant, seed, onFinish, onCancel }: { variant: Variant;
               <Row label="Czas" value={open.time} /><Row label="Strona" value={open.page} />
             </Rows>
           </Section>
-          <Section title="Przebieg"><Rows>{open.log.map(([time, text]) => <Row key={time} label={time} value={text} />)}</Rows></Section>
+          <Section title="Przebieg"><Rows>{open.log.map(([time, text]) => <Row key={text} label={time} value={text} />)}</Rows></Section>
         </Pane>
       )}
     >

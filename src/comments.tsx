@@ -1,8 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { ActionButton } from './button'
+import { CellValue } from './content'
+import type { Moment } from './format'
 import { useTexts } from './texts'
 
-export type Comment = { who: string; when: string; text: string }
+export type Comment = { who: string; when: Moment; text: string }
 
 /** What people wrote about one thing, oldest first, with an open field below. The app holds the draft, so that a text
  *  somebody began is still there when they come back to this thing. */
@@ -28,7 +30,7 @@ export function Comments({ items, draft, onDraft, onAdd }: {
     <div className="croft-comments">
       {items.length > 0 && (
         <ul role="list">
-          {items.map((c, i) => <li key={i}><strong>{c.who}</strong> <small>{c.when}</small><p>{c.text}</p></li>)}
+          {items.map((c, i) => <li key={i}><strong>{c.who}</strong> <small><CellValue value={c.when} /></small><p>{c.text}</p></li>)}
         </ul>
       )}
       <textarea

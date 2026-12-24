@@ -8,9 +8,11 @@ import { useCopy } from './copy'
 import { DownloadButton, DownloadStatus, type Download } from './download'
 import { Secret } from './secret'
 import { useSettings, type Save } from './edit'
+import { isMoment, partsOf, type Moment } from './format'
+import { Still, Time } from './moment'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
-import { SortButton, type Sort, type SortValue } from './sort'
+import { isCounted, SortButton, type Sort, type SortValue } from './sort'
 import { LangContext, useTexts } from './texts'
 import { Tip } from './tip'
 import type { Action, Cell, Tone, UpTo5 } from './types'
@@ -44,14 +46,17 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
   return <span ref={ref} className="croft-status" data-tone={tone} data-form={form}>{(tone === 'busy' || form === 'sentence') && <Glyph tone={tone} />}{children}</span>
 }
 
-/** Internal: whether a cell has nothing to show. */
-export const isEmpty = (value: Cell) => (typeof value === 'object' ? value.text : value) === ''
+/** Internal: whether a cell has nothing to show. A date that cannot be read is nothing too. */
+export const isEmpty = (value: Cell) => (isMoment(value) ? Number.isNaN(partsOf(value).at.getTime()) : (typeof value === 'object' ? value.text : value) === '')
 /** Internal: the one way a cell is drawn, the empty one too. */
 export function CellValue({ value }: { value: Cell }) {
   const t = useTexts()
   if (isEmpty(value)) return <span className="croft-none"><span aria-hidden="true">–</span><span className="croft-only">{t.none}</span></span>
+  if (isMoment(value)) return <Time value={value} />
   return typeof value === 'object' ? <Status tone={value.tone}>{value.text}</Status> : value
 }
+/** Internal: a value beside a name, which the app may give as markup of its own. */
+const shownValue = (value: ReactNode | Moment) => (isMoment(value) ? <CellValue value={value} /> : value)
 
 /** Internal: true inside a `Page` with `state`, which is Start. A table is short there. */
 export const OnStart = createContext(false)
@@ -116,10 +121,10 @@ export function Rows({ children }: { children: ReactNode }) {
 }
 type RowProps = { label: string; note?: string; icon?: ReactNode } & (
   /** `tip`: one short sentence about this row, on its name. Not on a row that opens something. */
-  | { value?: ReactNode; href?: never; onPress?: never; control?: never; tip?: string }
-  | { value?: ReactNode; href: string | undefined; onPress?: never; control?: never; tip?: never }
+  | { value?: ReactNode | Moment; href?: never; onPress?: never; control?: never; tip?: string }
+  | { value?: ReactNode | Moment; href: string | undefined; onPress?: never; control?: never; tip?: never }
   /** The whole row opens something on this screen. */
-  | { value?: ReactNode; onPress: () => void; href?: never; control?: never; tip?: never }
+  | { value?: ReactNode | Moment; onPress: () => void; href?: never; control?: never; tip?: never }
   | { control: ReactNode; value?: never; href?: never; onPress?: never; tip?: string }
 )
 /** An icon on a tint of the accent. It decorates a name beside it, so screen readers skip it. */
@@ -133,16 +138,16 @@ export function Row({ label, note, icon, value, href, onPress, control, tip }: R
     <>
       {icon && <Tile>{icon}</Tile>}
       <div className="croft-row-name">{tip ? <Tip text={tip}>{label}</Tip> : label}{note && <small>{note}</small>}</div>
-      <div className="croft-row-value" data-control={control ? '' : undefined}>{control ?? value}{(href || onPress) && <ChevronRight size={18} aria-hidden />}</div>
+      <div className="croft-row-value" data-control={control ? '' : undefined}>{control ?? shownValue(value)}{(href || onPress) && <ChevronRight size={18} aria-hidden />}</div>
     </>
   )
-  if (onPress) return <button type="button" className="croft-row" onClick={onPress}>{body}</button>
-  return href ? <a className="croft-row" href={href}>{body}</a> : <div className="croft-row">{body}</div>
+  if (onPress) return <button type="button" className="croft-row" onClick={onPress}><Still value={true}>{body}</Still></button>
+  return href ? <a className="croft-row" href={href}><Still value={true}>{body}</Still></a> : <div className="croft-row">{body}</div>
 }
 
 /** Many facts at once, close together. For values that are read, not changed; otherwise use Rows. */
-export function Facts({ items }: { items: readonly (readonly [label: ReactNode, value: ReactNode])[] }) {
-  return <dl className="croft-facts">{items.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+export function Facts({ items }: { items: readonly (readonly [label: ReactNode, value: ReactNode | Moment])[] }) {
+  return <dl className="croft-facts">{items.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{shownValue(value)}</dd></div>)}</dl>
 }
 
 /** An address, identifier, version or number to compare or copy: fixed width, with a clear 0 and 1. `copy` adds a
@@ -365,7 +370,7 @@ function TableOrder<T>({ columns, rows, sort, onSort }: { columns: readonly Colu
   const t = useTexts()
   const options = columns.flatMap((c, i) => {
     if (!c.sort) return []
-    const number = !!rows?.length && typeof c.sort(rows[0]) === 'number'
+    const number = !!rows?.length && isCounted(c.sort(rows[0]))
     const up = { value: `${i}:up`, label: `${c.header}: ${number ? t.ascending.toLowerCase() : t.fromA}` }
     const down = { value: `${i}:down`, label: `${c.header}: ${number ? t.descending.toLowerCase() : t.fromZ}` }
     // What the first press on a header gives comes first.
@@ -437,9 +442,9 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
                 const href = i > 0 && !isEmpty(value) && c.href?.(row)
                 return (
                   <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
-                    {i > 0 ? (href ? <a className="croft-cell-link" href={href}>{shown}</a> : shown) : (
+                    {i > 0 ? (href ? <a className="croft-cell-link" href={href}><Still value={true}>{shown}</Still></a> : shown) : (
                       <span className="croft-named">
-                        {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{shown}</a> : shown}
+                        {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}><Still value={true}>{shown}</Still></a> : shown}
                       </span>
                     )}
                   </td>

@@ -2,9 +2,9 @@ import { FlaskConical, ListTodo, Sun, SquareCheckBig } from 'lucide-react'
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AddressProvider, CroftProvider, hashAddress, Shell, type HelpItem, type Notice } from '../../src'
-import { go, useHash } from '../shared'
+import { at, f, go, now, upper, useHash } from '../shared'
 import { THEME } from '../theme'
-import { ARCHIVE, dueText, isLate, ME, TASKS, type Task } from './data'
+import { ARCHIVE, isLate, ME, TASKS, type Task } from './data'
 import { TaskList } from './list'
 import { Trials } from './results'
 import { Mine, NewTask } from './screens'
@@ -31,8 +31,8 @@ function App() {
   // An old link names the task in the path. It becomes the address of the list with that task open.
   useEffect(() => { if (section === 'tasks' && id && id !== 'new') location.replace(`#/tasks?wpis=${id}`) }, [section, id])
   const notices: Notice[] = [
-    ...tasks.filter((t) => isLate(t) && t.who === ME).map((t) => ({ id: t.id, tone: 'warn' as const, text: t.title, note: `Termin: ${dueText(t).toLowerCase()}`, href: `#/tasks?wpis=${t.id}` })),
-    { id: 'comment', tone: 'off', text: 'Kasia Sowa komentuje: Sprawdzić tekst strony głównej', note: 'Wczoraj, 14:40', href: '#/tasks?wpis=Z-44' },
+    ...tasks.filter((t) => isLate(t) && t.who === ME).map((t) => ({ id: t.id, tone: 'warn' as const, text: t.title, note: `Termin: ${f.day(t.due!)}`, href: `#/tasks?wpis=${t.id}` })),
+    { id: 'comment', tone: 'off', text: 'Kasia Sowa komentuje: Sprawdzić tekst strony głównej', note: upper(f.when(at(-1, 14, 40))), href: '#/tasks?wpis=Z-44' },
   ]
   const save = (t: Task) => {
     const saved = { ...t, id: `Z-${1 + Math.max(61, ...tasks.map((x) => Number(x.id.slice(2))))}` }
@@ -48,7 +48,7 @@ function App() {
   }
   const item = (href: string, label: string, Icon: typeof Sun) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
-    <AddressProvider address={hashAddress}><CroftProvider lang="pl" theme={THEME}>
+    <AddressProvider address={hashAddress}><CroftProvider lang="pl" now={now} theme={THEME}>
       <Shell
         name="Zadania" notices={notices} help={HELP[section] ?? HELP['']} logo={<SquareCheckBig size={22} aria-hidden />} current={section ? `#/${section}` : '#/'}
         account={{ name: ME, items: [{ label: 'Moje zadania', href: '#/' }] }}

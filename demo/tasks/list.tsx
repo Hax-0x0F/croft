@@ -3,14 +3,14 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Button, Comments, DataGrid, Facts, Pane, Section, Segmented, Toast, useAddress, useFilter, useOpenEntry, useSorted, Workbench, type EmptyState, type GridColumn,
 } from '../../src'
-import { NOW, when } from '../shared'
-import { INCOMING, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
-import { ADD, due, dueCell, EditTask } from './screens'
+import { NOW } from '../shared'
+import { due, INCOMING, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
+import { ADD, EditTask } from './screens'
 
 const COLUMNS: readonly GridColumn<Task>[] = [
   { header: 'Zadanie', cell: (t) => t.title, fill: true, sort: (t) => t.title }, { header: 'Projekt', cell: (t) => t.project, yields: true, sort: (t) => t.project },
   { header: 'Osoba', cell: (t) => t.who, sort: (t) => t.who }, { header: 'Stan', cell: (t) => STATES[t.state], phone: 'hide', yields: true, sort: (t) => STATES[t.state] },
-  { header: 'Termin', cell: dueCell, phone: 'end', sort: (t) => t.due?.getTime() ?? Number.MAX_SAFE_INTEGER },
+  { header: 'Termin', cell: due, phone: 'end', sort: (t) => t.due?.getTime() ?? Number.MAX_SAFE_INTEGER },
 ]
 const OPEN: readonly State[] = ['todo', 'doing', 'waiting']
 const names = (all: readonly string[]) => all.map((x) => ({ value: x, label: x }))
@@ -104,7 +104,7 @@ export function TaskList({ tasks, setTasks }: { tasks: readonly Task[]; setTasks
             </Section>
             <Section title="Komentarze">
               <Comments
-                items={open.comments.map((c) => ({ who: c.who, when: when(c.at), text: c.text }))} onAdd={(text) => comment(open, text)}
+                items={open.comments.map((c) => ({ who: c.who, when: c.at, text: c.text }))} onAdd={(text) => comment(open, text)}
                 draft={drafts[open.id] ?? ''} onDraft={(text) => setDrafts({ ...drafts, [open.id]: text })}
               />
             </Section>

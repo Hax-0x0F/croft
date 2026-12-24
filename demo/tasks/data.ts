@@ -1,5 +1,6 @@
 // Made-up tasks of a small team.
-import { at, day, daysTo, upper } from '../shared'
+import type { Moment } from '../../src'
+import { at, daysTo } from '../shared'
 
 export type State = 'todo' | 'doing' | 'waiting' | 'done'
 export const STATES: Record<State, string> = { todo: 'Do zrobienia', doing: 'W trakcie', waiting: 'Czeka', done: 'Zrobione' }
@@ -50,10 +51,7 @@ export const INCOMING: readonly Task[] = [
 export const isOpen = (t: Task) => t.state !== 'done'
 export const isLate = (t: Task) => isOpen(t) && !!t.due && daysTo(t.due) < 0
 export const byDue = (a: Task, b: Task) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity)
-export function dueText(t: Task) {
-  if (!t.due) return 'Bez terminu'
-  const n = daysTo(t.due)
-  return isLate(t) && n < -1 ? `${-n} dni temu` : upper(day(t.due))
-}
+/** The day a task is due, as the library writes a day. A late one is marked. */
+export const due = (t: Task): Moment | string => (t.due ? { at: t.due, day: true, tone: isLate(t) ? 'warn' : undefined } : 'Bez terminu')
 /** The usual answers in the field for a due date. */
 export const DUES = [{ label: 'Dziś', date: at(0) }, { label: 'Jutro', date: at(1) }, { label: 'Za tydzień', date: at(7) }, { label: 'Bez terminu', date: undefined }]

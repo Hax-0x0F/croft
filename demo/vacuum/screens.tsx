@@ -3,7 +3,7 @@ import { useState } from 'react'
 import {
   Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, ConfirmButton, DataTable, DateTimeRangeField, EditPane, Facts, FileField, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
 } from '../../src'
-import { at, changesIn, day, daysTo, go, NOW, plural, upper, WEEK, when } from '../shared'
+import { at, changesIn, daysTo, f, go, NOW, plural, upper, WEEK } from '../shared'
 import { download, useUploads } from '../uploads'
 import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Pause, type Plan, type Run, type Settled } from './data'
 import { OUTER, ROOMS, route, WALLS } from './home'
@@ -32,11 +32,11 @@ export function Plans({ plans, pauses, onPause }: { plans: readonly Plan[]; paus
         empty={{ title: 'Nie ma jeszcze żadnego planu', text: 'Robot sprząta tylko, gdy klikniesz.', action: { label: 'Dodaj plan', href: '#/plans/new' } }}
         columns={[
           { header: 'Nazwa', cell: (p) => p.name }, { header: 'Kiedy', cell: how }, { header: 'Pokoje', cell: (p) => roomNames(p.rooms) },
-          { header: 'Następne', cell: (p) => { const d = next(p); return d ? upper(when(d)) : { tone: 'off', text: 'Wyłączony' } } },
+          { header: 'Następne', cell: (p) => next(p) ?? { tone: 'off', text: 'Wyłączony' } },
         ]}
       />
       <Section title="Przerwy">
-        <Rows>{pauses.map((p) => <Row key={p.id} label={`${upper(when(p.from))} do ${when(p.to)}`} note={p.why || undefined} />)}</Rows>
+        <Rows>{pauses.map((p) => <Row key={p.id} label={`${upper(f.when(p.from))} do ${f.when(p.to)}`} note={p.why || undefined} />)}</Rows>
         <Button label="Dodaj przerwę" onPress={() => setAdding(true)} />
       </Section>
       {adding && <NewPause onClose={() => setAdding(false)} onAdd={(p) => { onPause(p); setAdding(false) }} />}
@@ -64,7 +64,7 @@ export function PlanForm({ plan, onSave, onDelete }: { plan?: Plan; onSave: (p: 
         <TextField label="Nazwa" value={draft.name} onChange={(name) => set({ name })} error={draft.name.trim() ? undefined : 'Wpisz nazwę planu.'} />
         <SelectField label="Powtarzaj" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
         {draft.repeat === 'chosen' && <CheckboxField label="Dni" values={draft.days} onChange={(days) => set({ days })} options={WEEK} error={noDays ? 'Wybierz co najmniej jeden dzień.' : undefined} />}
-        <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={draft.hour ? undefined : 'Wpisz godzinę.'} />
+        <TimeField label="Godzina" hint={run && `Następne sprzątanie: ${f.when(run)}`} value={draft.hour || undefined} onChange={(hour) => set({ hour: hour ?? '' })} error={draft.hour ? undefined : 'Wpisz godzinę.'} />
         <CheckboxField label="Pokoje" values={draft.rooms} onChange={(rooms) => set({ rooms })} options={ROOMS.map((r) => ({ value: r.id, label: r.name }))} error={draft.rooms.length ? undefined : 'Wybierz co najmniej jeden pokój.'} />
         <ChoiceField label="Tryb" value={draft.work} onChange={(work) => set({ work })} options={MODES} />
         <NumberField label="Najdłużej" optional hint="Potem robot wraca do stacji." unit="min" min={10} max={180} whole value={draft.longest} onChange={(longest) => set({ longest })} />
@@ -80,7 +80,7 @@ export function History({ runs }: { runs: readonly Run[] }) {
   const [all, setAll] = useState(false)
   const week = inDays(runs, 7)
   const broken = inDays(runs, 30).filter((r) => r.result !== 'done').length
-  const month = Array.from({ length: 30 }, (_, i) => i - 29).map((d) => ({ label: day(at(d)), value: runs.filter((r) => daysTo(r.at) === d).reduce((s, r) => s + r.cleaned, 0) }))
+  const month = Array.from({ length: 30 }, (_, i) => i - 29).map((d) => ({ label: f.day(at(d)), value: runs.filter((r) => daysTo(r.at) === d).reduce((s, r) => s + r.cleaned, 0) }))
   return (
     <Page
       title="Historia"
@@ -94,7 +94,7 @@ export function History({ runs }: { runs: readonly Run[] }) {
           <Rows>
             {ROOMS.map((r) => {
               const last = lastIn(runs, r.id)
-              return <Row key={r.id} label={r.name} value={last ? upper(day(last)) : 'Nigdy'} />
+              return <Row key={r.id} label={r.name} value={last ? { at: last, day: true } : 'Nigdy'} />
             })}
           </Rows>
         </Section>
@@ -107,7 +107,7 @@ export function History({ runs }: { runs: readonly Run[] }) {
         <DataTable
           label="Sprzątania" rows={all ? runs : runs.slice(0, FIRST)} rowKey={(r) => r.id} rowHref={(r) => `#/history/${r.id}`} empty={{ title: 'Robot jeszcze nie sprzątał' }}
           columns={[
-            { header: 'Kiedy', cell: (r) => upper(when(r.at)) }, { header: 'Pokoje', cell: (r) => roomNames(r.rooms) },
+            { header: 'Kiedy', cell: (r) => r.at }, { header: 'Pokoje', cell: (r) => roomNames(r.rooms) },
             { header: 'Wynik', cell: (r) => ({ tone: r.result === 'done' ? 'ok' : r.result === 'stuck' ? 'warn' : 'off', text: RESULT[r.result] }) },
             { header: 'Powierzchnia', cell: (r) => metres(r.cleaned), numeric: true }, { header: 'Czas', cell: (r) => `${r.minutes} min`, numeric: true },
           ]}
@@ -124,7 +124,7 @@ export function RunPage({ run, busy, onRepeat }: { run?: Run; busy: boolean; onR
   const planned = square(run.rooms)
   return (
     <Page
-      title={`${roomNames(run.rooms)}, ${when(run.at)}`} back={back} status={run.result === 'stuck' ? { tone: 'warn', text: 'Robot utknął przy pralce i nie skończył' } : undefined}
+      title={`${roomNames(run.rooms)}, ${f.when(run.at)}`} back={back} status={run.result === 'stuck' ? { tone: 'warn', text: 'Robot utknął przy pralce i nie skończył' } : undefined}
       action={{ label: 'Sprzątaj ponownie', icon: <RotateCcw size={18} aria-hidden />, disabled: busy && 'Robot jest zajęty. Poczekaj, aż wróci do stacji.', onPress: () => { onRepeat(run.rooms); go('#/') } }}
       aside={
         <Section title="Szczegóły">

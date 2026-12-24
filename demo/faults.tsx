@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Page, Row, Rows, Section, Select, type Failure, type Lost } from '../src'
+import { at } from './shared'
 
 export type Fault = 'none' | 'short' | 'long'
 /** Why a button that sends something is off while the connection is broken. */
@@ -15,7 +16,7 @@ export function useFault() {
     return () => clearTimeout(timer)
   }, [fault])
   const wait = (then: () => void) => { setBusy(true); setTimeout(() => { setBusy(false); then() }, 1200) }
-  const lost: Lost | undefined = fault === 'none' ? undefined : { since: '09:42', busy, onRetry: () => wait(() => { if (fault === 'short') setFault('none') }) }
+  const lost: Lost | undefined = fault === 'none' ? undefined : { since: at(0, 9, 42), busy, onRetry: () => wait(() => { if (fault === 'short') setFault('none') }) }
   const failed = (text: string): Failure | undefined => (unread ? { text, busy, onRetry: () => wait(() => setUnread(false)) } : undefined)
   return { fault, setFault, unread, setUnread, lost, failed }
 }

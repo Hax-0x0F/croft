@@ -7,7 +7,7 @@ import {
 import { DISK, gb, isFresh, isLate, KEEP, keyOf, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
 import { OFFLINE } from './faults'
 import type { BrandName } from './main'
-import { at, changesIn, day, daysTo, HOURS, plural, upper, weekday, when } from './shared'
+import { at, changesIn, daysTo, f, HOURS, NOW, plural, upper } from './shared'
 
 const ICONS: Record<string, ReactNode> = { laptop: <Laptop />, desktop: <Monitor />, server: <Server />, phone: <Smartphone />, tablet: <Tablet /> }
 const iconOf = (d: Device) => ICONS[d.id] ?? <HardDrive />
@@ -15,7 +15,7 @@ const iconOf = (d: Device) => ICONS[d.id] ?? <HardDrive />
 export type Data = { devices: readonly Device[]; copies: readonly Copy[]; running: Readonly<Record<string, number>>; changes: readonly Change[]; offline: boolean; unread?: Failure }
 const stateCell = (d: Device, { copies, running }: Pick<Data, 'copies' | 'running'>): CellState => { const s = stateOf(d, copies, running); return { tone: s.tone, text: s.label } }
 const stateLabel = (d: Device, data: Pick<Data, 'copies' | 'running'>) => { const s = stateCell(d, data); return <Status tone={s.tone}>{s.text}</Status> }
-const last = (d: Device, copies: readonly Copy[]) => { const x = lastGood(copies, d.id); return x ? upper(when(x)) : 'Nigdy' }
+const last = (d: Device, copies: readonly Copy[]) => lastGood(copies, d.id) ?? 'Nigdy'
 
 /** A new panel: one sentence and one button. Each is the next step on the way to the first copy. */
 function FirstRun({ devices, running, offline, onCopy }: Data & { onCopy: (device: string) => void }) {
@@ -39,7 +39,7 @@ export function Overview(data: Data & { onCopy: (device: string) => void }) {
   const used = devices.reduce((s, d) => s + d.size, 0)
   const next = active.map((d) => ({ d, at: nextCopy(d)! })).toSorted((a, b) => a.at.getTime() - b.at.getTime())[0]
   const good = copies.filter((c) => c.state !== 'failed')
-  const week = Array.from({ length: 7 }, (_, i) => i - 6).map((n) => ({ label: weekday(at(n)), value: good.filter((c) => daysTo(c.at) === n).length }))
+  const week = Array.from({ length: 7 }, (_, i) => i - 6).map((n) => ({ label: f.weekday(at(n)), value: good.filter((c) => daysTo(c.at) === n).length }))
   const fresh = devices.filter((d) => isFresh(copies, d.id)).length
   const made = week.reduce((s, p) => s + p.value, 0)
   return (
@@ -53,7 +53,7 @@ export function Overview(data: Data & { onCopy: (device: string) => void }) {
       ]}
       aside={
         <>
-          {next && <Section title="Następna kopia"><Rows><Row icon={<CalendarClock />} label={upper(when(next.at))} value={next.d.name} href={`#/devices/${next.d.id}`} /></Rows></Section>}
+          {next && <Section title="Następna kopia"><Rows><Row icon={<CalendarClock />} label={upper(f.when(next.at))} value={next.d.name} href={`#/devices/${next.d.id}`} /></Rows></Section>}
           <Section title="Dysk z kopiami"><Rows><Row icon={<ChartColumn />} label="Dysk w szafie" value={`${gb(DISK - used)} wolne`} href="#/disk" /></Rows></Section>
         </>
       }
@@ -94,7 +94,7 @@ function PlanFields({ draft, set }: { draft: Device; set: (change: Partial<Devic
   return (
     <>
       <SelectField label="Rób kopię" value={draft.repeat} onChange={(repeat) => set({ repeat })} options={REPEAT} />
-      {draft.repeat !== 'off' && <SelectField label="Godzina" hint={next && `Następna kopia: ${when(next)}`} value={draft.hour} onChange={(hour) => set({ hour })} options={HOURS} />}
+      {draft.repeat !== 'off' && <SelectField label="Godzina" hint={next && `Następna kopia: ${f.when(next)}`} value={draft.hour} onChange={(hour) => set({ hour })} options={HOURS} />}
       <SelectField label="Przechowuj kopie" value={draft.keep} onChange={(keep) => set({ keep })} options={KEEP} />
       <Checkbox label="Szyfruj kopie" note="Bez hasła nikt ich nie odczyta, Ty również." checked={draft.encrypt} onChange={(encrypt) => set({ encrypt })} />
     </>
@@ -156,11 +156,11 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
       aside={
         <>
           <Section title="Plan">
-            <Facts items={[['Kopia', planOf(device)], ['Następna', next ? upper(when(next)) : 'Brak'], ['Przechowuj', KEEPS(device.keep)], ['Szyfrowanie', device.encrypt ? 'Tak' : 'Nie']]} />
+            <Facts items={[['Kopia', planOf(device)], ['Następna', next ?? 'Brak'], ['Przechowuj', KEEPS(device.keep)], ['Szyfrowanie', device.encrypt ? 'Tak' : 'Nie']]} />
             {edit('plan')}
           </Section>
           <Section title="Połączenie">
-            <Facts items={[['Adres', <Code key="a" copy="adres">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : !good ? 'Jeszcze nie było' : late ? '14.12, 21:48' : 'Przed chwilą']]} />
+            <Facts items={[['Adres', <Code key="a" copy="adres">{device.address}</Code>], ['Ostatni kontakt', device.repeat === 'off' ? 'Nigdy' : !good ? 'Jeszcze nie było' : late ? at(-8, 21, 48) : new Date(NOW.getTime() - 20_000)]]} />
             {test.answer && <Message tone={test.answer.tone}>{test.answer.text}</Message>}
             <Actions>
               <Button label="Sprawdź połączenie" busy={test.busy} disabled={offline && OFFLINE} onPress={test.run} />
@@ -174,7 +174,7 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
               confirm="Wymień klucz" onConfirm={() => onChange({ ...device, key: (device.key ?? 1) + 1 }, 'Wymieniony klucz urządzenia')}
             />
           </Section>
-          <Section title="Zmiany"><Timeline items={changes.filter((c) => c.device === device.id).map((c) => ({ text: c.text, who: c.who, when: upper(day(c.at)), tone: 'off' }))} /></Section>
+          <Section title="Zmiany"><Timeline items={changes.filter((c) => c.device === device.id).map((c) => ({ text: c.text, who: c.who, when: c.at, tone: 'off' }))} /></Section>
           <Section title="Usuwanie">
             <ConfirmButton
               label="Usuń urządzenie" danger disabled={offline && OFFLINE} title={`Usunąć „${device.name}”?`} detail="Znikną też wszystkie jego kopie. Tego nie da się cofnąć."
@@ -188,9 +188,9 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
       <Section title="Ostatnie kopie">
         <DataTable
           label="Ostatnie kopie" failed={unread} rows={own.slice(0, 6)} rowKey={(c) => c.id} rowHref={(c) => `#/copies/${c.id}`}
-          empty={{ title: 'Nie ma jeszcze żadnej kopii', text: next && `Pierwsza powstanie ${when(next)}.` }}
+          empty={{ title: 'Nie ma jeszcze żadnej kopii', text: next && `Pierwsza powstanie ${f.when(next)}.` }}
           columns={[
-            { header: 'Kiedy', cell: (c) => upper(when(c.at)) }, { header: 'Stan', cell: (c) => ({ tone: STATES[c.state].tone, text: STATES[c.state].label }) },
+            { header: 'Kiedy', cell: (c) => c.at }, { header: 'Stan', cell: (c) => ({ tone: STATES[c.state].tone, text: STATES[c.state].label }) },
             { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : ''), numeric: true },
           ]}
         />
@@ -237,7 +237,7 @@ export function Disk({ devices, copies }: Data) {
             <Chart kind="compare" label="Zajęte przez urządzenia" names={['Urządzenie', 'Zajęte']} format={gb} points={bySize.map((d) => ({ label: d.name, value: d.size }))} />
           </Section>
           <Section title="Dysk" icon={<HardDrive />}>
-            <Facts items={[['Stan', 'Sprawny'], ['Ostatni test', upper(when(at(-2, 3)))], ['Następny test', upper(day(at(5)))], ['Połączenie', 'USB']]} />
+            <Facts items={[['Stan', 'Sprawny'], ['Ostatni test', at(-2, 3)], ['Następny test', { at: at(5), day: true }], ['Połączenie', 'USB']]} />
           </Section>
         </>
       }

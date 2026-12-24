@@ -39,6 +39,25 @@ table of values under a `Chart` is not cut.
 Limits: the check needs more than five rows, so an app that is tried with little data meets it later. A `DataGrid`,
 `Rows` and other lists are not cut. A column of a `DataGrid` has no `href`.
 
+## Times
+
+Give a `Date` where the library takes a value: a cell of a table, `Facts`, `Row value`, `when` of `Timeline` and
+`Comments`, `since` of `Shell lost`, `sort` of a column. The library writes it, moves it on and puts the whole time
+in a tip ([table](docs/text.md#times)).
+
+```tsx
+<DataTable columns={[{ header: 'Kiedy', cell: (c) => c.at, sort: (c) => c.at }]} />
+<Facts items={[['Termin', { at: due, day: true }], ['W Nowym Jorku', { at, zone: 'America/New_York' }]]} />
+const f = useFormat() // for a sentence of the app
+;<TextField hint={`Następna kopia: ${f.when(next)}`} />
+```
+
+`CroftProvider now={() => serverTime()}` sets the clock by which "5 min ago" and "today" are counted. Outside of a
+component, `formats('pl')` gives what `useFormat` gives.
+
+Limits: "today" is the day of the browser's zone, or of the zone of the moment. The names of months and weekdays come
+from `Intl`, so they can differ a little between browsers.
+
 ## Copying
 
 `<Code copy="address">192.0.2.14</Code>` draws the value with a copy button. `copy` names the value in the words that

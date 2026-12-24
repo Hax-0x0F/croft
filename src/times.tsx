@@ -7,14 +7,14 @@ import { useContext, useEffect, useId, useRef, useState, type ComponentProps, ty
 import { useChecked } from './checked'
 import { RadioList } from './choices'
 import { FieldFrame, OptionalMark, type FieldProps } from './controls'
-import { DayPicker, write, type Limits, type Range } from './dates'
+import { DayPicker, type Limits, type Range } from './dates'
+import { clockText, writeDate as write, zoneName } from './format'
 import { usePhone } from './screen'
 import { LangContext, useTexts } from './texts'
 import { moments, ownZone, readTime, sameClock, wallOf, type Wall } from './time'
 
-const two = (n: number) => String(n).padStart(2, '0')
 /** Every half hour of a day, "00:00" to "23:30". */
-const HALVES = Array.from({ length: 48 }, (_, i) => `${two(Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`)
+const HALVES = Array.from({ length: 48 }, (_, i) => clockText(Math.floor(i / 2), i % 2 ? 30 : 0))
 
 /** Whether focus has left the field and everything in it, the clock and the calendar that it opens included. Those
  *  are drawn in a portal, outside of the field in the document, so they are known by their class. */
@@ -27,7 +27,7 @@ function useZoneNote(zone: string, at: Date | undefined) {
   const lang = useContext(LangContext)
   const when = at ?? new Date()
   if (sameClock(zone, ownZone(), when.getFullYear())) return undefined
-  const name = (style: 'long' | 'longGeneric' | 'shortOffset') => new Intl.DateTimeFormat(lang, { timeZone: zone, timeZoneName: style }).formatToParts(when).find((p) => p.type === 'timeZoneName')!.value
+  const name = (style: 'long' | 'longGeneric' | 'shortOffset') => zoneName(when, zone, lang, style)
   return `${t.zone} ${at ? `${name('long')} (${name('shortOffset')})` : name('longGeneric')}.`
 }
 
@@ -130,7 +130,7 @@ function draftOf(at: Date | undefined, zone: string): Draft {
   if (!at) return { time: '' }
   const wall = wallOf(at, zone)
   const both = moments(wall, zone)
-  return { day: new Date(wall.year, wall.month, wall.day), time: `${two(wall.hour)}:${two(wall.minute)}`, later: both.length === 2 ? at.getTime() >= both[1].getTime() : undefined }
+  return { day: new Date(wall.year, wall.month, wall.day), time: clockText(wall.hour, wall.minute), later: both.length === 2 ? at.getTime() >= both[1].getTime() : undefined }
 }
 /** The moment that the two controls say, or what stands in the way. Nothing at all is neither. */
 function readDraft({ day, time: text, later }: Draft, zone: string, t: ReturnType<typeof useTexts>): { at?: Date; time?: string; twice?: boolean; problem?: string; part?: Part } {

@@ -1,13 +1,16 @@
 // Made-up clients, hosts and alerts for the mock-up.
-import type { Tone } from '../../src'
-import { random } from '../shared'
+import { formats, type Tone } from '../../src'
+import { at, random } from '../shared'
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low'
 export type State = 'new' | 'progress' | 'closed'
-export type Event = { at: string; text: string }
+export type Event = { at: Date; text: string }
+/** The clock of the mock-up stands six minutes before that of the other demos. */
+export const now = () => at(0, 9, 54)
+export const f = formats('pl', now)
 export type Alert = {
   id: string; severity: Severity; state: State; title: string; client: string; blackbox: string; host: string; hostClass: string
-  source: 'Wazuh' | 'Zabbix'; level: number; rule: string; category: string; address: string; raised: string; copied: string
+  source: 'Wazuh' | 'Zabbix'; level: number; rule: string; category: string; address: string; raised: Date; copied: Date
   incident?: string; history: Event[]
 }
 /** The Polish form of a noun after a number: 1 alert, 2 alerty, 5 alertów. */
@@ -35,12 +38,12 @@ export const CLIENTS: Client[] = [
 export const clientName = (id: string) => CLIENTS.find((c) => c.id === id)?.name ?? id
 
 export type Blackbox = {
-  id: string; client: string; link: { tone: Tone; label: string }; contact: string; applied: number; desired: number
+  id: string; client: string; link: { tone: Tone; label: string }; contact: Date; applied: number; desired: number
   health: { tone: Tone; label: string }; pack: string; agent: string; address: string; endpoint: string; disk: number
 }
 export const PACK = '2026.12.2'
 export const BLACKBOXES: Blackbox[] = CLIENTS.map((c, i) => ({
-  id: `bb-${c.id}-1`, client: c.id, contact: i === 0 ? '14 min temu' : `${4 + i * 3} s temu`,
+  id: `bb-${c.id}-1`, client: c.id, contact: new Date(now().getTime() - (i === 0 ? 14 * 60 : 4 + i * 3) * 1000),
   link: i === 0 ? { tone: 'bad', label: 'Brak' } : { tone: 'ok', label: 'Połączony' },
   applied: 41 + i, desired: i === 2 ? 44 : 41 + i, health: i === 1 ? { tone: 'warn', label: 'Osłabione' } : { tone: 'ok', label: 'Dobre' },
   pack: i % 3 === 2 ? '2026.11.4' : i % 3 === 1 ? '2026.12.1' : PACK, agent: '0.9.3', address: `10.66.0.${11 + i}`, endpoint: `198.51.100.${20 + i}:51820`, disk: [71, 93, 38, 55, 22, 41, 34, 82][i],
@@ -65,20 +68,19 @@ export const ALERTS: Alert[] = (() => {
     const client = pick(CLIENTS).id
     const [host, hostClass] = pick(HOSTS)
     const minutes = 9 * 60 + 52 - i * 11
-    const clock = (m: number) => `${String(Math.floor((m + 1440) % 1440 / 60)).padStart(2, '0')}:${String((m + 1440) % 60).padStart(2, '0')}`
     const state = i % 5 === 3 ? 'progress' : 'new'
-    const raised = clock(minutes)
+    const raised = at(0, 0, minutes)
     return {
       id: String(48210 - i), severity, state, title, category, source, rule, client, blackbox: `bb-${client}-1`, host, hostClass,
-      level: { critical: 14, high: 11, medium: 8, low: 5 }[severity], address: `203.0.113.${10 + Math.floor(next() * 200)}`, raised, copied: clock(minutes + 1),
-      history: [{ at: raised, text: 'Zgłoszony' }, ...(state === 'progress' ? [{ at: clock(minutes + 4), text: 'Przejęty: M. Wrona' }] : [])],
+      level: { critical: 14, high: 11, medium: 8, low: 5 }[severity], address: `203.0.113.${10 + Math.floor(next() * 200)}`, raised, copied: at(0, 0, minutes + 1),
+      history: [{ at: raised, text: 'Zgłoszony' }, ...(state === 'progress' ? [{ at: at(0, 0, minutes + 4), text: 'Przejęty: M. Wrona' }] : [])],
     }
   }).sort((a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank || Number(b.id) - Number(a.id))
 })()
 
-export type Incident = { id: string; title: string; client: string; state: string; tone: Tone; owner: string; changed: string }
+export type Incident = { id: string; title: string; client: string; state: string; tone: Tone; owner: string; changed: Date }
 export const INCIDENTS: Incident[] = [
-  { id: 'INC-204', title: 'Przejęte konto księgowości', client: 'kalina', state: 'Otwarty', tone: 'bad', owner: 'M. Wrona', changed: 'dziś, 09:31' },
-  { id: 'INC-203', title: 'Podejrzany załącznik u trzech osób', client: 'jesionka', state: 'Ocena', tone: 'warn', owner: 'Nikt', changed: 'dziś, 08:47' },
-  { id: 'INC-201', title: 'Skanowanie sieci z komputera gościa', client: 'modrzew', state: 'Opanowany', tone: 'ok', owner: 'K. Sowa', changed: 'wczoraj, 16:20' },
+  { id: 'INC-204', title: 'Przejęte konto księgowości', client: 'kalina', state: 'Otwarty', tone: 'bad', owner: 'M. Wrona', changed: at(0, 9, 31) },
+  { id: 'INC-203', title: 'Podejrzany załącznik u trzech osób', client: 'jesionka', state: 'Ocena', tone: 'warn', owner: 'Nikt', changed: at(0, 8, 47) },
+  { id: 'INC-201', title: 'Skanowanie sieci z komputera gościa', client: 'modrzew', state: 'Opanowany', tone: 'ok', owner: 'K. Sowa', changed: at(-1, 16, 20) },
 ]

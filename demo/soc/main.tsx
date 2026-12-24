@@ -5,7 +5,7 @@ import { defineBrand, Shell, CroftProvider, type Theme } from '../../src'
 import { THEME } from '../theme'
 import { Alerts } from './alerts'
 import { NetworkMap } from './network'
-import { ALERTS, INCIDENTS, type Alert } from './data'
+import { ALERTS, INCIDENTS, now, type Alert } from './data'
 import { HELP } from './help'
 import { ENTRIES } from './search'
 import { Blackboxes, ClientPage, Clients, Incidents, Look, NotDrawn, NOTICES, Packs, Search, Start } from './pages'
@@ -25,7 +25,7 @@ function App() {
   const [, section = '', id] = hash.split('/')
   const openIncident = (a: Alert) => {
     const incident = `INC-${205 + incidents.length - INCIDENTS.length}`
-    setIncidents([{ id: incident, title: a.title, client: a.client, state: 'Ocena', tone: 'warn', owner: 'Ty', changed: 'dziś, 09:54' }, ...incidents])
+    setIncidents([{ id: incident, title: a.title, client: a.client, state: 'Ocena', tone: 'warn', owner: 'Ty', changed: now() }, ...incidents])
     setAlerts(alerts.map((x) => (x.id === a.id ? { ...x, incident } : x)))
     return incident
   }
@@ -44,7 +44,7 @@ function App() {
   }
   const item = (href: string, label: string, Icon: typeof House) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
-    <CroftProvider lang="pl" theme={theme} brand={BRAND}>
+    <CroftProvider lang="pl" now={now} theme={theme} brand={BRAND}>
       <Shell
         name="SOC" search={ENTRIES} notices={NOTICES} help={HELP[section] ?? HELP['']}
         account={{ name: 'M. Wrona', role: 'Operator', items: [{ label: 'Wygląd', onPress: () => { location.hash = '#/look' } }] }}

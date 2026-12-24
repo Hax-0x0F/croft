@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { CheckboxField, DataGrid, Form, NumberField, Page, RowsField, SelectField, TextField, useFilter, useSorted, Workbench, type CellState, type GridColumn, type RowErrors } from '../src'
-import { go, NOW, upper, when } from './shared'
+import { at, f, go, NOW, upper } from './shared'
 
 const FIRST = ['Anna', 'Jan', 'Łukasz', 'Żaneta', 'Katarzyna', 'Piotr', 'Małgorzata', 'Krzysztof', 'Agnieszka', 'Tomasz', 'Józef', 'Elżbieta', 'Paweł', 'Zofia', 'Michał', 'Wojciech', 'Grażyna', 'Stanisław', 'Dorota', 'Rafał']
 // Surnames with one form for everybody, so that every pair reads well.
@@ -29,7 +29,7 @@ const COLUMNS: readonly GridColumn<Order>[] = [
   { header: 'Zamówienie', cell: (o) => o.id, code: true, phone: 'hide', sort: (o) => o.id },
   { header: 'Klient', cell: (o) => nameOf(o.customer), fill: true, phone: 'name', sort: (o) => nameOf(o.customer) },
   { header: 'Stan', cell: (o): CellState => ({ tone: STATES[o.state].tone, text: STATES[o.state].label }), phone: 'end', sort: (o) => STATES[o.state].rank },
-  { header: 'Kiedy', cell: (o) => upper(when(o.at)), numeric: true, sort: (o) => o.at.getTime() },
+  { header: 'Kiedy', cell: (o) => o.at, numeric: true, sort: (o) => o.at },
   { header: 'Kwota', cell: (o) => `${o.sum} zł`, numeric: true, sort: (o) => o.sum },
 ]
 
@@ -106,7 +106,7 @@ export function FestOrder({ count = '3' }: { count?: string }) {
   return (
     <Page title="Zamówienie na festyn" back={{ href: '#/catalog', label: 'Komponenty' }}>
       <Form submit="Zapisz zamówienie" cancelHref="#/catalog" changed={delivery !== 'fri' || JSON.stringify(items) !== JSON.stringify(first)} busy={busy} onSubmit={send}>
-        <SelectField label="Dostawa" value={delivery} onChange={setDelivery} options={[{ value: 'fri', label: 'Piątek, 25 grudnia, rano' }, { value: 'sat', label: 'Sobota, 26 grudnia, rano' }]} />
+        <SelectField label="Dostawa" value={delivery} onChange={setDelivery} options={[{ value: 'fri', label: `${upper(f.longDate(at(3)))}, rano` }, { value: 'sat', label: `${upper(f.longDate(at(4)))}, rano` }]} />
         <RowsField
           label="Pozycje" add="Dodaj pozycję" rows={items} onChange={setItems} rowKey={(i) => i.id}
           blank={() => ({ id: `new${added++}`, name: '', qty: undefined, price: undefined })}

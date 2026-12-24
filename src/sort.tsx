@@ -6,7 +6,9 @@ import { LangContext, useTexts } from './texts'
 
 /** The order of a list. `by` is the header of a column. */
 export type Sort = { by: string; down?: boolean }
-export type SortValue = string | number
+export type SortValue = string | number | Date
+/** A number or a time is put in order by size, and a text by the alphabet of the language. */
+export const isCounted = (value: SortValue | undefined) => typeof value === 'number' || value instanceof Date
 type Sortable<T> = { header: string; sort?: (row: T) => SortValue }
 
 /** How a column is named in the address: its header, in small letters. */
@@ -30,7 +32,7 @@ export function useSorted<T, R extends readonly T[] | undefined = readonly T[]>(
     if (!value || !rows) return undefined
     const { compare } = new Intl.Collator(lang, { numeric: true })
     const turn = sort.down ? -1 : 1
-    return rows.map((row) => [value(row), row] as const)
+    return rows.map((row) => { const v = value(row); return [v instanceof Date ? v.getTime() : v, row] as const })
       .sort(([x], [y]) => (typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))) * turn)
       .map(([, row]) => row)
   }, [rows, value, sort.down, lang])
@@ -41,7 +43,7 @@ export function useSorted<T, R extends readonly T[] | undefined = readonly T[]>(
 export function SortButton<T>({ column, rows, sort, onSort }: { column: Sortable<T>; rows: readonly T[] | undefined; sort: Sort; onSort: (next: Sort) => void }) {
   const t = useTexts()
   const current = sort.by === column.header
-  const down = current ? !sort.down : !!rows?.length && typeof column.sort?.(rows[0]) === 'number'
+  const down = current ? !sort.down : !!rows?.length && isCounted(column.sort?.(rows[0]))
   const Arrow = !current ? ChevronsUpDown : sort.down ? ArrowDown : ArrowUp
   return (
     <button type="button" title={down ? t.sortDown : t.sortUp} disabled={!rows} onClick={() => onSort({ by: column.header, down })}>
@@ -54,7 +56,7 @@ export function SortButton<T>({ column, rows, sort, onSort }: { column: Sortable
 export function SortFields<T>({ columns, rows, sort, onSort }: { columns: readonly Sortable<T>[]; rows: readonly T[] | undefined; sort: Sort; onSort: (next: Sort) => void }) {
   const t = useTexts()
   const by = columns.filter((c) => c.sort)
-  const first = (header: string) => !!rows?.length && typeof by.find((c) => c.header === header)?.sort?.(rows[0]) === 'number'
+  const first = (header: string) => !!rows?.length && isCounted(by.find((c) => c.header === header)?.sort?.(rows[0]))
   return (
     <>
       <Select label={t.order} value={sort.by} onChange={(header) => onSort({ by: header, down: first(header) })} options={by.map((c) => ({ value: c.header, label: c.header }))} />

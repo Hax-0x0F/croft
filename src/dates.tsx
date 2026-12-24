@@ -4,14 +4,13 @@ import { useContext, useRef, useState, type KeyboardEvent, type ReactNode } from
 import { useParam } from './address'
 import { useChecked } from './checked'
 import { FieldFrame, Labelled, TextField, type FieldProps } from './controls'
+import { longDate, monthAndYear, weekdayName, writeDate as write } from './format'
 import { usePhone } from './screen'
-import { LangContext, useTexts, type Lang } from './texts'
+import { LangContext, useTexts } from './texts'
 
-const two = (n: number) => String(n).padStart(2, '0')
 /** Midnight, `days` later. By the calendar, because a day with a change of the clock does not have 24 hours. */
 const move = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days)
 const dayOf = (d: Date) => move(d, 0).getTime()
-export const write = (d: Date, lang: Lang) => (lang === 'pl' ? `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}` : `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`)
 /** Both ways of writing are read in both languages, because neither can be mistaken for the other. */
 function read(text: string): Date | undefined {
   const local = /^\s*(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})\s*$/.exec(text)
@@ -52,12 +51,12 @@ function Calendar({ from, to, start, onPick, ...limits }: Limits & { from?: Date
     <div className="croft-calendar">
       <div>
         <button type="button" className="croft-icon" aria-label={t.previousMonth} onClick={() => setAt(turn(-1))}><ChevronLeft size={18} aria-hidden /></button>
-        <strong aria-live="polite">{new Date(year, month, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' })}</strong>
+        <strong aria-live="polite">{monthAndYear(new Date(year, month, 1), lang)}</strong>
         <button type="button" className="croft-icon" aria-label={t.nextMonth} onClick={() => setAt(turn(1))}><ChevronRight size={18} aria-hidden /></button>
       </div>
       <table ref={box} onKeyDown={step}>
         {/* The first week of 2024 began on a Monday. */}
-        <thead><tr>{t.weekdays.split(' ').map((name, i) => <th key={name} scope="col" abbr={new Date(2024, 0, 1 + i).toLocaleDateString(lang, { weekday: 'long' })}>{name}</th>)}</tr></thead>
+        <thead><tr>{t.weekdays.split(' ').map((name, i) => <th key={name} scope="col" abbr={weekdayName(new Date(2024, 0, 1 + i), lang, 'long')}>{name}</th>)}</tr></thead>
         <tbody>
           {weeks.map((week) => (
             <tr key={week[0]}>
@@ -71,7 +70,7 @@ function Calendar({ from, to, start, onPick, ...limits }: Limits & { from?: Date
                   <td key={n}>
                     {/* A day that cannot be chosen still takes the focus, so that the arrows pass over it. */}
                     <button type="button" tabIndex={n === at.getDate() ? 0 : -1} aria-pressed={end || within} aria-disabled={!can || undefined} data-end={end || undefined} data-within={within || undefined}
-                      aria-label={d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} onClick={() => { setAt(d); if (can) onPick(d) }}>{n}</button>
+                      aria-label={longDate(d, lang)} onClick={() => { setAt(d); if (can) onPick(d) }}>{n}</button>
                   </td>
                 )
               })}
