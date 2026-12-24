@@ -9,11 +9,12 @@ import { Lines } from './lines'
 import { Session } from './session'
 import type { Props } from './shared'
 import { Widths } from './widths'
+import { Words } from './words'
 
 // "Od nowa" loads the sample again and must not ask about its made-up changes.
 addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true)
 
-const ALL: Record<string, (props: Props) => ReactNode> = { lines: Lines, widths: Widths, keys: Keys, comments: Remarks, session: Session, access: Access }
+const ALL: Record<string, (props: Props) => ReactNode> = { lines: Lines, widths: Widths, keys: Keys, comments: Remarks, session: Session, access: Access, words: Words }
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => { const f = () => { if (location.hash.includes('/')) setHash(location.hash) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
