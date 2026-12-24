@@ -31,6 +31,7 @@ differ. The library writes it, in Polish and English. (types)
 | Earlier, this year | `18.12` | `18 Dec` |
 | Earlier, another year | `28.10.2025` | `28 Oct 2025` |
 | After tomorrow | `24.12, 08:00` | `24 Dec, 08:00` |
+| Today, after `od` in the bar of a lost connection | `od 09:42` | `since 09:42` |
 | A day without an hour, `{ at, day: true }` | `dziś, jutro, 18.12` | `today, tomorrow, 18 Dec` |
 | By the clock of another zone, `{ at, zone }` | `dziś, 07:00 (czas: Wielka Brytania)` | `today, 07:00 (British Time)` |
 | The whole time, in the tip | `wtorek, 22 grudnia 2026, 09:55` | `Tuesday, 22 December 2026, 09:55` |

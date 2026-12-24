@@ -84,6 +84,14 @@ export function whenText(moment: Moment, { now, lang, own = ownZone() }: TimeOpt
   return foreign ? `${text} (${zoneName(at, zone, lang, lang === 'pl' ? 'shortGeneric' : 'longGeneric')})` : text
 }
 
+/** A time after a word that says since when, as in "od 09:42": today is the hour alone, and another day is as in
+ *  `whenText`. */
+export function sinceText(moment: Moment, options: TimeOptions): string {
+  const text = whenText(moment, options)
+  const today = `${WORDS[options.lang].today},\u00a0`
+  return text.startsWith(today) ? text.slice(today.length) : text
+}
+
 /** A time as it stands in a list: up to an hour from now as minutes, further as in `whenText`. Under a minute is "now"
  *  to both sides, so that a server a little ahead of the browser does not make a thing that happened look planned.
  *  Minutes are whole ones, rounded down. */

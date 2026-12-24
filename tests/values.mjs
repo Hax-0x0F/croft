@@ -18,7 +18,7 @@ registerHooks({
     return next(own ? `${specifier}.ts` : specifier, context)
   },
 })
-const { countText, durationText, formats, fullText, isoText, moneyText, numberText, percentText, pluralWord, sizeText, timeText, typedNumber, whenText } = await import('../src/format.ts')
+const { countText, durationText, formats, fullText, isoText, moneyText, numberText, percentText, pluralWord, sinceText, sizeText, timeText, typedNumber, whenText } = await import('../src/format.ts')
 
 const WARSAW = 'Europe/Warsaw'
 const wall = (year, month, day, hour, minute = 0) => ({ year, month: month - 1, day, hour, minute })
@@ -149,6 +149,18 @@ test('a day alone says only the day', () => {
 
 test('a sentence has no minutes', () => {
   assert.equal(plain(whenText(warsaw(2026, 12, 22, 9, 55), seen(NOW))), 'dziś, 09:55')
+})
+
+test('since a moment of today is the hour alone', () => {
+  const since = (at, now = NOW, lang = 'pl') => plain(sinceText(at, seen(now, lang)))
+  assert.equal(since(warsaw(2026, 12, 22, 9, 42)), '09:42')
+  // Also a moment a few minutes old: after "od" there are no minutes.
+  assert.equal(since(warsaw(2026, 12, 22, 9, 58)), '09:58')
+  assert.equal(since(warsaw(2026, 12, 22, 9, 42), NOW, 'en'), '09:42')
+  assert.equal(since(warsaw(2026, 12, 21, 23, 50)), 'wczoraj, 23:50')
+  assert.equal(since(warsaw(2026, 12, 21, 23, 50), warsaw(2026, 12, 22, 0, 10)), 'wczoraj, 23:50')
+  assert.equal(since(warsaw(2026, 12, 18, 9)), '18.12')
+  assert.equal(since({ at: warsaw(2026, 12, 22, 8), zone: 'Europe/London' }), '07:00 (czas: Wielka Brytania)')
 })
 
 test('a zone is named only when it is not the person\'s own', () => {

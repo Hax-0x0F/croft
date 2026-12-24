@@ -62,7 +62,7 @@ function LostBar({ since, onRetry, busy }: Lost) {
   const t = useTexts()
   const bar = useRef<HTMLDivElement>(null)
   useRoomBelow(bar, '--lost')
-  return <div className="croft-toast croft-lost" ref={bar}><Glyph tone="warn" /><p>{t.lost} <Time value={since} exact /></p><ActionButton action={{ label: t.connect, onPress: onRetry, busy }} /></div>
+  return <div className="croft-toast croft-lost" ref={bar}><Glyph tone="warn" /><p>{t.lost} <Time value={since} since /></p><ActionButton action={{ label: t.connect, onPress: onRetry, busy }} /></div>
 }
 
 /** One long work in the list of running work. */

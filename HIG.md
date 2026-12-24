@@ -209,8 +209,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)
-- **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since today,
-  09:42" and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
+- **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since 09:42"
+  and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
   data on screen, how to try again, and what it switches off. (types for the bar, person for switching off)
 - **Work that runs for minutes or longer** shows a turning mark beside the bell on every screen, only while it runs.
   The mark opens its own list, "Running", with the progress, the time left and "Stop" when the work can stop

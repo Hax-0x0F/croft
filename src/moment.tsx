@@ -1,6 +1,6 @@
 // A time on a screen: it moves on by itself and says the whole of it in a tip.
 import { createContext, useContext, useSyncExternalStore } from 'react'
-import { formats, fullText, isoText, partsOf, timeText, whenText, type Moment } from './format'
+import { formats, fullText, isoText, partsOf, sinceText, timeText, type Moment } from './format'
 import { LangContext } from './texts'
 import { Tipped } from './tip'
 
@@ -31,12 +31,12 @@ function watch(changed: () => void) {
   }
 }
 
-/** Internal: a moment as a value. `exact` leaves "5 min ago" out, for a time that a sentence leads up to. */
-export function Time({ value, exact }: { value: Moment; exact?: boolean }) {
+/** Internal: a moment as a value. `since`: it follows a word that says since when, so it has no "5 min ago". */
+export function Time({ value, since }: { value: Moment; since?: boolean }) {
   const lang = useContext(LangContext)
   const now = useContext(NowContext)
   const still = useContext(Still)
-  const read = () => (exact ? whenText : timeText)(value, { now: now(), lang })
+  const read = () => (since ? sinceText : timeText)(value, { now: now(), lang })
   const text = useSyncExternalStore(watch, read, read)
   const { tone } = partsOf(value)
   const shown = <time dateTime={isoText(value)}>{text}</time>
