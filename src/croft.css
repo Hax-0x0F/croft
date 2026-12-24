@@ -7,6 +7,9 @@
     font: 400 var(--t-m) / 1.45 var(--font); -webkit-text-size-adjust: 100%;
   }
   h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+  /* The sides of a phone held on its side that the sensor housing takes. Named once, so that the screen test can give
+     them a value: no engine there has a housing. They are zero without `viewport-fit=cover` and on other screens. */
+  :root { --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   a { color: var(--accent); }
 
@@ -14,7 +17,7 @@
   /* The app is one layer of its own, so lists, menus and dialogs, drawn after it, always lie on top. */
   /* --column is the width of the right column. --left and --beside are what stands on both sides of the content: the
      corner keeps left of the column, and a message at the bottom is centred between them, like the bar. */
-  .croft-shell { --column: clamp(356px, 32vw, 408px); --left: 224px; --right: 0px; --beside: 0px; --under: var(--bar, 0px); }
+  .croft-shell { --column: clamp(356px, 32vw, 408px); --left: calc(224px + var(--safe-left)); --right: 0px; --beside: 0px; --under: var(--bar, 0px); }
   .croft-shell[data-column="details"] { --beside: var(--column); }
   @media (width >= 900px) { .croft-shell[data-column="map"] { --beside: var(--column); } }
   @media (width >= 720px) { .croft-shell[data-help] { --beside: var(--column); } }
@@ -27,7 +30,7 @@
   .croft-shell { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); min-height: 100dvh; transition: grid-template-columns var(--move) var(--ease); }
   .croft-side {
     position: sticky; top: 0; height: 100dvh; background: var(--side); color: var(--side-ink);
-    padding: var(--s-5) var(--s-3); display: flex; flex-direction: column; gap: var(--s-5);
+    padding: var(--s-5) var(--s-3); padding-left: calc(var(--s-3) + var(--safe-left)); display: flex; flex-direction: column; gap: var(--s-5);
   }
   .croft-brand { min-height: 32px; padding: 0 0 0 var(--s-3); font-size: var(--t-l); font-weight: 700; display: flex; align-items: center; gap: var(--s-2); }
   .croft-nav { display: flex; flex-direction: column; gap: 2px; }
@@ -44,13 +47,15 @@
   .croft-nav-mark { position: absolute; left: 0; top: 0; border-radius: var(--r-control); background: var(--sheet); transition: transform var(--move) var(--ease), width var(--move) var(--ease), height var(--move) var(--ease); }
   .croft-nav :is(a, button) { position: relative; transition: color var(--fast), background var(--fast); }
   .croft-nav :is(a, button)[aria-current] { color: var(--ink); font-weight: 600; }
-  .croft-skip { position: fixed; z-index: 20; left: var(--s-3); top: -100px; }
+  .croft-skip { position: fixed; z-index: 20; left: calc(var(--s-3) + var(--safe-left)); top: -100px; }
   .croft-skip:focus { top: var(--s-3); }
   .croft-main:focus, h1[tabindex="-1"]:focus { outline: none; }
   .croft-nav :is(a, button)[aria-current] svg { color: var(--accent); }
   .croft-nav-group { margin-top: var(--s-4); display: flex; flex-direction: column; gap: 2px; }
   .croft-nav-group p { padding: 0 var(--s-3) var(--s-1); font-size: var(--t-s); color: var(--side-ink-2); }
-  .croft-main { container: main / inline-size; min-width: 0; }
+  /* A right column reaches the edge of the screen and keeps clear of it itself. */
+  .croft-main { container: main / inline-size; min-width: 0; padding-right: var(--safe-right); }
+  .croft-shell[data-column] .croft-main { padding-right: 0; }
 
   /* ---- page */
   /* The width follows from what is on the page, so title, main button and boxes share both edges. The first rule is for
@@ -172,7 +177,7 @@
   .croft-failed { padding: var(--s-4); }
   .croft-failed .croft-notice { margin: 0; }
   /* ---- corner and its column */
-  .croft-corner { position: absolute; z-index: 4; top: calc((64px - var(--target)) / 2); right: calc(var(--beside) + 16px); display: flex; align-items: center; gap: var(--s-1); }
+  .croft-corner { position: absolute; z-index: 4; top: calc((64px - var(--target)) / 2); right: calc(max(var(--beside), var(--safe-right)) + 16px); display: flex; align-items: center; gap: var(--s-1); }
   .croft-corner .croft-icon { position: relative; width: var(--target); height: var(--target); color: var(--ink); }
   .croft-corner .croft-icon > svg { width: 22px; height: 22px; }
   .croft-corner .croft-icon:hover { background: var(--ground); }
@@ -234,7 +239,7 @@
     .croft-shell[data-column="map"] > .croft-panel { transition: none; }
   }
   @media (width >= 720px) {
-    .croft-panel { padding-right: env(safe-area-inset-right); }
+    .croft-panel { padding-right: var(--safe-right); }
     .croft-panel-foot { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
   }
 
@@ -685,7 +690,7 @@
   .croft-search > [data-hint] > input, .croft-search > [data-hint]::after { grid-area: 1 / 1; }
   .croft-search > [data-hint]::after { content: attr(data-hint); visibility: hidden; height: 0; overflow: hidden; padding-right: var(--s-1); white-space: pre; font: 400 var(--t-field) / 1.3 var(--font); }
   .croft-search input::placeholder { color: var(--ink-2); opacity: 1; }
-  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - var(--beside)) / 2); bottom: calc(var(--s-5) + var(--under) + var(--lost, 0px) + var(--stack, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - var(--beside) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
+  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - max(var(--beside), var(--safe-right))) / 2); bottom: calc(var(--s-5) + var(--under) + var(--lost, 0px) + var(--stack, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - max(var(--beside), var(--safe-right)) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
 
   /* From the bottom: the bar of selected rows or of settings, then the lost connection, then on a phone the entries that
      came, then what just happened. */
@@ -869,10 +874,11 @@
   .croft-gate-side { display: grid; grid-template-rows: auto 1fr; padding: var(--s-6); background: var(--accent); color: var(--accent-ink); }
   /* A pale accent over so much room would glare in the dark. */
   [data-theme="dark"] .croft-gate-side { background: color-mix(in oklab, var(--accent) 24%, var(--ground)); color: var(--ink); }
+  .croft-gate-side { padding-left: max(var(--s-6), var(--safe-left)); }
   .croft-gate-side p { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: 700; }
   .croft-gate-side > div { display: grid; place-items: center; }
   .croft-gate-side > div > svg { width: min(100%, 420px); height: auto; }
-  .croft-gate main { display: grid; place-items: center; padding: var(--s-5); }
+  .croft-gate main { display: grid; place-items: center; padding: var(--s-5) max(var(--s-5), var(--safe-right)) var(--s-5) var(--s-5); }
   .croft-gate form { display: grid; gap: var(--s-4); width: min(340px, 100%); }
   .croft-gate form > [role="alert"]:empty { display: none; }
   .croft-gate form > a { justify-self: start; font-size: var(--t-s); }
@@ -949,6 +955,8 @@
   @media (width < 900px) {
     .croft-map { display: flex; flex-direction: column; }
     .croft-canvas { margin: 0 var(--s-2) var(--s-2); }
+    .croft-map > .croft-canvas { margin-right: max(var(--s-2), var(--safe-right)); }
+    .croft-map > .croft-bench-head { padding-right: var(--safe-right); }
     .croft-map > .croft-panel { border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px -12px var(--shadow); max-height: 72%; }
     .croft-map > .croft-panel .croft-panel-head { padding: var(--s-3) var(--s-4); }
     .croft-map > .croft-panel .croft-panel-head h2 { font-size: var(--t-l); }
@@ -1020,7 +1028,8 @@
   /* ---- phone: navigation at the bottom, within thumb reach */
   @media (width < 720px) {
     .croft-shell { --left: 0px; display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
-    .croft-side { position: fixed; inset: auto 0 0; z-index: 5; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+    .croft-side { position: fixed; inset: auto 0 0; z-index: 5; height: auto; padding: 4px max(4px, var(--safe-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, var(--safe-left)); }
+    .croft-main { padding-left: var(--safe-left); }
     .croft-brand { display: none; }
     /* An item is as wide as a thumb needs, never wider: a share of the window would make three items into slabs. The
        row stays in the middle of a wide window. It has at most five places, which share a narrow one equally, except
@@ -1037,7 +1046,7 @@
     /* A long menu scrolls between the name and the account. Its padding leaves room for the focus outline. */
     .croft-nav { min-height: 0; margin: 0 calc(-1 * var(--s-3)); padding: 3px var(--s-3); overflow-y: auto; scrollbar-width: thin; }
     [data-side="icons"] .croft-account { justify-content: center; padding: 0; }
-    .croft-shell[data-side="icons"] { --left: 64px; }
+    .croft-shell[data-side="icons"] { --left: calc(64px + var(--safe-left)); }
     .croft-brand > .croft-icon { margin-left: auto; color: var(--side-ink); }
     .croft-brand > .croft-icon svg { color: inherit; }
     [data-side="icons"] .croft-brand { flex-direction: column; gap: var(--s-3); padding: 0; }
@@ -1052,7 +1061,7 @@
     .croft-shell > .croft-panel { box-shadow: -12px 0 32px -16px var(--shadow); }
   }
   @media (width < 720px) {
-    .croft-shell > .croft-panel { width: 100%; border: 0; bottom: calc(60px + env(safe-area-inset-bottom)); }
+    .croft-shell > .croft-panel { width: 100%; border: 0; bottom: calc(60px + env(safe-area-inset-bottom)); padding-inline: var(--safe-left) var(--safe-right); }
     /* The list leaves the menu at the bottom in view. */
     .croft-notices, .croft-find { max-height: calc(var(--available-height) - 60px - env(safe-area-inset-bottom)); }
     .croft-bench-list { margin: 0 var(--s-2) var(--s-2); }
@@ -1082,10 +1091,10 @@
     .croft-dates > div:last-child { width: min(300px, 100vw - 18px); }
     .croft-dates > div:first-child:not(:only-child) { display: grid; grid-template-columns: 1fr 1fr; }
     .croft-gate { grid-template: auto 1fr / 1fr; }
-    .croft-gate-side { grid-template-rows: auto; padding: var(--s-4) var(--s-5); }
+    .croft-gate-side { grid-template-rows: auto; padding: var(--s-4) max(var(--s-5), var(--safe-right)) var(--s-4) max(var(--s-5), var(--safe-left)); }
     .croft-gate-side p { font-size: var(--t-l); }
     .croft-gate-side > div { display: none; }
-    .croft-gate main { place-items: start center; padding-top: var(--s-7); }
+    .croft-gate main { place-items: start center; padding-top: var(--s-7); padding-left: max(var(--s-5), var(--safe-left)); }
     .croft-bench-head { padding-inline: var(--s-2); }
     .croft-bar { max-width: calc(100% - 2 * var(--s-4)); margin-bottom: var(--s-4); }
   }

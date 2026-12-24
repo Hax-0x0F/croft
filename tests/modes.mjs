@@ -1,4 +1,5 @@
-// What /a11y.html cannot check, because only the driver of a browser can switch it on: forced colours.
+// What /a11y.html cannot check, because only the driver of a browser can switch it on: forced colours, and the real
+// values of env(safe-area-inset-*) on a phone held on its side (Chromium only).
 //   node tests/modes.mjs [chromium|firefox ...]
 // Starts the dev server on a free port and opens the demos. With no browser named it runs Chromium. Exits with 1 on a
 // finding. scripts/check.sh does not run it.
@@ -107,6 +108,24 @@ async function forcedColours(browser, name) {
   }
 }
 
+/** /a11y.html sets --safe-left and --safe-right itself. This says that they come from env(). */
+async function sensorHousing(browser) {
+  for (const url of ['/index.html#/settings', '/index.html#/copies', '/vacuum.html#/']) {
+    const at = (what) => `chromium, a phone on its side, ${url}: ${what}`
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 } })
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, right: 59, bottom: 21 } })
+    await page.goto(origin + url)
+    await page.locator('h1').first().waitFor()
+    for (const [what, control] of [['the menu', page.locator('.croft-nav a').first()], ['the account', page.locator('.croft-account')]]) {
+      expect((await control.boundingBox()).x >= 59, at(`${what} lies under the housing on the left`))
+    }
+    const bell = await page.locator('.croft-corner button').last().boundingBox()
+    expect(bell.x + bell.width <= 844 - 59, at('the corner lies under the housing on the right'))
+    await page.close()
+  }
+}
+
 try {
   for (const name of names) {
     const browser = await playwright[name].launch()
@@ -118,6 +137,7 @@ try {
       await probe.close()
       if (forces) await forcedColours(browser, name)
       else console.log(`${name}: forced colours NOT CHECKED, this engine does not force them`)
+      if (name === 'chromium') await sensorHousing(browser)
     } finally {
       await browser.close()
     }
