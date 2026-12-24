@@ -1,0 +1,15 @@
+/* What the versions add to the library. Unlayered, so it wins over @layer croft. */
+.acts{position:fixed;z-index:20;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 12px;border-radius:8px;background:#39423f}
+.acts button{border:0;background:none;color:#fff;font:400 14px var(--font);text-decoration:underline;cursor:pointer}
+
+/* A page whose list has tools is as wide as one with a bare table. */
+.croft-page:has(> .f-one){--page:1264px}
+.f-one,.f-box{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.f-box{padding:var(--s-4);border:1px solid var(--line);border-radius:var(--r-float);background:var(--sheet);box-shadow:0 1px 2px color-mix(in oklab,var(--shadow) 40%,transparent)}
+.f-group>.croft-bench-tools{margin-bottom:var(--s-1)}
+/* Inside the box a line across all of it keeps the tools apart from the columns. */
+[data-inside]>.croft-bench-tools{margin:0 calc(-1*var(--s-4));padding:0 var(--s-4) var(--s-4);border-bottom:1px solid var(--line)}
+/* On a phone the order is in the sheet, so its field above the table is gone. */
+:is(.f-one,.f-group) .croft-table-order{display:none}
+/* Version 1: the bare table under the group "Pokaż". */
+.croft-page>.croft-section+:is(.croft-table,.croft-empty,.croft-table-order){margin-top:var(--s-3)}

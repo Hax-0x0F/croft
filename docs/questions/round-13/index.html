@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Quiz 7</title>
+<meta name="claude:search" content="A quiz in Polish with one question about the look of web panels: where the search and the filters of a table stand. It shows three live versions of one screen, in a window and on a phone, that can be pressed and tried. A person picks a version, writes a note and copies the answer as text. The page is dark gray.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<!-- Live samples from the library: `pnpm dev`, /docs/questions/round-13/index.html, or the folder that vite.config.ts builds. -->
+<style>
+/* The page keeps one dark gray and never looks like a sample. It does not load Croft. */
+:root{color-scheme:dark;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#39423f;color:#fff;font:400 16px/1.45 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+.page{max-width:1520px;margin:auto;padding:24px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+:is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+h2:focus{outline:none}
+h2{margin-top:24px;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px;text-wrap:balance}
+#note{display:grid;gap:8px;max-width:76ch;color:#d5dcda}
+.panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.panels label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a}
+.set{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:20px}
+.v{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;max-width:90ch;font-size:15px;color:#d5dcda}
+.pick em{font-style:normal;font-size:13px;font-weight:400;margin-left:10px;padding:1px 8px;border:1px solid #fff;border-radius:10px;white-space:nowrap}
+.frames{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
+.frame{flex:1 1 600px;min-width:0;max-width:1240px;overflow:hidden;border-radius:4px;background:#e6ebea}
+.frame>div{overflow:hidden}
+.frame iframe{display:block;border:0;transform-origin:0 0;color-scheme:normal}
+.frame[data-w=phone]{flex:0 1 390px}
+/* A window on a phone keeps letters that can be read, and moves sideways in its own box. */
+.frame[data-moves]{overflow-x:auto;overscroll-behavior-x:contain}
+.v:has(.pick input:checked) .frame{outline:5px solid #ffd54a}
+.hint{display:none;font-size:15px;color:#d5dcda}
+:has(>.frames>[data-moves])>.hint{display:block}
+.more{display:flex;flex-wrap:wrap;gap:4px 20px}
+.acts{display:contents}
+.more button{min-height:32px;padding:0;border:0;background:none;color:#d5dcda;font:400 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(pointer:coarse){.more button{min-height:44px}}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:28px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+/* One frame over the whole page. It stays the same element, so the sample keeps its state. */
+body:has(.big){overflow:hidden}
+.big{position:fixed;z-index:9;inset:52px 0 0;max-width:none;border-radius:0;outline:0!important;overflow:auto}
+#small{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:flex-end;height:52px;padding:4px 16px;background:#39423f}
+#small[hidden]{display:none}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+#out{flex-basis:100%}
+#out textarea{max-width:900px;resize:none;margin-top:12px}
+#out[hidden]{display:none}
+@media(max-width:1000px){.frame[data-w=phone]{order:-1}}
+@media(max-width:720px){.page{padding-top:12px}h2{font-size:26px}.pick b{font-size:18px}.pick em{margin-left:8px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Quiz 7: szukanie i filtry</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<main id="here"></main>
+<div class="end"><button type="button" class="own go" id="copy">Kopiuj odpowiedź</button><div id="out" hidden><p id="said" role="status"></p><textarea id="text" readonly aria-label="Odpowiedź"></textarea></div></div>
+</div>
+<div id="small" hidden><button type="button" class="own">Zmniejsz</button></div>
+<script>
+{
+// opts: name, what it is and costs, whether it is how an app does it today. pick: the index of my pick.
+const Q={id:'filters',name:'Szukanie i filtry',ask:'Gdzie mają stać szukanie i filtry nad tabelą?',
+note:['Przy ladzie w wypożyczalni stoi klient i pyta o coś do ogrodu. Pracownik otwiera listę narzędzi, wpisuje nazwę albo wybiera rodzaj i stan. Na próbkach rodzaj „Ogród” jest już wybrany. Wyłącz go, wybierz coś innego, wpisz nazwę. Przycisk „Nic nie pasuje” pod próbką pokazuje pustą listę.',
+'Drugi przykład to parter domu. Tabela urządzeń jest tam jedną z trzech grup, więc ma być widać, że filtry dotyczą tylko jej.'],
+height:760,wide:1200,panels:['Sama tabela: narzędzia do wypożyczenia','Tabela wśród innych grup: parter domu'],pick:1,opts:[
+ ['W osobnej grupie „Pokaż”','Szukanie i każdy filtr mają swój wiersz, jak w ustawieniach. Cena: lista zaczyna się nisko, a na telefonie pierwsze narzędzie jest dopiero w połowie ekranu. Filtry wyglądają też inaczej niż na liście zadań w panelu Zadania.','Tak wychodzi dziś'],
+ ['W jednym rzędzie nad ramką tabeli','Tak samo jak na liście zadań w panelu Zadania, więc wystarczy nauczyć się raz. Na telefonie zostaje szukanie i przycisk „Filtry”, który otwiera je na dole ekranu. Cena: rząd leży na szarym tle, poza ramką, więc na stronie z kilkoma grupami trochę słabiej widać, że należy do tabeli.'],
+ ['W jednym rzędzie w ramce, nad kolumnami','Widać od razu, której tabeli dotyczą filtry. Na telefonie działa to tak samo jak w wersji wyżej. Cena: w ramce jest o jedną linię więcej, a te same filtry stoją gdzie indziej niż na liście zadań.']]};
+const PHONE=390,KEY='answers-13',$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
+let state={},panel='a',dark=false;
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const src=(v)=>`sample.html#${Q.id}/${v}/${panel}/${dark?'dark':'light'}`;
+// A frame is drawn at the width of a real window and made smaller, but not below what can be read.
+const fit=()=>{for(const f of all('.frame')){const big=f.classList.contains('big');if(big)f.style.height='';const w=f.clientWidth,phone=f.dataset.w==='phone',natural=phone?Math.min(PHONE,w):Math.max(Q.wide,w),k=Math.min(1,Math.max(w/natural,phone?0:big?.75:.55)),
+  // Beside a phone a window made smaller gets taller, so that less of the page stays empty under it.
+  h=big?Math.max(Q.height,f.clientHeight/k):!phone&&f.nextElementSibling.offsetTop===f.offsetTop?Math.min(Q.height/k,Math.max(Q.height,880)):Q.height+(phone&&w<360?80:0),box=f.firstElementChild,i=box.firstElementChild;
+ i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;box.style.width=Math.floor(natural*k)+'px';box.style.height=Math.floor(h*k)+'px';f.style.height=big?'':Math.floor(h*k)+'px';
+ // On a phone the box starts past the menu, at what the question is about.
+ const moves=Math.floor(natural*k)>w;if(moves&&!f.hasAttribute('data-moves'))requestAnimationFrame(()=>{f.scrollLeft=224*k});f.toggleAttribute('data-moves',moves)}};
+const frame=(title,url,w)=>`<div class="frame" data-w="${w}"><div><iframe title="${title}" src="${url}"></iframe></div></div>`;
+const under=(n)=>`<p class="hint">Okno jest szersze niż ekran. Przesuń je w bok.</p><div class="more"><span class="acts"></span><button type="button" data-again aria-label="Od nowa: ${n}">Od nowa</button><button type="button" data-big aria-label="Na całe okno: ${n}">Na całe okno</button></div>`;
+const show=()=>{const mine=state[Q.id]??{};
+ $('#here').innerHTML=`<h2 id="ask">${Q.ask}</h2><div id="note">${Q.note.map((p)=>`<p>${p}</p>`).join('')}</div><div class="panels" role="radiogroup" aria-label="Przykład">${Q.panels.map((n,i)=>`<label><input type="radio" name="panel" value="${'ab'[i]}" ${'ab'[i]===panel?'checked':''}>${n}</label>`).join('')}</div><div class="set" role="radiogroup" aria-labelledby="ask">${Q.opts.map(([n,d,now],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}${now?`<em>${now}</em>`:''}</b><small>${d}${i===Q.pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frame(n,src(i+1),'window')}${frame(`${n}, telefon`,src(i+1),'phone')}</div>${under(n)}</div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label><textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga"></textarea>`;
+ $('#here textarea').value=mine.note??'';fit()};
+// The hash of a frame changes and its page stays. The sample listens to it.
+const turn=()=>all('.v').forEach((v,i)=>{for(const f of all('iframe',v)){const url=src(i+1);f.contentWindow.location.replace(new URL(url,document.baseURI).href);f.dataset.src=url}});
+const small=()=>{const f=$('.big');if(!f)return;f.classList.remove('big');$('#small').hidden=true;fit();f.closest('.v').querySelector('[data-big]').focus()};
+// A sample says which buttons stand under it, and a press goes back to it (to the window and the phone alike).
+addEventListener('message',(e)=>{if(!e.data?.acts)return;
+ const f=all('iframe').find((x)=>x.contentWindow===e.source);if(!f)return;
+ const box=f.closest('.v').querySelector('.acts'),held=box.contains(document.activeElement)&&document.activeElement.dataset.act;box.textContent='';
+ for(const [id,label] of e.data.acts){const b=document.createElement('button');b.type='button';b.dataset.act=id;b.textContent=label;box.append(b);if(id===held)b.focus()}});
+$('#here').addEventListener('change',(e)=>{const {name,value}=e.target;if(name==='panel'){panel=value;turn()}
+ if(name==='choice'){state[Q.id]={...state[Q.id],choice:value};keep()}});
+$('#here').addEventListener('input',(e)=>{if(e.target.matches('textarea')){state[Q.id]={...state[Q.id],note:e.target.value};keep()}});
+$('#here').addEventListener('click',(e)=>{const b=e.target.closest('button'),v=b?.closest('.v');if(!v)return;const frames=all('iframe',v);
+ if(b.dataset.act)for(const f of frames)f.contentWindow.postMessage({act:b.dataset.act},'*');
+ // A new frame and not reload(): the page may not reach into a frame of a sandbox.
+ if('again' in b.dataset){v.querySelector('.acts').textContent='';for(const f of frames){const next=f.cloneNode();if(f.dataset.src)next.src=f.dataset.src;f.replaceWith(next)}}
+ if('big' in b.dataset){v.querySelector('.frame').classList.add('big');$('#small').hidden=false;fit();$('#small button').focus()}});
+$('#small').addEventListener('click',small);
+addEventListener('keydown',(e)=>{if(e.key==='Escape')small()});
+$('#theme').addEventListener('click',(e)=>{dark=!dark;e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark);turn()});
+$('#copy').addEventListener('click',async()=>{const {choice,note}=state[Q.id]??{},said=note?.trim().replace(/\s*\n\s*/g,' '),text=$('#text');
+ // The text is on the page in any case: the browser may refuse the clipboard, or wait for a permission.
+ text.value=`Quiz 7 (runda 13)\n${Q.name}: ${choice==='none'?'Żadna z tych':Q.opts[choice-1]?.[0]??'brak odpowiedzi'}${said?` (${said})`:''}`;text.rows=3;$('#out').hidden=false;$('#said').textContent='';
+ try{await navigator.clipboard.writeText(text.value);$('#said').textContent='Skopiowane. Wklej w rozmowie.'}
+ catch{$('#said').textContent='Przeglądarka nie pozwala kopiować. Tekst jest zaznaczony: skopiuj go ręcznie.';text.focus();text.select()}});
+addEventListener('resize',fit);
+show();
+}
+</script>
+</body>
+</html>

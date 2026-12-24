@@ -1,11 +1,12 @@
 # Picture questions
 
-Twelve rounds of questions about the look, asked from 2026-12-22 to 2026-12-24. Open a round's `index.html` from disk to see what
+Thirteen rounds of questions about the look, asked from 2026-12-22 to 2026-12-24. Open a round's `index.html` from disk to see what
 was asked. The answers to rounds 1 to 8 are in [ADR 0002](../adr/0002-the-look-is-chosen-with-pictures.md). Round 9
 is in [ADR 0005](../adr/0005-twelve-situations.md), and round 10, about forms, in
 [ADR 0006](../adr/0006-nine-answers-about-forms.md). Round 11, about lists, large things and signing
 in, is in [ADR 0007](../adr/0007-nine-answers-about-lists-and-signing-in.md). Round 12, about columns, keys, comments
-and words, is in [ADR 0008](../adr/0008-twelve-answers-about-columns-keys-and-words.md). Rounds 6 to 12 show live samples and need `pnpm dev`. Their
+and words, is in [ADR 0008](../adr/0008-twelve-answers-about-columns-keys-and-words.md). Round 13, one question about the place of the search
+and the filters of a table, has no answer yet. Rounds 6 to 13 show live samples and need `pnpm dev`. Their
 samples draw with today's library, so they may no longer look as they were asked. The pages are in Polish because the owner answers them, and they show the names that the demos had at that
 time. A `shots.html` works only with the library of its round.
 
@@ -38,6 +39,7 @@ time. A `shots.html` works only with the library of its round.
    with relative addresses. The artifact runs in a sandbox. So the page and its samples talk with `postMessage` and
    never reach into each other, "Od nowa" makes a new frame, and a large view opens on the page itself, not in a new
    window. Test the built folder under the policy of the artifact server, also in an `iframe` with `sandbox`.
+   `round-13` is built the same way. It has one question, so its page has no steps. Copy it for a single question.
 6. The browser keeps the answers. The owner presses "Kopiuj odpowiedzi" and pastes them into the chat. Rounds 1 to 5
    could also save to a Claude page, so opened locally they show a red message that saving does not work.
 7. Build the answers, then look at the real screen together. A picture has misled us once.
