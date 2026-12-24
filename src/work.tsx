@@ -281,7 +281,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
     if (!step) return
     const buttons = [...body.current!.querySelectorAll<HTMLElement>('[data-key]')]
-    // From the row that holds the focus, also when it is on its box or on a time.
+    // From the row that holds the focus, also when it is on its box.
     const row = (document.activeElement as HTMLElement).closest('tr')
     const next = buttons.findIndex((button) => button.closest('tr') === row) + step
     e.preventDefault()
@@ -292,7 +292,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   }
   const draw = (row: T, c: GridColumn<T>) => <CellValue value={c.cell(row)} code={c.code} />
   // The name of a row is its button, at every width.
-  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}><Still value={true}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</Still></button>
+  const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</button>
   const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
   if (phone) {
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
@@ -309,25 +309,28 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
         {order}
         {long.before}
         {allPlace && checked && rows && !all && createPortal(<ActionButton action={{ label: t.selectAll, onPress: selectAll }} />, allPlace)}
-        <table className="croft-grid croft-lines" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length : undefined}>
-          <tbody ref={body} onKeyDown={move} onFocus={long.near}>
-            {!rows && <BoneRows columns={1} rows={8} />}
-            {drawn?.map((row, y) => {
-              const [key, name] = [rowKey(row), `${id}-${y}`]
-              const second = under.map((c) => ({ c, value: c.cell(row) })).filter(({ value }) => !isEmpty(value))
-              return (
-                <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 1 : undefined} onClick={() => pick(row)}>
-                  {tick(key, name)}
-                  <td>
-                    {button(row, key, name, main)}
-                    {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span><CellValue value={value} code={c.code} /></Fragment>)}</small>}
-                  </td>
-                  {end && <td data-end>{draw(row, end)}</td>}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        {/* A time in a list is text alone, as in a `DataTable`. */}
+        <Still value={true}>
+          <table className="croft-grid croft-lines" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length : undefined}>
+            <tbody ref={body} onKeyDown={move} onFocus={long.near}>
+              {!rows && <BoneRows columns={1} rows={8} />}
+              {drawn?.map((row, y) => {
+                const [key, name] = [rowKey(row), `${id}-${y}`]
+                const second = under.map((c) => ({ c, value: c.cell(row) })).filter(({ value }) => !isEmpty(value))
+                return (
+                  <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 1 : undefined} onClick={() => pick(row)}>
+                    {tick(key, name)}
+                    <td>
+                      {button(row, key, name, main)}
+                      {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span><CellValue value={value} code={c.code} /></Fragment>)}</small>}
+                    </td>
+                    {end && <td data-end>{draw(row, end)}</td>}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </Still>
         {long.after}
       </>
     )
@@ -336,31 +339,34 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     <>
       {long.status}
       {long.before}
-      <table className="croft-grid" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
-        <thead><tr aria-rowindex={long.long ? 1 : undefined}>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c) => (
-          <th key={c.header} scope="col" data-end={c.numeric || undefined} data-fill={c.fill || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
-            {c.sort && sort ? <SortButton column={c} rows={rows} sort={sort} onSort={onSort} /> : c.header}
-          </th>
-        ))}</tr></thead>
-        <tbody ref={body} onKeyDown={move} onFocus={long.near}>
-          {!rows && <BoneRows columns={columns.length + (checked ? 1 : 0)} rows={12} />}
-          {drawn?.map((row, y) => {
-            const key = rowKey(row)
-            // Not the key: a space in it would split the reference below in two.
-            const name = `${id}-${y}`
-            return (
-              <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 2 : undefined} onClick={() => pick(row)}>
-                {tick(key, name)}
-                {columns.map((c, i) => (
-                  <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
-                    {i === 0 ? button(row, key, name, c) : draw(row, c)}
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      {/* A time in a list is text alone, as in a `DataTable`. */}
+      <Still value={true}>
+        <table className="croft-grid" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
+          <thead><tr aria-rowindex={long.long ? 1 : undefined}>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c) => (
+            <th key={c.header} scope="col" data-end={c.numeric || undefined} data-fill={c.fill || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
+              {c.sort && sort ? <SortButton column={c} rows={rows} sort={sort} onSort={onSort} /> : c.header}
+            </th>
+          ))}</tr></thead>
+          <tbody ref={body} onKeyDown={move} onFocus={long.near}>
+            {!rows && <BoneRows columns={columns.length + (checked ? 1 : 0)} rows={12} />}
+            {drawn?.map((row, y) => {
+              const key = rowKey(row)
+              // Not the key: a space in it would split the reference below in two.
+              const name = `${id}-${y}`
+              return (
+                <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 2 : undefined} onClick={() => pick(row)}>
+                  {tick(key, name)}
+                  {columns.map((c, i) => (
+                    <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
+                      {i === 0 ? button(row, key, name, c) : draw(row, c)}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </Still>
       {long.after}
     </>
   )

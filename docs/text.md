@@ -39,9 +39,11 @@ differ. The library writes it, in Polish and English. (types)
 
 (test)
 
-- **The tip** has the whole time on hover, focus and tap, by the person's own clock. A time of another zone says
-  `Twojego czasu` there. A time in a row or a link that opens something has no tip: the page that opens has it.
-  A press on a time in a table shows the tip and does not open the row. (types for where, test for the words)
+- **The tip** has the whole time on hover, focus and tap, by the person's own clock, and a dotted line under the time
+  says that it is there. A time of another zone says `Twojego czasu` there. (test for the words)
+- **A time in a list is text alone:** in a `DataTable` and a `DataGrid`, at every width, it has no dotted line, no tip
+  and no stop for the Tab key, and a press on it does what a press on the rest of the row does. A `Row` or a link that
+  opens something has no tip either. (test)
 - **A zone is named only when its clock differs from the person's own** at some time of that year. (test)
 - **Midnight:** minutes come first, so 23:50 is `20 min temu` at 00:10. From an hour on it goes by the day of the
   calendar, so it is `wczoraj, 23:50` also when the night of a clock change is 23 or 25 hours long. (test)
@@ -60,7 +62,9 @@ differ. The library writes it, in Polish and English. (types)
   an hour stays without one. (test)
 
 Limits: from the day before yesterday on, an earlier time in a list, in `Facts`, `Row value` and `Comments` shows its
-date alone, and the hour is in the tip. Each time with a tip is one more stop for the Tab key in a list.
+date alone. In `Facts`, `Row value` and `Comments` the hour is in the tip. In a list it is lost: it is only on the page
+or in the details that the row opens. A list whose rows open nothing has to show the hour in another way, such as a
+column of text from `useFormat().stamp`, or the app does without it.
 
 ## Numbers, sizes, durations and counts
 
@@ -97,8 +101,8 @@ A number always stands with its unit, and the two never part at the end of a lin
 ## In code
 
 Give a `Date` where the library takes a value: a cell of a table, `Facts`, `Row value`, `when` of `Timeline` and
-`Comments`, `since` of `Shell lost`, `sort` of a column. The library writes it, moves it on and puts the whole time
-in a tip.
+`Comments`, `since` of `Shell lost`, `sort` of a column. The library writes it, moves it on and, outside a list, puts
+the whole time in a tip.
 
 ```tsx
 <DataTable columns={[{ header: 'Kiedy', cell: (c) => c.at, sort: (c) => c.at }]} />

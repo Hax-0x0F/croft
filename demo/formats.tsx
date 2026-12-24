@@ -31,6 +31,12 @@ export function Formats() {
       <Section title="Czas">
         <DataTable label="Zdarzenia" {...events} columns={COLUMNS} rowKey={(e) => e.what} empty={{ title: 'Nie ma jeszcze żadnego zdarzenia' }} />
       </Section>
+      <Section title="Czas poza listą">
+        <Facts items={[
+          ['Ostatnie połączenie', later(-5 * 60)], ['Zmieniony plan', at(-4, 16, 40)], ['Termin faktury', { at: at(-3), day: true, tone: 'warn' }],
+          ['Kopia w Nowym Jorku', { at: at(0, 8), zone: 'America/New_York' }],
+        ]} />
+      </Section>
       <Section title="Liczby">
         <Facts items={[
           ['Zajęte', `${f.size(1.8e12)} z ${f.size(4e12)}`], ['Ostatnia kopia', f.size(14_000_000_000)], ['Plików', 12_480], ['Trwało', f.duration(5400)],

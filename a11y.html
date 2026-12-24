@@ -162,9 +162,9 @@
         ['/index.html#/catalog/start', 'krótka tabela'], ['/index.html#/catalog/list'],
         // A cleaning older than yesterday: each step of its course has its hour.
         ['/vacuum.html#/history/dom5', 'godziny przebiegu', sees((d) => { const all = [...d.querySelectorAll('.croft-timeline-when')]; return all.length > 0 && all.every((e) => /\d\d:\d\d/.test(e.textContent)) }, 'Krok przebiegu nie ma godziny')],
-        // Every kind of time. A press on a time shows the whole of it, also in a table whose rows open something.
+        // Every kind of time. Outside a list, a press on a time shows the whole of it. In a list it opens the row.
         ['/index.html#/catalog/formats'], ['/index.html#/catalog/formats', 'wąsko', undefined, [320]], ['/index.html#/catalog/formats', 'dymek czasu', many(tap('.croft-when'), must('.croft-tip'))],
-        ['/index.html#/copies', 'dymek czasu w liście', many(tap('.croft-grid .croft-when'), must('.croft-tip'), none('.croft-bench-detail'))],
+        ['/index.html#/copies', 'czas w liście otwiera wiersz', many(tap('.croft-grid time'), must('.croft-bench-detail'), none('.croft-tip'))],
         ['/index.html#/catalog/items'], ['/index.html#/catalog/items', 'wiersz otwarty', many(opened, focused(field))], ['/index.html#/catalog/items', 'wiersz nowy i klawisze', added], ['/index.html#/catalog/items', 'wiersz odrzucony', answer], ['/index.html#/catalog/items', 'wiersz usunięty', removed],
         ['/index.html#/catalog/items/0', 'bez wierszy'], ['/index.html#/catalog/items/0', 'bez wierszy, błąd listy', many(button('Zapisz'), must('.croft-repeat > .croft-error'), none('.croft-band .croft-error'), focused(field))], ['/index.html#/catalog/items/1', 'ostatni wiersz usunięty', many(click('.croft-change'), button('Usuń'), focused('.croft-add button'))], ['/index.html#/catalog/items/12', 'dwanaście wierszy'],
         ['/index.html#/catalog/items', 'wąsko, wiersz otwarty', opened, [320]], ['/index.html#/catalog', 'wiersz otwarty z listą', click('.croft-change')],
@@ -331,13 +331,23 @@
         if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
         // Start draws five rows and says how many there are. The table of values of a chart keeps all of its own.
         if (state === 'krótka tabela' && (d.querySelectorAll('.croft-table:not(details *) tbody tr').length !== 5 || d.querySelectorAll('details .croft-table tbody tr').length !== 6 || ![...d.querySelectorAll('a')].some((a) => a.textContent === 'Pokaż wszystkie (46)'))) found.push({ where, rule: 'błąd testu', help: 'Start nie skraca tabeli', nodes: [], count: 1 })
+        // A time in a list is text: no tip and no stop for the Tab key.
+        const stops = d.querySelectorAll('.croft-table .croft-when, .croft-grid .croft-when')
+        if (stops.length) found.push({ where, rule: 'czas w liście', help: 'Czas w liście ma dymek', nodes: [stops[0].textContent], count: stops.length })
         // A link of a cell answers at its own centre, and the rest of its row is the link of the row.
         const links = d.querySelectorAll('.croft-cell-link')
         if ((state === 'krótka tabela' || url.endsWith('/list')) && !links.length) found.push({ where, rule: 'błąd testu', help: 'Brakuje linków w komórkach', nodes: [], count: 1 })
+        const hit = (el) => { const r = el.getBoundingClientRect(); return d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') }
+        // A press on a time in a row that opens something goes to the link of the row.
+        for (const time of top || d.querySelector('.croft-shell > .croft-panel') ? [] : d.querySelectorAll('.croft-table tr:has(.croft-row-link) td:not(:has(a)) time')) {
+          if (!time.checkVisibility()) continue
+          time.scrollIntoView({ block: 'center' })
+          const name = time.closest('tr').querySelector('.croft-row-link')
+          if (hit(time) !== name) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w czas nie otwiera wiersza', nodes: [time.textContent], count: 1 }); break }
+        }
         // Not under a list, a dialog or a panel that lies over the page: what they cover is out of reach on purpose.
         for (const link of top || d.querySelector('.croft-shell > .croft-panel') ? [] : links) {
           link.scrollIntoView({ block: 'center' })
-          const hit = (el) => { const r = el.getBoundingClientRect(); return d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') }
           const row = link.closest('tr'), name = row.querySelector('.croft-row-link')
           if (hit(link) !== link || (name && (hit(name) !== name || hit(row.lastElementChild) !== name))) { found.push({ where, rule: 'linki', help: 'Naciśnięcie w wierszu nie trafia w swój link', nodes: [link.textContent], count: 1 }); break }
         }

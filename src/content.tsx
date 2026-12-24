@@ -426,38 +426,41 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
       {long.status}
       {sort && columns.some((c) => c.sort) && <TableOrder columns={columns} rows={rows} sort={sort} onSort={onSort} />}
       {long.before}
-      <table className="croft-table" ref={refocus.list} tabIndex={-1} data-arrived={(waited && !!rows) || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
-        <thead>
-          <tr aria-rowindex={long.long ? 1 : undefined}>
-            {columns.map((c) => (
-              <th key={c.header} scope="col" data-end={c.numeric || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
-                {c.sort && sort ? <><SortButton column={c} rows={rows} sort={sort} onSort={onSort} /><span>{c.header}</span></> : c.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody onFocus={long.near}>
-          {!rows && <BoneRows columns={columns.length} rows={5} />}
-          {rows?.slice(0, long.drawn).map((row, y) => (
-            <tr key={rowKey(row)} aria-rowindex={long.long ? y + 2 : undefined}>
-              {columns.map((c, i) => {
-                const value = c.cell(row)
-                const shown = <CellValue value={value} code={c.code} />
-                const href = i > 0 && !isEmpty(value) && c.href?.(row)
-                return (
-                  <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
-                    {i > 0 ? (href ? <a className="croft-cell-link" href={href}><Still value={true}>{shown}</Still></a> : shown) : (
-                      <span className="croft-named">
-                        {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}><Still value={true}>{shown}</Still></a> : shown}
-                      </span>
-                    )}
-                  </td>
-                )
-              })}
+      {/* A time in a list is text alone: no tip and no stop for the Tab key, and a press on it is one on the row. */}
+      <Still value={true}>
+        <table className="croft-table" ref={refocus.list} tabIndex={-1} data-arrived={(waited && !!rows) || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
+          <thead>
+            <tr aria-rowindex={long.long ? 1 : undefined}>
+              {columns.map((c) => (
+                <th key={c.header} scope="col" data-end={c.numeric || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
+                  {c.sort && sort ? <><SortButton column={c} rows={rows} sort={sort} onSort={onSort} /><span>{c.header}</span></> : c.header}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody onFocus={long.near}>
+            {!rows && <BoneRows columns={columns.length} rows={5} />}
+            {rows?.slice(0, long.drawn).map((row, y) => (
+              <tr key={rowKey(row)} aria-rowindex={long.long ? y + 2 : undefined}>
+                {columns.map((c, i) => {
+                  const value = c.cell(row)
+                  const shown = <CellValue value={value} code={c.code} />
+                  const href = i > 0 && !isEmpty(value) && c.href?.(row)
+                  return (
+                    <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
+                      {i > 0 ? (href ? <a className="croft-cell-link" href={href}>{shown}</a> : shown) : (
+                        <span className="croft-named">
+                          {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{shown}</a> : shown}
+                        </span>
+                      )}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Still>
       {long.after}
       {cut && (allHref
         ? <ActionButton action={{ label: `${t.showAll} (${numberText(rows.length, lang)})`, href: allHref }} />

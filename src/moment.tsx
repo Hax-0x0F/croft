@@ -6,7 +6,8 @@ import { Tipped } from './tip'
 
 /** The clock of the panel, which `CroftProvider now` sets. */
 export const NowContext = createContext<() => Date>(() => new Date())
-/** Internal: true inside a link or a button, where a time cannot be a button of its own. */
+/** Internal: true where a time is text alone: inside a link or a button, where it cannot be a button of its own, and in
+ *  a list, where each would be one more stop for the Tab key. */
 export const Still = createContext(false)
 
 /** How often the times on the screen look at the clock, in milliseconds. */
@@ -43,8 +44,7 @@ export function Time({ value, since, keepHour }: { value: Moment; since?: boolea
   const shown = <time dateTime={isoText(value)}>{text}</time>
   const look = tone ? <span className="croft-status" data-tone={tone} data-form="word">{shown}</span> : shown
   if (still) return look
-  // A press on the time shows its tip, and does not open the row that it stands in.
-  return <Tipped text={fullText(value, { now: now(), lang })}><button type="button" className="croft-tipped croft-when" onClick={(e) => e.stopPropagation()}>{look}</button></Tipped>
+  return <Tipped text={fullText(value, { now: now(), lang })}><button type="button" className="croft-tipped croft-when">{look}</button></Tipped>
 }
 
 /** The formats of the panel, for a sentence of the app: `const f = useFormat()`, then `f.when(copy.at)`. */
