@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Quiz 6</title>
+<meta name="claude:search" content="A quiz in Polish about the look of web panels, with eight questions. Each question shows two or three live versions of one screen, in a window and on a phone, that can be pressed and tried. A person picks a version, writes a note and copies all answers as text. The page is dark gray, one question at a time.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<!-- Live samples from the library: `pnpm dev`, /docs/questions/round-12/index.html, or the folder that vite.config.ts builds. -->
+<style>
+/* The page keeps one dark gray and never looks like a sample. It does not load Croft. */
+:root{color-scheme:dark;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#39423f;color:#fff;font:400 16px/1.45 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+.page{max-width:1520px;margin:auto;padding:24px max(16px,3vw) 64px}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;font-weight:600}
+.own{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:500 16px/1.2 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.own:disabled{visibility:hidden}
+.own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
+:is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+h2:focus{outline:none}
+#steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
+#steps button{min-width:0;min-height:56px;padding:7px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;display:flex;flex-direction:column;cursor:pointer}
+#steps span{font-size:13px;font-weight:400}
+#steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px;text-wrap:balance}
+#note{max-width:76ch;color:#d5dcda}
+.panels{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.panels+.panels{margin-top:0}
+.panels>span{align-self:center;color:#d5dcda}
+.panels label,.yes label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{flex:none;width:24px;height:24px;margin:0;accent-color:#ffd54a}
+.set{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:20px}
+.v{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;cursor:pointer}
+.pick b{font-size:20px}
+.pick small{grid-column:2;max-width:90ch;font-size:15px;color:#d5dcda}
+.pick em{font-style:normal;font-size:13px;font-weight:400;margin-left:10px;padding:1px 8px;border:1px solid #fff;border-radius:10px;white-space:nowrap}
+.frames{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
+.frame{flex:1 1 600px;min-width:0;max-width:1240px;overflow:hidden;border-radius:4px;background:#e6ebea}
+.frame>div{overflow:hidden}
+.frame iframe{display:block;border:0;transform-origin:0 0;color-scheme:normal}
+.frame[data-w=phone]{flex:0 1 390px}
+/* A window on a phone keeps letters that can be read, and moves sideways in its own box. */
+.frame[data-moves]{overflow-x:auto;overscroll-behavior-x:contain}
+.v:has(.pick input:checked) .frame,.d:has(.yes input:checked) .frame{outline:5px solid #ffd54a}
+.hint{display:none;font-size:15px;color:#d5dcda}
+:has(>.frames>[data-moves])>.hint{display:block}
+.more{display:flex;flex-wrap:wrap;gap:4px 20px}
+.acts{display:contents}
+.more button{min-height:32px;padding:0;border:0;background:none;color:#d5dcda;font:400 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(pointer:coarse){.more button{min-height:44px}}
+.none{display:flex;gap:12px;align-items:center;min-height:44px;width:fit-content;margin-top:28px;cursor:pointer}
+textarea{display:block;width:100%;max-width:640px;min-height:52px;margin-top:8px;padding:12px;border:1px solid #aab4b0;border-radius:4px;background:#2b3230;color:#fff;font:inherit;resize:vertical}
+textarea::placeholder{color:#c3ccca;opacity:1}
+/* One frame over the whole page. It stays the same element, so the sample keeps its state. */
+body:has(.big){overflow:hidden}
+.big{position:fixed;z-index:9;inset:52px 0 0;max-width:none;border-radius:0;outline:0!important;overflow:auto}
+#small{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:flex-end;height:52px;padding:4px 16px;background:#39423f}
+#small[hidden]{display:none}
+.end{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}
+#out{flex-basis:100%}
+#out textarea{max-width:900px;resize:none;margin-top:12px}
+#out[hidden]{display:none}
+@media(max-width:1000px){#steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.page{padding-top:12px}#steps{gap:4px 10px;margin:8px 0 20px}#steps button{font-size:13px;min-height:44px}#steps span{display:none}h2{font-size:26px}.pick b{font-size:18px}.pick em{margin-left:8px}}
+@media(max-width:480px){#steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#steps button{min-height:38px;padding-top:5px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Quiz 6: kolumny, klawisze, komentarze i słowa</h1><button type="button" class="own" id="theme" aria-pressed="false">Pokaż ciemny motyw</button></div>
+<nav id="steps" aria-label="Pytania"></nav>
+<main id="here"></main>
+<div class="end"><button type="button" class="own go" id="next">Dalej</button><button type="button" class="own" id="back">Wstecz</button><div id="out" hidden><p id="said" role="status"></p><textarea id="text" readonly aria-label="Odpowiedzi"></textarea></div></div>
+</div>
+<div id="small" hidden><button type="button" class="own">Zmniejsz</button></div>
+<script>
+{
+// wide: the least width of the window that a frame shows. phone: whether the versions differ on a phone.
+// opts: name, what it is and costs, whether it is how the library works today. pick: the index of my pick.
+const Q=[
+{id:'lines',name:'Linie kolumn',ask:'Czy między kolumnami ma być widać linię?',note:'Każda wersja ma dwie listy: gęstą, do pracy, i zwykłą tabelę. Przyciskiem pod próbką otwórz szczegóły, bo wtedy kolumny są najciaśniej, i zobacz też ciemny motyw. Na telefonie lista nie ma kolumn, więc nic się tam nie zmienia.',height:680,wide:1200,panels:['Gęsta lista zadań','Zwykła tabela urządzeń'],pick:2,opts:[
+ ['Krótka, blada kreska','Kreski są tylko między nazwami kolumn w gęstej liście, a zwykła tabela nie ma żadnych. Cena: kolumna z liczbami po prawej zlewa się z następną.',true],
+ ['Wyraźna kreska w nagłówku','Ta sama krótka kreska, ale ciemniejsza i w obu tabelach. Wiersze zostają czyste. Cena: niżej na liście znowu nic nie mówi, gdzie kończy się kolumna.'],
+ ['Linia przez całą listę','Blada linia idzie od nagłówka do ostatniego wiersza, w obu tabelach. Cena: na ekranie jest więcej kresek i lista bardziej przypomina arkusz.']]},
+];
+const D=[];
+const PHONE=390,KEY='answers-12',LAST=Q.length-1+(D.length?1:0),$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
+let state={},at=0,panel='a',lines='',dark=false;
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const theme=()=>dark?'dark':'light';
+// Question 2 is drawn with the lines that question 1 got.
+const rule=()=>lines||({1:'1',2:'2',3:'3'})[state.lines?.choice]||'3';
+const src=(id,v)=>`sample.html#${id}/${v}/${panel}/${theme()}/${rule()}`;
+const nameOf=(q)=>{const c=state[q.id]?.choice;return c==='none'?'Żadna z tych':q.opts[c-1]?.[0]??''};
+const yesOf=(d)=>({yes:'Tak',no:'Nie'})[state['d-'+d.id]?.choice]??'';
+$('#steps').innerHTML=[...Q.map((q)=>q.name),...(D.length?['Krótkie decyzje']:[])].map((n,i)=>`<button type="button" data-at="${i}">${n}<span></span></button>`).join('');
+const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.lastChild.textContent=Q[i]?nameOf(Q[i]):`${D.filter(yesOf).length} z ${D.length}`}
+ $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
+// A frame is drawn at the width of a real window and made smaller, but not below what can be read.
+const fit=()=>{for(const f of all('.frame')){const big=f.classList.contains('big'),w=f.clientWidth,phone=f.dataset.w==='phone',natural=phone?Math.min(PHONE,w):Math.max(+f.dataset.w,w),k=Math.min(1,Math.max(w/natural,phone?0:big?.75:.55)),
+  h=big?Math.max(+f.dataset.h,f.clientHeight/k):+f.dataset.h+(phone&&w<360?80:0),box=f.firstElementChild,i=box.firstElementChild;
+ i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;box.style.width=Math.floor(natural*k)+'px';box.style.height=Math.floor(h*k)+'px';f.style.height=big?'':Math.floor(h*k)+'px';
+ // On a phone the box starts past the menu, at what the question is about.
+ const moves=Math.floor(natural*k)>w;if(moves&&!f.hasAttribute('data-moves'))requestAnimationFrame(()=>{f.scrollLeft=224*k});f.toggleAttribute('data-moves',moves)}};
+const frame=(title,url,w,h)=>`<div class="frame" data-w="${w}" data-h="${h}"><div><iframe title="${title}" src="${url}"></iframe></div></div>`;
+const area=(label,id)=>`<textarea rows="1" placeholder="Uwaga, np. co zmienić" aria-label="Uwaga: ${label}" data-for="${id}"></textarea>`;
+const under=(n)=>`<p class="hint">Okno jest szersze niż ekran. Przesuń je w bok.</p><div class="more"><span class="acts"></span><button type="button" data-again aria-label="Od nowa: ${n}">Od nowa</button><button type="button" data-big aria-label="Na całe okno: ${n}">Na całe okno</button></div>`;
+const radios=(name,label,items,on)=>`<div class="panels" role="radiogroup" aria-label="${label}">${name==='lines'?`<span>${label}:</span>`:''}${items.map(([v,n])=>`<label><input type="radio" name="${name}" value="${v}" ${v===on?'checked':''}>${n}</label>`).join('')}</div>`;
+const question=()=>{const q=Q[at],{id,ask,note,height,wide,phone,opts,pick}=q,mine=state[id]??{};
+ return `<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p>${radios('panel','Przykład',q.panels.map((n,i)=>['ab'[i],n]),panel)}${q.lines?radios('lines','Linie z pytania 1',[['1','krótkie, blade'],['2','w nagłówku'],['3','przez całą listę']],rule()):''}<div class="set" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d,now],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}${now?'<em>Tak jest dziś</em>':''}</b><small>${d}${i===pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frame(n,src(id,i+1),wide,height)}${phone?frame(`${n}, telefon`,src(id,i+1),'phone',height):''}</div>${under(n)}</div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label>${area(ask,id)}`};
+const show=()=>{$('#here').innerHTML=question();
+ for(const t of all('#here textarea'))t.value=state[t.dataset.for]?.note??'';fit();steps()};
+// The hash of a frame changes and its page stays. The sample listens to it.
+const turn=()=>{all('.v').forEach((v,i)=>{for(const f of all('iframe',v)){const url=src(f.dataset.d??Q[at].id,f.dataset.d?1:i+1);f.contentWindow.location.replace(new URL(url,document.baseURI).href);f.dataset.src=url}})};
+const small=()=>{const f=$('.big');if(!f)return;f.classList.remove('big');$('#small').hidden=true;fit();f.closest('.v').querySelector('[data-big]').focus()};
+const go=(i)=>{at=i;panel='a';$('#out').hidden=true;show();scrollTo(0,0);$('#ask').focus({preventScroll:true})};
+// A sample says which buttons stand under it, and a press goes back to it (to the window and the phone alike).
+addEventListener('message',(e)=>{if(!e.data?.acts)return;
+ const f=all('iframe').find((x)=>x.contentWindow===e.source);if(!f)return;
+ const box=f.closest('.v').querySelector('.acts'),held=box.contains(document.activeElement)&&document.activeElement.dataset.act;box.textContent='';
+ for(const [id,label] of e.data.acts){const b=document.createElement('button');b.type='button';b.dataset.act=id;b.textContent=label;box.append(b);if(id===held)b.focus()}});
+$('#here').addEventListener('change',(e)=>{const n=e.target.name,v=e.target.value;if(n==='panel'){panel=v;turn();return}if(n==='lines'){lines=v;turn();return}
+ const id=n==='choice'?Q[at].id:n?.startsWith('d-')?n:'';if(!id)return;if(id==='lines')lines='';state[id]={...state[id],choice:v};keep();steps()});
+$('#here').addEventListener('input',(e)=>{const id=e.target.dataset.for;if(id){state[id]={...state[id],note:e.target.value};keep()}});
+$('#here').addEventListener('click',(e)=>{const b=e.target.closest('button'),v=b?.closest('.v');if(!v)return;const frames=all('iframe',v);
+ if(b.dataset.act)for(const f of frames)f.contentWindow.postMessage({act:b.dataset.act},'*');
+ // A new frame and not reload(): the page may not reach into a frame of a sandbox.
+ if('again' in b.dataset){v.querySelector('.acts').textContent='';for(const f of frames){const next=f.cloneNode();if(f.dataset.src)next.src=f.dataset.src;f.replaceWith(next)}}
+ if('big' in b.dataset){v.querySelector('.frame').classList.add('big');$('#small').hidden=false;fit();$('#small button').focus()}});
+$('#small').addEventListener('click',small);
+addEventListener('keydown',(e)=>{if(e.key==='Escape')small()});
+$('#theme').addEventListener('click',(e)=>{dark=!dark;e.target.textContent=dark?'Pokaż jasny motyw':'Pokaż ciemny motyw';e.target.setAttribute('aria-pressed',dark);turn()});
+$('#steps').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(+b.dataset.at)});
+$('#back').addEventListener('click',()=>go(at-1));
+const line=(name,answer,id)=>{const note=state[id]?.note?.trim().replace(/\s*\n\s*/g,' ');return `${name}: ${answer||'brak odpowiedzi'}${note?` (${note})`:''}`};
+$('#next').addEventListener('click',async()=>{if(at<LAST){go(at+1);return}
+ const lines=['Quiz 6 (runda 12)',...Q.map((q)=>line(q.name,nameOf(q),q.id)),...D.map((d)=>line(d.name,yesOf(d),'d-'+d.id))],text=$('#text');
+ // The text is on the page in any case: the browser may refuse the clipboard, or wait for a permission.
+ text.value=lines.join('\n');text.rows=lines.length+1;$('#out').hidden=false;$('#said').textContent='';
+ try{await navigator.clipboard.writeText(text.value);$('#said').textContent='Skopiowane. Wklej w rozmowie.'}
+ catch{$('#said').textContent='Przeglądarka nie pozwala kopiować. Tekst jest zaznaczony: skopiuj go ręcznie.';text.focus();text.select()}});
+addEventListener('resize',fit);
+show();
+}
+</script>
+</body>
+</html>
