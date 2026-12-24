@@ -8,6 +8,15 @@ A design language for web panels and tools. It has three parts:
 
 ## Use
 
+An app installs the packed file of one version. It needs no registry:
+
+```sh
+pnpm add ./croft-0.1.0.tgz
+```
+
+Releases on GitHub will hold that file. Before the first release, `pnpm pack` in a clone of Croft makes it. The
+package holds the library, `croft-check`, this page and the [HIG](HIG.md) with the pages it links.
+
 ```tsx
 import { defineBrand, Page, Row, Rows, Section, Shell, CroftProvider } from 'croft'
 import 'croft/croft.css'
@@ -15,15 +24,25 @@ import 'croft/croft.css'
 const brand = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' }) // throws if unreadable
 ```
 
-Until it is published, add it by path: `pnpm add link:../croft` (run `pnpm build` here first).
-
 The app brings `react` and `react-dom` 19. `@base-ui/react` and `lucide-react` are dependencies of croft, so they are
 installed with it. `dist/` holds only the code of Croft, and the app needs no patch or setting to bundle it.
-`scripts/check.sh` checks this: it packs croft, puts the files into a small app, builds it and opens it in a browser.
+[A check](https://github.com/Hax-0x0F/croft/blob/v0.1.0/scripts/check-package.mjs) installs the packed file into a small app and opens it in a browser.
 
 Croft works under a strict Content Security Policy. It needs `script-src 'self'` and `style-src 'self'`, when the app
 serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. The dev server of Vite adds inline styles
 of its own, so test the policy on a build.
+
+## Checking an app
+
+`pnpm exec croft-check src` finds `className`, inline styles, raw controls, raw colours, own stylesheets, other UI
+libraries, own formats of times and numbers, and a `Page action` next to a `Form`. It exits with 1 when it finds
+something, so run it in the app's CI.
+
+To allow one line, say why on that line: `{/* croft-check-ignore: croft has no colour field yet */}`. The check prints
+every allowed line. It reads line by line: it finds a raw control by the line with its name, also when the attributes
+stand on the next lines, and the reason goes on that line, as in `<input // croft-check-ignore: why`. It reads one file
+at a time, so it does not see a `Form` inside a component of your own. It also knows only the common UI libraries by
+name. Of [an own format](docs/text.md#what-croft-check-finds) it finds less than all.
 
 ## Tables
 
@@ -61,7 +80,7 @@ the system may keep a copied key. A cell of a table has no copy button.
 ## Long lists
 
 `SelectField`, `Select`, `CheckboxField` and a filter of `useFilter` with more than 15 options get a search. The app
-switches nothing on and changes no code: the number is in `src/longlist.tsx`. The search matches like the search of the
+switches nothing on and changes no code: the number is in [`src/longlist.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/src/longlist.tsx). The search matches like the search of the
 panel, on the label alone. A long `CheckboxField` is one field with a list, and the chosen values stand below it, also
 under a long filter in the sheet of a phone. On a phone, and on a touch screen lower than 600 px, the open list covers
 the window from the top, down to the keyboard.
@@ -163,24 +182,16 @@ in [docs/forms.md](docs/forms.md#in-code).
 
 ## Commands
 
+The sections from here to the licence are for work on Croft itself, in a clone of [its repo](https://github.com/Hax-0x0F/croft/tree/v0.1.0/).
+
 First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and, for the screen test,
 `pnpm exec playwright install chromium`.
 
 - `pnpm dev`: the demos and the accessibility test, listed below.
-- `scripts/check.sh`: every check that CI runs. `pnpm typecheck`, `pnpm lint`, `pnpm check` and `pnpm check:screens`
-  are its parts.
+- [`scripts/check.sh`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/scripts/check.sh): every check that CI runs. `pnpm typecheck`, `pnpm lint`,
+  `pnpm check` and `pnpm check:screens` are its parts.
 - `pnpm check:screens`: the accessibility test without a person ([below](#the-screen-test)).
 - `pnpm build`: the library, into `dist/`.
-- `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours, own stylesheets, other
-  UI libraries, own formats of times and numbers, and a `Page action` next to a `Form`. It exits with 1 when it finds
-  something, so run it in the app's CI.
-
-To allow one line, say why on that line: `{/* croft-check-ignore: croft has no colour field yet */}`. The check prints
-every allowed line. It reads line by line: it finds a raw control by the line with its name, also when the attributes
-stand on the next lines, and the reason goes on that line, as in `<input // croft-check-ignore: why`. It reads one file at a time, so it does not see a `Form` inside a component of your own. It also
-knows only the common UI libraries by name.
-
-What it takes for [an own format](docs/text.md#what-croft-check-finds) is less than all of them.
 
 | Page | What it is |
 |---|---|
@@ -203,15 +214,16 @@ bundle, React included, and each page names it in its source.
 and its states, light and dark, at 1200 and 390 px, open long lists at 1200 × 500 and
 390 × 600: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
 parts, the phone menu and a few more. A step of a state waits up to 5 s for what it needs and names what did not come,
-because [a pause of a fixed length is not enough](docs/findings/screen-test.md#webkit-runs-a-due-timer-before-a-waiting-message).
+because [a pause of a fixed length is not enough](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/findings/screen-test.md#webkit-runs-a-due-timer-before-a-waiting-message).
 A finding names the rule, the screen, the theme and the width:
 
 ```text
 chromium: button-name: Buttons must have discernible text (1), /index.html#/catalog, light, 390 px. …
 ```
 
-`scripts/check.sh` runs it in Chromium, and CI runs `check.sh` once for each of Chromium, Firefox and WebKit. To do
-the same here, install that browser and name it: `SCREENS=webkit scripts/check.sh`, or `pnpm check:screens webkit`.
+[`scripts/check.sh`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/scripts/check.sh) runs it in Chromium, and CI runs `check.sh` once for
+each of Chromium, Firefox and WebKit. To do the same here, install that browser and set `SCREENS=webkit` for
+`check.sh`, or run `pnpm check:screens webkit`.
 Without the browser, the step of `check.sh` says `SKIP` on your machine and fails in CI.
 
 Limits: the WebKit of Playwright is not Safari, so a pass says nothing sure about Safari or an iPhone. CI runs on
@@ -219,17 +231,17 @@ Linux, whose fonts differ from those of a Mac, so a layout can pass in one place
 
 ## Why it is like this
 
-[docs/adr](docs/adr/) holds the decisions, [docs/findings](docs/findings/) what we learned, and `docs/research/`
-the full reports. The picture questions in `docs/questions/` open from disk.
+[docs/adr](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/adr/) holds the decisions, [docs/findings](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/findings/) what we learned, and
+[docs/research](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/research/) the full reports. The picture questions in [docs/questions](https://github.com/Hax-0x0F/croft/tree/v0.1.0/docs/questions/) open from disk.
 
 ## Changing the library
 
-- Missing component? Add it here with an example in `demo/catalog.tsx`, never in the app.
-- It takes no `className` or `style`. Its own words go into `src/texts.tsx`, in Polish and English.
+- Missing component? Add it here with an example in [`demo/catalog.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/demo/catalog.tsx), never in the app.
+- It takes no `className` or `style`. Its own words go into [`src/texts.tsx`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/src/texts.tsx), in Polish and English.
 - `--control` is the height of buttons and fields, and `--target` the size of what stands alone in the frame of the
   panel, such as a menu item. Use the one that fits, not a number.
-- Raw colours live in `src/tokens.css` (AGENTS.md names the one exception). Add each new pair to `scripts/check-contrast.mjs`.
-- A new screen or state goes into the list in `a11y.html`.
+- Raw colours live in [`src/tokens.css`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/src/tokens.css) ([AGENTS.md](https://github.com/Hax-0x0F/croft/blob/v0.1.0/AGENTS.md) names the one exception). Add each new pair to [`scripts/check-contrast.mjs`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/scripts/check-contrast.mjs).
+- A new screen or state goes into the list in [`a11y.html`](https://github.com/Hax-0x0F/croft/blob/v0.1.0/a11y.html).
 
 ## Licence
 

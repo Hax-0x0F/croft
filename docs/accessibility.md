@@ -2,7 +2,7 @@
 
 For someone who changes a component, or who has to show how a panel meets a criterion. The library does all of this by
 itself, except where a row says "person". [HIG.md](../HIG.md#wcag-22-aa) says what a person checks before a screen is
-done, and [ADR 0003](adr/0003-wcag-2-2-aa-is-the-floor.md) why AA is the floor.
+done, and [ADR 0003](https://github.com/Hax-0x0F/croft/blob/v0.1.0/docs/adr/0003-wcag-2-2-aa-is-the-floor.md) why AA is the floor.
 
 | Criterion | How |
 |---|---|

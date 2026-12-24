@@ -1,15 +1,17 @@
-// Loads the built package the way an app does: packs it, puts the files of the tarball into node_modules of a small app
-// outside this repo, builds that app with Vite and opens it in a browser. Needs `pnpm build` first.
+// Tries the package the way an app gets it: packs it, puts the files of the tarball into node_modules of a small app
+// outside this repo, and there reads its pages, checks its types and runs `croft-check`. Then it builds that app with
+// Vite and opens it in a browser.
 //   node scripts/check-package.mjs [chromium|firefox|webkit]
 // The app gets only what the packed package.json names, so an import of anything else fails. Those packages are linked
 // from this repo, in the versions of the lockfile, so the check needs no network. Exit codes are as in check-a11y.mjs.
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
 import { requireBrowsers } from './browsers.mjs'
+import { packedPageProblems } from './packed-pages.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const name = process.argv[2] ?? 'chromium'
@@ -34,7 +36,31 @@ function App() {
 createRoot(document.getElementById('root')).render(h(App))
 `
 
-async function run(dir) {
+// What the compiler sees of the package in an app.
+const TYPED = `
+import { Button, CroftProvider, Page, defineBrand } from 'croft'
+import 'croft/croft.css'
+
+const brand = defineBrand({ accent: '#0e7c86', accentDark: '#2cc5d2' })
+export const page = <CroftProvider lang="en" brand={brand}><Page title="A"><Button label="A" onPress={() => {}} /></Page></CroftProvider>
+// @ts-expect-error a button that cannot be used says why: this line passes only with the types of the package
+export const wrong = <Button label="A" onPress={() => {}} disabled />
+`
+const TSCONFIG = {
+  compilerOptions: { target: 'ES2023', lib: ['ES2023', 'DOM'], module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx', strict: true, noEmit: true, types: ['vite/client'] },
+  include: ['src'],
+}
+/** The pages that an app needs. A page that one of them links to is found by the check of the links. */
+const PAGES = ['README.md', 'HIG.md', 'docs/forms.md', 'docs/accessibility.md', 'docs/text.md']
+
+/** Runs node in the small app and gives what it said, whether it passed or not. */
+function node(dir, ...args) {
+  const run = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8' })
+  return { status: run.status, said: run.stdout + run.stderr }
+}
+
+/** Packs croft and installs the files into `dir`, without the network. */
+function install(dir) {
   execFileSync('pnpm', ['pack', '--pack-destination', dir], { cwd: ROOT, stdio: 'pipe' })
   const modules = join(dir, 'node_modules')
   mkdirSync(modules)
@@ -46,7 +72,40 @@ async function run(dir) {
     mkdirSync(dirname(join(modules, dependency)), { recursive: true })
     symlinkSync(realpathSync(join(ROOT, 'node_modules', dependency)), join(modules, dependency), 'dir')
   }
+  // What an app with TypeScript and Vite has of its own.
+  for (const own of ['@types/react', '@types/react-dom', 'vite']) {
+    mkdirSync(dirname(join(modules, own)), { recursive: true })
+    symlinkSync(realpathSync(join(ROOT, 'node_modules', own)), join(modules, own), 'dir')
+  }
   writeFileSync(join(dir, 'package.json'), '{ "private": true, "type": "module" }\n')
+  return { packed, croft: join(modules, 'croft'), version, home: packed.repository.url.replace(/^git\+|\.git$/g, '') }
+}
+
+function checkPages({ croft, version, home }) {
+  const missing = PAGES.filter((page) => !existsSync(join(croft, page))).map((page) => `${page}: not in the package`)
+  const problems = [...missing, ...packedPageProblems(croft, ROOT, version, home)]
+  if (problems.length) throw new Error(['The pages of the package do not work in an app.', ...problems].join('\n'))
+}
+
+function checkTypes(dir) {
+  mkdirSync(join(dir, 'src'))
+  writeFileSync(join(dir, 'src/page.tsx'), TYPED)
+  writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(TSCONFIG))
+  const { status, said } = node(dir, join(ROOT, 'node_modules/typescript/bin/tsc'))
+  if (status !== 0) throw new Error(`The types of the package do not work in an app.\n${said}`)
+}
+
+/** `croft-check` as package.json of the package names it: it passes what follows the library and reports what does not. */
+function checkCroftCheck(dir, { packed, croft }) {
+  const check = () => node(dir, join(croft, packed.bin['croft-check']), 'src')
+  const clean = check()
+  writeFileSync(join(dir, 'src/own.tsx'), 'export const own = <button />\n')
+  const found = check()
+  rmSync(join(dir, 'src/own.tsx'))
+  if (clean.status !== 0 || found.status !== 1) throw new Error(`croft-check of the package does not work in an app.\n${clean.said}${found.said}`)
+}
+
+async function checkBrowser(dir) {
   writeFileSync(join(dir, 'index.html'), '<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Probe</title><div id="root"></div><script type="module" src="./app.js"></script>\n')
   writeFileSync(join(dir, 'app.js'), APP)
 
@@ -81,8 +140,12 @@ async function run(dir) {
 
 const dir = mkdtempSync(join(tmpdir(), 'croft-package-'))
 try {
-  await run(dir)
-  console.log(`package: an app that installs it builds and draws in ${name}`)
+  const app = install(dir)
+  checkPages(app)
+  checkTypes(dir)
+  checkCroftCheck(dir, app)
+  await checkBrowser(dir)
+  console.log(`package: in an app that installs it, the pages, the types and croft-check work, and it draws in ${name}`)
 } catch (e) {
   console.error(e.message)
   process.exitCode = 1
