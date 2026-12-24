@@ -146,6 +146,9 @@
       const HOUSING = 59
       const sideways = (step) => async (d) => { for (const side of ['left', 'right']) d.documentElement.style.setProperty(`--safe-${side}`, `${HOUSING}px`); await wait(300); await step?.(d) }
       const SIDEWAYS = [[844, 390]]
+      // A press on a row gives it the focus, also a press beside its button, so that the arrows go on from there.
+      const row = (n) => `.croft-grid tbody tr:nth-child(${n})`
+      const pressedRow = many(tap(`${row(2)} td:last-child`), focused(`${row(2)} [data-key]`), key('ArrowDown'), focused(`${row(3)} [data-key]`))
       // An open list must stay in a low window too, so these have a height of their own.
       const LOW = [[1200, 500], [390, 600]]
       const S = [
@@ -164,6 +167,7 @@
         ['/index.html#/', 'praca', click(work)], ['/soc.html#/', 'szukanie', many(click(lens), type('.croft-find input', 'ka'))], ['/soc.html#/map', 'szukanie bez wyników', many(click(lens), type('.croft-find input', 'qqqq'))], ['/soc.html#/alerts', 'szukanie i otwarte urządzenie', many(click(lens), type('.croft-find input', 'srv-pliki'), tap('.croft-find [role="option"]'))],
         ['/index.html#/copies', 'szczegóły', click('.croft-grid [data-key]', 2)], ['/index.html#/copies', 'szczegóły i pomoc', many(click('.croft-grid [data-key]', 2), click(help))],
         ['/index.html#/copies', 'szczegóły i komunikaty', many(click('.croft-grid [data-key]', 2), click(bell))],
+        ['/index.html#/copies', 'wiersz z fokusem po naciśnięciu', pressedRow, [1200]],
         ['/index.html#/copies', 'zaznaczone i szczegóły', many(tick(1), tick(2), click('.croft-grid [data-key]', 2))],
         ['/index.html#/copies', 'menu szczegółów', many(click('.croft-grid [data-key]', 2), menu)], ['/index.html#/copies', 'okno z menu szczegółów', many(click('.croft-grid [data-key]', 2), menu, click('.croft-popup .croft-item'))],
         ['/tasks.html#/'], ['/tasks.html#/tasks'], ['/tasks.html#/tasks/Z-48', 'szczegóły'], ['/tasks.html#/tasks', 'zaznaczone i komunikat', many(tick(1), button('Zakończ'), tick(2))], ['/tasks.html#/tasks', 'zrobione', many(open('Filtry'), click('.croft-segment', 1), onPhone(tap('.croft-sheet [data-kind="primary"]')))],

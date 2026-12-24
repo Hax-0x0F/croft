@@ -263,6 +263,9 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   const chosen = selected !== undefined
   useEffect(() => { if (asked && chosen) giveWay() }, [asked, chosen, giveWay])
   const pick = (row: T) => { onSelect(row); ask((n) => n + 1) }
+  /** A press anywhere in a row. It takes the focus, so that the arrows go on from there: Safari gives a pressed button
+   *  none, and no browser gives it to the button for a press beside it. */
+  const press = (row: T, tr: HTMLElement) => { tr.querySelector<HTMLElement>('[data-key]')!.focus({ preventScroll: true }); pick(row) }
   const phone = usePhone()
   const place = useContext(SortPlace)
   const tellSorts = useContext(Sorts)
@@ -326,7 +329,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                 const [key, name] = [rowKey(row), `${id}-${y}`]
                 const second = under.map((c) => ({ c, value: c.cell(row) })).filter(({ value }) => !isEmpty(value))
                 return (
-                  <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 1 : undefined} onClick={() => pick(row)}>
+                  <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 1 : undefined} onClick={(e) => press(row, e.currentTarget)}>
                     {tick(key, name)}
                     <td data-main>
                       {button(row, key, name, main, true)}
@@ -362,7 +365,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
               // Not the key: a space in it would split the reference below in two.
               const name = `${id}-${y}`
               return (
-                <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 2 : undefined} onClick={() => pick(row)}>
+                <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 2 : undefined} onClick={(e) => press(row, e.currentTarget)}>
                   {tick(key, name)}
                   {columns.map((c, i) => (
                     <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
