@@ -108,6 +108,47 @@
   --on-tone: #111716;
   --shadow: rgb(0 0 0 / 0.6);
 }
+/* Before React runs the page has no data-theme. The system decides until then, so that a dark one gets no light page.
+   The same values as above; tests/tokens.mjs compares them. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ground: #111716;
+    --sheet: #1a2220;
+    --sunken: #131a18;
+    --ink: #e8eeec;
+    --ink-2: #a3b0ac;
+    --line: #2e3936;
+    --edge: #72817c;
+    --press: #212927;
+    --press-hover: #29312f;
+    --filter: #232a29;
+    --filter-hover: #313835;
+    --filter-on: #313835;
+    --filter-on-hover: #3d4442;
+    --accent: #7db8f2;
+    --accent-ink: #0b1a2a;
+    --ok: #6ccb98;
+    --warn: #f0b65a;
+    --bad: #ff9b90;
+    --accent-soft: #2c3d46;
+    --warn-soft: #40331c;
+    --bad-soft: #452724;
+    --side: #1c272c;
+    --side-ink: #e8eeec;
+    --side-ink-2: #a3b0ac;
+    --side-icon: #7db8f2;
+    --side-icon-ink: #111716;
+    --room-1: #1e3442;
+    --room-2: #1d3b38;
+    --room-3: #2c2c48;
+    --room-4: #223a2a;
+    --room-5: #3a2a40;
+    --room-6: #412a33;
+    --on-tone: #111716;
+    --shadow: rgb(0 0 0 / 0.6);
+  }
+}
 @media (pointer: coarse) {
   /* iOS zooms into a field with letters under 16 px. */
   :root { --control: 44px; --target: 44px; --t-field: 1rem; }

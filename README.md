@@ -40,6 +40,10 @@ The app brings `react` and `react-dom` 19. `@base-ui/react` and `lucide-react` a
 installed with it. `dist/` holds only the code of Croft, and the app needs no patch or setting to bundle it.
 [A check](https://github.com/Hax-0x0F/croft/blob/main/scripts/check-package.mjs) installs the packed file into a small app and opens it in a browser.
 
+In the page of the app, `<meta name="color-scheme" content="light dark">` keeps a dark system from a white page while
+the CSS loads, and `viewport-fit=cover` in the viewport lets the panel reach the edges of an iPhone. With a fixed
+`theme`, set `data-theme` on `<html>` too, or the page follows the system until React runs.
+
 Croft works under a strict Content Security Policy. It needs `script-src 'self'` and `style-src 'self'`, when the app
 serves its own files, and no `'unsafe-inline'`, nonce or `'unsafe-eval'`. Vite's dev server adds inline styles: test a build.
 
@@ -118,10 +122,9 @@ no real device and with no screen reader.
 
 ## The address of a list
 
-A list keeps its view in the address when the app gives it a short name: `useFilter({ ..., address: 'who' })`,
-`useDateFilter` the same way, `useSorted(rows, columns, first, { address: 'sort' })`, `useAddress('q', '')` for the
-search and `useOpenEntry('entry')` for the open entry. Without a name the state stays in the component. Never give a
-name to a secret.
+A list keeps its view in the address when the app names it: `useFilter({ ..., address: 'who' })`, `useDateFilter` the same
+way, `useSorted(rows, columns, first, { address: 'sort' })`, `useAddress('q', '')` for search and `useOpenEntry('entry')`
+for the open entry. Without a name the state stays in the component. Never name a secret.
 
 The default is the part after `?` (`searchAddress`). An app that routes with the part after `#` wraps itself in
 `<AddressProvider address={hashAddress}>`. An app with a router gives an `Address` of its own, so that the router
@@ -145,10 +148,9 @@ another language but not the order. The scroll position is not in the address.
 
 ## Saving a few fields
 
-`const edit = useEdit(thing)` keeps the fields of an `EditPane`: show `edit.draft`, call `edit.set`, and pass
-`edit`. `onSave` then gets only what the person changed. Send that, not the whole thing. Give the component a `key`
-for each thing. A field that the person emptied is there as `undefined`, which JSON leaves out, so send `null` for
-it.
+`const edit = useEdit(thing)` keeps the fields of an `EditPane`: show `edit.draft`, call `edit.set`, and pass `edit`.
+`onSave` then gets only what the person changed. Send that, not the whole thing. Give the component a `key` for each
+thing. A field that the person emptied is there as `undefined`, which JSON leaves out, so send `null` for it.
 
 ## Forms
 
@@ -180,10 +182,9 @@ to `undefined` cannot empty a field that is only half filled: give the form a ne
 
 ## Downloading a list
 
-`download={{ shown, all, onDownload, busy, error }}` on `Workbench` or `Page` draws "Download". `shown` and `all` are
-numbers of rows: when they differ it is a menu, and `onDownload` gets `'shown'` or `'all'`. The app makes the file.
-Give `busy` while it does, and `error`, a sentence, when there is none. Leave `download` out while the list loads or
-did not load.
+`download={{ shown, all, onDownload, busy, error }}` on `Workbench` or `Page` draws "Download". `shown` and `all` count rows:
+when they differ it is a menu, and `onDownload` gets `'shown'` or `'all'`. The app makes the file. Give `busy` while it
+does, and `error`, a sentence, when it fails. Leave `download` out while the list loads or if it did not load.
 
 Limits: the library knows nothing about the file and its format. A table inside a group of a page has no download of
 its own.

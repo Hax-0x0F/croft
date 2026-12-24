@@ -1,8 +1,9 @@
-// What /a11y.html cannot check, because only the driver of a browser can switch it on: forced colours, and the real
-// values of env(safe-area-inset-*) on a phone held on its side (Chromium only).
+// What /a11y.html cannot check, because only the driver of a browser can switch it on: forced colours, a dark system
+// before React runs, and the real values of env(safe-area-inset-*) on a phone held on its side (Chromium only).
 //   node tests/modes.mjs [chromium|firefox ...]
 // Starts the dev server on a free port and opens the demos. With no browser named it runs Chromium. Exits with 1 on a
 // finding. scripts/check.sh does not run it.
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 import { createServer } from 'vite'
@@ -108,6 +109,22 @@ async function forcedColours(browser, name) {
   }
 }
 
+/** The CSS of the library alone, with no script: what a page shows before React runs. */
+async function beforeReact(browser, name) {
+  const css = ['tokens.css', 'croft.css'].map((file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8')).join('\n').replace('@import "./tokens.css";', '')
+  const look = async (colorScheme, theme) => {
+    const page = await browser.newPage({ colorScheme })
+    await page.setContent(`<!doctype html><html${theme ? ` data-theme="${theme}"` : ''}><style>${css}</style><body><div id="root"></div>`)
+    const seen = await page.evaluate(() => `${getComputedStyle(document.body).backgroundColor} ${getComputedStyle(document.documentElement).colorScheme}`)
+    await page.close()
+    return seen
+  }
+  const [light, dark] = [await look('light', 'light'), await look('light', 'dark')]
+  expect(await look('dark') === dark, `${name}: a dark system gets a light page before React runs`)
+  expect(await look('light') === light, `${name}: a light system does not get a light page before React runs`)
+  expect(await look('dark', 'light') === light, `${name}: data-theme="light" on the page does not hold in a dark system`)
+}
+
 /** /a11y.html sets --safe-left and --safe-right itself. This says that they come from env(). */
 async function sensorHousing(browser) {
   for (const url of ['/index.html#/settings', '/index.html#/copies', '/vacuum.html#/']) {
@@ -137,6 +154,7 @@ try {
       await probe.close()
       if (forces) await forcedColours(browser, name)
       else console.log(`${name}: forced colours NOT CHECKED, this engine does not force them`)
+      await beforeReact(browser, name)
       if (name === 'chromium') await sensorHousing(browser)
     } finally {
       await browser.close()

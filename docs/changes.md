@@ -44,6 +44,12 @@ this already.
 Only for an app that linked a later state of 0.1.0: `RadioField` is now `ChoiceField`, `since` of `Shell lost` is a
 `Date`, and `when` of `Timeline` and `Comments` is a moment and not a text.
 
+### The page of the app
+
+Before React runs, `croft.css` now gives a dark system a dark page. An app with a fixed `theme` of `CroftProvider`
+sets the same as `data-theme` on `<html>`, or the page follows the system until then
+([README](../README.md#use), which also says what else the `<head>` holds).
+
 ### A new screen
 
 The library now brings a new screen to its top, puts the focus on its title and, on Back, returns to the place

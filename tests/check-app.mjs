@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-// The other test of `pnpm check`: package.json names only this file.
+// The other tests of `pnpm check`: package.json names only this file.
+import './tokens.mjs'
 import './values.mjs'
 
 const CHECK = fileURLToPath(new URL('../scripts/check-app.mjs', import.meta.url))
