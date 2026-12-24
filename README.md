@@ -27,7 +27,7 @@ of its own, so test the policy on a build.
 
 ## Tables
 
-A cell of `DataTable` and `DataGrid` is a text, a number or a state, `{ tone, text }`, never markup. `''` is an empty
+A cell of `DataTable` and `DataGrid` is a text, a number, a time (a `Date`) or a state, `{ tone, text }`, never markup. `''` is an empty
 cell, drawn as a dash. A column of a `DataTable` may have a link of its own, `href: (row) => address`. The link of
 the first column is `rowHref`, which covers the rest of the row.
 

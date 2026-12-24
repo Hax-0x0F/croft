@@ -323,8 +323,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
   the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
   its columns. The project gives: the columns that help a person to decide. (types)
-- **One value in a cell,** and no second line: a cell of `DataTable` and `DataGrid` is a text, a number or a state
-  (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the details
+- **One value in a cell,** and no second line: a cell of `DataTable` and `DataGrid` is a text, a number, a time or a
+  state (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the details
   of the entry. An empty cell is a dash. A state in which all is well stands there as gray text, so that a person
   knows that it was checked. What is the same in every row, such as one server for all, does not stand in the row. The
   project gives: the value or the state, and `''` when there is none. (types for one value and no second line, person
