@@ -181,6 +181,13 @@ account.
 Round 9, about twelve situations, has [its own record](0005-twelve-situations.md).
 So has [round 10](0006-nine-answers-about-forms.md), about forms.
 
+On 2026-12-24 the owner chose between two pictures of each, for the way that [times are written](../text.md#times):
+
+- Each step of a history has its hour, also when it is older than yesterday. With the date alone, all steps of one day
+  read the same.
+- A time in a list has no dotted line and no tip. The list is calmer, and the Tab key does not stop at every time. Known
+  cost: the hour of an older row is not in the list, only behind the row.
+
 ## Consequences
 
 - One round of questions costs screenshots and a page, so it is for choices that words cannot settle.
