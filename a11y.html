@@ -149,6 +149,8 @@
         ['/index.html#/devices/laptop', 'klucz skopiowany bez pokazania', many(without('nie-jest-klucz'), clipboard(true), tap('[aria-label="Kopiuj: klucz urządzenia"]'), must('.croft-secret .croft-copy[data-state="copied"]'), without('nie-jest-klucz'))],
         ['/index.html#/devices/laptop', 'klucz pokazany', many(tap('[aria-label="Pokaż: klucz urządzenia"]'), must('[aria-label="Ukryj: klucz urządzenia"]'), shows('nie-jest-klucz-laptop-1'))],
         ['/index.html#/devices/laptop', 'okno wymiany klucza', button('Wymień klucz')],
+        // Also without its menu below, so that the sort buttons of this list are measured with nothing over them.
+        ['/index.html#/copies/desktop'],
         // "Download" of a list, in its row of tools at every width.
         ['/index.html#/copies/desktop', 'menu pobierania', many(press('.croft-download-button'), () => wait(300), must('[role="menuitem"]'))],
         ['/index.html#/faults', 'pobieranie nieudane na liście', many(select('Połączenie'), options('Zerwane na stałe'), click('.croft-nav a', 2), tap('.croft-download-button'), () => wait(1200), must('.croft-bench [role="status"] .croft-status'), none('.croft-download-button[data-busy]'))],
@@ -202,7 +204,15 @@
         // The guards that keep the focus in an open list are hidden on purpose. axe passes them over only when it sees the
         // layer behind the list at four points of the window, and a field under one of the points spoils that.
         const result = await f.contentWindow.axe.run({ include: [d], exclude: [['[data-base-ui-focus-guard]']] }, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
-        for (const v of result.violations) found.push({ where, rule: v.id, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')}: ${n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message ?? ''}`), count: v.nodes.length })
+        // An open menu closes at a press beside it, and what it covered in part is whole again. So a target outside the menu
+        // that the menu overlaps is left out of "target-size". Its size is measured where the menu is closed.
+        const menus = [...d.querySelectorAll('.croft-popup[data-open]')]
+        const underMenu = ({ target }) => {
+          const el = d.querySelector(target[0]), r = el.getBoundingClientRect()
+          return !menus.some((m) => m.contains(el)) && menus.some((m) => { const b = m.getBoundingClientRect(); return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top })
+        }
+        const violations = result.violations.map((v) => (v.id === 'target-size' ? { ...v, nodes: v.nodes.filter((n) => !underMenu(n)) } : v)).filter((v) => v.nodes.length)
+        for (const v of violations) found.push({ where, rule: v.id, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')}: ${n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message ?? ''}`), count: v.nodes.length })
         // Whatever floats must lie on top of the page: each of its items answers at its own centre.
         // What an open dialog or menu covers is out of reach on purpose.
         const top = d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
