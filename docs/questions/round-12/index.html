@@ -94,6 +94,13 @@ const Q=[
  ['Tylko z listy w pomocy','Przyciski zostają takie jak dziś. Cena: trzeba wiedzieć, że skróty są, i samemu zajrzeć do pomocy.'],
  ['Z dymku przy przycisku','Klawisz pokazuje się w dymku, gdy najedziesz na przycisk albo dojdziesz do niego klawiaturą. W menu „Więcej” stoi obok nazwy. Cena: kto pracuje bez zatrzymywania myszy na przycisku, długo go nie zobaczy.'],
  ['Z samego przycisku','Klawisz stoi na przycisku zawsze, więc uczysz się go, nie szukając. Cena: przyciski są szersze, a na ekranie jest więcej znaków, także dla kogoś, kto skrótów nie używa.']]},
+{id:'comments',phone:true,name:'Komentarze',ask:'Jak poprawia się i usuwa swój komentarz?',note:'Popraw komentarz, a potem usuń go i cofnij. We wszystkich wersjach tak samo: tylko autor widzi „Popraw” i „Usuń”, komentarz poprawia się w tym samym miejscu, poprawiony mówi o tym obok czasu, a usunięcie można cofnąć. Miejsce przycisków można wziąć z jednej wersji, a ślad po usunięciu z trzeciej: napisz to w uwadze.',height:720,wide:1200,panels:['Zadanie','Zamówienie'],pick:0,opts:[
+ ['Dwa słowa pod komentarzem, po usunięciu nic nie zostaje','„Popraw” i „Usuń” stoją zawsze pod Twoim komentarzem. Cena: każdy Twój komentarz jest o wiersz wyższy.'],
+ ['Menu przy komentarzu, po usunięciu nic nie zostaje','Trzy kropki obok nazwiska otwierają „Popraw” i „Usuń”. Rozmowa jest krótsza i spokojniejsza. Cena: jedno naciśnięcie więcej, a kropki nic nie mówią, dopóki się ich nie naciśnie.'],
+ ['Dwa słowa pod komentarzem, po usunięciu zostaje ślad','W miejscu komentarza stoi „Komentarz usunięty” z „Cofnij”, więc odpowiedzi innych dalej mają sens. Cena: po każdej pomyłce w rozmowie zostaje szary wiersz.']]},
+{id:'session',phone:true,name:'Inna osoba',ask:'Sesja Anny się skończyła, a do ekranu siada ktoś inny. Co z jej zmianami?',note:'Zaloguj się jako ktoś inny, z dowolnym adresem i hasłem, a potem naciśnij „Anna wraca” pod próbką. We wszystkich wersjach tak samo: Anna loguje się w tym samym pudełku samym hasłem, ktoś inny naciska „To nie ja”, a strona za pudełkiem jest zamazana, więc nikt jej nie przeczyta.',height:720,wide:1000,panels:['Ustawienia domu','Nowe zamówienie'],pick:0,opts:[
+ ['Zmiany Anny przepadają, a pudełko mówi to wcześniej','Druga osoba widzi ostrzeżenie, zanim się zaloguje, i zaczyna od czystego panelu. Cena: Anna traci to, co wpisała, a sama dowie się o tym dopiero po powrocie.'],
+ ['Zmiany czekają na Annę na tym komputerze','Gdy Anna znów się tu zaloguje, wróci do swojego formularza. Druga osoba go nie zobaczy. Cena: wpisany tekst zostaje na wspólnym komputerze, a każdy panel musi umieć go schować i oddać.']]},
 ];
 const D=[];
 const PHONE=390,KEY='answers-12',LAST=Q.length-1+(D.length?1:0),$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -112,7 +119,8 @@ const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i
  $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
 // A frame is drawn at the width of a real window and made smaller, but not below what can be read.
 const fit=()=>{for(const f of all('.frame')){const big=f.classList.contains('big'),w=f.clientWidth,phone=f.dataset.w==='phone',natural=phone?Math.min(PHONE,w):Math.max(+f.dataset.w,w),k=Math.min(1,Math.max(w/natural,phone?0:big?.75:.55)),
-  h=big?Math.max(+f.dataset.h,f.clientHeight/k):+f.dataset.h+(phone&&w<360?80:0),box=f.firstElementChild,i=box.firstElementChild;
+  // Beside a phone a window made smaller gets taller, so that less of the page stays empty under it.
+  h=big?Math.max(+f.dataset.h,f.clientHeight/k):!phone&&f.nextElementSibling&&f.nextElementSibling.offsetTop===f.offsetTop?Math.min(+f.dataset.h/k,Math.max(+f.dataset.h,880)):+f.dataset.h+(phone&&w<360?80:0),box=f.firstElementChild,i=box.firstElementChild;
  i.style.width=natural+'px';i.style.height=h+'px';i.style.transform=k===1?'':`scale(${k})`;box.style.width=Math.floor(natural*k)+'px';box.style.height=Math.floor(h*k)+'px';f.style.height=big?'':Math.floor(h*k)+'px';
  // On a phone the box starts past the menu, at what the question is about.
  const moves=Math.floor(natural*k)>w;if(moves&&!f.hasAttribute('data-moves'))requestAnimationFrame(()=>{f.scrollLeft=224*k});f.toggleAttribute('data-moves',moves)}};
