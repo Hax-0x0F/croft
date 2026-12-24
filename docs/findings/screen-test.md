@@ -49,3 +49,21 @@ values over the DevTools protocol. `/a11y.html` cannot send that, so it sets `--
   what `env()` gives to 59 px, and the sidebar with it (`tests/modes.mjs`). Not compared with a real iPhone.
 - Confidence: confirmed for Chromium (2026-12-24)
 
+## A state that ends by itself was looked for too late
+
+A demo that pretends to work shows its state for 0.9 to 2.5 s. `/a11y.html` pressed, paused 250 ms and only then began
+to look, every 50 ms. On a loaded machine the first look could come when the state was over. So `during` watches the
+page with a `MutationObserver` from before the press, and does not depend on when the test has its next turn.
+
+axe and the measuring need a state for longer than it lasts. `wysyłanie`, `pobieranie w toku` and `wczytywanie` were
+over before they were measured, also without load, and nothing said so. For these, and for the two states with a copy
+mark, `holds` keeps the frame from setting the demo's timer of that length, as with a server that has not answered. The
+step fails when the state is gone after the measuring. A demo that changes its delay has to change the number in its
+step. The other short states are not held: their steps check what happens, and the layout is measured after them.
+
+- Evidence: a 1.5 s busy loop in the frame at each press, Playwright 1.66.1 on macOS, in Chromium, Firefox and WebKit.
+  Before the change `wysyłanie` and `test udany` failed with the messages of CI run 51681710148, and so did
+  `pobieranie w toku`, `nieudane wysłanie` and `nieudana zmiana w prawej kolumnie`. Without the loop, the three states
+  above were gone when measured.
+- Confidence: confirmed that a busy spell gives these messages (2026-12-25). That one caused them on Linux is likely:
+  the log does not say what kept the test.
