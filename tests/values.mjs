@@ -167,7 +167,8 @@ test('a zone is named only when it is not the person\'s own', () => {
   const at = warsaw(2026, 12, 22, 8)
   assert.equal(said({ at, zone: 'Europe/Berlin' }), 'dziś, 08:00')
   assert.equal(said({ at, zone: 'Europe/London' }), 'dziś, 07:00 (czas: Wielka Brytania)')
-  assert.equal(said({ at, zone: 'Europe/London' }, NOW, 'en'), 'today, 07:00 (British Time)')
+  // The data of `Intl` differs between versions of Node and between browsers.
+  assert.match(said({ at, zone: 'Europe/London' }, NOW, 'en'), /^today, 07:00 \((British|United Kingdom) Time\)$/)
   // Minutes are the same in every zone.
   assert.equal(said({ at: warsaw(2026, 12, 22, 9, 55), zone: 'America/New_York' }), '5 min temu')
   // "Today" is that of the zone: in Tokyo it is already the next day.
