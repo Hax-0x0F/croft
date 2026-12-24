@@ -43,6 +43,13 @@ this already.
 Only for an app that linked a later state of 0.1.0: `RadioField` is now `ChoiceField`, `since` of `Shell lost` is a
 `Date`, and `when` of `Timeline` and `Comments` is a moment and not a text.
 
+### A new screen
+
+The library now brings a new screen to its top, puts the focus on its title and, on Back, returns to the place
+([README](../README.md#a-new-screen)). An app deletes its own `scrollTo` on a change of the route. An app that names an
+open entry in the path moves it after `?` with `useOpenEntry`, or the entry opened from another screen starts at the
+top.
+
 ### croft-check
 
 | Reports now | What the app does |

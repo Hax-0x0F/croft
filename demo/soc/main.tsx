@@ -18,7 +18,7 @@ function App() {
   const [alerts, setAlerts] = useState(ALERTS)
   const [incidents, setIncidents] = useState(INCIDENTS)
   useEffect(() => {
-    const update = () => { setHash(location.hash || '#/'); scrollTo(0, 0) }
+    const update = () => setHash(location.hash || '#/')
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
   }, [])

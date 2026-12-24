@@ -71,6 +71,16 @@ Limits: the check needs more than five rows, so an app that is tried with little
 Columns that stand on their own take the type `TableColumns`, also with `useSorted`, as in
 `const columns: TableColumns<Task> = [ … ]`. Without it the compiler cannot count them and refuses the table.
 
+## A new screen
+
+The library brings a new screen to its top and puts the focus on its title, so an app writes no code for it. A screen
+is new when the path of the address changes, or the route after `#`, and its title with it: what follows `?` moves
+nothing. Back and Forward return to the place where the person was.
+
+Limits: screens that differ only after `?`, or not in the address, do not start at the top. A reload forgets the
+places, and so does a router that writes over `history.state`. A place past the first 50 rows, behind `Loading` or in
+the list of a `Workbench` does not come back. After Back the focus is on the title, not on the row.
+
 ## Times and numbers
 
 The library writes every time, number, size, duration and count. An app gives a `Date` where the library takes a value,

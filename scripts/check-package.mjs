@@ -17,21 +17,45 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const name = process.argv[2] ?? 'chromium'
 const [browser] = await requireBrowsers([name], 'PACKAGE')
 
-// Shell, Page, Select and an icon. Without JSX, so the app needs no plugin.
+// Three screens of an app that routes with the part after "#", as most first panels do: a long list, its entries.
+// Entry 30 is as long as the list, and the others are short. The app brings no code that scrolls or moves the focus. Without JSX, so it needs no plugin.
 const APP = `
-import { createElement as h, useState } from 'react'
+import { createElement as h, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CroftProvider, Page, Select, Shell } from 'croft'
+import { Button, CroftProvider, DataTable, Page, Row, Rows, Section, Select, Shell, useAddress } from 'croft'
 import 'croft/croft.css'
 import { House } from 'lucide-react'
 
-function App() {
+const ROWS = Array.from({ length: 40 }, (_, i) => String(i + 1))
+const COLUMNS = [{ header: 'Name', cell: (row) => 'Item ' + row }]
+
+function useHash() {
+  const [hash, setHash] = useState(location.hash || '#/')
+  useEffect(() => {
+    const update = () => setHash(location.hash || '#/')
+    addEventListener('hashchange', update)
+    return () => removeEventListener('hashchange', update)
+  }, [])
+  return hash
+}
+
+function List() {
   const [value, setValue] = useState('a')
+  const [mark, setMark] = useAddress('mark', 'no')
+  return h(Page, { title: 'Package' },
+    h(Select, { label: 'Choice', value, onChange: setValue, options: [{ value: 'a', label: 'First' }, { value: 'b', label: 'Second' }] }),
+    h(DataTable, { label: 'Items', columns: COLUMNS, rows: ROWS, rowKey: (row) => row, rowHref: (row) => '#/item/' + row, empty: { title: 'None' } }),
+    h(Button, { label: mark === 'no' ? 'Mark' : 'Marked', onPress: () => setMark('yes') }))
+}
+
+function App() {
+  const [, section, id] = useHash().split('?')[0].split('/')
   const icon = h(House, { size: 20, 'aria-hidden': true })
   return h(CroftProvider, { lang: 'en' },
     h(Shell, { name: 'Probe', current: '#/', nav: [{ href: '#/', label: 'Start', icon }] },
-      h(Page, { title: 'Package' },
-        h(Select, { label: 'Choice', value, onChange: setValue, options: [{ value: 'a', label: 'First' }, { value: 'b', label: 'Second' }] }))))
+      section === 'item'
+        ? h(Page, { title: 'Item ' + id, back: { href: '#/', label: 'All items' } }, h(Section, { title: 'Facts' }, h(Rows, null, (id === '30' ? ROWS : ['1']).map((row) => h(Row, { key: row, label: 'Fact ' + row, value: row })))))
+        : h(List)))
 }
 createRoot(document.getElementById('root')).render(h(App))
 `
@@ -122,6 +146,32 @@ function checkSkill(dir, { packed, croft }) {
   if (!/^---\nname: croft\ndescription: \S.*\n---\n/.test(readFileSync(join(link, 'SKILL.md'), 'utf8'))) throw new Error('The skill of the package has no name and description.')
 }
 
+/** Waits until what `test` says of the page holds. */
+const holds = (page, test, arg, what) => page.waitForFunction(test, arg).catch(() => { throw new Error(what) })
+const onTitle = (text) => document.activeElement?.tagName === 'H1' && document.activeElement.textContent === text
+
+/** From a long list to an entry and back: a new screen starts at its top with the focus on its title, Back gives the
+ *  place in the list again, also after a shorter screen, and a change after "?" moves nothing. */
+async function checkScreens(page, shown) {
+  await page.getByRole('button', { name: 'Mark' }).scrollIntoViewIfNeeded()
+  const low = await page.evaluate(() => scrollY)
+  await page.getByRole('button', { name: 'Mark' }).click()
+  await shown(page.getByRole('button', { name: 'Marked' }))
+  if (low === 0 || await page.evaluate(() => scrollY) !== low) throw new Error('A change after "?" of the address moved the page.')
+  for (const item of ['Item 30', 'Item 31']) {
+    await page.getByRole('link', { name: item, exact: true }).scrollIntoViewIfNeeded()
+    const at = await page.evaluate(() => scrollY)
+    await page.getByRole('link', { name: item, exact: true }).click()
+    await shown(page.getByRole('heading', { name: item }))
+    await holds(page, () => scrollY === 0, undefined, `The new screen of ${item} did not start at its top.`)
+    await holds(page, onTitle, item, `The new screen of ${item} did not take the focus to its title.`)
+    await page.goBack()
+    await shown(page.getByRole('heading', { name: 'Package' }))
+    await holds(page, (at) => Math.abs(scrollY - at) < 2, at, `Back from ${item} did not give the place in the list again.`)
+    await holds(page, onTitle, 'Package', `Back from ${item} did not take the focus to the title.`)
+  }
+}
+
 async function checkBrowser(dir) {
   writeFileSync(join(dir, 'index.html'), '<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Probe</title><div id="root"></div><script type="module" src="./app.js"></script>\n')
   writeFileSync(join(dir, 'app.js'), APP)
@@ -147,6 +197,7 @@ async function checkBrowser(dir) {
     await shown(page.getByRole('option', { name: 'Second' }))
     await page.getByRole('option', { name: 'Second' }).click()
     await shown(page.getByRole('combobox', { name: 'Choice' }).filter({ hasText: 'Second' }))
+    await checkScreens(page, shown)
     if (errors.length) throw new Error('The page reported errors.')
   } catch (e) {
     throw new Error([`The built package does not work in an app, in ${name}. ${e.message}`, ...errors].join('\n'))

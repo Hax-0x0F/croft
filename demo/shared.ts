@@ -45,7 +45,7 @@ export const go = (href: string) => { location.hash = href }
 export function useHash() {
   const [hash, setHash] = useState(location.hash || '#/')
   useEffect(() => {
-    const update = () => { setHash(location.hash || '#/'); scrollTo(0, 0) }
+    const update = () => setHash(location.hash || '#/')
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
   }, [])

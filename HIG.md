@@ -296,10 +296,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   `count`)
 - **The address** holds the filters, the order, the search and the open entry of a list, so that a reload, Back and a
   copied link show the same. It holds only what differs from the first view, under short names. Typing and filtering
-  change the current step of the history. Opening an entry adds a step, so that Back closes it. A secret never goes
-  into the address. A value that is not among the options is left out. The project gives: `address` on `useFilter`,
-  `useDateFilter` and `useSorted`, `useAddress` for the search, `useOpenEntry` for the open entry, and what is secret.
-  (person)
+  change the current step of the history. Opening an entry adds a step, so that Back closes it. A new path is a new
+  screen: top, focus on the title, and Back returns to the place (test). A secret never goes into the address. A value
+  that is not among the options is left out. The project gives: `address` on `useFilter`, `useDateFilter` and
+  `useSorted`, `useAddress` for the search, `useOpenEntry` for the open entry, and what is secret. (person)
 - **A filter with several values** shows each chosen value as a pill after the filters, with its own remove
   button, and "Clear" at the end. Nothing chosen means everything. The filter in use is darker
   and its name is bold. `Workbench filters` draws the pills, so a filter cannot work unseen. A range of dates shows
