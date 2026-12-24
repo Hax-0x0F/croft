@@ -46,6 +46,21 @@ export const CatalogStart = () => (
     <Section title="Ostatnie kopie"><DataTable label="Ostatnie kopie" rows={MANY} {...copies} allHref="#/catalog/list" /></Section>
   </Page>
 )
+/** Five columns in the narrow part of a page with `aside`, with words longer than any column: they wrap. */
+const WIDE = [
+  { name: 'kopia-zapasowa-laptopa-ani-przed-wymianą-dysku-w-serwerowni-2026', plan: 'Codziennie', who: 'Anna Lis' },
+  { name: 'Serwer zdjęć', plan: 'Przeciwpożarowa', who: 'Administratorzy' },
+] as const
+export const CatalogWide = () => (
+  <Page back={BACK} title="Pięć kolumn" aside={<Section title="Zajęte miejsce"><p>Dysk w szafie jest zajęty w połowie.</p></Section>}>
+    <Section title="Zestawy kopii">
+      <DataTable label="Zestawy kopii" rows={WIDE} rowKey={(x) => x.name} empty={{ title: 'Nie ma jeszcze żadnej kopii' }} columns={[
+        { header: 'Nazwa', cell: (x) => x.name }, { header: 'Stan', cell: (): CellState => ({ tone: 'bad', text: 'Brak świeżej kopii' }) },
+        { header: 'Plan', cell: (x) => x.plan }, { header: 'Właściciel', cell: (x) => x.who }, { header: 'Rozmiar', cell: () => '1,1\u00a0TB', numeric: true },
+      ]} />
+    </Section>
+  </Page>
+)
 /** The export of a list in the head of its page. The first try fails, to show what that looks like. */
 export function CatalogList() {
   const [failed, setFailed] = useState(false)

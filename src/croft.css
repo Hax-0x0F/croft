@@ -296,12 +296,25 @@
 
   /* ---- table */
   .croft-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .croft-table th { text-align: left; font-size: var(--t-s); font-weight: 500; color: var(--ink-2); padding: 0 var(--s-5) var(--s-2) 0; }
-  .croft-table td { padding: var(--s-3) var(--s-5) var(--s-3) 0; border-top: 1px solid var(--line); }
+  .croft-table th { text-align: left; font-size: var(--t-s); font-weight: 500; color: var(--ink-2); padding: 0 var(--gap, var(--s-5)) var(--s-2) 0; }
+  .croft-table td { padding: var(--s-3) var(--gap, var(--s-5)) var(--s-3) 0; border-top: 1px solid var(--line); }
   .croft-table td:first-child { font-weight: 600; }
   @container main (width >= 560px) { .croft-table td:first-child { min-width: 190px; } }
   .croft-table :is(th, td):last-child { padding-right: 0; }
   .croft-table [data-end] { text-align: right; white-space: nowrap; }
+  /* The line between two columns stands in the middle of the room between them, over the header and every row. It is a
+     background, because the link of a row lies over all of it. A narrow table has no columns. */
+  @container main (width >= 560px) {
+    .croft-table :is(th, td):not(:last-child) { background: linear-gradient(var(--rule), var(--rule)) right calc(var(--gap, var(--s-5)) / 2) top / 1px 100% no-repeat; }
+  }
+  /* A table wider than its box gives up room in two steps (`useFit`). First the columns stand closer, the first one has
+     no width of its own and a state takes two lines. If it is still too wide, a word is longer than the room, and words
+     break. A word of over twenty characters may break from the start, so that it does not take the others with it. */
+  .croft-table [data-long] { overflow-wrap: anywhere; }
+  .croft-table[data-tight] { --gap: var(--s-4); }
+  .croft-table[data-tight] td:first-child { min-width: 0; }
+  .croft-table[data-tight] .croft-status { white-space: normal; }
+  .croft-table[data-tight="words"] :is(th, td) { overflow-wrap: anywhere; white-space: normal; }
   /* Only the link of the row covers it. Another link of a cell lies above that cover and keeps its own address. */
   .croft-row-link { color: inherit; text-decoration: none; }
   .croft-row-link:hover { color: var(--accent); }
@@ -601,8 +614,10 @@
   .croft-grid :is(th, td):first-child { padding-left: var(--s-5); }
   .croft-grid :is(th, td):last-child { padding-right: var(--s-5); }
   .croft-grid th { position: sticky; top: 0; z-index: 1; height: 30px; background: var(--sheet); color: var(--ink-2); font-weight: 500; }
-  /* A short line says where a column ends. Without it an empty column and one with numbers on the right run together. */
-  .croft-grid th:not(:last-child):not(:has(input))::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; border-right: 1px solid var(--line); }
+  /* A line says where a column ends, from the header to the last row. None on the box for selecting rows, also while the
+     list loads, and none on a phone (`croft-lines`), where there are no columns. */
+  .croft-grid:not(.croft-lines) :is(th, td):not(:last-child):not(:has(input)) { border-right: 1px solid var(--rule); }
+  .croft-grid:has(th input) td:first-child { border-right: 0; }
   .croft-grid th[aria-sort] { color: var(--accent); font-weight: 700; }
   .croft-grid th button { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 30px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .croft-grid th:not([aria-sort]) button:hover { color: var(--ink); }

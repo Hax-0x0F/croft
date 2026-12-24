@@ -321,8 +321,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   for that make a second row, so keep them short. The project gives: which items are the main ones, the most used
   first, and their names. (types for the bar and the sheet, person for the order and the names)
 - **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
-  the page of the entry, or into a `DataGrid`, which has no limit. The header of a `DataGrid` has short lines between
-  its columns. The project gives: the columns that help a person to decide. (types)
+  the page of the entry, or into a `DataGrid`, which has no limit. A pale line stands between
+  two columns of a `DataTable` and a `DataGrid`, from the header to the last row, not on a phone. The project gives: the
+  columns that help a person to decide. (types)
 - **One value in a cell,** and no second line: a cell of `DataTable` and `DataGrid` is a text, a number, a time or a
   state (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the details
   of the entry. An empty cell is a dash. A state in which all is well stands there as gray text, so that a person

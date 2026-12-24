@@ -3,7 +3,7 @@ import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defineBrand, FailedPage, MissingPage, Shell, CroftProvider, type HelpItem, type Notice, type Work } from '../src'
 import { CHANGES, COPIES, DEVICES, isLate, lastGood, YOU, type Copy, type Device } from './backups'
-import { Catalog, CatalogFailed, CatalogList, CatalogMissing, CatalogStart } from './catalog'
+import { Catalog, CatalogFailed, CatalogList, CatalogMissing, CatalogStart, CatalogWide } from './catalog'
 import { Copies, Files } from './copies'
 import { Door, Shelf } from './door'
 import { FestOrder, OrderForm, Orders } from './orders'
@@ -117,7 +117,7 @@ function App({ blank }: { blank: boolean }) {
       : <MissingPage text="Nie ma takiej kopii" list={{ href: '#/copies', label: 'Pokaż kopie' }} />),
     disk: () => <Disk {...data} />,
     settings: () => <Settings saved={settings} onSave={setSettings} onLook={setLook} />,
-    catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : id === 'formats' ? <Formats /> : <Catalog />),
+    catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : id === 'wide' ? <CatalogWide /> : id === 'formats' ? <Formats /> : <Catalog />),
     faults: () => <Faults {...faults} />,
   }
   if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>

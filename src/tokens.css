@@ -7,6 +7,8 @@
   --ink: #17201e;
   --ink-2: #4f5c59;
   --line: #d5dcda;
+  /* Between two columns, paler than a line between rows. It only guides the eye, so it needs no contrast. */
+  --rule: color-mix(in oklab, var(--ink) 11%, transparent);
   --edge: #7c8985;
   /* Grey means press, white with a dark edge means fill in. Filters lie on the ground, so their greys start from it. */
   --press: #f4f5f5;

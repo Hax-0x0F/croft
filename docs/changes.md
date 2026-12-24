@@ -81,5 +81,6 @@ rest by itself.
 | A value that people carry elsewhere has a copy button | new | `Code copy` for an address, a key or an identifier. A key is `secret` |
 | A field about the person says what the browser may fill in | new | give `autoComplete` |
 | Help | a sentence about one thing is now a tip on it | keep longer text in `Shell help` |
+| Lines between columns | a `DataTable` and a `DataGrid` draw them over the whole list. A table too narrow for five columns draws them closer and wraps words and states | nothing, the library does it. Look at your widest tables beside an open column |
 | Menu on a phone | at most five places, the account is in "More" | order the main items with the most used first, keep their names short |
 | A missing part | new: report it, do not work around it | tell the owner of Croft |

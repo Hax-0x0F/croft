@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, CircleCheck, Inbox, SearchX } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from 'react'
 import { ActionButton } from './button'
 import { HighlightRow, type Highlights } from './charts'
 import { Sends } from './checked'
@@ -366,6 +366,31 @@ export function useRefocus() {
   return { list, after: (clear: () => void) => () => { asked.current = true; clear() } }
 }
 
+const LONG_WORD = /\S{21}/
+
+/** A table wider than its box gets `data-tight`, one step at a time, and croft.css says what each step gives up. */
+function useFit(table: RefObject<HTMLTableElement | null>) {
+  useLayoutEffect(() => {
+    const own = table.current
+    const box = own?.parentElement
+    if (!own || !box) return
+    const fit = () => {
+      delete own.dataset.tight
+      const { paddingLeft, paddingRight } = getComputedStyle(box)
+      const room = box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+      // WebKit gives a table in a grid the width of the grid while its cells reach out: only `scrollWidth` says so. It
+      // may be one pixel over in a table that fits, so that pixel does not count.
+      for (const step of ['columns', 'words']) if (Math.max(own.offsetWidth, own.scrollWidth - 1) > room + 0.5) own.dataset.tight = step
+    }
+    fit()
+    // In the next frame: a change of size inside the observer is an error of the browser.
+    let frame = 0
+    const seen = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit) })
+    seen.observe(box)
+    return () => { seen.disconnect(); cancelAnimationFrame(frame) }
+  })
+}
+
 export type Column<T> = { header: string; cell: (row: T) => Cell; numeric?: boolean; code?: boolean
   /** The address of this cell. A press on it opens this, not what `rowHref` opens. `undefined`: no link in this row.
    *  The first column has none, because its link is `rowHref`. */
@@ -419,6 +444,7 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
   const most = useContext(OnStart) ? ON_START : undefined
   const long = useDrawn({ rows, rowKey, most, view: `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}` })
   const refocus = useRefocus()
+  useFit(refocus.list)
   const cut = most !== undefined && !!rows && rows.length > most
   if (cut && !allHref && process.env.NODE_ENV !== 'production') {
     throw new Error(`The DataTable "${label}" stands on Start (a Page with state) and has ${rows.length} rows. Start shows ${most}: give the table allHref, the address of the page with the whole list.`)
@@ -451,7 +477,7 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
                   const shown = <CellValue value={value} code={c.code} />
                   const href = i > 0 && !isEmpty(value) && c.href?.(row)
                   return (
-                    <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
+                    <td key={c.header} data-long={LONG_WORD.test(typeof value === 'object' && value && 'text' in value ? value.text : String(value)) || undefined} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
                       {i > 0 ? (href ? <a className="croft-cell-link" href={href}>{shown}</a> : shown) : (
                         <span className="croft-named">
                           {rowIcon && <Tile>{rowIcon(row)}</Tile>}{rowHref ? <a className="croft-row-link" href={rowHref(row)}>{shown}</a> : shown}
