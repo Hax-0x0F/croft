@@ -183,7 +183,7 @@
         // The first field of the catalog takes one PDF of 1 MB, the next several files.
         ['/index.html#/catalog', 'plik nad miejscem', many(drag('.croft-drop', over, ['faktura.pdf']), () => wait(300), must('.croft-drop[data-over]'))],
         ['/index.html#/catalog', 'plik złego rodzaju', many(drag('.croft-drop', drop, ['lista.xlsx']), must('.croft-file [role="alert"] p'), none('.croft-file li:has(.croft-file-name) [aria-label$="lista.xlsx"]'))],
-        ['/index.html#/catalog', 'plik za duży', many(drag('.croft-drop', drop, ['faktura.pdf', 1_000_001]), shows('ma 1,1 MB, a limit to 1 MB'))],
+        ['/index.html#/catalog', 'plik za duży', many(drag('.croft-drop', drop, ['faktura.pdf', 1_000_001]), shows('ma 1,1\u00a0MB, a limit to 1\u00a0MB'))],
         ['/index.html#/catalog', 'plik wysłany', many(drag('.croft-drop', drop, ['faktura.pdf', 2000]), () => wait(2500), shows('Wysłano: faktura.pdf'))],
         ['/index.html#/catalog', 'plik usunięty', many(tap('[aria-label="Usuń: Oferta.pdf"]'), shows('Usunięto: Oferta.pdf.'), focused('input[type="file"]'), none('[aria-label="Usuń: Oferta.pdf"]'))],
         ['/vacuum.html#/robot', 'zdjęcie nie wysłane', many(drag('.croft-drop', drop, ['salon.png', 2000]), () => wait(1800), must('.croft-file-failed'))],

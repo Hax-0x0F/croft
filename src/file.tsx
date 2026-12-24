@@ -2,6 +2,7 @@ import { RotateCcw, Upload, X } from 'lucide-react'
 import { useContext, useEffect, useId, useRef, useState, type DragEvent } from 'react'
 import { useChecked } from './checked'
 import { Glyph, Meter, Status } from './content'
+import { percentText, sizeText } from './format'
 import { LangContext, useTexts } from './texts'
 import { Tipped } from './tip'
 
@@ -52,14 +53,12 @@ export function FileField({ label, kinds, maxMB, files, onAdd, multiple, hint, e
   // One kind of picture with two endings.
   if (endings.includes('.jpg') !== endings.includes('.jpeg')) endings.push(endings.includes('.jpg') ? '.jpeg' : '.jpg')
   const names = new Intl.ListFormat(lang, { type: 'disjunction' }).format(new Set(endings.map((e) => e.slice(1).toUpperCase().replace('JPEG', 'JPG'))))
-  const size = (bytes: number, round = Math.round) => (
-    bytes < 1000 ? `${bytes} B` : bytes < 1_000_000 ? `${round(bytes / 1000)} KB` : `${(round(bytes / 100_000) / 10).toLocaleString(lang)} MB`
-  )
+  const size = (bytes: number, up?: boolean) => sizeText(bytes, lang, up)
   const most = maxMB * 1_000_000
   const wrong = (file: File) => (
     !endings.some((e) => file.name.toLowerCase().endsWith(e)) ? t.wrongKind(file.name, names)
       // Rounded up, so that a file just over the limit is never said to have the size of the limit.
-      : file.size > most ? t.tooBig(file.name, size(file.size, Math.ceil), size(most)) : undefined
+      : file.size > most ? t.tooBig(file.name, size(file.size, true), size(most)) : undefined
   )
   const take = (chosen: readonly File[]) => {
     if (!chosen.length) return
@@ -88,7 +87,7 @@ export function FileField({ label, kinds, maxMB, files, onAdd, multiple, hint, e
           {files.map((f) => (
             <li key={f.id}>
               {f.state === 'sending' && f.percent !== undefined
-                ? <Meter label={f.name} value={f.percent} max={100} text={`${Math.floor(f.percent)} %`} limits={false} />
+                ? <Meter label={f.name} value={f.percent} max={100} text={percentText(Math.floor(f.percent), lang)} limits={false} />
                 : (
                   <>
                     <span className="croft-file-name">{f.name}</span>

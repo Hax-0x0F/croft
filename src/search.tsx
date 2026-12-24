@@ -1,8 +1,9 @@
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { Popover } from '@base-ui/react/popover'
 import { Search } from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
-import { useTexts } from './texts'
+import { useContext, useEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { numberText } from './format'
+import { LangContext, useTexts } from './texts'
 
 /** A thing of the panel that the search finds. `kind` is its heading, in the plural, such as "Devices". `note` says
  *  which one it is, such as its place or its address, and the search looks there too. `href` leads to it. */
@@ -39,6 +40,7 @@ export function PanelSearch({ entries, corner, main, named, onOpen, onFollow }: 
   onOpen: () => void; onFollow: () => void
 }) {
   const t = useTexts()
+  const lang = useContext(LangContext)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -93,13 +95,13 @@ export function PanelSearch({ entries, corner, main, named, onOpen, onFollow }: 
                 <Autocomplete.Input ref={input} aria-label={t.search} placeholder={t.search} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" />
               </div>
               <Autocomplete.Status>
-                {query.trim() && (total ? <span className="croft-only">{t.results}: {total}</span> : <p>{t.noMatch}</p>)}
+                {query.trim() && (total ? <span className="croft-only">{t.results}: {numberText(total, lang)}</span> : <p>{t.noMatch}</p>)}
               </Autocomplete.Status>
               {/* There also when it is empty: the field names it. */}
               <Autocomplete.List>
                 {(group: Found) => (
                   <Autocomplete.Group key={group.kind} items={group.items}>
-                    <Autocomplete.GroupLabel className="croft-kind">{group.kind} <span>{group.total}</span></Autocomplete.GroupLabel>
+                    <Autocomplete.GroupLabel className="croft-kind">{group.kind} <span>{numberText(group.total, lang)}</span></Autocomplete.GroupLabel>
                     <Autocomplete.Collection>
                       {(e: SearchEntry) => (
                         <Autocomplete.Item key={`${e.name} ${e.href}`} value={e} className="croft-item" render={<a href={e.href} />} onClick={(press) => follow(e.href, press)}>

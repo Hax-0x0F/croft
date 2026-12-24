@@ -8,7 +8,7 @@ import { useCopy } from './copy'
 import { DownloadButton, DownloadStatus, type Download } from './download'
 import { Secret } from './secret'
 import { useSettings, type Save } from './edit'
-import { isMoment, partsOf, type Moment } from './format'
+import { isMoment, numberText, partsOf, type Moment } from './format'
 import { Still, Time } from './moment'
 import { useNoticed } from './motion'
 import { useScreen } from './screen'
@@ -48,15 +48,18 @@ export function Status({ tone, children }: { tone: Tone; children: string }) {
 
 /** Internal: whether a cell has nothing to show. A date that cannot be read is nothing too. */
 export const isEmpty = (value: Cell) => (isMoment(value) ? Number.isNaN(partsOf(value).at.getTime()) : (typeof value === 'object' ? value.text : value) === '')
-/** Internal: the one way a cell is drawn, the empty one too. */
-export function CellValue({ value }: { value: Cell }) {
+/** Internal: the one way a cell is drawn, the empty one too. `code`: a number that is a name, such as a port, and is
+ *  not grouped. */
+export function CellValue({ value, code }: { value: Cell; code?: boolean }) {
   const t = useTexts()
+  const lang = useContext(LangContext)
   if (isEmpty(value)) return <span className="croft-none"><span aria-hidden="true">–</span><span className="croft-only">{t.none}</span></span>
   if (isMoment(value)) return <Time value={value} />
+  if (typeof value === 'number' && !code) return numberText(value, lang)
   return typeof value === 'object' ? <Status tone={value.tone}>{value.text}</Status> : value
 }
 /** Internal: a value beside a name, which the app may give as markup of its own. */
-const shownValue = (value: ReactNode | Moment) => (isMoment(value) ? <CellValue value={value} /> : value)
+const shownValue = (value: ReactNode | Moment) => (isMoment(value) || typeof value === 'number' ? <CellValue value={value} /> : value)
 
 /** Internal: true inside a `Page` with `state`, which is Start. A table is short there. */
 export const OnStart = createContext(false)
@@ -330,7 +333,7 @@ export function useDrawn<T>({ rows, rowKey, view, selected, focus, most }: {
   const [first] = useState(view)
   const [moved, setMoved] = useState(false)
   if (!moved && view !== first) setMoved(true)
-  const number = (n: number) => n.toLocaleString(lang)
+  const number = (n: number) => numberText(n, lang)
   return {
     drawn, long,
     /** For `onFocus` of the body: the keyboard and a screen reader can move without scrolling first. */
@@ -438,7 +441,7 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
             <tr key={rowKey(row)} aria-rowindex={long.long ? y + 2 : undefined}>
               {columns.map((c, i) => {
                 const value = c.cell(row)
-                const shown = <CellValue value={value} />
+                const shown = <CellValue value={value} code={c.code} />
                 const href = i > 0 && !isEmpty(value) && c.href?.(row)
                 return (
                   <td key={c.header} data-label={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined}>
@@ -456,9 +459,9 @@ export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, r
       </table>
       {long.after}
       {cut && (allHref
-        ? <ActionButton action={{ label: `${t.showAll} (${rows.length.toLocaleString(lang)})`, href: allHref }} />
+        ? <ActionButton action={{ label: `${t.showAll} (${numberText(rows.length, lang)})`, href: allHref }} />
         // Only a build for production comes here without the link: it says that there is more.
-        : <p className="croft-shown">{t.shown}: {most} {t.outOf} {rows.length.toLocaleString(lang)}</p>)}
+        : <p className="croft-shown">{t.shown}: {most} {t.outOf} {numberText(rows.length, lang)}</p>)}
     </>
   )
 }

@@ -3,8 +3,9 @@ import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { Bell, ChevronRight, CircleHelp, Ellipsis, LoaderCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph, Meter } from './content'
+import { percentText } from './format'
 import { useCurrentPlace, useNoticed } from './motion'
 import { MenuList, type MenuItem } from './overlays'
 import { ActionButton } from './button'
@@ -12,7 +13,7 @@ import { Time } from './moment'
 import { AppName, Frame, GiveWay, markMoved, useMedia, usePhone } from './screen'
 import { PanelSearch, type SearchEntry } from './search'
 import { SidePanel, useRoomBelow } from './side'
-import { useTexts } from './texts'
+import { LangContext, useTexts } from './texts'
 import { Tipped } from './tip'
 import type { UpTo5 } from './types'
 
@@ -67,7 +68,8 @@ function LostBar({ since, onRetry, busy }: Lost) {
 /** One long work in the list of running work. */
 function Running({ work: { label, percent, note, href, onStop }, follow }: { work: Work; follow: (href: string) => void }) {
   const t = useTexts()
-  const name = percent === undefined ? <span>{label}</span> : <Meter label={label} value={percent} max={100} text={`${Math.floor(percent)} %`} limits={false} />
+  const lang = useContext(LangContext)
+  const name = percent === undefined ? <span>{label}</span> : <Meter label={label} value={percent} max={100} text={percentText(Math.floor(percent), lang)} limits={false} />
   return (
     <li className="croft-running">
       {href ? <a href={href} onClick={() => follow(href)}>{name}</a> : name}

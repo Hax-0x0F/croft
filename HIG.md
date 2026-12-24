@@ -348,8 +348,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 
 ## Text
 
-The rules for words and the table of how a time is written are in [docs/text.md](docs/text.md). The library writes
-every time: the project gives a moment, never a text. (types)
+The rules for words and the tables of how times, numbers, sizes, durations and counts are written are in
+[docs/text.md](docs/text.md). The library writes them: the project gives a moment, a number and the forms of a noun.
+(types for moments and forms, person for using the formats)
 
 ## WCAG 2.2 AA
 

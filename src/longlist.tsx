@@ -2,9 +2,10 @@ import { Select as BaseSelect } from '@base-ui/react/select'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
 import { createContext, useContext, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { Option } from './controls'
+import { numberText } from './format'
 import { useMedia } from './screen'
 import { matches } from './search'
-import { useTexts } from './texts'
+import { LangContext, useTexts } from './texts'
 
 /** A list of more options than this has a search. The number in the HIG. The app has no say. */
 const SHORT = 15
@@ -51,6 +52,7 @@ export function SearchedList(props: { options: readonly Option<string>[]; name: 
  *  which waits until the search is pressed. */
 function Searched({ options, name }: { options: readonly Option<string>[]; name: string }) {
   const t = useTexts()
+  const lang = useContext(LangContext)
   const { query, open, close } = useContext(Searching)
   const covered = useMedia(COVERED)
   // Also while it closes, so that it does not jump as it fades.
@@ -73,7 +75,7 @@ function Searched({ options, name }: { options: readonly Option<string>[]; name:
             <Search aria-hidden />
             <BaseSelect.Input aria-label={`${t.find}: ${name}`} placeholder={t.find} enterKeyHint="done" />
           </div>
-          <span className="croft-only" role="status">{found ? `${t.results}: ${found}` : ''}</span>
+          <span className="croft-only" role="status">{found ? `${t.results}: ${numberText(found, lang)}` : ''}</span>
           <BaseSelect.Empty className="croft-pick-none">{t.noMatch}</BaseSelect.Empty>
           <BaseSelect.List className="croft-pick-list" aria-label={name}>
             {options.map((o) => (
@@ -126,6 +128,7 @@ export function ManyBox<V extends string>({ name, label, none, values, onChange,
   values: readonly V[]; onChange: (values: readonly V[]) => void; options: readonly Option<V>[]
 }) {
   const t = useTexts()
+  const lang = useContext(LangContext)
   const field = useRef<HTMLButtonElement>(null)
   const count = options.filter((o) => values.includes(o.value)).length
   return (
@@ -134,7 +137,7 @@ export function ManyBox<V extends string>({ name, label, none, values, onChange,
         // In the order of the options, not of the presses.
         onValueChange={(next) => onChange(options.map((o) => o.value).filter((v) => next.includes(v)))}>
         <BaseSelect.Trigger ref={field} className="croft-input" aria-label={label}>
-          <span data-none={!count || undefined}>{count ? `${t.picked}: ${count}` : none ?? t.choose}</span><ChevronDown size={16} aria-hidden />
+          <span data-none={!count || undefined}>{count ? `${t.picked}: ${numberText(count, lang)}` : none ?? t.choose}</span><ChevronDown size={16} aria-hidden />
         </BaseSelect.Trigger>
         <SearchedList options={options} name={name} />
       </ListRoot>

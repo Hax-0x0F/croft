@@ -7,12 +7,13 @@ import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, 
 import { InSheet } from './controls'
 import { DownloadButton, DownloadStatus, DownloadTool, type Download } from './download'
 import { clearAll, Filters, inUse, SheetFilters, type AnyFilter } from './filter'
+import { numberText } from './format'
 import { Still } from './moment'
 import { useNoticed, useSettlingRows } from './motion'
 import { GiveWay, useMedia, usePhone, useScreen } from './screen'
 import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
 import { SortButton, SortFields, type Sort, type SortValue } from './sort'
-import { useTexts } from './texts'
+import { LangContext, useTexts } from './texts'
 import type { Action, Cell } from './types'
 
 const NARROW = '(width < 1160px)'
@@ -44,10 +45,11 @@ function SelectionBar({ count, onClear, actions, setAll }: Selection & { setAll:
   const bar = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   useRoomBelow(bar, '--bar')
-  useNoticed(label, String(count), false)
+  const number = numberText(count, useContext(LangContext))
+  useNoticed(label, number, false)
   return (
-    <div className="croft-bar" ref={bar} role="group" aria-label={`${t.selected}: ${count}`}>
-      <span className="croft-status" ref={label} data-tone="off">{t.selected}: {count}</span>
+    <div className="croft-bar" ref={bar} role="group" aria-label={`${t.selected}: ${number}`}>
+      <span className="croft-status" ref={label} data-tone="off">{t.selected}: {number}</span>
       {actions}
       <span className="croft-bar-all" ref={setAll} />
       <ActionButton action={{ label: t.deselect, onPress: onClear }} />
@@ -123,6 +125,7 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
   detail?: ReactNode; detailMode?: 'beside' | 'over'; children: ReactNode
 }) {
   const t = useTexts()
+  const lang = useContext(LangContext)
   const over = useNarrow() || detailMode === 'over'
   const phone = usePhone()
   const [place, setPlace] = useState<HTMLElement | null>(null)
@@ -154,7 +157,7 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
     view: [search?.value ?? '', ...chosen.map((f) => ('range' in f ? `${f.range?.from.getTime()}-${f.range?.to.getTime()}` : f.values.join()))].join('\n'),
     clear: search?.value.trim() || inUse(chosen) > 0 ? () => { search?.onChange(''); clearAll(chosen) } : undefined,
   }
-  const show = fresh && { label: `${t.showNew}: ${fresh.count}`, onPress: fresh.onShow, disabled: fresh.count === 0 && t.nothing }
+  const show = fresh && { label: `${t.showNew}: ${numberText(fresh.count, lang)}`, onPress: fresh.onShow, disabled: fresh.count === 0 && t.nothing }
   const row = phone
     ? (search || add || tools || filters || sorts || download) && <PhoneTools {...{ search, add, tools, filters, download, count, sorts, setPlace }} />
     // Always there, so that the first new entry does not push the filters aside.
@@ -287,7 +290,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     // As a press, so that unsaved fields in the right column can ask first.
     if (chosen) buttons[next].click()
   }
-  const draw = (row: T, c: GridColumn<T>) => <CellValue value={c.cell(row)} />
+  const draw = (row: T, c: GridColumn<T>) => <CellValue value={c.cell(row)} code={c.code} />
   // The name of a row is its button, at every width.
   const button = (row: T, key: string, name: string, c: GridColumn<T>) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}><Still value={true}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c)}</span> : draw(row, c)}</Still></button>
   const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
@@ -317,7 +320,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                   {tick(key, name)}
                   <td>
                     {button(row, key, name, main)}
-                    {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span><CellValue value={value} /></Fragment>)}</small>}
+                    {second.length > 0 && <small>{second.map(({ c, value }, i) => <Fragment key={c.header}>{i > 0 && ' · '}<span className="croft-only">{c.header}: </span><CellValue value={value} code={c.code} /></Fragment>)}</small>}
                   </td>
                   {end && <td data-end>{draw(row, end)}</td>}
                 </tr>

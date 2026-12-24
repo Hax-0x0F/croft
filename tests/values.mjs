@@ -18,7 +18,7 @@ registerHooks({
     return next(own ? `${specifier}.ts` : specifier, context)
   },
 })
-const { formats, fullText, isoText, timeText, whenText } = await import('../src/format.ts')
+const { countText, durationText, formats, fullText, isoText, moneyText, numberText, percentText, pluralWord, sizeText, timeText, typedNumber, whenText } = await import('../src/format.ts')
 
 const WARSAW = 'Europe/Warsaw'
 const wall = (year, month, day, hour, minute = 0) => ({ year, month: month - 1, day, hour, minute })
@@ -180,4 +180,53 @@ test('the same in English', () => {
 test('a date as a field writes it, and a time for a file', () => {
   const at = new Date(2026, 11, 8, 9, 5)
   assert.deepEqual([formats('pl').date(at), formats('pl').stamp(at), formats('en').date(at), formats('pl').clock(at)], ['08.12.2026', '08.12.2026 09:05', '2026-12-08', '09:05'])
+})
+
+test('a number has a comma and, in Polish, a space from 10 000', () => {
+  for (const [n, pl, en] of [[0, '0', '0'], [4812, '4812', '4,812'], [9999, '9999', '9,999'], [10_000, '10 000', '10,000'], [1_234_567.5, '1 234 567,5', '1,234,567.5'], [-3.25, '-3,25', '-3.25'], [0.1 + 0.2, '0,3', '0.3']]) {
+    assert.deepEqual([plain(numberText(n, 'pl')), numberText(n, 'en')], [pl, en])
+  }
+  assert.equal(numberText(43.55, 'pl', 'm²', 1), '43,6\u00a0m²')
+  assert.equal(percentText(84, 'pl'), '84\u00a0%')
+  assert.equal(percentText(84, 'en'), '84%')
+  // Typed into a field and read back from it.
+  assert.equal(typedNumber(12_000.5, 'en'), '12000.5')
+})
+
+test('a size goes by powers of 1000, with one decimal place at most', () => {
+  for (const [bytes, text] of [
+    [0, '0 B'], [900, '900 B'], [999, '999 B'], [1000, '1 kB'], [340_000, '340 kB'], [999_949, '999,9 kB'], [999_999, '1 MB'], [1_000_000, '1 MB'], [2_400_000, '2,4 MB'],
+    [184e9, '184 GB'], [999.96e9, '1 TB'], [1.13e12, '1,1 TB'], [4e12, '4 TB'], [12_480e15, '12 480 PB'],
+  ]) assert.equal(plain(sizeText(bytes, 'pl')), text, `${bytes}`)
+  assert.equal(sizeText(1_130_000_000_000, 'en'), '1.1\u00a0TB')
+  // Rounded up, a file a byte over the limit does not have the size of the limit.
+  assert.equal(sizeText(1_000_001, 'pl', true), '1,1\u00a0MB')
+  assert.equal(sizeText(999_999, 'pl', true), '1\u00a0MB')
+})
+
+test('a duration has two units at most', () => {
+  for (const [seconds, pl, en] of [
+    [0, '0 s', '0 s'], [12.34, '12,3 s', '12.3 s'], [59.96, '1 min', '1 min'], [72, '1 min 12 s', '1 min 12 s'], [360, '6 min', '6 min'], [3599.6, '1 godz.', '1 h'],
+    [5400, '1 godz. 30 min', '1 h 30 min'], [7200, '2 godz.', '2 h'], [86_399, '1 dzień', '1 day'], [90_000, '1 dzień 1 godz.', '1 day 1 h'], [3 * 86_400 + 1799, '3 dni', '3 days'],
+  ]) assert.deepEqual([plain(durationText(seconds, 'pl')), plain(durationText(seconds, 'en'))], [pl, en], `${seconds}`)
+})
+
+test('a noun takes the form that the language has for the number', () => {
+  const files = { pl: { one: 'plik', few: 'pliki', many: 'plików', other: 'pliku' }, en: { one: 'file', other: 'files' } }
+  for (const [n, text] of [[0, '0 plików'], [1, '1 plik'], [2, '2 pliki'], [5, '5 plików'], [12, '12 plików'], [22, '22 pliki'], [101, '101 plików'], [1.5, '1,5 pliku'], [12_002, '12 002 pliki']]) {
+    assert.equal(plain(countText(n, files, 'pl')), text)
+  }
+  assert.deepEqual([1, 2, 5, 1.5].map((n) => pluralWord(n, files, 'en')), ['file', 'files', 'files', 'files'])
+  assert.throws(() => countText(2, { en: files.en }, 'pl'), /none for the language "pl"/)
+})
+
+test('money drops the zeros of a whole amount', () => {
+  assert.equal(plain(moneyText(22.5, 'PLN', 'pl')), '22,50 zł')
+  assert.equal(plain(moneyText(12_500, 'PLN', 'pl')), '12 500 zł')
+  assert.equal(plain(moneyText(24, 'PLN', 'en')), 'PLN 24')
+})
+
+test('a number never leaves its unit', () => {
+  const f = formats('pl')
+  for (const text of [f.number(12_000, 'm²'), f.percent(5), f.size(18e9), f.money(24, 'PLN'), f.count(2, { pl: { one: 'plik', few: 'pliki', many: 'plików', other: 'pliku' } })]) assert.doesNotMatch(text, / /, text)
 })

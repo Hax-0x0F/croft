@@ -1,6 +1,6 @@
 # Text
 
-Rules for the words of a panel, and for how it writes a time. They are part of the [HIG](../HIG.md), and each says
+Rules for the words of a panel, and for how it writes times, numbers and counts. They are part of the [HIG](../HIG.md), and each says
 who holds it in the same way: **types**, **test** or **person**.
 
 ## Words
@@ -57,3 +57,35 @@ differ. The library writes it, in Polish and English. (types)
 Limits: from the day before yesterday on, an earlier time shows its date alone, so the steps of one `Timeline` of
 such a day all read the same, and the hours are in the tips. Each time with a tip is one more stop for the Tab key in
 a list.
+
+## Numbers, sizes, durations and counts
+
+A number always stands with its unit, and the two never part at the end of a line. `useFormat()` writes them, or
+`formats(language)` outside of a component. A number in a cell, in `Facts` or in `Row value` is written for the app.
+(types for the forms of a noun, test for the rest, person for using it)
+
+| What | Call | Polish | English |
+|---|---|---|---|
+| A number | `number(4812)`, `number(10240, 'm²')` | `4812`, `10 240 m²` | `4,812`, `10,240 m²` |
+| A share | `percent(84)` | `84 %` | `84%` |
+| A size in bytes | `size(1_130_000_000_000)` | `1,1 TB` | `1.1 TB` |
+| A duration in seconds | `duration(5400)`, `duration(12.3)` | `1 godz. 30 min`, `12,3 s` | `1 h 30 min`, `12.3 s` |
+| Money | `money(22.5, 'PLN')` | `22,50 zł` | `PLN 22.50` |
+| A count | `count(22, FILES)` | `22 pliki` | `22 files` |
+
+- **Sizes go by powers of 1000**, so 1 kB is 1000 bytes. The names `kB`, `MB` and `GB` mean that in the SI, disks and
+  networks are sold that way, and macOS and phones count that way. Powers of 1024 have names of their own, `KiB` and
+  `MiB`, which people do not know, and Windows writes them as `KB` and `MB`, so a panel for Windows files shows a
+  number about 5 % (kB to MB) to 10 % (TB) larger than Explorer. A size has one decimal place at most.
+- **A duration has two units at most** and is rounded to the smaller one. Only under a minute it has a decimal place.
+- **A count takes the forms from the app**, for each language that the app speaks, and `Intl.PluralRules` picks one:
+
+  ```ts
+  const FILES = { pl: { one: 'plik', few: 'pliki', many: 'plików', other: 'pliku' }, en: { one: 'file', other: 'files' } }
+  ```
+
+  `plural(n, FILES)` gives the word alone, for a number that stands apart from it. The compiler wants all forms of a
+  language. It does not know the language of the panel, so forms that lack it stop the screen with an error.
+- **A number that is a name**, such as a port or a year, goes as text, or in a column with `code`. As a number it
+  would be grouped.
+- **What is not a quantity**, such as an address or a version, goes to `Code`.

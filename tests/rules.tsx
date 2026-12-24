@@ -1,4 +1,5 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
+import { formats } from '../src'
 import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
@@ -192,4 +193,12 @@ export const broken = [
   <DataTable {...table} columns={[{ header: 'A', cell: () => ({ at: '2026-12-22' }) }]} empty={{ title: 'A' }} />,
   // @ts-expect-error a day alone has no zone to name
   <Timeline items={[{ text: 'A', when: { at: new Date(), day: true, zone: 'Europe/London' }, tone: 'ok' }]} />,
+  // @ts-expect-error Polish has a form of its own after 5
+  () => formats('pl').count(5, { pl: { one: 'plik', few: 'pliki', other: 'pliku' } }),
+  // @ts-expect-error and one for a part, such as 1,5
+  () => formats('pl').count(5, { pl: { one: 'plik', few: 'pliki', many: 'plików' } }),
+  // @ts-expect-error English has one form for one and one for the rest
+  () => formats('en').count(5, { en: { one: 'file' } }),
+  // @ts-expect-error forms are those of a language that the library has
+  () => formats('pl').count(5, {}),
 ]

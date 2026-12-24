@@ -55,6 +55,9 @@ const f = useFormat() // for a sentence of the app
 `CroftProvider now={() => serverTime()}` sets the clock by which "5 min ago" and "today" are counted. Outside of a
 component, `formats('pl')` gives what `useFormat` gives.
 
+Numbers, sizes, durations and counts come from the same place ([table](docs/text.md#numbers-sizes-durations-and-counts)):
+`f.size(bytes)`, `f.duration(seconds)`, `f.count(n, FILES)`. A number in a cell is written for the app.
+
 Limits: "today" is the day of the browser's zone, or of the zone of the moment. The names of months and weekdays come
 from `Intl`, so they can differ a little between browsers.
 

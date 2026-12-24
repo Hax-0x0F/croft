@@ -1,4 +1,6 @@
-import { useState, type CSSProperties } from 'react'
+import { useContext, useState, type CSSProperties } from 'react'
+import { numberText } from './format'
+import { LangContext } from './texts'
 
 export type Trend = { kind: 'trend'; caption: string; points: readonly { label: string; value: number }[] }
 export type Share = { kind: 'share'; part: number; whole: number }
@@ -18,15 +20,16 @@ function Ring({ part, whole }: Share) {
 /** One series, so no legend. Pointing at a bar puts its value in the caption. */
 function Bars({ caption, points }: Trend) {
   const [at, setAt] = useState<number>()
+  const lang = useContext(LangContext)
   const top = Math.max(1, ...points.map((p) => p.value))
   const shown = at === undefined ? undefined : points[at]
-  const said = points.filter((p) => p.value > 0).map((p) => `${p.label}: ${p.value}`).join(', ')
+  const said = points.filter((p) => p.value > 0).map((p) => `${p.label}: ${numberText(p.value, lang)}`).join(', ')
   return (
     <div className="croft-trend">
       <div role="img" aria-label={`${caption}. ${said || '0'}`} data-many={points.length > 12 || undefined} onPointerLeave={() => setAt(undefined)}>
         {points.map((p, i) => <span key={p.label} data-on={i === at || undefined} data-zero={p.value === 0 || undefined} onPointerEnter={() => setAt(i)}><i style={{ '--i': i, height: `${(p.value / top) * 100}%` } as CSSProperties} /></span>)}
       </div>
-      <p aria-hidden="true">{shown ? <>{shown.label}: <b>{shown.value}</b></> : caption}</p>
+      <p aria-hidden="true">{shown ? <>{shown.label}: <b>{numberText(shown.value, lang)}</b></> : caption}</p>
     </div>
   )
 }

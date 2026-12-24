@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { ChevronDown, Download as Down, LoaderCircle } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { Glyph } from './content'
+import { numberText } from './format'
 import { MenuList } from './overlays'
 import { LangContext, useTexts } from './texts'
 import { Tipped } from './tip'
@@ -37,7 +38,7 @@ export function DownloadButton({ shown, all, onDownload, busy, iconOnly }: Downl
   const t = useTexts()
   const lang = useContext(LangContext)
   const [open, setOpen] = useState(false)
-  const number = (n: number) => n.toLocaleString(lang)
+  const number = (n: number) => numberText(n, lang)
   const none = !busy && all === 0 && t.nothingToDownload
   const icon = busy ? <LoaderCircle className="croft-turning" size={16} aria-hidden /> : <Down size={16} aria-hidden />
   const one = all > 0 ? `${t.download} (${number(all)})` : t.download

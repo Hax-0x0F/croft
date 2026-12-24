@@ -1,4 +1,5 @@
-// The one way to write a time, without React, so that Node runs it in the tests. The table is in docs/text.md.
+// The one way to write times, numbers, sizes, durations and counts, without React, so that Node runs it in the tests.
+// The tables are in docs/text.md.
 // The words of the formats stand here and not in texts.tsx, because Node cannot load that file.
 import { ownZone, sameClock, wallOf, type Wall } from './time'
 
@@ -112,6 +113,75 @@ export function isoText(moment: Moment) {
   return day ? `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}` : at.toISOString()
 }
 
+const numbers = new Map<string, Intl.NumberFormat>()
+function numberFormat(lang: Lang, options: Intl.NumberFormatOptions) {
+  const key = `${lang} ${JSON.stringify(options)}`
+  let format = numbers.get(key)
+  if (!format) numbers.set(key, (format = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang, options)))
+  return format
+}
+/** A number and its unit, which never part at the end of a line. In Polish a decimal comma and a space for thousands
+ *  from 10 000, as `Intl` writes it. */
+export function numberText(n: number, lang: Lang, unit?: string, decimals = 3) {
+  const text = numberFormat(lang, { maximumFractionDigits: decimals }).format(n)
+  return unit ? `${text}\u00a0${unit}` : text
+}
+/** As a person types it into a field and reads it there. In English without commas between thousands, which would be
+ *  read back as the mark of the decimals. */
+export const typedNumber = (n: number, lang: Lang) => numberFormat(lang, { maximumFractionDigits: 10, ...(lang === 'en' && { useGrouping: false }) }).format(n)
+
+export const percentText = (percent: number, lang: Lang, decimals = 0) => `${numberText(percent, lang, undefined, decimals)}${lang === 'pl' ? '\u00a0' : ''}%`
+
+/** Powers of 1000, as the names say (SI), as disks, networks, macOS and phones count. Powers of 1024 have other names,
+ *  "KiB" and "MiB", which people do not know. */
+const SIZES = ['B', 'kB', 'MB', 'GB', 'TB', 'PB']
+/** A size of so many bytes with one decimal place at most. `up` rounds up, so that a size just over a limit is not said
+ *  to be the limit. */
+export function sizeText(bytes: number, lang: Lang, up = false) {
+  const round = up ? Math.ceil : Math.round
+  let at = 0
+  // By the rounded number, so that 999 999 bytes are "1 MB" and not "1000 kB".
+  const shown = () => (at === 0 ? round(bytes) : round((bytes / 1000 ** at) * 10) / 10)
+  while (at < SIZES.length - 1 && Math.abs(shown()) >= 1000) at++
+  return numberText(shown(), lang, SIZES[at], 1)
+}
+
+/** How long something takes or took, in the two largest units, rounded to the smaller one: "12,3 s", "6 min",
+ *  "1 godz. 30 min", "2 dni 3 godz.". Only under a minute it has a decimal place. */
+export function durationText(seconds: number, lang: Lang) {
+  const tenths = Math.round(seconds * 10) / 10
+  if (tenths < 60) return numberText(tenths, lang, 's', 1)
+  const [step, large, small] = seconds < 3600 - 0.5 ? [1, 60, 's'] as const : seconds < 86_400 - 30 ? [60, 3600, 'min'] as const : [3600, 86_400, 'h'] as const
+  const whole = Math.round(seconds / step) * step
+  const [first, rest] = [Math.floor(whole / large), Math.round((whole % large) / step)]
+  const unit = (n: number, of: 'd' | 'h' | 'min' | 's') => numberText(n, lang, of === 'h' ? (lang === 'pl' ? 'godz.' : 'h') : of === 'd' ? (lang === 'pl' ? (n === 1 ? 'dzień' : 'dni') : n === 1 ? 'day' : 'days') : of)
+  const head = unit(first, large === 60 ? 'min' : large === 3600 ? 'h' : 'd')
+  return rest ? `${head} ${unit(rest, small)}` : head
+}
+
+/** An amount of money, without the zeros of a whole one: "22,50 zł", "12 500 zł". `currency` is its code, such as
+ *  "PLN". */
+export const moneyText = (amount: number, currency: string, lang: Lang) => numberFormat(lang, { style: 'currency', currency, trailingZeroDisplay: 'stripIfInteger' }).format(amount)
+
+/** The forms of a noun after a number, for each language that the app speaks. Polish has four: 1 `plik`, 2 `pliki`,
+ *  5 `plików`, 1,5 `pliku`. */
+export type Forms = {
+  pl?: { one: string; few: string; many: string; other: string }
+  en?: { one: string; other: string }
+} & ({ pl: object } | { en: object })
+
+const rules = new Map<Lang, Intl.PluralRules>()
+/** The form of the noun that goes after this number, without the number. */
+export function pluralWord(n: number, forms: Forms, lang: Lang): string {
+  const own: Partial<Record<Intl.LDMLPluralRule, string>> | undefined = forms[lang]
+  if (!own) throw new Error(`The forms ${JSON.stringify(forms)} have none for the language "${lang}".`)
+  let rule = rules.get(lang)
+  if (!rule) rules.set(lang, (rule = new Intl.PluralRules(lang)))
+  return own[rule.select(n)]!
+}
+/** "22 pliki" */
+export const countText = (n: number, forms: Forms, lang: Lang) => numberText(n, lang, pluralWord(n, forms, lang))
+
 /** The formats in one language. In a component use `useFormat`, which knows the language and the clock of the panel.
  *  This one is for text made outside of React, such as a constant. */
 export function formats(lang: Lang, now: () => Date = () => new Date()) {
@@ -134,5 +204,19 @@ export function formats(lang: Lang, now: () => Date = () => new Date()) {
     month: (d: Date) => monthName(d, lang),
     /** "wt." */
     weekday: (d: Date) => weekdayName(d, lang),
+    /** "12 480", and with a unit "43,5 m²". `decimals`: at most so many places, 3 without it. */
+    number: (n: number, unit?: string, decimals?: number) => numberText(n, lang, unit, decimals),
+    /** "84 %" for 84. */
+    percent: (percent: number, decimals?: number) => percentText(percent, lang, decimals),
+    /** "1,1 TB" for so many bytes. */
+    size: (bytes: number) => sizeText(bytes, lang),
+    /** "1 godz. 30 min" for so many seconds. */
+    duration: (seconds: number) => durationText(seconds, lang),
+    /** "22,50 zł" */
+    money: (amount: number, currency: string) => moneyText(amount, currency, lang),
+    /** "22 pliki" */
+    count: (n: number, forms: Forms) => countText(n, forms, lang),
+    /** "pliki", for a number that stands apart from its noun. */
+    plural: (n: number, forms: Forms) => pluralWord(n, forms, lang),
   }
 }

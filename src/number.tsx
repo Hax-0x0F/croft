@@ -3,6 +3,7 @@ import { useContext, useState } from 'react'
 import { useChecked } from './checked'
 import { FieldFrame, type FieldProps } from './controls'
 import { readNumber } from './digits'
+import { typedNumber } from './format'
 import { LangContext, useTexts } from './texts'
 
 /** A number with its unit. It gives `undefined` while the field is empty, is not a number or is past a limit. */
@@ -17,8 +18,7 @@ export function NumberField({ label, hint, error, optional, value, onChange, uni
 }) {
   const t = useTexts()
   const lang = useContext(LangContext)
-  // In English a comma between thousands would be read back as the mark of the decimals.
-  const write = (n: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 10, ...(lang === 'en' && { useGrouping: false }) }).format(n)
+  const write = (n: number) => typedNumber(n, lang)
   const [least, most] = [min === undefined ? undefined : write(min), max === undefined ? undefined : write(max)]
   // What was typed, and the value at that moment. A value set elsewhere since then replaces it.
   const [typed, setTyped] = useState<{ text: string; was?: number }>()
