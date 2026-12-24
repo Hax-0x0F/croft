@@ -180,6 +180,7 @@ account.
 
 Round 9, about twelve situations, has [its own record](0005-twelve-situations.md).
 So has [round 10](0006-nine-answers-about-forms.md), about forms.
+So has [round 12](0008-twelve-answers-about-columns-keys-and-words.md), about columns, keys, comments and words.
 
 On 2026-12-24 the owner chose between two pictures of each, for the way that [times are written](../text.md#times):
 
