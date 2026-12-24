@@ -331,6 +331,21 @@
         if (wide > 0) found.push({ where, rule: 'reflow', help: 'Strona przewija się w bok', nodes: [`${wide} px`], count: 1 })
         // Start draws five rows and says how many there are. The table of values of a chart keeps all of its own.
         if (state === 'krótka tabela' && (d.querySelectorAll('.croft-table:not(details *) tbody tr').length !== 5 || d.querySelectorAll('details .croft-table tbody tr').length !== 6 || ![...d.querySelectorAll('a')].some((a) => a.textContent === 'Pokaż wszystkie (46)'))) found.push({ where, rule: 'błąd testu', help: 'Start nie skraca tabeli', nodes: [], count: 1 })
+        // A name in `Facts` stands on the line of the first row of its value, also when either of them wraps.
+        const middle = (el) => {
+          const texts = d.createTreeWalker(el, 4, (t) => (t.data.trim() && !t.parentElement.closest('.croft-only') ? 1 : 3))
+          const range = d.createRange()
+          const text = texts.nextNode()
+          if (!text) return
+          range.selectNodeContents(text)
+          const box = range.getClientRects()[0]
+          return box && box.top + box.height / 2
+        }
+        for (const row of d.querySelectorAll('.croft-facts > div')) {
+          if (!row.checkVisibility()) continue
+          const [name, value] = [middle(row.querySelector('dt')), middle(row.querySelector('dd'))]
+          if (name && value && Math.abs(name - value) > 6) { found.push({ where, rule: 'fakty', help: 'Nazwa nie stoi przy pierwszym wierszu wartości', nodes: [row.textContent], count: 1 }); break }
+        }
         // A time in a list is text: no tip and no stop for the Tab key.
         const stops = d.querySelectorAll('.croft-table .croft-when, .croft-grid .croft-when')
         if (stops.length) found.push({ where, rule: 'czas w liście', help: 'Czas w liście ma dymek', nodes: [stops[0].textContent], count: stops.length })

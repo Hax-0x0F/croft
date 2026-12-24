@@ -111,6 +111,8 @@
   .croft-facts > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--s-3); }
   /* A tip makes its line a little taller, and the name and the value still stand on one line. */
   .croft-facts > div:has(.croft-tipped) { align-items: baseline; }
+  /* A button stands on the line of its last row of text. As a grid it stands on the first one, also when it wraps. */
+  .croft-facts .croft-tipped { display: inline-grid; align-content: center; }
   .croft-facts dt { color: var(--ink-2); }
   .croft-facts dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .croft-more > summary { width: fit-content; min-height: 24px; color: var(--accent); cursor: pointer; }
