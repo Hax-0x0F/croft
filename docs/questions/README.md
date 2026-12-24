@@ -6,7 +6,7 @@ is in [ADR 0005](../adr/0005-twelve-situations.md), and round 10, about forms, i
 [ADR 0006](../adr/0006-nine-answers-about-forms.md). Round 11, about lists, large things and signing
 in, is in [ADR 0007](../adr/0007-nine-answers-about-lists-and-signing-in.md). Round 12, about columns, keys, comments
 and words, is in [ADR 0008](../adr/0008-twelve-answers-about-columns-keys-and-words.md). Round 13, one question about the place of the search
-and the filters of a table, has no answer yet. Rounds 6 to 13 show live samples and need `pnpm dev`. Their
+and the filters of a table, is in [ADR 0009](../adr/0009-the-filters-of-a-plain-table.md). Rounds 6 to 13 show live samples and need `pnpm dev`. Their
 samples draw with today's library, so they may no longer look as they were asked. The pages are in Polish because the owner answers them, and they show the names that the demos had at that
 time. A `shots.html` works only with the library of its round.
 
