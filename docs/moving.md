@@ -28,6 +28,8 @@ read from its types.
 Below the table, sort the missing parts by the number of screens that each one unblocks, and report them in that order.
 A screen with no type in the table is a gap too.
 
+A later version of the library can close a gap or ask for more work: [what changed](changes.md).
+
 ## 2. Remove before you move
 
 **What the screens show.** Some of these are typical:

@@ -1,0 +1,85 @@
+# What an app has to change between versions
+
+For an app that moves to a later version of Croft. Each version has a section, the newest first, with the types that
+changed, what `croft-check` reports now and the [rules of the HIG](../HIG.md) that changed, each with what the app
+does. A change of Croft that gives an app work adds its line here, under the next version, in the same commit.
+
+Install the new file, run the type check and `croft-check`, and then read the rules: no check finds what they ask.
+
+## Stable and beta
+
+Each export of the library has one of two marks in its types:
+
+- `@beta`: what it takes may change in any version, and this page says how.
+- `@stable`: the owner of Croft expects what it takes to stay.
+
+Nothing is `@stable` yet, because no version has been released.
+
+## Next version, after 0.1.0
+
+Not released. It is compared with the first state of 0.1.0. An app that linked a later state by path has done a part of
+this already.
+
+### Types
+
+| What | Changed | What the app does |
+|---|---|---|
+| `CroftProvider` | `lang` is required | give the language of the app's own words |
+| `disabled` of `Button`, `Switch`, `ConfirmButton`, `NoteButton`, actions and menu items | takes the reason, a sentence, or `false`, and not `true` | write `disabled={offline && 'No connection.'}`. A test that looks for `:disabled` looks for `aria-disabled` |
+| `ConfirmButton` | `danger` is required | say whether the action destroys or overwrites |
+| `cell` of `DataTable` and `DataGrid` | a text, a number, a moment or `{ tone, text }`, not markup | return `{ tone, text }` for a `Status`, use `code` on the column for `Code` and `href` on a `DataTable` column for a link. `''` is an empty cell |
+| A link in a `DataGrid` cell | gone | put it in the details |
+| Columns typed as `UpTo5<Column<T>>` | no longer fit `columns` | drop the annotation, or use `satisfies` |
+| A `DataTable` on a `Page` with `state` | draws five rows | give all rows and `allHref`. With more rows and no `allHref` it throws in development |
+| `Form` | `changed` is required | say whether the person changed something |
+| `<Highlights items>` | gone, `Highlights` is only a type | `<Page highlights={[…]}>` |
+| `actions` of `Pane` | a list of actions, not markup | give `label`, `onPress` and, where it applies, `danger`, `note` or `question` |
+| `side.secondary` of `MapScreen` | gone | `side.actions`, a list as above |
+| `search` and `add` of a `Workbench` | new, and the type check does not ask for them | move the search field and the add button out of `tools` |
+| `Meter` | `limits` is required | give the limits, or `false` when no share is a problem |
+| `MapNode`, `MapLink` | `tone` is required | say how serious the state is |
+| `MapDevice` | `active` is required | say whether the device works now |
+
+Only for an app that linked a later state of 0.1.0: `RadioField` is now `ChoiceField`, `since` of `Shell lost` is a
+`Date`, and `when` of `Timeline` and `Comments` is a moment and not a text.
+
+### croft-check
+
+| Reports now | What the app does |
+|---|---|
+| Other UI libraries and stylesheets | move to parts of Croft |
+| Short and functional colours, such as three digits or `rgb()` | keep raw colours inside `defineBrand` |
+| A raw control with its attributes on the next lines | use a part of Croft |
+| `Page action` next to a `Form` | drop the action, the form has the main button |
+| `croft-check-ignore` without a reason | write `croft-check-ignore: why` |
+| `toLocaleString` and `Intl` formatters of times, numbers and plurals | use a moment or `useFormat()` |
+
+### Rules of the HIG
+
+The HIG grew from a page to the rules of whole panels. These ask for work on screens that exist. The library does the
+rest by itself.
+
+| Rule | Changed | What the app does |
+|---|---|---|
+| A screen answers one question | new | split a screen that answers two. Work to go through becomes a Queue |
+| Start | opens with what matters most now, not with the worst problem, and shows at most five rows | pick the sentence, order the rows, give `allHref`. A panel without data shows one sentence and one button |
+| Screen types and their width | Form is only for many fields. Start and Details have a second column | move groups of less weight into `Page aside` |
+| Where a thing is edited | new: no form in a dialog | up to six fields go into the right column, more onto a page |
+| Settings are saved together | new | hold the changes back until `Page save` |
+| Leaving with unsaved changes asks | new | give `changed` and `changes` |
+| Fields are checked on "Save" | new | give `error` whenever a value is wrong, also before a press |
+| Optional fields are marked | new | give `optional` |
+| A form is not sent twice, and a failed send says why | new | give `busy` and `error` |
+| One main button at a time | was one for each screen | pick the one action that matters most |
+| Red is only for what destroys | new | give `danger` only to what destroys or overwrites |
+| What cannot be used says why | new | write the reason, and who can |
+| One value in a cell | new: no second line, a state that is well stays as gray text | move the rest into the details |
+| Times, numbers, sizes and counts | the library writes them | give moments and numbers, delete own formats |
+| Lost connection, failed load, empty lists | new: one bar, `Failed`, three kinds of empty | give the time of the data, a sentence, how to try again, and switch off what cannot be sent |
+| Running work | new | give `Shell work` for what runs for minutes, and put its result into the notices |
+| A list can be sorted, and keeps its view in the address | new | give `sort` to columns that people compare, and `address` to filters and the order |
+| A value that people carry elsewhere has a copy button | new | `Code copy` for an address, a key or an identifier. A key is `secret` |
+| A field about the person says what the browser may fill in | new | give `autoComplete` |
+| Help | a sentence about one thing is now a tip on it | keep longer text in `Shell help` |
+| Menu on a phone | at most five places, the account is in "More" | order the main items with the most used first, keep their names short |
+| A missing part | new: report it, do not work around it | tell the owner of Croft |

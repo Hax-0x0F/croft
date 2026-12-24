@@ -27,7 +27,7 @@ export function RadioList<V extends string>({ labelledBy, value, onChange, optio
 
 type Few<T> = readonly [T, T] | readonly [T, T, T] | readonly [T, T, T, T] | readonly [T, T, T, T, T]
 /** One of a few, each with a sentence that helps to choose, shown for the chosen one. The names stand as joined fields,
- *  and as a list when they do not fit in one row (`fitsRow`). For names without sentences use SelectField. */
+ *  and as a list when they do not fit in one row (`fitsRow`). For names without sentences use SelectField. @beta */
 export function ChoiceField<V extends string>({ label, hint, error: given, optional, value, onChange, options }: FieldProps & {
   /** `undefined` while nothing is chosen. */
   value: V | undefined; onChange: (value: V) => void; options: Few<Choice<V>>

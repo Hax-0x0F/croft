@@ -6,7 +6,7 @@ import { readNumber } from './digits'
 import { typedNumber } from './format'
 import { LangContext, useTexts } from './texts'
 
-/** A number with its unit. It gives `undefined` while the field is empty, is not a number or is past a limit. */
+/** A number with its unit. It gives `undefined` while the field is empty, is not a number or is past a limit. @beta */
 export function NumberField({ label, hint, error, optional, value, onChange, unit, min, max, whole }: FieldProps & {
   value: number | undefined; onChange: (value: number | undefined) => void
   /** What the number counts, such as "dni", "GB" or "%". */

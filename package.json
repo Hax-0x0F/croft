@@ -18,6 +18,7 @@
     "docs/accessibility.md",
     "docs/text.md",
     "docs/moving.md",
+    "docs/changes.md",
     "THIRD-PARTY-LICENSES.txt"
   ],
   "bin": {
@@ -37,7 +38,7 @@
     "build:demo": "vite build --mode demo",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src demo scripts",
-    "check": "node scripts/check-contrast.mjs && node --test --test-reporter=dot tests/check-app.mjs tests/packed-pages.mjs && node scripts/check-app.mjs demo && node scripts/notices.mjs",
+    "check": "node scripts/check-contrast.mjs && node scripts/check-stability.mjs && node --test --test-reporter=dot tests/check-app.mjs tests/packed-pages.mjs && node scripts/check-app.mjs demo && node scripts/notices.mjs",
     "check:screens": "node scripts/check-a11y.mjs",
     "check:package": "vite build && tsc -p tsconfig.lib.json && node scripts/check-package.mjs",
     "notices": "node scripts/notices.mjs --write",

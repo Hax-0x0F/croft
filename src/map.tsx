@@ -8,7 +8,7 @@ import type { Action, Tone } from './types'
 import { BenchHead } from './work'
 
 /** The live-object screen: a map in its box, and the right column that says what is going on and what can be done.
- *  In a narrow window the column is a sheet at the bottom; its title and actions are always in view. */
+ *  In a narrow window the column is a sheet at the bottom; its title and actions are always in view. @beta */
 export function MapScreen({ title, tools, side, children }: {
   title: string; tools?: ReactNode; children: ReactNode
   side: { title: string; status?: ReactNode; back?: { label: string; onPress: () => void }; action?: Action
@@ -41,7 +41,7 @@ const Scale = createContext(1)
 type View = { x: number; y: number; k: number }
 
 /** Drag, wheel, pinch and buttons move the view; a drag never selects. Labels keep their size at any zoom.
- *  `width` and `height` are the map's own units. */
+ *  `width` and `height` are the map's own units. @beta */
 export function MapCanvas({ label, width, height, children }: {
   label: string; width: number; height: number; children: ReactNode
 }) {
@@ -139,7 +139,7 @@ const path = (points: readonly Point[], close = false) => `M${points.map((p) => 
 const press = (run?: () => void) => (e: KeyboardEvent) => { if (run && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run() } }
 
 /** A place that can be chosen, such as a room. `shade` tells neighbours apart; the choice also has an edge and,
- *  with `order`, a number, so it does not hang on colour. */
+ *  with `order`, a number, so it does not hang on colour. @beta */
 export function MapArea({ label, points, labelAt, selected, order, shade, onToggle }: {
   label: string; points: readonly Point[]; labelAt: Point; selected: boolean; order?: number; shade?: 1 | 2 | 3 | 4 | 5 | 6; onToggle?: () => void
 }) {
@@ -156,14 +156,15 @@ export function MapArea({ label, points, labelAt, selected, order, shade, onTogg
     </g>
   )
 }
-/** `outer` walls are heavier than those between rooms. */
+/** `outer` walls are heavier than those between rooms. @beta */
 export function MapWall({ points, outer }: { points: readonly Point[]; outer?: boolean }) {
   return <path className="croft-wall" data-outer={outer || undefined} d={path(points, outer)} />
 }
+/** @beta */
 export function MapTrail({ points }: { points: readonly Point[] }) {
   return points.length > 1 ? <path className="croft-trail" d={path(points)} /> : null
 }
-/** The device itself. `heading` in degrees, 0 points right. */
+/** The device itself. `heading` in degrees, 0 points right. @beta */
 export function MapDevice({ at, heading, label, active }: {
   at: Point; heading: number; label: string
   /** Working now: a ring spreads from it. Required, so that a map never shows a working device as idle. */
@@ -175,16 +176,16 @@ export function MapDevice({ at, heading, label, active }: {
     </Fixed>
   )
 }
-/** Where the device lives. `heading` points away from the wall. */
+/** Where the device lives. `heading` points away from the wall. @beta */
 export function MapDock({ at, heading, label }: { at: Point; heading: number; label: string }) {
   return <Fixed at={at} turn={heading}><rect className="croft-dock" role="img" aria-label={label} x="-5" y="-15" width="10" height="30" rx="2" /></Fixed>
 }
-/** `tone` is required here and on `MapNode`: the map does not say that something works unless the app said so. */
+/** `tone` is required here and on `MapNode`: the map does not say that something works unless the app said so. @beta */
 export function MapLink({ from, to, tone }: { from: Point; to: Point; tone: Tone }) {
   const mid = (from[1] + to[1]) / 2
   return <path className="croft-link" data-tone={tone} d={`M${from.join(' ')}C${from[0]} ${mid} ${to[0]} ${mid} ${to.join(' ')}`} />
 }
-/** One device of many. When the map is small, only labels of problems and of the chosen node stay. */
+/** One device of many. When the map is small, only labels of problems and of the chosen node stay. @beta */
 export function MapNode({ at, label, icon, tone, state, selected, onSelect }: {
   at: Point; label: string; icon: ReactNode; tone: Tone; state: string; selected: boolean; onSelect: () => void
 }) {

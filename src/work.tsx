@@ -114,7 +114,7 @@ function PhoneTools({ search, add, tools, filters = [], download, count, sorts, 
 }
 
 /** The work-queue screen: a list that keeps its place and the details of one entry.
- *  `beside` shows both; `over` covers the list, as every narrow window does. */
+ *  `beside` shows both; `over` covers the list, as every narrow window does. @beta */
 export function Workbench({ title, count, back, search, add, tools, filters, fresh, download, notice, selection, detail, detailMode = 'beside', children }: Tools & {
   title: string; count?: string
   /** For a list that belongs to something, such as the files of one backup. */
@@ -179,7 +179,7 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
   )
 }
 
-/** One entry of a queue, in the right column. Its actions stay in view while the evidence scrolls. */
+/** One entry of a queue, in the right column. Its actions stay in view while the evidence scrolls. @beta */
 export function Pane({ title, status, onClose, actions, children }: {
   title: string; status?: ReactNode; onClose: () => void
   /** The most used first. One or two stay in view, the rest go to a "More" menu, so they always take one row. */
@@ -204,7 +204,7 @@ export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: 
   sort?: (row: T) => SortValue }
 /** Rows for people who work in them. No column limit: each column must help to decide.
  *  Arrow keys move between rows, Enter opens. The first column names the row. A long list draws its rows while the
- *  person scrolls. */
+ *  person scrolls. @beta */
 export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, failed, empty, onClearFilters }: {
   /** The rows could not be read. It stands in place of the list. */
   failed?: Failure
@@ -372,6 +372,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   )
 }
 
+/** @beta */
 export function SearchField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
     <label className="croft-search">
@@ -383,7 +384,7 @@ export function SearchField({ label, value, onChange }: { label: string; value: 
 }
 
 /** Says what just happened and offers the way back. It stays until closed or replaced: nobody is timed (WCAG 2.2.1).
- *  It lies above the bar of selected rows. */
+ *  It lies above the bar of selected rows. @beta */
 export function Toast({ children, action, onClose }: { children: string; action?: Action; onClose: () => void }) {
   const t = useTexts()
   const box = useRef<HTMLDivElement>(null)

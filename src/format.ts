@@ -193,7 +193,7 @@ export function pluralWord(n: number, forms: Forms, lang: Lang): string {
 export const countText = (n: number, forms: Forms, lang: Lang) => numberText(n, lang, pluralWord(n, forms, lang))
 
 /** The formats in one language. In a component use `useFormat`, which knows the language and the clock of the panel.
- *  This one is for text made outside of React, such as a constant. */
+ *  This one is for text made outside of React, such as a constant. @beta */
 export function formats(lang: Lang, now: () => Date = () => new Date()) {
   const options = () => ({ now: now(), lang })
   return {

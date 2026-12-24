@@ -20,7 +20,8 @@ export type FieldFile = { id: string; name: string; /** In bytes. */ size: numbe
 export type FileKinds = readonly [`.${string}`, ...`.${string}`[]]
 
 /** A marked place to drop a file, with a link to choose one. The library checks the kind, by the ending of the name,
- *  and the size at once, also of a dropped file, and gives the app only what passes. The server has to check again. */
+ *  and the size at once, also of a dropped file, and gives the app only what passes. The server has to check again.
+ *  @beta */
 export function FileField({ label, kinds, maxMB, files, onAdd, multiple, hint, error: given, optional }: {
   label: string; kinds: FileKinds
   /** The largest size of one file, in MB of 1 000 000 bytes. */

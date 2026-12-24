@@ -28,7 +28,7 @@ export function Tipped({ text, side, children }: { text?: string | false; side?:
 
 /** One short sentence that explains one thing, on its name or its value. The dotted line says that there is something
  *  to read. Longer text, or text about the whole screen, goes to `Shell help`. Not inside a row or a link that opens
- *  something. */
+ *  something. @beta */
 export function Tip({ text, children }: { text: string; children: ReactNode }) {
   return <Tipped text={text}><button type="button" className="croft-tipped">{children}</button></Tipped>
 }

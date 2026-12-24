@@ -16,7 +16,7 @@ import type { Reason } from './types'
 export type Option<V extends string> = { value: V; label: string }
 
 /** On a page of settings it waits for the bar with "Save" (`Page save`). Elsewhere it takes effect at once. In a form, use
- *  Checkbox. */
+ *  Checkbox. @beta */
 export function Switch({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; disabled?: Reason }) {
   return (
     <Tipped text={disabled}>
@@ -34,7 +34,7 @@ export function Labelled({ label, children }: { label: string; children: ReactNo
   return useContext(InSheet) ? <div className="croft-field"><span className="croft-label" aria-hidden="true">{label}</span>{children}</div> : children
 }
 
-/** Two to four short options, all visible. For more, use Select. */
+/** Two to four short options, all visible. For more, use Select. @beta */
 export function Segmented<V extends string>({ label, value, onChange, options }: {
   label: string; value: V; onChange: (value: V) => void
   options: readonly [Option<V>, Option<V>] | readonly [Option<V>, Option<V>, Option<V>] | readonly [Option<V>, Option<V>, Option<V>, Option<V>]
@@ -78,7 +78,8 @@ export function SelectBox<V extends string>({ label, name, value, onChange, opti
     </ListRoot>
   )
 }
-/** A select on its own: a field in a Row, a filter in the tools of a Workbench or a map. In a form, use SelectField. */
+/** A select on its own: a field in a Row, a filter in the tools of a Workbench or a map. In a form, use SelectField.
+ *  @beta */
 export function Select<V extends string>(props: { label: string; value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   return <Labelled label={props.label}><SelectBox {...props} name={props.label} /></Labelled>
 }
@@ -102,6 +103,7 @@ export function FieldFrame({ label, unit, hint, error, optional, frameRef, child
     </Field.Root>
   )
 }
+/** @beta */
 export function TextField({ value, onChange, type = 'text', long, placeholder, autoComplete, ...frame }: FieldProps & {
   value: string; onChange: (value: string) => void; placeholder?: string
   /** What the browser may fill in, such as `email` or `name` (WCAG 1.3.5). Give it to each field about the person. */
@@ -150,12 +152,13 @@ export function CodeField({ label, lead, error, value, onChange }: { label: stri
     </Field.Root>
   )
 }
-/** It always has a value, so it cannot be optional: give a choice such as "None" for that. */
+/** It always has a value, so it cannot be optional: give a choice such as "None" for that. @beta */
 export function SelectField<V extends string>({ value, onChange, options, ...frame }: Omit<FieldProps, 'optional'> & { value: V; onChange: (value: V) => void; options: readonly Option<V>[] }) {
   const { ref, shown } = useChecked(value, frame.error)
   return <FieldFrame {...frame} frameRef={ref} error={shown}><SelectBox name={frame.label} value={value} onChange={onChange} options={options} /></FieldFrame>
 }
-/** `note` explains and takes a line of its own. `value` is a short fact about the choice, at the end of the same line. */
+/** `note` explains and takes a line of its own. `value` is a short fact about the choice, at the end of the same line.
+ *  @beta */
 export function Checkbox({ label, note, value, checked, onChange }: { label: string; note?: string; value?: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className="croft-check">
@@ -168,7 +171,7 @@ export function Checkbox({ label, note, value, checked, onChange }: { label: str
 }
 
 /** Several answers to one question in a form, such as days or rooms. A long list of them is one field with a search,
- *  and the chosen ones below it. For one yes or no, use Checkbox. */
+ *  and the chosen ones below it. For one yes or no, use Checkbox. @beta */
 export function CheckboxField<V extends string>({ label, hint, error: given, optional, values, onChange, options }: FieldProps & {
   values: readonly V[]; onChange: (values: readonly V[]) => void; options: readonly Option<V>[]
 }) {

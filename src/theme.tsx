@@ -44,7 +44,7 @@ function palette(brand: Brand, dark: boolean) {
   }
 }
 
-/** A project's brand. Refuses colours that would be unreadable anywhere the library uses them. */
+/** A project's brand. Refuses colours that would be unreadable anywhere the library uses them. @beta */
 export function defineBrand(brand: Brand): Brand {
   for (const dark of [false, true]) {
     const p = palette(brand, dark)
@@ -66,7 +66,7 @@ const DEFAULT = defineBrand({ accent: '#0a5ba8', accentDark: '#7db8f2' })
 const browserClock = () => new Date()
 
 /** Applies language, theme and brand to the document. Put it once, around the app. `lang` is the language of the app's
- *  own words. It is required, because a screen reader reads the whole page in it (WCAG 3.1.1). */
+ *  own words. It is required, because a screen reader reads the whole page in it (WCAG 3.1.1). @beta */
 export function CroftProvider({ lang, theme = 'system', brand = DEFAULT, now = browserClock, children }: { lang: Lang; theme?: Theme; brand?: Brand
   /** The clock by which "5 min ago" and "today" are counted. Give it when the clock of the server differs from that of
    *  the browser: `() => new Date(Date.now() + ahead)`. Without it, the clock of the browser. */

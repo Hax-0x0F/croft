@@ -47,7 +47,7 @@ export function Time({ value, since, keepHour }: { value: Moment; since?: boolea
   return <Tipped text={fullText(value, { now: now(), lang })}><button type="button" className="croft-tipped croft-when">{look}</button></Tipped>
 }
 
-/** The formats of the panel, for a sentence of the app: `const f = useFormat()`, then `f.when(copy.at)`. */
+/** The formats of the panel, for a sentence of the app: `const f = useFormat()`, then `f.when(copy.at)`. @beta */
 export function useFormat() {
   return formats(useContext(LangContext), useContext(NowContext))
 }

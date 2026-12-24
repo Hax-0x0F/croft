@@ -91,7 +91,7 @@ function TimeBox({ name, text, onType, input }: { name: string; text: string; on
   )
 }
 
-/** An hour of the day, such as when something repeats. `value` is "09:30". */
+/** An hour of the day, such as when something repeats. `value` is "09:30". @beta */
 export function TimeField({ value, onChange, zone, label, hint, error, optional }: FieldProps & {
   value: string | undefined; onChange: (time: string | undefined) => void
   /** The zone in which the hour is meant, such as "America/New_York". Without it, the person's own. */
@@ -208,7 +208,8 @@ type Moments = Limits & {
   zone?: string
 }
 
-/** A day with an hour. An hour that the clocks jump over is an error, and one that they show twice is a question. */
+/** A day with an hour. An hour that the clocks jump over is an error, and one that they show twice is a question.
+ *  @beta */
 export function DateTimeField({ value, onChange, today, zone, min, max, label, hint, error, optional, empty }: FieldProps & Moments & {
   value: Date | undefined; onChange: (at: Date | undefined) => void
   /** What the field says while there is no date, such as "No due date". */
@@ -251,7 +252,7 @@ export function DateTimeField({ value, onChange, today, zone, min, max, label, h
 type Ends = { from: Draft; to: Draft }
 
 /** From a moment to a later one, both with their hour. The day is named once, and one press adds a second day. It gives
- *  a value only when both ends are there and in this order. */
+ *  a value only when both ends are there and in this order. @beta */
 export function DateTimeRangeField({ value, onChange, today, zone, min, max, label, hint, error, optional }: FieldProps & Moments & {
   value: Range | undefined; onChange: (range: Range | undefined) => void
 }) {

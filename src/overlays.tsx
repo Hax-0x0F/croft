@@ -33,7 +33,7 @@ export function MenuList({ items, head, side, align, offset = 4 }: {
     </BaseMenu.Portal>
   )
 }
-/** Actions used rarely. Frequent ones stay visible as buttons. */
+/** Actions used rarely. Frequent ones stay visible as buttons. @beta */
 export function Menu({ label, items }: { label: string; items: readonly MenuItem[] }) {
   return (
     <BaseMenu.Root>
@@ -113,12 +113,12 @@ export function AskConfirm({ face, open, onOpenChange, back, danger, title, deta
   )
 }
 
-/** An action that has to say why: a dialog with one text field. */
+/** An action that has to say why: a dialog with one text field. @beta */
 export function NoteButton({ label, icon, disabled, ...note }: Face & Note) {
   return <AskNote face={{ label, icon, disabled }} {...note} />
 }
 /** For what cannot be undone or touches many things. `danger` makes it red, only for what destroys or overwrites.
- *  `typeToConfirm` asks for the object's name. */
+ *  `typeToConfirm` asks for the object's name. @beta */
 export function ConfirmButton({ label, icon, disabled, ...question }: Face & Danger & Question) {
   return <AskConfirm face={{ label, icon, disabled }} {...question} />
 }

@@ -30,7 +30,7 @@ function OpenFields({ tries, children }: { tries: number; children: ReactNode })
 /** A list of things in a form, such as the items of an order. A row is text with "Change", which opens its fields in
  *  place, one row at a time, and "Add" opens a new one at the end. The open row changes `rows` at once, so "Save" of the
  *  form takes what is typed. While a row is wrong, "Save" does not send: it opens that row and goes to its field. For
- *  up to about 50 rows: all of them are drawn. */
+ *  up to about 50 rows: all of them are drawn. @beta */
 export function RowsField<T extends object>({ label, hint, error: given, optional, rows, onChange, rowKey, blank, text, sum, check, fields, add }: FieldProps & {
   rows: readonly T[]; onChange: (rows: readonly T[]) => void
   /** Stays the same while the row is changed, so not made of what a person types. */

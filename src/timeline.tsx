@@ -6,7 +6,7 @@ import type { Tone } from './types'
 export type Happened = { text: string; when: Moment; who?: string; tone: Exclude<Tone, 'busy'> }
 
 /** What happened to one thing and who did it, newest first. Marks on a line show the order and where the trouble was.
- *  Each step has its hour, however old, so that the steps of one day can be told apart. */
+ *  Each step has its hour, however old, so that the steps of one day can be told apart. @beta */
 export function Timeline({ items }: { items: readonly Happened[] }) {
   return (
     <ol className="croft-timeline" role="list">

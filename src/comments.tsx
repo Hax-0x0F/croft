@@ -7,7 +7,7 @@ import { useTexts } from './texts'
 export type Comment = { who: string; when: Moment; text: string }
 
 /** What people wrote about one thing, oldest first, with an open field below. The app holds the draft, so that a text
- *  somebody began is still there when they come back to this thing. */
+ *  somebody began is still there when they come back to this thing. @beta */
 export function Comments({ items, draft, onDraft, onAdd }: {
   items: readonly Comment[]; draft: string; onDraft: (text: string) => void; onAdd: (text: string) => void
 }) {

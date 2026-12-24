@@ -16,7 +16,7 @@ export type Filter<V extends string = string> = {
 }
 /** Holds the values of one filter. `all` is what the field says while nothing is chosen, such as "Every state".
  *  `initial` is what is chosen at first. With `address`, the choice is kept there under that name. Values that are not
- *  among the options are left out. */
+ *  among the options are left out. @beta */
 export function useFilter<V extends string>({ label, all, options, initial = [], address }: {
   label: string; all: string; options: readonly Option<V>[]; initial?: readonly string[]
   /** A short name in the address, such as "who". */

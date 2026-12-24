@@ -222,7 +222,7 @@ function Bells({ notices, corner, bell }: { notices: readonly Notice[]; corner: 
 /** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
  *  holds what belongs to the whole app: the search, running work, notices, which open in a list under the bell, and
  *  help, which opens in the right column in the place of the details. The account is at the bottom of the sidebar, and
- *  on a phone, which has none, the last group of "More" in the bottom bar. */
+ *  on a phone, which has none, the last group of "More" in the bottom bar. @beta */
 export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', search, notices, work, lost, help, account, children }: {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */

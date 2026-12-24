@@ -16,7 +16,7 @@ const slug = (header: string) => header.toLowerCase().replaceAll(' ', '-')
 
 /** Puts rows in the order a person chose. Spread the result into the grid or the table, and use its `rows` wherever the
  *  app needs the order on screen, such as for the next entry. Rows with equal values keep the order they came in, so
- *  pass them in the order that comes second. With `address`, the order is kept there under that name. */
+ *  pass them in the order that comes second. With `address`, the order is kept there under that name. @beta */
 export function useSorted<T, R extends readonly T[] | undefined = readonly T[]>(rows: R & (readonly T[] | undefined), columns: readonly Sortable<T>[], initial: Sort, { address }: { address?: string } = {}) {
   const lang = useContext(LangContext)
   const [own, setOwn] = useState(initial)

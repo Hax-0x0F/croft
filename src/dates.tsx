@@ -158,7 +158,7 @@ export function DayPicker({ id, label, name, value, onChange, today, ready = [],
   )
 }
 
-/** One day in a form. `ready` are the usual answers, such as tomorrow, and one of them can be no date at all. */
+/** One day in a form. `ready` are the usual answers, such as tomorrow, and one of them can be no date at all. @beta */
 export function DateField({ value, onChange, today, ready, empty, min, max, ...frame }: FieldProps & Limits & {
   value: Date | undefined; onChange: (d: Date | undefined) => void
   /** Where the calendar opens while there is no date. */
@@ -189,7 +189,7 @@ function unspell(text: string): Range | undefined {
 }
 
 /** Holds the days of one filter. `all` is what the field says while nothing is chosen, such as "Any time". With
- *  `address`, the days are kept there under that name. Text that is not a range is left out. */
+ *  `address`, the days are kept there under that name. Text that is not a range is left out. @beta */
 export function useDateFilter({ label, all, today, initial, address }: { label: string; all: string; today: Date; initial?: Range
   /** A short name in the address, such as "when". */
   address?: string

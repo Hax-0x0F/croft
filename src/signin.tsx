@@ -64,7 +64,7 @@ function CodeStep({ heading, problem, busy, code: { sentTo, onSubmit, onResend, 
 
 /** The sign-in screen, in place of the Shell. The name stands on the accent, with room for a `picture` of what the panel
  *  is about. The library writes the errors, because an app could say which of the two was wrong and so reveal who has
- *  an account. After signing in, the app returns to the address that the person came from. */
+ *  an account. After signing in, the app returns to the address that the person came from. @beta */
 export function SignIn({ name, logo, picture, problem, busy, forgotHref, onSubmit, onPasskey, code }: {
   name: string; logo?: ReactNode
   /** Drawn in `currentColor`. It decorates, so a screen reader skips it, and a phone has no room for it. */

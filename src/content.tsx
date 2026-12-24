@@ -38,7 +38,8 @@ export function Glyph({ tone }: { tone: Tone }) {
 
 const LONGEST_LABEL = 14
 /** The word carries the meaning, the colour only helps to find it. What is fine is plain grey text. A problem said
- *  in a word gets a filled label, a number only its colour, and a sentence a coloured mark: a filled sentence shouts. */
+ *  in a word gets a filled label, a number only its colour, and a sentence a coloured mark: a filled sentence shouts.
+ *  @beta */
 export function Status({ tone, children }: { tone: Tone; children: string }) {
   // With its groups of thousands too, "12 000" or "12,000".
   const form = /^\d+([\s,]\d{3})*$/.test(children) ? 'number' : children.length > LONGEST_LABEL && tone !== 'ok' ? 'sentence' : 'word'
@@ -85,7 +86,7 @@ type PageProps = { back?: { href: string; label: string }; children: ReactNode
   | { state: { tone: Tone | false; title: string }; title?: never; status?: never }
 )
 /** One screen. `action` is the only primary button a screen can have. The width follows from the content: two columns
- *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. */
+ *  with `aside`, as wide for a table that is a screen of its own, narrow for settings, narrower for a form. @beta */
 export function Page({ title, status, state, back, action, save, highlights, aside, download, children }: PageProps) {
   const heading = useScreen(title ?? state?.title ?? '')
   const settings = useSettings(save, () => heading.current?.focus({ preventScroll: true }))
@@ -109,7 +110,7 @@ export function Page({ title, status, state, back, action, save, highlights, asi
   )
 }
 
-/** A named group in one box. */
+/** A named group in one box. @beta */
 export function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
   const id = useId()
   return (
@@ -120,6 +121,7 @@ export function Section({ title, icon, children }: { title: string; icon?: React
   )
 }
 
+/** @beta */
 export function Rows({ children }: { children: ReactNode }) {
   return <div className="croft-rows">{children}</div>
 }
@@ -131,12 +133,12 @@ type RowProps = { label: string; note?: string; icon?: ReactNode } & (
   | { value?: ReactNode | Moment; onPress: () => void; href?: never; control?: never; tip?: never }
   | { control: ReactNode; value?: never; href?: never; onPress?: never; tip?: string }
 )
-/** An icon on a tint of the accent. It decorates a name beside it, so screen readers skip it. */
+/** An icon on a tint of the accent. It decorates a name beside it, so screen readers skip it. @beta */
 export function Tile({ children }: { children: ReactNode }) {
   return <span className="croft-tile" aria-hidden="true">{children}</span>
 }
 
-/** Name on the left, one value or one control on the right. */
+/** Name on the left, one value or one control on the right. @beta */
 export function Row({ label, note, icon, value, href, onPress, control, tip }: RowProps) {
   const body = (
     <>
@@ -149,7 +151,7 @@ export function Row({ label, note, icon, value, href, onPress, control, tip }: R
   return href ? <a className="croft-row" href={href}><Still value={true}>{body}</Still></a> : <div className="croft-row">{body}</div>
 }
 
-/** Many facts at once, close together. For values that are read, not changed; otherwise use Rows. */
+/** Many facts at once, close together. For values that are read, not changed; otherwise use Rows. @beta */
 export function Facts({ items }: { items: readonly (readonly [label: ReactNode, value: ReactNode | Moment])[] }) {
   return <dl className="croft-facts">{items.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{shownValue(value)}</dd></div>)}</dl>
 }
@@ -158,7 +160,7 @@ export function Facts({ items }: { items: readonly (readonly [label: ReactNode, 
  *  button that copies it, and names the value, such as "address". It is for what people carry elsewhere: an address, a
  *  key or an identifier, so only text takes it, never a number. `secret` is for a key: it is hidden at first, with a
  *  button that shows it, and copying does not show it. `secret="once"` is for a key that was just made and cannot be
- *  read again. Not in a row that opens something. */
+ *  read again. Not in a row that opens something. @beta */
 export function Code(props: { children: string; copy: string; secret?: boolean | 'once' } | { children: string | number; copy?: never; secret?: never }) {
   if (props.copy !== undefined) {
     return props.secret ? <Secret name={props.copy} value={props.children} once={props.secret === 'once'} /> : <Copied name={props.copy} value={props.children} />
@@ -171,12 +173,12 @@ function Copied({ name, value }: { name: string; value: string }) {
   return <span className="croft-copyable"><span className="croft-copyline"><span className="croft-code" ref={shown}>{value}</span>{button}</span>{refused}</span>
 }
 
-/** Second-line information: there when asked for. */
+/** Second-line information: there when asked for. @beta */
 export function More({ label, children }: { label: string; children: ReactNode }) {
   return <details className="croft-more"><summary>{label}</summary><div>{children}</div></details>
 }
 
-/** Machine output, shown as it came. */
+/** Machine output, shown as it came. @beta */
 export function Raw({ label, children }: { label: string; children: string }) {
   return <pre className="croft-raw" aria-label={label} tabIndex={0}>{children}</pre>
 }
@@ -184,7 +186,7 @@ export function Raw({ label, children }: { label: string; children: string }) {
 export type Failure = { text: string; onRetry: () => void
   /** Trying now. */
   busy?: boolean }
-/** Something did not load. It never looks like an empty list, which would say that there is nothing. */
+/** Something did not load. It never looks like an empty list, which would say that there is nothing. @beta */
 export function Failed({ text, onRetry, busy }: Failure) {
   const t = useTexts()
   return <Message tone="bad" action={{ label: t.retry, onPress: onRetry, busy }}>{text}</Message>
@@ -204,19 +206,20 @@ function Lone({ tone, title, back, children }: { tone: 'bad' | 'off'; title: str
     </div>
   )
 }
-/** A whole screen that did not load, in place of its `Page`. `back` is where it was reached from. */
+/** A whole screen that did not load, in place of its `Page`. `back` is where it was reached from. @beta */
 export function FailedPage({ text, onRetry, busy, back }: Failure & { back?: { href: string; label: string } }) {
   const t = useTexts()
   return <Lone tone="bad" title={text} back={back}><ActionButton action={{ label: t.retry, onPress: onRetry, busy }} /></Lone>
 }
-/** The entry of this address is not there, in place of its `Page`. `list` leads to the others, and its words say so. */
+/** The entry of this address is not there, in place of its `Page`. `list` leads to the others, and its words say so.
+ *  @beta */
 export function MissingPage({ text, list }: { text: string; list: { href: string; label: string } }) {
   return <Lone tone="off" title={text}><ActionButton action={list} /></Lone>
 }
 
 /** A message about one group, inside it. Messages about the app go to `Shell notices`. `ok` is only the answer to a
  *  test that the person started, such as "The connection works", and has nothing to press. What an action did is said
- *  in a `Toast`. Take the old answer away while the test runs again. */
+ *  in a `Toast`. Take the old answer away while the test runs again. @beta */
 export function Message({ tone, children, action }: { children: string } & ({ tone: 'warn' | 'bad' | 'off'; action?: Action } | { tone: 'ok'; action?: never })) {
   return (
     <div className="croft-notice" data-tone={tone} role={tone === 'bad' ? 'alert' : 'status'}>
@@ -226,7 +229,7 @@ export function Message({ tone, children, action }: { children: string } & ({ to
 }
 
 /** Share of a whole. `limits` says from what percentage it is a warning and an error. Only the app knows that, so it is
- *  required, and `false` means that no share is a problem, as with progress. */
+ *  required, and `false` means that no share is a problem, as with progress. @beta */
 export function Meter({ label, value, max, text, limits }: { label: string; value: number; max: number; text: string; limits: { warn: number; bad: number } | false }) {
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
@@ -245,7 +248,7 @@ export type EmptyState = { title: string; text?: string; icon?: ReactNode } & (
   /** All done: a calm sentence, with nothing to press. */
   | { done: true; action?: never }
 )
-/** Nothing here: says so, and what to do about it. A list that filters have emptied says that itself. */
+/** Nothing here: says so, and what to do about it. A list that filters have emptied says that itself. @beta */
 export function Empty({ title, text, icon, action, done }: EmptyState) {
   const Mark = done ? CircleCheck : Inbox
   return (
@@ -261,7 +264,8 @@ export function NoMatch({ onClear }: { onClear: () => void }) {
   return <Empty title={t.noMatch} icon={<SearchX size={36} strokeWidth={1.5} />} action={{ label: t.clearFilters, onPress: onClear }} />
 }
 
-/** Grey lines in the shape of what is coming, so the page does not jump. For anything but a table, which has its own. */
+/** Grey lines in the shape of what is coming, so the page does not jump. For anything but a table, which has its own.
+ *  @beta */
 export function Loading({ lines = 3 }: { lines?: number }) {
   const t = useTexts()
   return <div className="croft-loading"><span className="croft-only" role="status">{t.loading}</span>{Array.from({ length: lines }, (_, i) => <span key={i} className="croft-bone" />)}</div>
@@ -391,7 +395,7 @@ function TableOrder<T>({ columns, rows, sort, onSort }: { columns: readonly Colu
 
 /** At most five columns; the rest belongs on the row's own page (`rowHref`). `empty` is required.
  *  `rows` undefined means they are still loading. A long table draws its rows while the person scrolls. On Start, which
- *  is a `Page` with `state`, it draws five rows and links to the whole list (`allHref`). */
+ *  is a `Page` with `state`, it draws five rows and links to the whole list (`allHref`). @beta */
 export function DataTable<T>({ label, columns, rows, rowKey, rowHref, allHref, rowIcon, failed, empty, sort, onSort, onClearFilters }: {
   /** The rows could not be read. It stands in place of the table. */
   failed?: Failure

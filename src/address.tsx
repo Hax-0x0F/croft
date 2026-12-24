@@ -57,20 +57,20 @@ function browserAddress(raw: () => string, href: (query: string) => string): Add
   }
 }
 
-/** The part after "?" of the address: `/tasks?who=anna`. The default. */
+/** The part after "?" of the address: `/tasks?who=anna`. The default. @beta */
 export const searchAddress = browserAddress(
   () => location.search.slice(1),
   (query) => `${location.pathname}${query && `?${query}`}${location.hash}`,
 )
 
-/** For an app that routes with the part after "#": `#/tasks?who=anna`. */
+/** For an app that routes with the part after "#": `#/tasks?who=anna`. @beta */
 export const hashAddress = browserAddress(
   () => location.hash.split('?').slice(1).join('?'),
   (query) => `${location.pathname}${location.search}${location.hash.split('?')[0] || '#/'}${query && `?${query}`}`,
 )
 
 const AddressContext = createContext<Address>(searchAddress)
-/** Once, around the app, when its address is not `searchAddress`. */
+/** Once, around the app, when its address is not `searchAddress`. @beta */
 export function AddressProvider({ address, children }: { address: Address; children: ReactNode }) {
   return <AddressContext value={address}>{children}</AddressContext>
 }
@@ -104,7 +104,7 @@ export function useParam(name: string | undefined) {
 
 /** A value of the view that the address holds under a short `name`, such as the search or which list is shown. `first`
  *  is what the first view has, and it is not written. With `values`, anything else in the address reads as `first`.
- *  Never a secret: an address is copied, sent and kept in the history of the browser. */
+ *  Never a secret: an address is copied, sent and kept in the history of the browser. @beta */
 export function useAddress(name: string, first: string): [string, (next: string) => void]
 export function useAddress<V extends string>(name: string, first: NoInfer<V>, values: readonly V[]): [V, (next: V) => void]
 export function useAddress(name: string, first: string, values?: readonly string[]): [string, (next: string) => void] {
@@ -116,7 +116,7 @@ export function useAddress(name: string, first: string, values?: readonly string
 
 /** The open entry of a list, under `name` in the address. Opening one adds a step to the history, so that Back closes
  *  it. Moving on to another one changes that step, and closing goes back over it. An id that no entry has stays for the
- *  app to leave out. */
+ *  app to leave out. @beta */
 export function useOpenEntry(name: string): [string | undefined, (id: string | undefined) => void] {
   const address = useContext(AddressContext)
   const [held] = useParam(name)

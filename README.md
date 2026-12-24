@@ -15,8 +15,8 @@ pnpm add ./croft-0.1.0.tgz
 ```
 
 Releases on GitHub will hold that file. Before the first release, `pnpm pack` in a clone of Croft makes it. The
-package holds the library, `croft-check`, this page, the [HIG](HIG.md) with the pages it links,
-[a skill](skill/SKILL.md) for coding agents and [how to move a panel](docs/moving.md).
+package holds the library, `croft-check`, this page, the [HIG](HIG.md) with its pages, [a skill](skill/SKILL.md) for
+agents, [how to move a panel](docs/moving.md) and [what changed](docs/changes.md), with which exports are stable.
 
 Then run this in the folder of the app, and commit what it makes:
 

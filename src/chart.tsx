@@ -16,7 +16,7 @@ const NAMES = 7
 
 /** One series of values, larger than the one in `highlights` and with an axis. `time` stands up, oldest first.
  *  `compare` lies down, one bar for each thing, in the order of the app. The values are also in a table below, because
- *  a chart alone cannot be read without a pointer or without sight. */
+ *  a chart alone cannot be read without a pointer or without sight. @beta */
 export function Chart({ kind, label, points, names, format, limit }: {
   kind: 'time' | 'compare'; label: string; points: readonly ChartPoint[]
   /** The headers of the table: what a point is, and what its value is. */

@@ -27,11 +27,12 @@ export function Submit({ label, busy, form }: { label: string; busy?: boolean; f
 }
 
 /** The usual button. The primary one is `Page action` or `Form submit`. `danger` is only for what destroys or
- *  overwrites. */
+ *  overwrites. @beta */
 export function Button({ danger, ...action }: Action & { danger?: boolean }) {
   return <ActionButton action={action as Action} kind={danger ? 'danger' : 'secondary'} />
 }
 
+/** @beta */
 export function Actions({ children }: { children: ReactNode }) {
   return <div className="croft-actions">{children}</div>
 }

@@ -116,7 +116,7 @@ function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefin
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
  *  typed or chosen, so that a link, Back or a closed tab asks before it is lost. `busy` while what was sent waits for
  *  an answer: set it in `onSubmit`, before anything that takes time. The fields keep what was typed, so after a failure
- *  the person can send again. */
+ *  the person can send again. @beta */
 export function Form({ submit, cancelHref, cancelLabel, changed, busy, error, onSubmit, children }: {
   submit: string; cancelHref: string; cancelLabel?: string; changed: boolean
   /** Sent, and not answered yet. */
@@ -153,7 +153,7 @@ const unchanged = (a: unknown, b: unknown): boolean =>
   || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime())
   || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => unchanged(x, b[i])))
 /** For `EditPane`. `saved` is the thing as it is now. Give the component a `key` for each thing, so that the changes of
- *  one do not pass to the next. */
+ *  one do not pass to the next. @beta */
 export function useEdit<T extends object>(saved: T): Edit<T> {
   // Each field the person touched, with what it held when they first did.
   const [touched, setTouched] = useState<Readonly<Record<string, { was: unknown; now: unknown }>>>({})
@@ -174,7 +174,7 @@ export function useEdit<T extends object>(saved: T): Edit<T> {
 /** Changes a few values of the thing on screen, or adds a thing with up to six fields, in the right column, while the
  *  page or the list stays in view. Show it while the person edits, also when a filter or a search hides the thing in
  *  the list: the library cannot keep what the app stops drawing. More fields, or an edit that needs more room than a
- *  column, get a page with a `Form`. */
+ *  column, get a page with a `Form`. @beta */
 export function EditPane<T extends object>({ title, submit, busy, error, onClose, children, ...kept }: {
   title: string
   /** What the main button says, such as "Add" for a new thing. Without it, "Save". */
