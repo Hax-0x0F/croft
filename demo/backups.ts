@@ -1,11 +1,11 @@
 // Made-up devices, backups and files of the backup demo.
 import type { Tone } from '../src'
-import { at, daysTo, HOURS, NOW } from './shared'
+import { at, DAYS, daysTo, f, HOURS, NOW } from './shared'
 
 export type Repeat = 'daily' | 'work' | 'weekly' | 'off'
 export const REPEAT = [{ value: 'daily', label: 'Codziennie' }, { value: 'work', label: 'W dni robocze' }, { value: 'weekly', label: 'W niedziele' }, { value: 'off', label: 'Wcale' }] as const
 export type Keep = '30' | '90' | '365'
-export const KEEP = [{ value: '30', label: '30 dni' }, { value: '90', label: '90 dni' }, { value: '365', label: 'Rok' }] as const
+export const KEEP = [{ value: '30', label: f.count(30, DAYS) }, { value: '90', label: f.count(90, DAYS) }, { value: '365', label: 'Rok' }] as const
 export type Device = { id: string; name: string; address: string; size: number; repeat: Repeat; hour: string; keep: Keep; encrypt: boolean
   /** How many keys the device has had. Each new one replaces the one before. */
   key?: number }
@@ -19,7 +19,8 @@ export const DEVICES: readonly Device[] = [
 export const DISK = 4000
 /** The key with which the program on a device signs in to the server. Plainly made up. */
 export const keyOf = (d: Device) => `przyklad-to-nie-jest-klucz-${d.id}-${d.key ?? 1}`
-export const gb = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.0', '').replace('.', ',')} TB` : `${Math.round(n)} GB`)
+/** The demo counts devices and the disk in GB, and files in MB. */
+export const gb = (n: number) => f.size(n * 1e9)
 
 export type State = 'done' | 'late' | 'failed'
 export const STATES: Record<State, { label: string; tone: Tone; rank: number }> = {
@@ -64,8 +65,7 @@ export function nextCopy(d: Device): Date | undefined {
 }
 
 /** The end of each month, in GB. */
-export const USED = [['sty.', 610], ['lut.', 700], ['mar.', 790], ['kwi.', 930], ['maj', 980], ['cze.', 1090], ['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]]
-  .map(([label, value]) => ({ label: String(label), value: Number(value) }))
+export const USED = [610, 700, 790, 930, 980, 1090, 1310, 1420, 1480, 1590, 1700, 1784].map((value, month) => ({ label: f.month(new Date(2026, month)), value }))
 
 export type Entry = { name: string; changed: Date; size: number; items?: readonly Entry[] }
 const file = (name: string, days: number, hour: number, size: number): Entry => ({ name, changed: at(days, hour, (hour * 7) % 60), size })
@@ -90,4 +90,4 @@ export function find(path: readonly string[]): Entry | undefined {
   for (const name of path) here = here?.items?.find((e) => e.name === name)
   return here
 }
-export const mb = (n: number) => (n < 1 ? `${Math.round(n * 1000)} KB` : `${n.toFixed(1).replace('.', ',')} MB`)
+export const mb = (n: number) => f.size(n * 1e6)

@@ -9,6 +9,11 @@ export const at = (days: number, hour = 0, minute = 0) => new Date(2026, 11, 22 
 export const now = () => NOW
 /** The formats of the library, for text that a demo makes outside of a component. */
 export const f = formats('pl', now)
+/** The nouns that the demos count. */
+export const DAYS = { pl: { one: 'dzień', few: 'dni', many: 'dni', other: 'dnia' } }
+/** After "od", which takes another case. */
+export const SINCE_DAYS = { pl: { one: 'dnia', few: 'dni', many: 'dni', other: 'dnia' } }
+export const MONTHS = { pl: { one: 'miesiąc', few: 'miesiące', many: 'miesięcy', other: 'miesiąca' } }
 /** Whole days from today: -1 is yesterday. */
 export const daysTo = (d: Date) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - at(0).getTime()) / 86_400_000)
 /** From Monday, as a person reads a week. `value` is what `getDay` returns. */
@@ -16,7 +21,6 @@ export const WEEK = [
   { value: '1', label: 'pon.' }, { value: '2', label: 'wt.' }, { value: '3', label: 'śr.' }, { value: '4', label: 'czw.' }, { value: '5', label: 'pt.' }, { value: '6', label: 'sob.' }, { value: '0', label: 'niedz.' },
 ] as const
 export const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: f.clock(at(0, h)) }))
-export const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many)
 /** For a page of settings: how many values differ from the saved ones. */
 export const changesIn = <T extends object>(draft: T, saved: T) => (Object.keys(draft) as (keyof T)[]).filter((k) => draft[k] !== saved[k]).length
 export const upper = (text: string) => text[0].toUpperCase() + text.slice(1)

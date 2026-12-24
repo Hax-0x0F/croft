@@ -1,5 +1,5 @@
 // Made-up plans, cleanings and parts of the robot.
-import { at, NOW } from '../shared'
+import { at, f, NOW } from '../shared'
 import { area, ROOMS } from './home'
 import type { Happened } from '../../src'
 import type { Finished } from './robot'
@@ -26,7 +26,7 @@ export function next(p: Plan): Date | undefined {
 }
 export const roomNames = (ids: readonly string[]) => (ids.length === ROOMS.length ? 'Cały dom' : ROOMS.filter((r) => ids.includes(r.id)).map((r) => r.name).join(', '))
 export const square = (ids: readonly string[]) => ROOMS.filter((r) => ids.includes(r.id)).reduce((s, r) => s + area(r), 0)
-export const metres = (n: number) => `${n.toFixed(1).replace('.', ',')} m²`
+export const metres = (n: number) => f.number(n, 'm²', 1)
 
 export type Run = { id: string; at: Date; rooms: readonly string[]; by: string; result: 'done' | 'stopped' | 'stuck'; cleaned: number; minutes: number; log: readonly Happened[] }
 const later = (d: Date, minutes: number) => new Date(d.getTime() + minutes * 60_000)

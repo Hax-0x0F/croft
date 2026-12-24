@@ -1,7 +1,7 @@
 import { Cloud, Laptop, Network, Printer, Router, Server, ShieldHalf, Wifi } from 'lucide-react'
 import { useState } from 'react'
 import { Code, Facts, MapCanvas, MapLink, MapNode, MapScreen, Row, Rows, SearchField, Section, Status, type Point, type Tone } from '../../src'
-import { show } from './data'
+import { DEVICE_FORMS, f, show } from './data'
 
 type Device = { id: string; name: string; kind: string; icon: typeof Router; at: Point; up?: string; port?: string; address: string; tone: Tone; state: string }
 export const DEVICES: Device[] = [
@@ -17,7 +17,7 @@ export const DEVICES: Device[] = [
   { id: 'ap2', name: 'ap-pietro', kind: 'Punkt Wi-Fi', icon: Wifi, at: [495, 580], up: 'p2', port: '3', address: '192.0.2.42', tone: 'ok', state: 'Działa' },
   { id: 'ksi', name: 'kom-ksiegowosc', kind: 'Stacja robocza', icon: Laptop, at: [625, 690], up: 'p2', port: '7', address: '192.0.2.62', tone: 'warn', state: 'Słabe połączenie' },
   { id: 'dc', name: 'srv-dc01', kind: 'Serwer', icon: Server, at: [800, 580], up: 'srv', port: '1', address: '192.0.2.21', tone: 'ok', state: 'Działa' },
-  { id: 'files', name: 'srv-pliki', kind: 'Serwer', icon: Server, at: [930, 690], up: 'srv', port: '2', address: '192.0.2.22', tone: 'bad', state: 'Nie odpowiada od 12 min' },
+  { id: 'files', name: 'srv-pliki', kind: 'Serwer', icon: Server, at: [930, 690], up: 'srv', port: '2', address: '192.0.2.22', tone: 'bad', state: `Nie odpowiada od ${f.duration(12 * 60)}` },
   { id: 'bb', name: 'bb-jesionka-1', kind: 'Blackbox', icon: Router, at: [1060, 580], up: 'srv', port: '8', address: '192.0.2.30', tone: 'ok', state: 'Działa' },
 ]
 const find = (id?: string) => DEVICES.find((d) => d.id === id)
@@ -41,18 +41,18 @@ export function NetworkMap({ openId }: { openId?: string }) {
       title="Klinika Jesionka"
       tools={<SearchField label="Nazwa lub adres IP" value={query} onChange={setQuery} />}
       side={needle ? {
-        title: `Znaleziono: ${found.length}`, children: <Section title="Urządzenia">{found.length ? <Rows>{list(found)}</Rows> : <p>Nic nie pasuje. Sprawdź pisownię albo wpisz część adresu.</p>}</Section>,
+        title: `Znaleziono: ${f.number(found.length)}`, children: <Section title="Urządzenia">{found.length ? <Rows>{list(found)}</Rows> : <p>Nic nie pasuje. Sprawdź pisownię albo wpisz część adresu.</p>}</Section>,
       } : open ? {
         title: open.name, status: <Status tone={open.tone}>{open.state}</Status>, back: { label: 'Cała sieć', onPress: () => setOpenId(undefined) },
         action: { label: 'Pokaż alerty', href: '#/alerts/jesionka' },
         children: (
           <>
             <Section title="Urządzenie"><Facts items={[['Rodzaj', open.kind], ['Adres', <Code key="a">{open.address}</Code>], ...(parent ? [['Podłączone do', `${parent.name}, port ${open.port}`] as const] : [])]} /></Section>
-            {children.length > 0 && <Section title={`Podłączone tutaj: ${children.length}`}><Rows>{children.map((d) => <Row key={d.id} label={`${d.port}. ${d.name}`} value={<Status tone={d.tone}>{d.tone === 'ok' ? 'Działa' : d.tone === 'off' ? 'Wyłączone' : 'Problem'}</Status>} />)}</Rows></Section>}
+            {children.length > 0 && <Section title={`Podłączone tutaj: ${f.number(children.length)}`}><Rows>{children.map((d) => <Row key={d.id} label={`${d.port}. ${d.name}`} value={<Status tone={d.tone}>{d.tone === 'ok' ? 'Działa' : d.tone === 'off' ? 'Wyłączone' : 'Problem'}</Status>} />)}</Rows></Section>}
           </>
         ),
       } : {
-        title: `${problems.length} urządzenia z problemem`, status: <Status tone="off">{`Wszystkich: ${DEVICES.length}`}</Status>,
+        title: `${f.count(problems.length, DEVICE_FORMS)} z problemem`, status: <Status tone="off">{`Wszystkich: ${f.number(DEVICES.length)}`}</Status>,
         children: <Section title="Do sprawdzenia"><Rows>{list(problems)}</Rows></Section>,
       }}
     >

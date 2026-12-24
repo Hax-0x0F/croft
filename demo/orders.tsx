@@ -30,7 +30,7 @@ const COLUMNS: readonly GridColumn<Order>[] = [
   { header: 'Klient', cell: (o) => nameOf(o.customer), fill: true, phone: 'name', sort: (o) => nameOf(o.customer) },
   { header: 'Stan', cell: (o): CellState => ({ tone: STATES[o.state].tone, text: STATES[o.state].label }), phone: 'end', sort: (o) => STATES[o.state].rank },
   { header: 'Kiedy', cell: (o) => o.at, numeric: true, sort: (o) => o.at },
-  { header: 'Kwota', cell: (o) => `${o.sum} zł`, numeric: true, sort: (o) => o.sum },
+  { header: 'Kwota', cell: (o) => f.money(o.sum, 'PLN'), numeric: true, sort: (o) => o.sum },
 ]
 
 /** A list with a filter of 100 values, which has a search, beside one of three. */
@@ -39,7 +39,7 @@ export function Orders() {
   const state = useFilter({ label: 'Stan', all: 'Każdy stan', options: (['new', 'packed', 'sent'] as const).map((value) => ({ value, label: STATES[value].label })) })
   const sorted = useSorted(ORDERS.filter((o) => customer.has(o.customer) && state.has(o.state)), COLUMNS, { by: 'Kiedy', down: true })
   return (
-    <Workbench title="Zamówienia" count={String(sorted.rows.length)} back={{ href: '#/catalog', label: 'Komponenty' }} filters={[customer, state]}
+    <Workbench title="Zamówienia" count={f.number(sorted.rows.length)} back={{ href: '#/catalog', label: 'Komponenty' }} filters={[customer, state]}
       add={{ label: 'Zmień ostatnie', icon: <Pencil size={16} aria-hidden />, href: '#/catalog/order' }}>
       <DataGrid label="Zamówienia" {...sorted} columns={COLUMNS} rowKey={(o) => o.id} onSelect={() => go('#/catalog/order')} empty="Żadne zamówienie nie pasuje do filtrów." />
     </Workbench>
@@ -73,7 +73,7 @@ const ITEMS: readonly Item[] = ([
   ['Namiot 3 × 6 m', 2, 450], ['Stół składany', 8, 35], ['Ławka', 16, 20], ['Obrus papierowy, rolka', 4, 28], ['Przedłużacz 25 m', 3, 40], ['Lampki, 10 m', 6, 32],
   ['Głośnik', 2, 120], ['Mikrofon', 1, 60], ['Kosz na śmieci', 5, 18], ['Termos 5 l', 4, 45], ['Kubki papierowe, 100 sztuk', 3, 22.5], ['Worki 120 l', 2, 15],
 ] as const).map(([name, qty, price], i) => ({ id: `i${i}`, name, qty, price }))
-const money = (n: number) => `${n.toLocaleString('pl-PL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0zł`
+const money = (n: number) => f.money(n, 'PLN')
 const cost = (i: Item) => (i.qty ?? 0) * (i.price ?? 0)
 let added = 0
 const wrongIn = (i: Item): RowErrors<Item> => ({
@@ -110,7 +110,7 @@ export function FestOrder({ count = '3' }: { count?: string }) {
         <RowsField
           label="Pozycje" add="Dodaj pozycję" rows={items} onChange={setItems} rowKey={(i) => i.id}
           blank={() => ({ id: `new${added++}`, name: '', qty: undefined, price: undefined })}
-          text={(i) => ({ name: i.name, about: `${i.qty ?? '–'} × ${i.price === undefined ? '–' : money(i.price)}`, value: money(cost(i)) })}
+          text={(i) => ({ name: i.name, about: `${i.qty === undefined ? '–' : f.number(i.qty)} × ${i.price === undefined ? '–' : money(i.price)}`, value: money(cost(i)) })}
           sum={(all) => money(all.reduce((sum, i) => sum + cost(i), 0))}
           check={(i) => ({ ...wrongIn(i), ...(i === refused && { qty: 'W magazynie jest 12 ławek.' }) })}
           error={items.length ? undefined : 'Dodaj co najmniej jedną pozycję.'}

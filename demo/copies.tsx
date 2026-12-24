@@ -6,7 +6,7 @@ import {
 } from '../src'
 import { find, gb, mb, STATES, type Copy, type Device, type Entry } from './backups'
 import { OFFLINE } from './faults'
-import { f, go, NOW, plural, upper } from './shared'
+import { f, go, NOW, upper } from './shared'
 import { download } from './uploads'
 
 const state = (c: Copy): CellState => ({ tone: STATES[c.state].tone, text: STATES[c.state].label })
@@ -46,7 +46,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
     }, 900)
   }
   const close = (c: Copy) => { setFocus({ key: c.id }); setOpenId(undefined) }
-  const change = (text: string, next: readonly Copy[]) => { setUndo({ text: `${text}: ${picked.size}`, before: copies }); setCopies(next); setChecked(new Set()) }
+  const change = (text: string, next: readonly Copy[]) => { setUndo({ text: `${text}: ${f.number(picked.size)}`, before: copies }); setCopies(next); setChecked(new Set()) }
   const changeOne = (c: Copy, text: string, next?: Partial<Copy>) => { setUndo({ text: `${text}: ${c.id}`, before: copies }); setCopies(next ? copies.map((x) => (x.id === c.id ? { ...x, ...next } : x)) : copies.filter((x) => x.id !== c.id)) }
   const remove = (c: Copy) => {
     const at = sorted.rows.indexOf(c)
@@ -61,7 +61,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
   return (
     <>
       <Workbench
-        title="Kopie" count={String(sorted.rows.length)} filters={[states, device, days]}
+        title="Kopie" count={f.number(sorted.rows.length)} filters={[states, device, days]}
         download={unread ? undefined : { shown: sorted.rows.length, all: copies.length, busy: making, error: noFile, onDownload: (what) => make(what === 'shown' ? sorted.rows : copies) }}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
           <>
@@ -100,7 +100,7 @@ export function Copies({ copies, setCopies, devices, start, unread, offline }: {
   )
 }
 
-const files = (n: number) => `${n} ${plural(n, 'element', 'elementy', 'elementów')}`
+const files = (n: number) => f.count(n, { pl: { one: 'element', few: 'elementy', many: 'elementów', other: 'elementu' } })
 // Folders stay above files, also when the order turns.
 const FILE_COLUMNS: readonly GridColumn<Entry>[] = [
   { header: 'Nazwa', cell: (e) => e.name, fill: true, sort: (e) => e.name },

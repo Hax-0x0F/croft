@@ -4,8 +4,8 @@ import {
   Code, ConfirmButton, DataGrid, DataTable, Facts, Form, Meter, Message, Page, Pane, Row, Rows, Section, Select, SelectField, Status,
   TextField, useSorted, Workbench, type CellState, type GridColumn, type Notice,
 } from '../../src'
-import { at } from '../shared'
-import { BLACKBOXES, CLIENTS, clientName, f, PACK, plural, SEVERITY, show, type Alert, type Blackbox, type Client, type Incident } from './data'
+import { at, DAYS } from '../shared'
+import { BLACKBOXES, CLIENTS, clientName, DEVICE_FORMS, f, PACK, SEVERITY, show, type Alert, type Blackbox, type Client, type Incident } from './data'
 
 const GROUP_ICON: Record<string, ReactNode> = { 'Wodociągi': <Droplets />, 'Ochrona zdrowia': <HeartPulse />, 'Szkoły': <GraduationCap />, 'Urzędy': <Landmark />, 'Kultura': <Library /> }
 const isOpen = (a: Alert) => a.state !== 'closed'
@@ -28,26 +28,26 @@ export function Start({ alerts, incidents }: { alerts: Alert[]; incidents: Incid
   const working = hosts - CLIENTS.reduce((n, c) => n + c.offline, 0)
   const linked = BLACKBOXES.filter((b) => b.link.tone === 'ok').length
   return (
-    <Page state={{ tone: 'bad', title: 'Wodociągi Olszyna są bez nadzoru od 14 minut' }} action={{ label: 'Pokaż zakład', href: '#/clients/olszyna' }}
+    <Page state={{ tone: 'bad', title: `Wodociągi Olszyna są bez nadzoru od ${f.duration(14 * 60)}` }} action={{ label: 'Pokaż zakład', href: '#/clients/olszyna' }}
       highlights={[
-        { label: plural(fresh.length, 'nowy alert', 'nowe alerty', 'nowych alertów'), value: String(fresh.length), href: '#/alerts', chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts) } },
-        { label: 'hostów działa', value: `${working} z ${hosts}`, chart: { kind: 'share', part: working, whole: hosts } },
-        { label: 'blackboxów połączonych', value: `${linked} z ${BLACKBOXES.length}`, tone: linked < BLACKBOXES.length ? 'bad' : undefined, chart: { kind: 'share', part: linked, whole: BLACKBOXES.length } },
+        { label: f.plural(fresh.length, { pl: { one: 'nowy alert', few: 'nowe alerty', many: 'nowych alertów', other: 'nowego alertu' } }), value: f.number(fresh.length), href: '#/alerts', chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts) } },
+        { label: 'hostów działa', value: `${f.number(working)} z ${f.number(hosts)}`, chart: { kind: 'share', part: working, whole: hosts } },
+        { label: 'blackboxów połączonych', value: `${f.number(linked)} z ${f.number(BLACKBOXES.length)}`, tone: linked < BLACKBOXES.length ? 'bad' : undefined, chart: { kind: 'share', part: linked, whole: BLACKBOXES.length } },
       ]}
       aside={
         <Section title="Flota">
           <Rows>
-            <Row icon={<Building2 />} label="Zakłady w porządku" value={String(CLIENTS.length - troubled.length)} href="#/clients" />
-            <Row icon={<Package />} label="Starszy pakiet reguł" value={String(drift)} href="#/packs" />
+            <Row icon={<Building2 />} label="Zakłady w porządku" value={CLIENTS.length - troubled.length} href="#/clients" />
+            <Row icon={<Package />} label="Starszy pakiet reguł" value={drift} href="#/packs" />
           </Rows>
         </Section>
       }
     >
       <Section title="Do zrobienia">
         <Rows>
-          <Row icon={<ShieldAlert />} label="Nowe alerty krytyczne" value={<Status tone={critical ? 'bad' : 'ok'}>{String(critical)}</Status>} href="#/alerts" />
-          <Row icon={<BellRing />} label="Pozostałe nowe alerty" value={String(fresh.length - critical)} href="#/alerts" />
-          <Row icon={<Flame />} label="Incydenty bez prowadzącego" value={<Status tone={unowned ? 'warn' : 'ok'}>{String(unowned)}</Status>} href="#/incidents" />
+          <Row icon={<ShieldAlert />} label="Nowe alerty krytyczne" value={<Status tone={critical ? 'bad' : 'ok'}>{f.number(critical)}</Status>} href="#/alerts" />
+          <Row icon={<BellRing />} label="Pozostałe nowe alerty" value={fresh.length - critical} href="#/alerts" />
+          <Row icon={<Flame />} label="Incydenty bez prowadzącego" value={<Status tone={unowned ? 'warn' : 'ok'}>{f.number(unowned)}</Status>} href="#/incidents" />
         </Rows>
       </Section>
       <Section title="Zakłady z problemem"><Rows>{troubled.map((c) => <Row key={c.id} icon={GROUP_ICON[c.group]} label={c.name} value={clientStatus(c)} href={`#/clients/${c.id}`} />)}</Rows></Section>
@@ -84,7 +84,7 @@ export function Clients({ alerts }: { alerts: Alert[] }) {
         columns={[
           { header: 'Zakład', cell: (c) => c.name }, { header: 'Stan', cell: clientState }, { header: 'Grupa', cell: (c) => c.group },
           { header: 'Otwarte alerty', cell: (c) => alerts.filter((a) => a.client === c.id && isOpen(a)).length, numeric: true },
-          { header: 'Hosty offline', cell: (c) => `${c.offline} z ${c.hosts}`, numeric: true },
+          { header: 'Hosty offline', cell: (c) => `${f.number(c.offline)} z ${f.number(c.hosts)}`, numeric: true },
         ]}
       />
     </Page>
@@ -95,8 +95,8 @@ const DISK_FULL = 90
 /** Everything that waits for someone, from the whole panel. */
 export const NOTICES: Notice[] = [
   ...CLIENTS.flatMap((c) => (c.problem ? [{ id: c.id, tone: c.problem.tone, text: c.problem.text, note: c.name, href: `#/clients/${c.id}` }] : [])),
-  ...BLACKBOXES.filter((b) => b.disk >= DISK_FULL).map((b) => ({ id: `disk-${b.id}`, tone: 'bad' as const, text: `Dysk zajęty w ${b.disk} %`, note: `${clientName(b.client)}, pełny za około 3 dni`, href: `#/clients/${b.client}` })),
-  { id: 'cert', tone: 'warn', text: 'Certyfikat syslog wygasa za 12 dni', note: 'Klinika Jesionka', href: '#/clients/jesionka' },
+  ...BLACKBOXES.filter((b) => b.disk >= DISK_FULL).map((b) => ({ id: `disk-${b.id}`, tone: 'bad' as const, text: `Dysk zajęty w ${f.percent(b.disk)}`, note: `${clientName(b.client)}, pełny za około ${f.count(3, DAYS)}`, href: `#/clients/${b.client}` })),
+  { id: 'cert', tone: 'warn', text: `Certyfikat syslog wygasa za ${f.count(12, DAYS)}`, note: 'Klinika Jesionka', href: '#/clients/jesionka' },
   { id: 'plan', tone: 'off', text: `Serwis ${f.when(at(1, 20))}–${f.clock(at(1, 22))}`, note: 'Klinika Jesionka' },
 ]
 
@@ -107,26 +107,26 @@ export function ClientPage({ id, alerts }: { id: string; alerts: Alert[] }) {
   const open = alerts.filter((a) => a.client === id && isOpen(a))
   const box = BLACKBOXES.find((b) => b.client === id)!
   return (
-    <Page title={client.name} back={back} status={box.disk >= DISK_FULL ? { tone: 'bad', text: 'Dysk zapełni się za około 3 dni' } : client.problem} action={{ label: 'Pokaż alerty', href: `#/alerts/${id}` }}
+    <Page title={client.name} back={back} status={box.disk >= DISK_FULL ? { tone: 'bad', text: `Dysk zapełni się za około ${f.count(3, DAYS)}` } : client.problem} action={{ label: 'Pokaż alerty', href: `#/alerts/${id}` }}
       highlights={[
-        { label: 'otwarte alerty', value: String(open.length), href: `#/alerts/${id}`, chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts.filter((a) => a.client === id)) } },
-        { label: 'hosty działają', value: `${client.hosts - client.offline} z ${client.hosts}`, chart: { kind: 'share', part: client.hosts - client.offline, whole: client.hosts } },
-        { label: 'dysku zajęte', value: `${box.disk} %`, tone: box.disk >= DISK_FULL ? 'bad' : undefined, chart: { kind: 'share', part: box.disk, whole: 100 } },
+        { label: 'otwarte alerty', value: f.number(open.length), href: `#/alerts/${id}`, chart: { kind: 'trend', caption: 'Zgłoszone w ostatniej dobie', points: byHour(alerts.filter((a) => a.client === id)) } },
+        { label: 'hosty działają', value: `${f.number(client.hosts - client.offline)} z ${f.number(client.hosts)}`, chart: { kind: 'share', part: client.hosts - client.offline, whole: client.hosts } },
+        { label: 'dysku zajęte', value: f.percent(box.disk), tone: box.disk >= DISK_FULL ? 'bad' : undefined, chart: { kind: 'share', part: box.disk, whole: 100 } },
       ]}
       aside={
         <>
           <Section title="Blackbox">
             <Facts items={[['Nazwa', <Code key="n">{box.id}</Code>], ['Połączenie', <Status key="l" tone={box.link.tone}>{box.link.label}</Status>], ['Ostatni kontakt', box.contact], ['Pakiet reguł', <Code key="p">{box.pack}</Code>]]} />
           </Section>
-          <Section title="Sieć"><Rows><Row icon={<MapIcon />} label="Mapa sieci" value="14 urządzeń" href="#/map" /></Rows></Section>
+          <Section title="Sieć"><Rows><Row icon={<MapIcon />} label="Mapa sieci" value={f.count(14, DEVICE_FORMS)} href="#/map" /></Rows></Section>
         </>
       }
     >
       <Section title="Konfiguracja">
         <Rows>
-          <Row icon={<BellRing />} label="Powiadomienia" value="2 zmiany względem domyślnych" href={`#/clients/${id}`} />
-          <Row icon={<VolumeX />} label="Wyciszenia reguł" value="5 aktywnych" href={`#/clients/${id}`} />
-          <Row icon={<Waypoints />} label="Źródła syslog" value="3 adresy" href={`#/clients/${id}`} />
+          <Row icon={<BellRing />} label="Powiadomienia" value={`${f.count(2, { pl: { one: 'zmiana', few: 'zmiany', many: 'zmian', other: 'zmiany' } })} względem domyślnych`} href={`#/clients/${id}`} />
+          <Row icon={<VolumeX />} label="Wyciszenia reguł" value={f.count(5, { pl: { one: 'aktywne', few: 'aktywne', many: 'aktywnych', other: 'aktywnego' } })} href={`#/clients/${id}`} />
+          <Row icon={<Waypoints />} label="Źródła syslog" value={f.count(3, { pl: { one: 'adres', few: 'adresy', many: 'adresów', other: 'adresu' } })} href={`#/clients/${id}`} />
           <Row icon={<Tags />} label="Grupa i kod zakładu" value={`${client.group}, ${client.code}`} href={`#/clients/${id}`} />
         </Rows>
       </Section>
@@ -153,13 +153,13 @@ export function Blackboxes({ openId }: { openId?: string }) {
   const open = BLACKBOXES.find((b) => b.id === openId)
   return (
     <Workbench
-      title="Blackboxy" count={String(rows.length)} search={{ label: 'Szukaj blackboxa', value: query, onChange: setQuery }}
+      title="Blackboxy" count={f.number(rows.length)} search={{ label: 'Szukaj blackboxa', value: query, onChange: setQuery }}
       detail={open && (
         <Pane title={open.id} status={<Status tone={open.link.tone}>{open.link.label}</Status>} onClose={() => { setFocus({ key: open.id }); setOpenId(undefined) }}
           actions={[{ label: 'Zmień konfigurację', href: '#/blackboxes' }, { label: 'Pokaż zakład', href: `#/clients/${open.client}` }]}>
           <Section title="Połączenie"><Facts items={[['Ostatni kontakt', open.contact], ['Adres w tunelu', <Code key="t">{open.address}</Code>], ['Adres z internetu', <Code key="e">{open.endpoint}</Code>]]} /></Section>
           <Section title="Konfiguracja"><Facts items={[['Rewizja', <Code key="r">{revision(open)}</Code>], ['Pakiet reguł', <Code key="p">{open.pack}</Code>], ['Wersja agenta', <Code key="v">{open.agent}</Code>]]} /></Section>
-          <Section title="Dysk"><Meter label="Zajęte" value={open.disk} max={100} text={`${open.disk} %`} limits={{ warn: 80, bad: 95 }} /></Section>
+          <Section title="Dysk"><Meter label="Zajęte" value={open.disk} max={100} text={f.percent(open.disk)} limits={{ warn: 80, bad: 95 }} /></Section>
         </Pane>
       )}
     >
@@ -185,7 +185,7 @@ export function Packs() {
       title="Pakiety reguł" count={`najnowszy ${PACK}`}
       notice={<Message tone="off">Zaznacz blackboxy ze starszym pakietem</Message>}
       selection={{ count: checked.size, onClear: () => setChecked(new Set()), actions: picked.length > 0 && (
-        <ConfirmButton label={`Wdróż ${PACK} (${picked.length})`} danger={false} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
+        <ConfirmButton label={`Wdróż ${PACK} (${f.number(picked.length)})`} danger={false} title={`Wdrożyć pakiet ${PACK}?`} detail={`Zmieni reguły na blackboxach: ${picked.map((b) => b.id).join(', ')}. Wrócić można, wdrażając poprzedni pakiet.`} confirm="Wdróż"
             onConfirm={() => { setVersions({ ...versions, ...Object.fromEntries(picked.map((b) => [b.id, PACK])) }); setChecked(new Set()) }} />
       ) }}
     >
@@ -206,10 +206,10 @@ export function Search({ alerts }: { alerts: Alert[] }) {
       <Form submit="Szukaj" cancelLabel="Wróć do alertów" cancelHref="#/alerts" changed={false} onSubmit={() => setFound(alerts.filter((a) => (client === 'all' || a.client === client) && `${a.title} ${a.host} ${a.address} ${a.rule}`.toLowerCase().includes(text.trim().toLowerCase())))}>
         <TextField label="Czego szukasz" hint="Host, adres IP, numer reguły albo słowo z tytułu" value={text} onChange={setText} />
         <SelectField label="Zakład" value={client} onChange={setClient} options={[{ value: 'all', label: 'Wszystkie zakłady' }, ...CLIENTS.map((c) => ({ value: c.id, label: c.name }))]} />
-        <SelectField label="Okres" value={days} onChange={setDays} options={[{ value: '7', label: '7 dni' }, { value: '30', label: '30 dni' }, { value: '90', label: '90 dni' }]} />
+        <SelectField label="Okres" value={days} onChange={setDays} options={(['7', '30', '90'] as const).map((value) => ({ value, label: f.count(Number(value), DAYS) }))} />
       </Form>
       {found && (
-        <Section title={`Wyniki: ${found.length}`}>
+        <Section title={`Wyniki: ${f.number(found.length)}`}>
           <Message tone="warn">Wodociągi Olszyna nie odpowiedziały. Wyniki są niepełne.</Message>
           <DataTable label="Wyniki" rows={found.slice(0, 20)} rowKey={(a) => a.id} empty={{ title: 'Nic nie znaleziono', text: 'Sprawdź pisownię albo wydłuż okres.' }}
             columns={[{ header: 'Alert', cell: (a) => a.title }, { header: 'Ważność', cell: (a) => SEVERITY[a.severity].label }, { header: 'Zakład', cell: (a) => clientName(a.client) }, { header: 'Host', cell: (a) => a.host }, { header: 'Czas', cell: (a) => a.raised, numeric: true }]} />

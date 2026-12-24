@@ -13,8 +13,6 @@ export type Alert = {
   source: 'Wazuh' | 'Zabbix'; level: number; rule: string; category: string; address: string; raised: Date; copied: Date
   incident?: string; history: Event[]
 }
-/** The Polish form of a noun after a number: 1 alert, 2 alerty, 5 alertów. */
-export { plural } from '../shared'
 /** Puts the open entry into the address, without a step for Back. The whole address: WebKit reads a bare `#…` against the
  *  page of the script that pressed, and in the screen test that is the test. */
 export const show = (hash: string) => location.replace(new URL(hash, location.href))
@@ -26,8 +24,8 @@ export const STATE: Record<State, string> = { new: 'Nowy', progress: 'W toku', c
 
 export type Client = { id: string; name: string; group: string; code: string; problem?: { tone: 'bad' | 'warn'; text: string }; hosts: number; offline: number }
 export const CLIENTS: Client[] = [
-  { id: 'olszyna', name: 'Wodociągi Olszyna', group: 'Wodociągi', code: '0412', hosts: 64, offline: 9, problem: { tone: 'bad', text: 'Blackbox bez połączenia od 14 min' } },
-  { id: 'jesionka', name: 'Klinika Jesionka', group: 'Ochrona zdrowia', code: '0118', hosts: 212, offline: 3, problem: { tone: 'warn', text: 'Kopia alertów spóźniona o 6 min' } },
+  { id: 'olszyna', name: 'Wodociągi Olszyna', group: 'Wodociągi', code: '0412', hosts: 64, offline: 9, problem: { tone: 'bad', text: `Blackbox bez połączenia od ${formats('pl').duration(14 * 60)}` } },
+  { id: 'jesionka', name: 'Klinika Jesionka', group: 'Ochrona zdrowia', code: '0118', hosts: 212, offline: 3, problem: { tone: 'warn', text: `Kopia alertów spóźniona o ${formats('pl').duration(6 * 60)}` } },
   { id: 'modrzew', name: 'Szkoła Modrzew', group: 'Szkoły', code: '0315', hosts: 88, offline: 0, problem: { tone: 'warn', text: 'Nowsza konfiguracja czeka na wdrożenie' } },
   { id: 'kalina', name: 'Urząd Kalina', group: 'Urzędy', code: '0207', hosts: 140, offline: 1 },
   { id: 'wierzba', name: 'Biblioteka Wierzba', group: 'Kultura', code: '0533', hosts: 23, offline: 0 },
@@ -35,6 +33,8 @@ export const CLIENTS: Client[] = [
   { id: 'jarzebina', name: 'Przychodnia Jarzębina', group: 'Ochrona zdrowia', code: '0121', hosts: 39, offline: 0 },
   { id: 'topola', name: 'Urząd Topola', group: 'Urzędy', code: '0211', hosts: 97, offline: 2 },
 ]
+/** Devices of a network, as the map counts them. */
+export const DEVICE_FORMS = { pl: { one: 'urządzenie', few: 'urządzenia', many: 'urządzeń', other: 'urządzenia' } }
 export const clientName = (id: string) => CLIENTS.find((c) => c.id === id)?.name ?? id
 
 export type Blackbox = {

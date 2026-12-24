@@ -1,7 +1,7 @@
 import { CircleCheck, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button, DateField, EditPane, Form, Page, Row, Rows, Section, SelectField, TextField, useEdit, type Highlights } from '../../src'
-import { at, changesIn, daysTo, f, NOW, plural } from '../shared'
+import { at, changesIn, daysTo, f, NOW } from '../shared'
 import { byDue, due, DUES, isLate, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
 
 /** The next thing to do, not the worst state: this panel watches nothing. */
@@ -14,16 +14,16 @@ export function Mine({ tasks }: { tasks: readonly Task[] }) {
   const ended = tasks.filter((t) => t.who === ME && t.ended)
   const week = Array.from({ length: 7 }, (_, i) => i - 6).map((n) => ({ label: f.weekday(at(n)), value: ended.filter((t) => daysTo(t.ended!) === n).length }))
   const n = late.length + today.length
-  const title = n ? `${n} ${plural(n, 'zadanie', 'zadania', 'zadań')} na dziś` : 'Na dziś wszystko zrobione'
+  const title = n ? `${f.count(n, { pl: { one: 'zadanie', few: 'zadania', many: 'zadań', other: 'zadania' } })} na dziś` : 'Na dziś wszystko zrobione'
   const numbers: Highlights = [
-    { label: 'zrobione w 7 dni', value: String(week.reduce((s, p) => s + p.value, 0)), chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
-    { label: 'moje otwarte', value: String(mine.length), href: '#/tasks' },
+    { label: 'zrobione w 7 dni', value: f.number(week.reduce((s, p) => s + p.value, 0)), chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
+    { label: 'moje otwarte', value: f.number(mine.length), href: '#/tasks' },
   ]
   // Five of each list at most, and the way to the rest.
   const list = (items: readonly Task[], note: (t: Task) => string = (t) => t.project) => (
     <>
       <Rows>{items.slice(0, 5).map((t) => <Row key={t.id} label={t.title} note={note(t)} value={due(t)} href={`#/tasks?wpis=${t.id}`} />)}</Rows>
-      {items.length > 5 && <Button label={`Pokaż wszystkie (${items.length})`} href="#/tasks" />}
+      {items.length > 5 && <Button label={`Pokaż wszystkie (${f.number(items.length)})`} href="#/tasks" />}
     </>
   )
   const first = [...late, ...today, ...later][0]

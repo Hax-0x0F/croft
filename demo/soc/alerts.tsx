@@ -1,10 +1,10 @@
 import { CircleCheck, Flame, UserCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Code, DataGrid, Facts, More, NoteButton, Pane, Raw, Row, Rows, Section, Select, Status, Toast, useFilter, useSorted, Workbench, type CellState, type GridColumn } from '../../src'
-import { CLIENTS, clientName, f, now, plural, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
+import { CLIENTS, clientName, f, now, SEVERITY, STATE, type Alert, type Severity, type State } from './data'
 
 const severity = (a: Alert): CellState => ({ tone: SEVERITY[a.severity].tone, text: SEVERITY[a.severity].label })
-const count = (n: number) => `${n} ${plural(n, 'alert', 'alerty', 'alertów')}`
+const count = (n: number) => f.count(n, { pl: { one: 'alert', few: 'alerty', many: 'alertów', other: 'alertu' } })
 const LEVELS = (Object.keys(SEVERITY) as Severity[]).map((value) => ({ value, label: SEVERITY[value].label }))
 const COLUMNS: readonly GridColumn<Alert>[] = [
   { header: 'Ważność', cell: severity, sort: (a) => -SEVERITY[a.severity].rank }, { header: 'Alert', cell: (a) => a.title, fill: true, sort: (a) => a.title },
@@ -53,7 +53,7 @@ export function Alerts({ alerts, setAlerts, client: preset, onIncident }: {
   return (
     <>
       <Workbench
-        title="Alerty" count={String(rows.length)}
+        title="Alerty" count={f.number(rows.length)}
         search={{ label: 'Szukaj: tytuł, host, IP', value: query, onChange: setQuery }}
         tools={<Select label="Stan" value={state} onChange={setState} options={[{ value: 'open', label: 'Otwarte' }, { value: 'new', label: 'Nowe' }, { value: 'progress', label: 'W toku' }, { value: 'closed', label: 'Zamknięte' }]} />}
         filters={[level, client]}

@@ -14,7 +14,7 @@ import { useRobot, type Command, type Link } from './robot'
 import { FloorPlan, History, PlanForm, Plans, Robot, RunPage, Settings } from './screens'
 
 const NOTICES: Notice[] = [
-  { id: 'filter', tone: 'warn', text: 'Wyczyść filtr', note: 'Ostatnio 6 tygodni temu', href: '#/robot' },
+  { id: 'filter', tone: 'warn', text: 'Wyczyść filtr', note: `Ostatnio ${f.when(at(-42))}`, href: '#/robot' },
   { id: 'stuck', tone: 'warn', text: 'Robot utknął w łazience', note: upper(f.when(at(-1, 9, 57))), href: '#/history/dom1' },
   { id: 'update', tone: 'off', text: 'Nowa wersja zainstaluje się w nocy' },
 ]
@@ -54,7 +54,7 @@ function Cleaning({ robot, plan, last, picked, setPicked }: { robot: ReturnType<
       title="Mieszkanie"
       side={{
         title: TITLE[mode],
-        status: idle ? <Status tone="ok">Bateria 100 %</Status> : <Status tone={mode === 'paused' ? 'off' : 'busy'}>{mode === 'returning' ? 'Koniec sprzątania' : `${metres(square * robot.progress)} z ${metres(square)}`}</Status>,
+        status: idle ? <Status tone="ok">{`Bateria ${f.percent(100)}`}</Status> : <Status tone={mode === 'paused' ? 'off' : 'busy'}>{mode === 'returning' ? 'Koniec sprzątania' : `${metres(square * robot.progress)} z ${metres(square)}`}</Status>,
         action: idle ? button('start', scope) : mode === 'cleaning' ? button('pause', 'Pauza') : mode === 'paused' ? button('resume', 'Wznów') : undefined,
         actions: mode === 'cleaning' || mode === 'paused' ? [button('return', 'Wróć do stacji')] : [],
         children: (
@@ -80,7 +80,7 @@ function Cleaning({ robot, plan, last, picked, setPicked }: { robot: ReturnType<
               </>
             ) : (
               <Section title="Postęp">
-                {mode !== 'returning' && <Meter label="Posprzątane" value={robot.progress * 100} max={100} text={`${Math.round(robot.progress * 100)} %`} limits={false} />}
+                {mode !== 'returning' && <Meter label="Posprzątane" value={robot.progress * 100} max={100} text={f.percent(robot.progress * 100)} limits={false} />}
                 <Rows>{rooms.map((r, i) => <Row key={r.id} label={`${i + 1}. ${r.name}`} value={metres(area(r))} />)}</Rows>
               </Section>
             )}
@@ -130,7 +130,7 @@ function App() {
     plans: () => (!id ? <Plans plans={plans} pauses={pauses} onPause={(p) => { setPauses([...pauses, { ...p, id: `pause${pauses.length}` }]); setSaid({ text: 'Dodana przerwa', undo: () => setPauses(pauses) }) }} /> : id !== 'new' && !plan ? <Page title="Nie ma takiego planu" back={{ href: '#/plans', label: 'Plany' }}>{null}</Page>
       : <PlanForm key={id} plan={plan} onSave={save} onDelete={plan && (() => remove(plan))} />),
     history: () => (id ? <RunPage run={runs.find((r) => r.id === id)} busy={robot.mode !== 'docked' || !!robot.pending} onRepeat={(rooms) => { setPicked(rooms.length === ROOMS.length ? [] : [...rooms]); robot.send('start', rooms) }} /> : <History runs={runs} />),
-    robot: () => <Robot parts={parts} care={care} battery={robot.mode === 'docked' ? '100 %' : '86 %'} onCleaned={cleaned} settings={settings} onImport={(s) => { setSettings(s); setSaid({ text: 'Zastąpione ustawienia', undo: () => setSettings(settings) }) }} />,
+    robot: () => <Robot parts={parts} care={care} battery={robot.mode === 'docked' ? 100 : 86} onCleaned={cleaned} settings={settings} onImport={(s) => { setSettings(s); setSaid({ text: 'Zastąpione ustawienia', undo: () => setSettings(settings) }) }} />,
     settings: () => <Settings saved={settings} onSave={setSettings} />,
     link: () => (
       <Page title="Udawana łączność">

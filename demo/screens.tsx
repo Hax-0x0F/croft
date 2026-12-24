@@ -7,7 +7,7 @@ import {
 import { DISK, gb, isFresh, isLate, KEEP, keyOf, lastGood, nextCopy, planOf, REPEAT, STATES, stateOf, USED, type Change, type Copy, type Device, type Keep } from './backups'
 import { OFFLINE } from './faults'
 import type { BrandName } from './main'
-import { at, changesIn, daysTo, f, HOURS, NOW, plural, upper } from './shared'
+import { at, changesIn, daysTo, f, HOURS, MONTHS, NOW, SINCE_DAYS, upper } from './shared'
 
 const ICONS: Record<string, ReactNode> = { laptop: <Laptop />, desktop: <Monitor />, server: <Server />, phone: <Smartphone />, tablet: <Tablet /> }
 const iconOf = (d: Device) => ICONS[d.id] ?? <HardDrive />
@@ -47,9 +47,9 @@ export function Overview(data: Data & { onCopy: (device: string) => void }) {
       state={late ? { tone: 'warn', title: `${late.name} nie ma świeżej kopii` } : { tone: 'ok', title: 'Kopie są aktualne' }}
       action={late && { label: 'Pokaż urządzenie', href: `#/devices/${late.id}` }}
       highlights={[
-        { label: plural(made, 'udana kopia', 'udane kopie', 'udanych kopii'), value: String(made), href: '#/copies', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
-        { label: plural(fresh, 'urządzenie ma świeżą kopię', 'urządzenia mają świeżą kopię', 'urządzeń ma świeżą kopię'), value: `${fresh} z ${devices.length}`, href: '#/devices', chart: { kind: 'share', part: fresh, whole: devices.length } },
-        { label: 'zajęte na dysku z kopiami', value: `${gb(used).replace(' TB', '')} z ${gb(DISK)}`, href: '#/disk', chart: { kind: 'share', part: used, whole: DISK } },
+        { label: f.plural(made, { pl: { one: 'udana kopia', few: 'udane kopie', many: 'udanych kopii', other: 'udanej kopii' } }), value: f.number(made), href: '#/copies', chart: { kind: 'trend', caption: 'Ostatnie 7 dni', points: week } },
+        { label: f.plural(fresh, { pl: { one: 'urządzenie ma świeżą kopię', few: 'urządzenia mają świeżą kopię', many: 'urządzeń ma świeżą kopię', other: 'urządzenia ma świeżą kopię' } }), value: `${f.number(fresh)} z ${f.number(devices.length)}`, href: '#/devices', chart: { kind: 'share', part: fresh, whole: devices.length } },
+        { label: 'zajęte na dysku z kopiami', value: `${gb(used)} z ${gb(DISK)}`, href: '#/disk', chart: { kind: 'share', part: used, whole: DISK } },
       ]}
       aside={
         <>
@@ -60,7 +60,7 @@ export function Overview(data: Data & { onCopy: (device: string) => void }) {
     >
       <Section title="Urządzenia">
         <Rows>{devices.slice(0, 5).map((d) => <Row key={d.id} icon={iconOf(d)} label={d.name} value={stateLabel(d, data)} href={`#/devices/${d.id}`} />)}</Rows>
-        {devices.length > 5 && <Button label={`Pokaż wszystkie (${devices.length})`} href="#/devices" />}
+        {devices.length > 5 && <Button label={`Pokaż wszystkie (${f.number(devices.length)})`} href="#/devices" />}
       </Section>
     </Page>
   )
@@ -152,7 +152,7 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
   const edit = (what: 'plan' | 'name') => <Button label="Zmień" icon={<Pencil size={16} aria-hidden />} disabled={offline && OFFLINE} onPress={() => setEditing(what)} />
   return (
     <Page title={device.name} back={BACK} action={{ label: share === undefined ? 'Zrób kopię' : 'Kopiowanie…', icon: <RefreshCw size={18} aria-hidden />, onPress: onCopy, busy: share !== undefined, disabled: offline && OFFLINE }}
-      status={late ? { tone: 'warn', text: good ? `Brak świeżej kopii od ${-daysTo(good)} dni` : 'Nie ma jeszcze żadnej kopii' } : undefined}
+      status={late ? { tone: 'warn', text: good ? `Brak świeżej kopii od ${f.count(-daysTo(good), SINCE_DAYS)}` : 'Nie ma jeszcze żadnej kopii' } : undefined}
       aside={
         <>
           <Section title="Plan">
@@ -184,7 +184,7 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
         </>
       }
     >
-      {share !== undefined && <Section title="Trwa kopia"><Meter label="Skopiowane" value={share} max={100} text={`${Math.floor(share)} %`} limits={false} /></Section>}
+      {share !== undefined && <Section title="Trwa kopia"><Meter label="Skopiowane" value={share} max={100} text={f.percent(Math.floor(share))} limits={false} /></Section>}
       <Section title="Ostatnie kopie">
         <DataTable
           label="Ostatnie kopie" failed={unread} rows={own.slice(0, 6)} rowKey={(c) => c.id} rowHref={(c) => `#/copies/${c.id}`}
@@ -194,7 +194,7 @@ export function DevicePage({ device, onChange, onCopy, onRemove, ...data }: Data
             { header: 'Rozmiar', cell: (c) => (c.size ? gb(c.size) : ''), numeric: true },
           ]}
         />
-        {!unread && own.length > 6 && <Button label={`Pokaż wszystkie (${own.length})`} href={`#/copies/${device.id}`} />}
+        {!unread && own.length > 6 && <Button label={`Pokaż wszystkie (${f.number(own.length)})`} href={`#/copies/${device.id}`} />}
       </Section>
       {editing && <DeviceEdit key={editing} device={device} what={editing} onSave={(d) => onChange(d, editing === 'plan' ? `Plan: ${planOf(d).toLowerCase()}, ${KEEPS(d.keep).toLowerCase()}` : `Nazwa i adres: ${d.name}, ${d.address}`)} onClose={() => setEditing(undefined)} />}
     </Page>
@@ -227,9 +227,9 @@ export function Disk({ devices, copies }: Data) {
     <Page
       title="Dysk w szafie"
       highlights={[
-        { label: 'zajęte', value: `${gb(used).replace(' TB', '')} z ${gb(DISK)}`, chart: { kind: 'share', part: used, whole: DISK } },
+        { label: 'zajęte', value: `${gb(used)} z ${gb(DISK)}`, chart: { kind: 'share', part: used, whole: DISK } },
         { label: 'przybywa średnio co miesiąc', value: gb((USED[11].value - USED[0].value) / 11) },
-        { label: 'zostało przy tym tempie', value: '20 miesięcy' },
+        { label: 'zostało przy tym tempie', value: f.count(20, MONTHS) },
       ]}
       aside={
         <>
@@ -271,7 +271,7 @@ export function Settings({ saved, onSave, onLook }: { saved: Settled; onSave: (s
       <Section title="Powiadomienia">
         <Rows>
           <Row label="E-mail o zaległej kopii" note="Po 3 dniach bez kopii" control={<Switch label="E-mail o zaległej kopii" checked={draft.mail} onChange={(mail) => set({ mail })} />} />
-          <Row label="E-mail o pełnym dysku" note="Gdy zostanie mniej niż 10 %" control={<Switch label="E-mail o pełnym dysku" checked={draft.full} onChange={(full) => set({ full })} />} />
+          <Row label="E-mail o pełnym dysku" note={`Gdy zostanie mniej niż ${f.percent(10)}`} control={<Switch label="E-mail o pełnym dysku" checked={draft.full} onChange={(full) => set({ full })} />} />
         </Rows>
       </Section>
       <Section title="Wygląd">

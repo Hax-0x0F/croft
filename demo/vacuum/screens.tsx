@@ -3,7 +3,7 @@ import { useState } from 'react'
 import {
   Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, ConfirmButton, DataTable, DateTimeRangeField, EditPane, Facts, FileField, Form, Meter, NumberField, Page, Row, Rows, Section, Segmented, SelectField, Switch, TextField, TimeField, Timeline, type Happened, type Point, type Range,
 } from '../../src'
-import { at, changesIn, daysTo, f, go, NOW, plural, upper, WEEK } from '../shared'
+import { at, changesIn, daysTo, f, go, MONTHS, NOW, upper, WEEK } from '../shared'
 import { download, useUploads } from '../uploads'
 import { due, inDays, lastIn, metres, next, REPEAT, RESULT, roomNames, square, type Part, type Pause, type Plan, type Run, type Settled } from './data'
 import { OUTER, ROOMS, route, WALLS } from './home'
@@ -85,9 +85,9 @@ export function History({ runs }: { runs: readonly Run[] }) {
     <Page
       title="Historia"
       highlights={[
-        { label: 'posprzątane w 7 dni', value: `${Math.round(week.reduce((s, r) => s + r.cleaned, 0))} m²` },
-        { label: `${plural(week.length, 'sprzątanie', 'sprzątania', 'sprzątań')} w 7 dni`, value: String(week.length) },
-        { label: 'przerwane w 30 dni', value: String(broken) },
+        { label: 'posprzątane w 7 dni', value: f.number(week.reduce((s, r) => s + r.cleaned, 0), 'm²', 0) },
+        { label: `${f.plural(week.length, { pl: { one: 'sprzątanie', few: 'sprzątania', many: 'sprzątań', other: 'sprzątania' } })} w 7 dni`, value: f.number(week.length) },
+        { label: 'przerwane w 30 dni', value: f.number(broken) },
       ]}
       aside={
         <Section title="Ostatnio posprzątane">
@@ -101,7 +101,7 @@ export function History({ runs }: { runs: readonly Run[] }) {
       }
     >
       <Section title="Ostatnie 30 dni">
-        <Chart kind="time" label="Posprzątana powierzchnia, ostatnie 30 dni" names={['Dzień', 'Powierzchnia']} format={(n) => `${Math.round(n)} m²`} points={month} />
+        <Chart kind="time" label="Posprzątana powierzchnia, ostatnie 30 dni" names={['Dzień', 'Powierzchnia']} format={(n) => f.number(n, 'm²', 0)} points={month} />
       </Section>
       <Section title="Sprzątania">
         <DataTable
@@ -109,10 +109,10 @@ export function History({ runs }: { runs: readonly Run[] }) {
           columns={[
             { header: 'Kiedy', cell: (r) => r.at }, { header: 'Pokoje', cell: (r) => roomNames(r.rooms) },
             { header: 'Wynik', cell: (r) => ({ tone: r.result === 'done' ? 'ok' : r.result === 'stuck' ? 'warn' : 'off', text: RESULT[r.result] }) },
-            { header: 'Powierzchnia', cell: (r) => metres(r.cleaned), numeric: true }, { header: 'Czas', cell: (r) => `${r.minutes} min`, numeric: true },
+            { header: 'Powierzchnia', cell: (r) => metres(r.cleaned), numeric: true }, { header: 'Czas', cell: (r) => f.duration(r.minutes * 60), numeric: true },
           ]}
         />
-        {!all && runs.length > FIRST && <Button label={`Pokaż wszystkie (${runs.length})`} onPress={() => setAll(true)} />}
+        {!all && runs.length > FIRST && <Button label={`Pokaż wszystkie (${f.number(runs.length)})`} onPress={() => setAll(true)} />}
       </Section>
     </Page>
   )
@@ -128,7 +128,7 @@ export function RunPage({ run, busy, onRepeat }: { run?: Run; busy: boolean; onR
       action={{ label: 'Sprzątaj ponownie', icon: <RotateCcw size={18} aria-hidden />, disabled: busy && 'Robot jest zajęty. Poczekaj, aż wróci do stacji.', onPress: () => { onRepeat(run.rooms); go('#/') } }}
       aside={
         <Section title="Szczegóły">
-          <Facts items={[['Uruchomił', run.by], ['Czas', `${run.minutes} min`], ['Pokoje', roomNames(run.rooms)]]} />
+          <Facts items={[['Uruchomił', run.by], ['Czas', f.duration(run.minutes * 60)], ['Pokoje', roomNames(run.rooms)]]} />
         </Section>
       }
     >
@@ -178,7 +178,7 @@ function RoomPictures() {
   )
 }
 
-export function Robot({ parts, care, battery, onCleaned, settings, onImport }: { parts: readonly Part[]; care: readonly Happened[]; battery: string; onCleaned: (p: Part) => void; settings: Settled; onImport: (s: Settled) => void }) {
+export function Robot({ parts, care, battery, onCleaned, settings, onImport }: { parts: readonly Part[]; care: readonly Happened[]; battery: number; onCleaned: (p: Part) => void; settings: Settled; onImport: (s: Settled) => void }) {
   const [calling, setCalling] = useState(false)
   const worn = parts.find(due)
   return (
@@ -187,16 +187,16 @@ export function Robot({ parts, care, battery, onCleaned, settings, onImport }: {
       action={worn && { label: `${worn.name} wyczyszczony`, icon: <CheckCheck size={18} aria-hidden />, onPress: () => onCleaned(worn) }}
       aside={
         <>
-          <Section title="Bateria" icon={<BatteryFull />}><Meter label="Naładowana" value={Number.parseInt(battery)} max={100} text={battery} limits={false} /></Section>
+          <Section title="Bateria" icon={<BatteryFull />}><Meter label="Naładowana" value={battery} max={100} text={f.percent(battery)} limits={false} /></Section>
           <Section title="Urządzenie">
-            <Facts items={[['Nazwa', 'Robot w korytarzu'], ['Adres', <Code key="a" copy="adres">192.0.2.77</Code>], ['Wersja', <Code key="v">4.2.1</Code>], ['Pracuje od', '14 miesięcy']]} />
+            <Facts items={[['Nazwa', 'Robot w korytarzu'], ['Adres', <Code key="a" copy="adres">192.0.2.77</Code>], ['Wersja', <Code key="v">4.2.1</Code>], ['Pracuje od', f.count(14, MONTHS)]]} />
             <Button label={calling ? 'Robot gra…' : 'Znajdź robota'} onPress={() => { setCalling(true); setTimeout(() => setCalling(false), 3000) }} busy={calling} />
           </Section>
         </>
       }
     >
       <Section title="Części">
-        {parts.map((p) => <Meter key={p.id} label={p.name} value={Math.min(p.weeks, p.every)} max={p.every} text={`${p.weeks} z ${p.every} tyg.`} limits={{ warn: 100, bad: 101 }} />)}
+        {parts.map((p) => <Meter key={p.id} label={p.name} value={Math.min(p.weeks, p.every)} max={p.every} text={`${f.number(p.weeks)} z ${f.number(p.every, 'tyg.')}`} limits={{ warn: 100, bad: 101 }} />)}
       </Section>
       <RoomPictures />
       <Transfer settings={settings} onImport={onImport} />

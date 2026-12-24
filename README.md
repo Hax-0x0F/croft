@@ -39,27 +39,10 @@ table of values under a `Chart` is not cut.
 Limits: the check needs more than five rows, so an app that is tried with little data meets it later. A `DataGrid`,
 `Rows` and other lists are not cut. A column of a `DataGrid` has no `href`.
 
-## Times
+## Times and numbers
 
-Give a `Date` where the library takes a value: a cell of a table, `Facts`, `Row value`, `when` of `Timeline` and
-`Comments`, `since` of `Shell lost`, `sort` of a column. The library writes it, moves it on and puts the whole time
-in a tip ([table](docs/text.md#times)).
-
-```tsx
-<DataTable columns={[{ header: 'Kiedy', cell: (c) => c.at, sort: (c) => c.at }]} />
-<Facts items={[['Termin', { at: due, day: true }], ['W Nowym Jorku', { at, zone: 'America/New_York' }]]} />
-const f = useFormat() // for a sentence of the app
-;<TextField hint={`Następna kopia: ${f.when(next)}`} />
-```
-
-`CroftProvider now={() => serverTime()}` sets the clock by which "5 min ago" and "today" are counted. Outside of a
-component, `formats('pl')` gives what `useFormat` gives.
-
-Numbers, sizes, durations and counts come from the same place ([table](docs/text.md#numbers-sizes-durations-and-counts)):
-`f.size(bytes)`, `f.duration(seconds)`, `f.count(n, FILES)`. A number in a cell is written for the app.
-
-Limits: "today" is the day of the browser's zone, or of the zone of the moment. The names of months and weekdays come
-from `Intl`, so they can differ a little between browsers.
+The library writes every time, number, size, duration and count. An app gives a `Date` where the library takes a value,
+and calls `useFormat()` for a sentence of its own: [tables and code](docs/text.md).
 
 ## Copying
 
@@ -189,16 +172,19 @@ First time in a clone: `pnpm install`, `git config core.hooksPath .githooks` and
 - `pnpm check:screens`: the accessibility test without a person ([below](#the-screen-test)).
 - `pnpm build`: the library, into `dist/`.
 - `croft-check DIR`: in an app, finds `className`, inline styles, raw controls, raw colours, own stylesheets, other
-  UI libraries, and a `Page action` next to a `Form`. It exits with 1 when it finds something, so run it in the app's CI.
+  UI libraries, own formats of times and numbers, and a `Page action` next to a `Form`. It exits with 1 when it finds
+  something, so run it in the app's CI.
 
 To allow one line, say why on that line: `{/* croft-check-ignore: croft has no colour field yet */}`. The check prints
 every allowed line. It reads line by line: it finds a raw control by the line with its name, also when the attributes
 stand on the next lines, and the reason goes on that line, as in `<input // croft-check-ignore: why`. It reads one file at a time, so it does not see a `Form` inside a component of your own. It also
 knows only the common UI libraries by name.
 
+What it takes for [an own format](docs/text.md#what-croft-check-finds) is less than all of them.
+
 | Page | What it is |
 |---|---|
-| `/` | backups: devices, copies and their files, a disk with charts, sign-in at `#/sign-in`, the first run at `#/first`, and the component catalog under `Komponenty` |
+| `/` | backups: devices, copies and their files, a disk with charts, sign-in at `#/sign-in`, the first run at `#/first`, and the component catalog under `Komponenty`, with every kind of time and number at `#/catalog/formats` |
 | `/vacuum.html` | a robot vacuum: map, plans, history, parts |
 | `/tasks.html` | tasks of a small team, and the timed trials under `Próby` |
 | `/soc.html` | mock-up of a large SOC panel. It tests size, so take examples from the other three |

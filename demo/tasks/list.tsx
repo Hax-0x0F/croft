@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Button, Comments, DataGrid, Facts, Pane, Section, Segmented, Toast, useAddress, useFilter, useOpenEntry, useSorted, Workbench, type EmptyState, type GridColumn,
 } from '../../src'
-import { NOW } from '../shared'
+import { f, NOW } from '../shared'
 import { due, INCOMING, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
 import { ADD, EditTask } from './screens'
 
@@ -73,14 +73,14 @@ export function TaskList({ tasks, setTasks }: { tasks: readonly Task[]; setTasks
     setOpenId(other?.id)
     if (other) setFocus({ key: other.id })
   }
-  const many = (text: string, next: Partial<Task>) => { change(picked, `${text}: ${picked.size}`, next); setChecked(new Set()) }
+  const many = (text: string, next: Partial<Task>) => { change(picked, `${text}: ${f.number(picked.size)}`, next); setChecked(new Set()) }
   // Tasks that have come since stay: one of them can be open, with fields that are not saved.
   const undo = (before: readonly Task[]) => { setTasks([...before, ...tasks.filter((t) => !before.some((b) => b.id === t.id))]); setSaid(undefined) }
   const comment = (t: Task, text: string) => setTasks(tasks.map((x) => (x.id === t.id ? { ...x, comments: [...x.comments, { who: ME, at: NOW, text }] } : x)))
   return (
     <>
       <Workbench
-        title="Zadania" count={rows.length.toLocaleString('pl')} filters={shown === 'open' ? [who, project, state] : [who, project]}
+        title="Zadania" count={f.number(rows.length)} filters={shown === 'open' ? [who, project, state] : [who, project]}
         add={ADD} search={{ label: 'Szukaj zadań', value: query, onChange: setQuery }} fresh={{ count: fresh.length, onShow: () => setTasks([...tasks, ...fresh]) }}
         tools={<Segmented label="Które" value={view} onChange={setView} options={[{ value: 'otwarte', label: 'Otwarte' }, { value: 'zrobione', label: 'Zrobione' }]} />}
         selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (

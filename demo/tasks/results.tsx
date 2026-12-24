@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ConfirmButton, DataTable, Message, Page, Row, Rows, Section, Status } from '../../src'
+import { f } from '../shared'
 import { RULE } from './requests'
 import { compare, NEEDED, summary, VARIANTS, type Result, type Summary } from './trials'
 
-const percent = (x: number) => `${Math.round(Math.abs(x) * 100)} %`
-const seconds = (x: number) => `${x.toFixed(1).replace('.', ',')} s`
+const percent = (x: number) => f.percent(Math.abs(x) * 100)
 
 function Claim({ label, faster, slower, goal }: { label: string; faster: Summary; slower: Summary; goal: number }) {
   const result = compare(faster, slower, goal)
@@ -42,7 +42,7 @@ export function Trials({ results, onStart, onClear }: { results: Result[]; onSta
           columns={[
             { header: 'Próba', cell: (r) => (r.i === 0 ? 'Rozgrzewka' : r.i) },
             { header: 'Układ', cell: (r) => VARIANTS[r.variant].label },
-            { header: 'Czas', cell: (r) => seconds(r.seconds), numeric: true },
+            { header: 'Czas', cell: (r) => f.duration(r.seconds), numeric: true },
             { header: 'Błędy', cell: (r) => r.errors, numeric: true },
             { header: 'Otwarte szczegóły', cell: (r) => r.opened, numeric: true },
           ]}

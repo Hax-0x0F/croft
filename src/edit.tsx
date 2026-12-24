@@ -6,7 +6,8 @@ import { Message } from './content'
 import { AskConfirm } from './overlays'
 import { Frame, GiveWay, usePhone } from './screen'
 import { SidePanel, useRoomBelow } from './side'
-import { useTexts } from './texts'
+import { numberText } from './format'
+import { LangContext, useTexts } from './texts'
 
 /** The part of the Navigation API that Back needs. A browser without it does not ask on Back. */
 type Travel = Event & { navigationType: string; destination: { key: string } }
@@ -253,6 +254,7 @@ export type Save = { changes: number; onSave: () => void; onDiscard: () => void
   error?: string }
 function Waiting({ sends, changes, busy, error, onSave, onDiscard, onLeft }: Save & { sends: number; onLeft: () => void }) {
   const t = useTexts()
+  const lang = useContext(LangContext)
   const bar = useRef<HTMLDivElement>(null)
   useRoomBelow(bar, '--bar')
   // The bar takes its pressed button away, and the focus must not fall out of the page.
@@ -261,7 +263,7 @@ function Waiting({ sends, changes, busy, error, onSave, onDiscard, onLeft }: Sav
   useEffect(() => () => { setTimeout(() => { if (document.activeElement === document.body) left.current() }) }, [])
   return (
     <div className="croft-toast croft-save" ref={bar} role="group" aria-label={t.unsaved}>
-      <p key={error ? sends : 'count'} role={error ? 'alert' : undefined}>{error ?? `${t.unsaved}: ${changes}`}</p>
+      <p key={error ? sends : 'count'} role={error ? 'alert' : undefined}>{error ?? `${t.unsaved}: ${numberText(changes, lang)}`}</p>
       <ActionButton action={{ label: t.save, onPress: onSave, busy }} kind="primary" />
       <ActionButton action={{ label: t.discard, onPress: onDiscard, disabled: busy && t.saving }} />
     </div>

@@ -192,7 +192,8 @@
   .croft-tip { max-width: min(280px, var(--available-width)); padding: 5px 9px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: var(--t-s); }
   /* A name or a value with a tip: the dotted line says that there is something to read. */
   .croft-tipped { min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: underline dotted var(--edge) 2px; text-underline-offset: 4px; cursor: help; }
-  .croft-when .croft-status { font-size: inherit; }
+  /* The line under a time does not reach into its label, which is a box of its own. */
+  .croft-when .croft-status { font-size: inherit; text-decoration: underline dotted 2px; text-underline-offset: 4px; }
 
   /* ---- right column: details, the side of a map and help. White to the edge of the window, lines instead of boxes */
   .croft-panel { container: main / inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); background: var(--sheet); }

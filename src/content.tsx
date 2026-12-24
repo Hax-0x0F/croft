@@ -40,7 +40,8 @@ const LONGEST_LABEL = 14
 /** The word carries the meaning, the colour only helps to find it. What is fine is plain grey text. A problem said
  *  in a word gets a filled label, a number only its colour, and a sentence a coloured mark: a filled sentence shouts. */
 export function Status({ tone, children }: { tone: Tone; children: string }) {
-  const form = /^\d+$/.test(children) ? 'number' : children.length > LONGEST_LABEL && tone !== 'ok' ? 'sentence' : 'word'
+  // With its groups of thousands too, "12 000" or "12,000".
+  const form = /^\d+([\s,]\d{3})*$/.test(children) ? 'number' : children.length > LONGEST_LABEL && tone !== 'ok' ? 'sentence' : 'word'
   const ref = useRef<HTMLSpanElement>(null)
   useNoticed(ref, children, tone === 'busy')
   return <span ref={ref} className="croft-status" data-tone={tone} data-form={form}>{(tone === 'busy' || form === 'sentence') && <Glyph tone={tone} />}{children}</span>

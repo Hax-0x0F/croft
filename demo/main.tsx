@@ -8,8 +8,9 @@ import { Copies, Files } from './copies'
 import { Door, Shelf } from './door'
 import { FestOrder, OrderForm, Orders } from './orders'
 import { Faults, useFault } from './faults'
+import { Formats } from './formats'
 import { DeviceForm, DevicePage, Devices, Disk, NoDevice, Overview, Settings, type Data, type Settled } from './screens'
-import { daysTo, f, go, now, NOW, upper, useHash } from './shared'
+import { daysTo, f, go, now, NOW, SINCE_DAYS, upper, useHash } from './shared'
 import { THEME } from './theme'
 
 export const BRANDS = {
@@ -37,8 +38,8 @@ const HELP: Record<string, HelpItem[]> = {
 function noticesOf({ devices, copies }: Pick<Data, 'devices' | 'copies'>, blank: boolean): Notice[] {
   const failed = copies.filter((c) => c.state === 'failed')
   return [
-    ...devices.filter((d) => isLate(d, copies)).map((d) => { const good = lastGood(copies, d.id); return { id: `late-${d.id}`, tone: 'bad' as const, text: good ? `Brak świeżej kopii od ${-daysTo(good)} dni` : 'Nie ma jeszcze kopii', note: d.name, href: `#/devices/${d.id}` } }),
-    ...(failed.length ? [{ id: 'failed', tone: 'warn' as const, text: `Nieudane kopie: ${failed.length}`, note: `Ostatnia ${f.when(failed[0].at)}`, href: `#/copies/${failed[0].id}` }] : []),
+    ...devices.filter((d) => isLate(d, copies)).map((d) => { const good = lastGood(copies, d.id); return { id: `late-${d.id}`, tone: 'bad' as const, text: good ? `Brak świeżej kopii od ${f.count(-daysTo(good), SINCE_DAYS)}` : 'Nie ma jeszcze kopii', note: d.name, href: `#/devices/${d.id}` } }),
+    ...(failed.length ? [{ id: 'failed', tone: 'warn' as const, text: `Nieudane kopie: ${f.number(failed.length)}`, note: `Ostatnia ${f.when(failed[0].at)}`, href: `#/copies/${failed[0].id}` }] : []),
     ...devices.filter((d) => d.repeat === 'off').map((d) => ({ id: `off-${d.id}`, tone: 'warn' as const, text: 'Kopie są wyłączone', note: d.name, href: `#/devices/${d.id}` })),
     ...(blank ? [] : [{ id: 'disk', tone: 'off' as const, text: 'Test dysku w niedzielę, 03:00', note: 'Dysk w szafie', href: '#/disk' }]),
   ]
@@ -64,7 +65,7 @@ function useCopying(blank: boolean) {
     start: (id: string) => change({ ...begun, [id]: Date.now() }), stop: (id: string) => change(without(id)),
   }
 }
-const left = (share: number) => (share > 80 ? 'Mniej niż 15 sekund' : 'Około minuty')
+const left = (share: number) => (share > 80 ? `Mniej niż ${f.duration(15)}` : 'Około minuty')
 
 /** `#/first` is the same panel without any data, and it stays so until a reload at another address. */
 function Root() {
@@ -101,7 +102,7 @@ function App({ blank }: { blank: boolean }) {
     setEnded([made, ...ended])
   }, [ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const work: Work[] = Object.entries(running).map(([d, share]) => ({ id: d, label: `Kopia: ${nameOf(d)}`, percent: share, note: d === 'server' ? 'Około 2 godzin' : left(share), href: `#/devices/${d}`, onStop: () => (d === 'server' ? setServer(false) : copying.stop(d)) }))
+  const work: Work[] = Object.entries(running).map(([d, share]) => ({ id: d, label: `Kopia: ${nameOf(d)}`, percent: share, note: d === 'server' ? `Około ${f.duration(2 * 3600)}` : left(share), href: `#/devices/${d}`, onStop: () => (d === 'server' ? setServer(false) : copying.stop(d)) }))
   const device = devices.find((d) => d.id === id)
   const add = (d: Device) => { const made = { ...d, id: `device${devices.length}` }; setDevices([...devices, made]); setChanges([{ device: made.id, at: NOW, who: YOU, text: 'Dodane urządzenie' }, ...changes]); go(copies.length ? `#/devices/${made.id}` : '#/') }
   const change = (d: Device, text: string) => { setDevices(devices.map((x) => (x.id === d.id ? d : x))); setChanges([{ device: d.id, at: NOW, who: YOU, text }, ...changes]) }
@@ -116,7 +117,7 @@ function App({ blank }: { blank: boolean }) {
       : <MissingPage text="Nie ma takiej kopii" list={{ href: '#/copies', label: 'Pokaż kopie' }} />),
     disk: () => <Disk {...data} />,
     settings: () => <Settings saved={settings} onSave={setSettings} onLook={setLook} />,
-    catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : <Catalog />),
+    catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : id === 'formats' ? <Formats /> : <Catalog />),
     faults: () => <Faults {...faults} />,
   }
   if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>

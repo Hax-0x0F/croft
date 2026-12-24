@@ -8,8 +8,8 @@ import { CUSTOMERS, PRODUCTS } from './orders'
 import { at, f, NOW } from './shared'
 import { useUploads, type Upload } from './uploads'
 
-const DISK = [['lip.', 1310], ['sie.', 1420], ['wrz.', 1480], ['paź.', 1590], ['lis.', 1700], ['gru.', 1784]].map(([label, value]) => ({ label: String(label), value: Number(value) }))
-const gb = (n: number) => `${n} GB`
+const DISK = [1310, 1420, 1480, 1590, 1700, 1784].map((value, i) => ({ label: f.month(new Date(2026, 6 + i)), value }))
+const gb = (n: number) => f.size(n * 1e9)
 /** A long made-up log: enough rows to draw them in portions. */
 const LOG = Array.from({ length: 180 }, (_, i) => ({ id: i, name: ['Laptop Ani', 'Komputer w biurze', 'Serwer zdjęć', 'Telefon Łukasza'][(i * 7) % 4], day: at(-Math.floor(i / 4)), size: 1 + ((i * 37) % 41) }))
 const LOG_COLUMNS = [
@@ -258,7 +258,7 @@ export function Catalog() {
         {picked && <p>Wybrano: {picked}</p>}
       </Section>
       <Section title="Dymek na rzeczy">
-        <Facts items={[[<Tip key="kept" text="Ta kopia nie zniknie, gdy skończy się miejsce.">Zachowana</Tip>, 'Tak'], ['Rozmiar', <Tip key="size" text="Tyle miejsca zajęły nowe i zmienione pliki.">412 GB</Tip>]]} />
+        <Facts items={[[<Tip key="kept" text="Ta kopia nie zniknie, gdy skończy się miejsce.">Zachowana</Tip>, 'Tak'], ['Rozmiar', <Tip key="size" text="Tyle miejsca zajęły nowe i zmienione pliki.">{gb(412)}</Tip>]]} />
       </Section>
       {/* Only for what people carry elsewhere. A long value wraps beside its button. */}
       <Section title="Kopiowanie">
@@ -280,14 +280,15 @@ export function Catalog() {
           <Select label="Widok" value={view} onChange={setView} options={[{ value: 'day', label: 'Dzień' }, { value: 'week', label: 'Tydzień' }]} />
         </Actions>
         <Checkbox label="Zapamiętaj wybór" checked={on} onChange={setOn} />
-        <Checkbox label="Zdjęcia" value="128 GB" checked={on} onChange={setOn} />
+        <Checkbox label="Zdjęcia" value={gb(128)} checked={on} onChange={setOn} />
       </Section>
       <Section title="Całe ekrany">
         <Rows>
           <Row label="Kolejka ze szczegółami" href="#/copies" />
           <Row label="Liczby i dwie kolumny" href="#/" />
           <Row label="Lista" href="#/devices" />
-          <Row label="Start z długą tabelą" note="46 wierszy, z czego 5 na Start" href="#/catalog/start" />
+          <Row label="Czas i liczby" note="Każdy rodzaj czasu i liczby z jednostką" href="#/catalog/formats" />
+          <Row label="Start z długą tabelą" note={`${f.count(46, { pl: { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' } })}, z czego 5 na Start`} href="#/catalog/start" />
           <Row label="Filtr ze 100 wartościami" href="#/catalog/orders" />
           <Row label="Formularz z długimi listami" href="#/catalog/order" />
           <Row label="Zamówienie z pozycjami" note="Wiersze, które się powtarzają" href="#/catalog/items" />
@@ -334,9 +335,9 @@ export function Catalog() {
         <Comments items={said} draft={draft} onDraft={setDraft} onAdd={(text) => setSaid([...said, { who: 'Anna Lis', when: NOW, text }])} />
       </Section>
       <Section title="Zajętość">
-        <Meter label="Zdjęcia" value={40} max={100} text="40 %" limits={{ warn: 80, bad: 95 }} />
-        <Meter label="Dokumenty" value={85} max={100} text="85 %" limits={{ warn: 80, bad: 95 }} />
-        <Meter label="Filmy" value={97} max={100} text="97 %" limits={{ warn: 80, bad: 95 }} />
+        <Meter label="Zdjęcia" value={40} max={100} text={f.percent(40)} limits={{ warn: 80, bad: 95 }} />
+        <Meter label="Dokumenty" value={85} max={100} text={f.percent(85)} limits={{ warn: 80, bad: 95 }} />
+        <Meter label="Filmy" value={97} max={100} text={f.percent(97)} limits={{ warn: 80, bad: 95 }} />
       </Section>
       <Section title="Wykres w czasie">
         <Chart kind="time" label="Zajęte miejsce, ostatnie 6 miesięcy" names={['Miesiąc', 'Zajęte']} format={gb} points={DISK} limit={{ label: 'Pojemność', value: 2000 }} />

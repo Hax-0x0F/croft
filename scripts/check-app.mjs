@@ -21,6 +21,10 @@ const ANY = [
   // Short forms count only as a whole string, because "#123" in a sentence is a number and href="#add" a link.
   [/(?<!href=\{?)(['"`])#[0-9a-f]{3,4}\1/i, 'raw colour: only allowed inside defineBrand'],
   [/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*(?:from\b|\$\{|[\d.-])|\bcolor-mix\(\s*in\b/i, 'raw colour: only allowed inside defineBrand'],
+  // Not `toLocaleLowerCase` and `toLocaleUpperCase`, which change letters, not `Intl.Collator`, `ListFormat` and
+  // `Segmenter`, which write no value, and not the zone or the language of the person, from `resolvedOptions`.
+  [/\.toLocale(?:Date|Time)?String\s*\(|\bIntl\.(?:DateTimeFormat|NumberFormat|RelativeTimeFormat|DurationFormat|PluralRules)\b(?!\([^()]*\)\.resolvedOptions\b)/,
+    'own format: croft writes times, numbers and counts (useFormat, formats, or a Moment as a value)'],
 ]
 const JSX = [
   [/\bclassName\s*=/, 'className: use a library component'],

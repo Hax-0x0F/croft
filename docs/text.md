@@ -89,3 +89,31 @@ A number always stands with its unit, and the two never part at the end of a lin
 - **A number that is a name**, such as a port or a year, goes as text, or in a column with `code`. As a number it
   would be grouped.
 - **What is not a quantity**, such as an address or a version, goes to `Code`.
+
+## In code
+
+Give a `Date` where the library takes a value: a cell of a table, `Facts`, `Row value`, `when` of `Timeline` and
+`Comments`, `since` of `Shell lost`, `sort` of a column. The library writes it, moves it on and puts the whole time
+in a tip.
+
+```tsx
+<DataTable columns={[{ header: 'Kiedy', cell: (c) => c.at, sort: (c) => c.at }]} />
+<Facts items={[['Termin', { at: due, day: true }], ['W Nowym Jorku', { at, zone: 'America/New_York' }]]} />
+const f = useFormat() // for a sentence of the app
+;<TextField hint={`Następna kopia: ${f.when(next)}`} />
+<CroftProvider lang="pl" now={() => serverTime()} />
+```
+
+Outside of a component, `formats('pl')` gives what `useFormat` gives.
+
+Limits: "today" is the day of the browser's zone, or of the zone of the moment. The names of months, weekdays and zones
+come from `Intl`, so they can differ a little between browsers: Chromium writes `czas: New York` where Node writes
+`czas: Nowy Jork`.
+
+## What croft-check finds
+
+It reports a call of `toLocaleString`, `toLocaleDateString` or `toLocaleTimeString`, and an `Intl` formatter of times,
+numbers or plurals. It does not find a format put together by hand, such as `toFixed` with a unit or a padded hour,
+which was most of what the demos had: of their own formats it found 4 lines. It also reports `Intl` that only
+computes, such as reading the clock of a zone, and `toLocaleString` of a value that Croft does not write, such as a
+list of names. Excuse such a line, and say why.
