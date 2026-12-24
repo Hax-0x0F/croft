@@ -90,6 +90,10 @@ const Q=[
  ['Uchwyt widać dopiero przy myszy, inne kolumny ustępują','Gdy mysz wejdzie na nagłówek, kreski ciemnieją, a ta pod nią robi się niebieska. Lista zawsze mieści się na ekranie. Cena: kto nie najedzie na nagłówek, nie dowie się, że można.'],
  ['Uchwyt widać zawsze, inne kolumny ustępują','Na każdej kresce stoi mały uchwyt. Reszta jak w pierwszej wersji. Cena: w każdej liście jest pięć znaków, których używa się raz na jakiś czas.'],
  ['Uchwyt widać dopiero przy myszy, lista przewija się w bok','Zmienia się tylko ta jedna kolumna, a nazwa wiersza zostaje na miejscu. Cena: część kolumn, na przykład stan, ucieka za prawą krawędź.']]},
+{id:'keys',name:'Klawisze',ask:'Skąd dowiesz się, który klawisz co robi?',note:'Naciśnij wiersz w próbce, żeby słuchała klawiatury, i przejdź kilka spraw bez myszy: J następna, potem litera działania. Zacznij też pisać komentarz: wtedy litery są tylko literami. We wszystkich wersjach pełna lista jest w pomocy, otwiera ją „?”, a skróty można tam wyłączyć. Telefon nie ma klawiatury, więc nic się na nim nie zmienia.',height:720,wide:1200,panels:['Zadania','Zamówienia do spakowania'],pick:1,opts:[
+ ['Tylko z listy w pomocy','Przyciski zostają takie jak dziś. Cena: trzeba wiedzieć, że skróty są, i samemu zajrzeć do pomocy.'],
+ ['Z dymku przy przycisku','Klawisz pokazuje się w dymku, gdy najedziesz na przycisk albo dojdziesz do niego klawiaturą. W menu „Więcej” stoi obok nazwy. Cena: kto pracuje bez zatrzymywania myszy na przycisku, długo go nie zobaczy.'],
+ ['Z samego przycisku','Klawisz stoi na przycisku zawsze, więc uczysz się go, nie szukając. Cena: przyciski są szersze, a na ekranie jest więcej znaków, także dla kogoś, kto skrótów nie używa.']]},
 ];
 const D=[];
 const PHONE=390,KEY='answers-12',LAST=Q.length-1+(D.length?1:0),$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];

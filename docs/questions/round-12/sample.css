@@ -44,3 +44,17 @@ body:has(.w-edge[data-held]){cursor:col-resize;user-select:none;-webkit-user-sel
 [data-scrolls] .w-grid tbody tr[data-selected] td:first-child{background:color-mix(in oklab,var(--accent) 13%,var(--sheet))}
 .croft-grid .w-none{padding:0!important}
 .croft-grid :is(th,td):has(+.w-none){padding-right:var(--s-3)}
+
+/* 3. keys */
+.k-key{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border:1px solid var(--edge);border-radius:4px;background:var(--sheet);color:var(--ink-2);font:600 .75rem/1 var(--font)}
+.k-tip .k-key{margin-left:2px;border-color:color-mix(in oklab,var(--sheet) 55%,transparent);background:none;color:inherit}
+.croft-button>.k-key{margin-right:-4px}
+.k-menu{min-width:220px}
+.k-list{padding:14px 0 var(--s-4);border-top:1px solid var(--line)}
+.k-list h3{margin:0;font-size:var(--t-m);font-weight:600}
+.k-list dl{display:grid;margin:var(--s-1) 0 var(--s-4)}
+.k-list dl>div{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:30px}
+.k-list dt{color:var(--ink-2)}
+.k-list dd{display:flex;gap:var(--s-1)}
+.k-list [data-off]{opacity:.45;text-decoration:line-through}
+.k-list .croft-rows{margin:0;padding-top:var(--s-1);border-top:1px solid var(--line)}

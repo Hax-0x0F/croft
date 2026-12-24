@@ -52,3 +52,20 @@ export const FILES: readonly File[] = [
   file('f10', 'Faktury za listopad.zip', 'Biuro', 'Anna Lis', 11.8, 3, '2.12', 520, 'Archiwum'),
 ]
 export const mb = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('pl', { maximumFractionDigits: 1 })} GB` : `${n.toLocaleString('pl')} MB`)
+
+/** One thing in a queue of question 3: a task or an order. */
+export type Job = { id: string; name: string; who: string; due: string; days: number; things: number; state: CellState; text: string }
+export const JOBS: readonly Job[] = TASKS.map((x) => ({ id: x.id, name: x.name, who: x.who, due: x.due, days: x.days, things: 0, state: x.state, text: x.text }))
+const order = (id: string, who: string, due: string, days: number, things: number, state: CellState, text: string): Job => ({ id, name: `Zamówienie ${id}`, who, due, days, things, state, text })
+const PACK = { tone: 'off', text: 'Do spakowania' } as const
+export const ORDERS: readonly Job[] = [
+  order('1038', 'Ola Maj', 'dziś, 12:00', 0, 1, { tone: 'bad', text: 'Spóźnione' }, 'Kubek „Las”, 1 szt.'),
+  order('1041', 'Piotr Lato', 'dziś, 16:00', 1, 3, PACK, 'Talerz głęboki, 2 szt. Miska, 1 szt.'),
+  order('1042', 'Ewa Zima', 'dziś, 16:00', 1, 6, PACK, 'Kubek „Morze”, 6 szt. Zapakować na prezent.'),
+  order('1043', 'Jacek Dąb', 'dziś, 16:00', 1, 2, { tone: 'warn', text: 'Czeka' }, 'Wazon, 2 szt. Jeden jest jeszcze w piecu.'),
+  order('1045', 'Hanna Bór', 'jutro, 10:00', 2, 4, PACK, 'Miska, 4 szt.'),
+  order('1046', 'Tomek Gaj', 'jutro, 10:00', 2, 1, PACK, 'Dzbanek, 1 szt.'),
+  order('1047', 'Iga Rosa', 'jutro, 16:00', 3, 12, PACK, 'Talerz płaski, 12 szt. Dwie paczki.'),
+  order('1050', 'Adam Sad', '28.12', 5, 2, PACK, 'Kubek „Las”, 2 szt.'),
+  order('1051', 'Lena Pole', '28.12', 5, 5, PACK, 'Doniczka, 5 szt.'),
+]
