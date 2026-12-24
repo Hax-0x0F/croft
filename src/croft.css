@@ -327,7 +327,8 @@
   .croft-row-link::after { content: ""; position: absolute; inset: 0; }
   /* Safari before 27 does not let a table row hold what is placed in it: the cover of each link would take the page. A
      narrow table is fine, because its rows are grids. In one with columns the first cell holds the cover, as high as the
-     row, and the box of the table gives it its width. */
+     row, and the box of the table gives it its width. Clipping a wider cover is no way: it still counts in the
+     `scrollWidth` of the table, by which `useFit` squeezes it. */
   @container main (width >= 560px) {
     :has(> .croft-table .croft-row-link):not(:has(.croft-toast)) { container-type: inline-size; }
     .croft-table td:first-child:has(> * > .croft-row-link) { position: relative; }

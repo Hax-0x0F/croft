@@ -14,12 +14,12 @@ Marks:
 
 | # | Kind | What and why | Where | Effort |
 |---|---|---|---|---|
-| 1 | **Defect** | In a Windows contrast theme several states vanish, because only a background shows them (section 4) | `src/croft.css`, a new `forced-colors` block | half a day |
+| 1 | **Defect** | **Fixed 2026-12-24.** In a Windows contrast theme several states vanish, because only a background shows them (section 4) | `src/croft.css`, a new `forced-colors` block | half a day |
 | 2 | **Defect** | A long list or menu runs off the window and cannot scroll. `.croft-popup` sets no height limit, and an open select locks the page scroll | `src/croft.css:277` | minutes |
-| 3 | **Defect** | A dialog taller than the window is cut off. This is likely at 300 to 400 % zoom, which HIG.md asks a person to check | `src/croft.css:282` | minutes |
+| 3 | **Defect** | **Fixed 2026-12-24.** A dialog taller than the window is cut off. This is likely at 300 to 400 % zoom, which HIG.md asks a person to check | `src/croft.css:282` | minutes |
 | 4 | Idea | Say how old the data is, and refresh when the tab comes back. Edge now sleeps tabs after 15 minutes (section 5) | HIG "Behavior", a hook and a line in `Page` | 1 to 2 days |
 | 5 | **Defect**, likely | A sideways swipe past the end of a wide queue can go Back in history. A pull down on a phone can reload the panel | `.croft-bench-list`, `.croft-pane-body`, `.croft-panel`, `.croft-popup` | minutes |
-| 6 | **Defect** | In a dark system the page is light until React runs: the dark colors hang only on `data-theme`, which `CroftProvider` sets | `src/tokens.css:59`, `src/theme.tsx:73`, README | hours |
+| 6 | **Defect** | **Fixed 2026-12-24.** In a dark system the page is light until React runs: the dark colors hang only on `data-theme`, which `CroftProvider` sets | `src/tokens.css:59`, `src/theme.tsx:73`, README | hours |
 | 7 | **Defect** | The phone menu uses the bottom padding that Chrome tells sites to avoid. Chrome then keeps its own bottom bar on screen | `src/croft.css:480` | 1 hour |
 | 8 | **Defect** | `TextField` offers `password` and `email` but no `autocomplete`, so password managers must guess. WCAG 1.3.5 needs it for data about the user | `src/controls.tsx:78`, `tests/rules.tsx` | hours |
 | 9 | Idea | Limit the rows a `DataGrid` draws at once. Row virtualization by CSS does not work in a table (section 6) | HIG "Behavior", `src/work.tsx` | 1 day |
@@ -79,7 +79,7 @@ So nothing breaks in 130. The two newest features only add motion, and that is a
 
 In forced colors the browser replaces background, border, outline and text colors, and sets `box-shadow` to none. A background keeps only its transparency. Inline SVG keeps its own colors [S: CSS Color Adjust]. Chrome advises against showing a state only by background or shadow, and suggests system colors such as `Highlight` [S: color guide].
 
-What this does to Croft [P, J]:
+What this did to Croft before the `forced-colors` block of 2026-12-24 [P, J]. The ring chart now takes system colors:
 
 | Part | Result |
 |---|---|

@@ -15,7 +15,7 @@ Marks:
 
 | # | Kind | What and why | Where | Effort |
 |---|---|---|---|---|
-| 1 | **Defect** | With forced colors, a switch, a menu highlight and a chosen segment lose their mark. In Firefox a setting turns this on in any system, not only Windows (section 4) | `src/croft.css`, a `forced-colors` block | half a day |
+| 1 | **Defect** | **Fixed 2026-12-24.** With forced colors, a switch, a menu highlight and a chosen segment lose their mark. In Firefox a setting turns this on in any system, not only Windows (section 4) | `src/croft.css`, a `forced-colors` block | half a day |
 | 2 | Idea | Since 153 a public page needs the person's consent to reach a device on the local network. "Not allowed" is a different state from "device is offline" (section 5) | HIG "Behavior" | hours |
 | 3 | **Defect** | A number field accepts letters in Firefox and reports an empty value. The person sees `12a`, the app says the field is empty | `src/controls.tsx:78` | 1 hour |
 | 4 | **Defect** | `TextField` cannot take `autocomplete`, so password managers guess. WCAG 1.3.5 (AA) needs it for data about the user | `src/controls.tsx:78`, `tests/rules.tsx` | hours |
@@ -92,7 +92,7 @@ Base UI's own list starts at Firefox 113 [S], so it does not rule 115 out. The p
 
 **Forced colors.** The settings page has "Website contrast" with three choices: automatic, off and custom [G]. "Custom" sets `forced-colors: active` on any system. Automatic is the default on Windows, off elsewhere. Increase Contrast on macOS sets only `prefers-contrast: more` [S: media queries].
 
-Firefox then ignores the page's colors for text, background, border and outline. It drops `box-shadow` and gradients, and keeps transparency and system colors [G]. What this does to Croft [P, J]:
+Firefox then ignores the page's colors for text, background, border and outline. It drops `box-shadow` and gradients, and keeps transparency and system colors [G]. What this did to Croft before the `forced-colors` block of 2026-12-24 [P, J]:
 
 | Part | Result |
 |---|---|

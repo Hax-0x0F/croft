@@ -8,16 +8,16 @@ Marks:
 - **[J]**: my conclusion
 - **[H]**: hypothesis, not checked
 
-**Conclusion:** in Safari 27.3 the CSS that Croft uses works, with one missing animation. The gaps are in behavior: a click gives a row no focus, Safari may darken a panel set to light, and an iPhone on its side hides the menu. In Safari 26 and older one rule breaks tables with links.
+**Conclusion:** in Safari 27.3 the CSS that Croft uses works, with one missing animation. The gaps are in behavior: a click gives a row no focus, Safari may darken a panel set to light, and an iPhone on its side hides the menu. In Safari 26 and older one rule broke tables with links. The row links, the focus on click and the sideways iPhone were fixed on 2026-12-24.
 
 ## 1. What to change, by value
 
 | # | Kind | What and why | Where | Effort |
 |---|---|---|---|---|
-| 1 | **Defect** in Safari 26.6 and older | One row link covers the whole screen area. `position: relative` on `tr` works only from 27.0, so each link's `::after` stretches over the page and takes the clicks (section 3) | `src/croft.css:210`, `:211` | 1 hour |
-| 2 | **Defect** | After a click on a queue row the arrow keys do nothing. Safari on the Mac gives a clicked button no focus, and the key handler needs focus inside the list | `src/work.tsx:171`, `:149` | 1 hour |
+| 1 | **Defect** in Safari 26.6 and older | **Fixed 2026-12-24.** One row link covers the whole screen area. `position: relative` on `tr` works only from 27.0, so each link's `::after` stretches over the page and takes the clicks (section 3) | `src/croft.css:210`, `:211` | 1 hour |
+| 2 | **Defect** | **Fixed 2026-12-24.** After a click on a queue row the arrow keys do nothing. Safari on the Mac gives a clicked button no focus, and the key handler needs focus inside the list | `src/work.tsx:171`, `:149` | 1 hour |
 | 3 | **Defect**, likely, from 27.3 | A person with a dark system who sets Croft to light can get a panel darkened by Safari. Apple names `light only` as the way out, and Croft says only `light` | `src/tokens.css:3`, page templates, README | 1 hour |
-| 4 | **Defect** | On an iPhone held sideways the desktop layout starts, and the sidebar lies under the sensor housing. Croft uses the bottom inset only | `.croft-shell`, `.croft-side`, `.croft-corner`, `.croft-panel` | hours |
+| 4 | **Defect** | **Fixed 2026-12-24.** On an iPhone held sideways the desktop layout starts, and the sidebar lies under the sensor housing. Croft uses the bottom inset only | `.croft-shell`, `.croft-side`, `.croft-corner`, `.croft-panel` | hours |
 | 5 | **Defect** | The search field has 15 px text on a touch screen, so Safari zooms the page by about 7 % on focus. `.croft-input` is already right | `src/croft.css:356`, next to `:245` | minutes |
 | 6 | **Defect**, likely | VoiceOver does not read "Undo" messages. `Toast`, `Message` and `Loading` appear together with their text, and WebKit reads only an `alert` in that case | `src/work.tsx:202`, `src/content.tsx:119`, `:152` | half a day |
 | 7 | **Defect** against our own rule | HIG says 44 px for buttons on touch. Close buttons are 32 px and menu items 34 px | `src/croft.css:328`, `:278` | minutes |
@@ -64,7 +64,7 @@ Versions come from MDN's compatibility data 8.1.14 [S: BCD].
 | `prefers-contrast` | 14.1 | not used in Croft |
 | `prefers-reduced-transparency` | never | not needed: Croft has no see-through surfaces except the backdrop |
 
-**Row links.** Before 27.0 a table row was no reference box for absolute children [S: 240961, release notes 27.0]. The next box up is the main area or the shell. The overlay of the last row then lies on top of the others and of the page content [J]. Tables narrower than 560 px are safe, because their rows are a grid there [P]. The current accessibility test would not catch this, because it does not click table rows [P].
+**Row links.** Before 27.0 a table row was no reference box for absolute children [S: 240961, release notes 27.0]. The next box up is the main area or the shell. The overlay of the last row then lies on top of the others and of the page content [J]. Tables narrower than 560 px are safe, because their rows are a grid there [P]. Since 2026-12-24 a wider table no longer needs a row that holds: the first cell holds the cover, and the screen test takes the rule of the row away (`src/croft.css`, `a11y.html`). Not seen in a real Safari 26.
 
 ## 4. Behavior that changes a design
 
@@ -86,7 +86,7 @@ Versions come from MDN's compatibility data 8.1.14 [S: BCD].
 
 **Window sizes.** Vertical Tabs take width from the page, so more Mac windows will fall under Croft's limits of 1160 and 1100 px [J]. iPhone Duo gives 382 to 951 px of width. Its outer screen held sideways is only 368 px high [S: 27.1]. A queue has little room there: 60 px go to the menu and 64 px to the title [P].
 
-**Dark mode.** Adaptive Dark Mode is off until the person turns it on. It leaves a page alone that says `light dark`, or that is already dark. It changes a light page, and the page cannot detect it. Apple asks sites to declare the scheme in the HTML or CSS and not to add it later with JavaScript [S: Adaptive Dark Mode]. Croft adds the dark theme with JavaScript [P].
+**Dark mode.** Adaptive Dark Mode is off until the person turns it on. It leaves a page alone that says `light dark`, or that is already dark. It changes a light page, and the page cannot detect it. Apple asks sites to declare the scheme in the HTML or CSS and not to add it later with JavaScript [S: Adaptive Dark Mode]. Croft adds the dark theme with JavaScript [P]. Until then its CSS follows the system (2026-12-24).
 
 **Fields.**
 - Safari paints an autofilled field pale yellow with black text, also in the dark theme, and marks this `!important` [S: source, 250896]. An inset shadow and `-webkit-text-fill-color` may cover it [H].
