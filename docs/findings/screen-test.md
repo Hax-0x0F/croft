@@ -67,3 +67,24 @@ step. The other short states are not held: their steps check what happens, and t
   above were gone when measured.
 - Confidence: confirmed that a busy spell gives these messages (2026-12-25). That one caused them on Linux is likely:
   the log does not say what kept the test.
+
+## Firefox once stopped giving its page in CI, and the cause is unknown
+
+In CI run 51690568995 on commit b81ea24 the job `check (firefox)` failed with `locator.textContent: Timeout 30000ms
+exceeded`, waiting for `#sum`. Chromium and WebKit passed on that commit. The error named neither the part nor the
+layout. For a part that stops, the runner now prints the reason, the last progress line with its layout, the state of
+the page, every address it had and its errors. The other parts go on and print their findings.
+
+The stop did not come back in headless Firefox of Playwright 1.66.1 on macOS: about 1200 layouts ran, two parts at most
+at a time, with no problem and no stop. They were the states of `TABLES` alone, the last 130 layouts of each of 4 parts,
+one whole part of 228, and tails again with 12 busy processes on 10 cores or with the frame's thread blocked for 1.5 s
+after each press.
+
+Memory may be the cause, but nothing shows that it was. In one whole part the processes of a single Firefox grew from
+2.2 GB to a peak of 4.3 GB, then stayed near 3.5 GB. CI runs four such parts at once on a runner with 16 GB. The sizes
+are sums of resident memory on macOS, which counts shared pages more than once, so Linux may differ a lot.
+
+- Evidence: the log of the CI run. `ps` every 15 s over the browser and its children during part 1 of 4. The runner's
+  size is from GitHub's [reference of hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+  (read 2026-12-25): 4 CPUs and 16 GB for `ubuntu-latest` in a public repository.
+- Confidence: confirmed for the failure and the local runs (2026-12-25). The cause is unknown.
