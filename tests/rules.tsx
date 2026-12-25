@@ -44,13 +44,15 @@ export const six: TableColumns<string> = [c, c, c, c, c, c]
 // @ts-expect-error the link of the first column is rowHref, also in columns that stand on their own
 export const linked: TableColumns<string> = [{ ...c, href: () => '#' }]
 
-// Not an error: a list in parts, also with an order that stays in the address.
+// Not an error: a list in parts, also with an order that stays in the address, and its bar of ticked rows.
 export function InParts() {
   const order = useSorted(undefined, [c], { by: 'A' })
   const list = useParts({ view: { by: order.sort.by }, failed: 'A', load: async () => ({ rows: ['a'] }) })
+  // "All that match" has no keys, so an action handles both.
+  const keys = list.picked.all ? list.picked.except : list.picked.keys
   return (
-    <Workbench title="A" count={list.count}>
-      <DataGrid label="A" columns={[c]} parts={list} rowKey={table.rowKey} onSelect={() => {}} empty="A" sort={order.sort} onSort={order.onSort} />
+    <Workbench title="A" count={list.count} selection={{ of: list, actions: keys.size }}>
+      <DataGrid label="A" columns={[c]} parts={list} rowKey={table.rowKey} onSelect={() => {}} empty="A" checkable sort={order.sort} onSort={order.onSort} />
       <DataTable label="A" columns={[c]} parts={list} rowKey={table.rowKey} empty={{ title: 'A' }} sort={order.sort} onSort={order.onSort} />
     </Workbench>
   )
@@ -59,10 +61,16 @@ export function BrokenParts() {
   const list = useParts({ view: 'a', failed: 'A', load: async () => ({ rows: ['a'] }) })
   const sorted = useSorted(['a'], [c], { by: 'A' })
   return [
+    // @ts-expect-error what is ticked may be all that match, which has no keys
+    list.picked.keys,
     // @ts-expect-error a list in parts is sorted by the server, not by `useSorted`
     <DataGrid label="A" columns={[c]} {...sorted} parts={list} rowKey={table.rowKey} onSelect={() => {}} empty="A" />,
     // @ts-expect-error the same for a table
     <DataTable {...table} columns={[c]} parts={list} empty={{ title: 'A' }} />,
+    // @ts-expect-error what is ticked in a list in parts is in `parts.picked`
+    <DataGrid label="A" columns={[c]} parts={list} rowKey={table.rowKey} onSelect={() => {}} empty="A" checked={new Set<string>()} />,
+    // @ts-expect-error a list in parts counts its ticked rows itself
+    <Workbench title="A" selection={{ of: list, count: 1, onClear: () => {}, actions: null }}>A</Workbench>,
     // @ts-expect-error a list in parts comes from useParts
     <DataGrid label="A" columns={[c]} parts={{ rows: ['a'] }} rowKey={table.rowKey} onSelect={() => {}} empty="A" />,
     // @ts-expect-error a view is made of values that can be written down

@@ -34,6 +34,8 @@ this already.
 | `SignIn` | new, optional `login`; `onSubmit` gets the e-mail or the user name | a panel with user names gives `login="name"` |
 | A `DataTable` on a `Page` with `state` | draws five rows | give all rows and `allHref`. With more rows and no `allHref` it throws in development |
 | A list that the server gives in parts | new: `useParts`, and `parts` of `DataTable` and `DataGrid` in place of `rows` ([rules](lists.md#a-list-in-parts)) | replace its own pages or its own loading of parts. Give `sort` only to columns that the server can sort by, and hold the order in the app |
+| `selection` of a `Workbench` | with a list in parts it is `{ of: parts, actions }`. New, optional `failures`. The type `Selection` is now a union | handle both forms of `parts.picked` in each action. For an action that fails for some rows, leave those selected and give `failures`. Delete an own dialog with the reasons |
+| `checked` of `DataGrid` | a row that leaves the list leaves `checked`, and the grid calls `onCheck`. It stayed there unseen and was selected again when it came back | delete own code that drops hidden rows from the selection. Code that relied on a hidden row staying selected has to change |
 | `search`, `filters`, `download` of `DataTable` | new, and the type check does not ask for them. With a search or filters the table takes no `onClearFilters`, and on a phone its order is in the sheet of filters | give the search and the filters of a plain table to it, and delete the group or the row that held them |
 | `Form` | `changed` is required | say whether the person changed something |
 | `<Highlights items>` | gone, `Highlights` is only a type | `<Page highlights={[…]}>` |

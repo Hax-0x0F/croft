@@ -48,6 +48,8 @@ export const ARCHIVE: readonly Task[] = Array.from({ length: 10_000 }, (_, i) =>
 export const INCOMING: readonly Task[] = [
   task(59, 'Odebrać ulotki z drukarni', 'Festyn', ANNA, 1, 'todo'), task(60, 'Poprawić godziny otwarcia', 'Strona', JAN, 0, 'todo', 'W święta biuro jest zamknięte.'), task(61, 'Zamówić wodę', 'Biuro', MAREK, 3, 'todo'),
 ]
+/** What the made-up server refuses to give to somebody else, and why. */
+export const REFUSED: Readonly<Record<string, string>> = { 'Z-42': 'Brak uprawnień', 'Z-47': 'Zadanie zablokowane' }
 export const isOpen = (t: Task) => t.state !== 'done'
 export const isLate = (t: Task) => isOpen(t) && !!t.due && daysTo(t.due) < 0
 export const byDue = (a: Task, b: Task) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity)

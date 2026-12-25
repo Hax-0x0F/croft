@@ -1,10 +1,10 @@
 import { Check, Pencil } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import {
   Button, Comments, DataGrid, Facts, Pane, Section, Segmented, Toast, useAddress, useFilter, useOpenEntry, useSorted, Workbench, type EmptyState, type GridColumn,
 } from '../../src'
 import { f, NOW } from '../shared'
-import { due, INCOMING, isOpen, ME, PEOPLE, PROJECTS, STATES, type State, type Task } from './data'
+import { due, INCOMING, isOpen, ME, PEOPLE, PROJECTS, REFUSED, STATES, type State, type Task } from './data'
 import { ADD, EditTask } from './screens'
 
 const COLUMNS: readonly GridColumn<Task>[] = [
@@ -74,8 +74,24 @@ export function TaskList({ tasks, setTasks }: { tasks: readonly Task[]; setTasks
     if (other) setFocus({ key: other.id })
   }
   const many = (text: string, next: Partial<Task>) => { change(picked, `${text}: ${f.number(picked.size)}`, next); setChecked(new Set()) }
+  // Some tasks the server refuses to give away: they stay ticked, and the bar says why.
+  const [refused, setRefused] = useState<{ all: number; rows: readonly { name: string; reason: string }[] }>()
+  const [assigning, setAssigning] = useState(false)
+  const assign = () => {
+    const bad = tasks.filter((t) => picked.has(t.id) && REFUSED[t.id])
+    const good = new Set([...picked].filter((id) => !REFUSED[id]))
+    if (good.size) change(good, `Przypisane do Ciebie: ${f.number(good.size)}`, { who: ME })
+    setChecked(new Set(bad.map((t) => t.id)))
+    setRefused(bad.length ? { all: picked.size, rows: bad.map((t) => ({ name: t.title, reason: REFUSED[t.id] })) } : undefined)
+  }
+  const again = useEffectEvent(assign)
+  useEffect(() => {
+    if (!assigning) return
+    const timer = setTimeout(() => { setAssigning(false); again() }, 900)
+    return () => clearTimeout(timer)
+  }, [assigning])
   // Tasks that have come since stay: one of them can be open, with fields that are not saved.
-  const undo = (before: readonly Task[]) => { setTasks([...before, ...tasks.filter((t) => !before.some((b) => b.id === t.id))]); setSaid(undefined) }
+  const undo = (before: readonly Task[]) => { setRefused(undefined); setTasks([...before, ...tasks.filter((t) => !before.some((b) => b.id === t.id))]); setSaid(undefined) }
   const comment = (t: Task, text: string) => setTasks(tasks.map((x) => (x.id === t.id ? { ...x, comments: [...x.comments, { who: ME, at: NOW, text }] } : x)))
   return (
     <>
@@ -83,10 +99,15 @@ export function TaskList({ tasks, setTasks }: { tasks: readonly Task[]; setTasks
         title="Zadania" count={f.number(rows.length)} filters={shown === 'open' ? [who, project, state] : [who, project]}
         add={ADD} search={{ label: 'Szukaj zadań', value: query, onChange: setQuery }} fresh={{ count: fresh.length, onShow: () => setTasks([...tasks, ...fresh]) }}
         tools={<Segmented label="Które" value={view} onChange={setView} options={[{ value: 'otwarte', label: 'Otwarte' }, { value: 'zrobione', label: 'Zrobione' }]} />}
-        selection={{ count: picked.size, onClear: () => setChecked(new Set()), actions: (
+        selection={{ count: picked.size, onClear: () => setChecked(new Set()), failures: refused && {
+          text: `Przypisano ${f.number(refused.all - refused.rows.length)} z ${f.number(refused.all)}. ${f.number(refused.rows.length)} nie.`,
+          title: `Nie przypisano ${f.number(refused.rows.length)} z ${f.number(refused.all)}`, items: refused.rows,
+          // Taken away while it tries, as with a server that has not answered yet.
+          onRetry: () => { setRefused(undefined); setAssigning(true) },
+        }, actions: (
           <>
             {shown === 'open' ? <Button label="Zakończ" onPress={() => many('Zrobione zadania', { state: 'done', ended: NOW })} /> : <Button label="Otwórz ponownie" onPress={() => many('Otwarte ponownie', { state: 'todo', ended: undefined })} />}
-            <Button label="Przypisz do mnie" onPress={() => many('Przypisane do Ciebie', { who: ME })} />
+            <Button label="Przypisz do mnie" busy={assigning} onPress={assign} />
           </>
         ) }}
         detail={open && (

@@ -1,6 +1,6 @@
 // Lists that a made-up slow server gives in parts: orders in a queue and reports in a table (docs/lists.md).
 import { useRef, useState } from 'react'
-import { DataGrid, DataTable, Page, Row, Rows, Section, Select, Toast, useFilter, useParts, Workbench, type CellState, type GridColumn, type Part, type Sort, type TableColumns } from '../src'
+import { Button, DataGrid, DataTable, Page, Row, Rows, Section, Select, Toast, useFilter, useParts, Workbench, type CellState, type GridColumn, type Part, type Sort, type TableColumns } from '../src'
 import { CUSTOMERS } from './orders'
 import { at, f, go } from './shared'
 
@@ -82,19 +82,34 @@ function Orders({ total, limit }: { total?: boolean; limit?: number }) {
   const [sort, setSort] = useState<Sort>({ by: 'Numer', down: true })
   const state = useFilter({ label: 'Stan', all: 'Każdy stan', options: (['new', 'baking', 'done'] as const).map((value) => ({ value, label: STATES[value].label })) })
   const failing = useFailing()
+  // What the server holds.
+  const stock = useRef(ORDERS)
   const list = useParts({
     view: { query, states: state.values, sort },
     failed: 'Nie udało się wczytać zamówień',
-    load: (view, next, signal) => serve(ordered(ORDERS.filter((o) => fits(o, view.query, view.states)), COLUMNS, view.sort), next, signal, { fails: failing.take(next), total, limit }),
+    load: (view, next, signal) => serve(ordered(stock.current.filter((o) => fits(o, view.query, view.states)), COLUMNS, view.sort), next, signal, { fails: failing.take(next), total, limit }),
   })
   const [said, setSaid] = useState<string>()
+  const finish = () => {
+    const picked = list.picked
+    const done = (o: Order): Order => ({ ...o, state: 'done' })
+    const hit = picked.all ? (o: Order) => fits(o, query, state.values) && !picked.except.has(o.id) : (o: Order) => picked.keys.has(o.id)
+    stock.current = stock.current.map((o) => (hit(o) ? done(o) : o))
+    // All that match may be rows that have not come, so the view is asked for again. Some rows change where they are.
+    if (picked.all) list.reload()
+    else list.change((rows) => rows.map((o) => (hit(o) ? done(o) : o)))
+    const count = picked.all ? list.total === undefined ? undefined : list.total - picked.except.size : picked.keys.size
+    setSaid(count === undefined ? 'Wszystkie pasujące oznaczone jako gotowe' : `Oznaczone jako gotowe: ${f.number(count)}`)
+    list.pick({ all: false, keys: new Set() })
+  }
   return (
     <>
       <Workbench
         title="Zamówienia" count={list.count} back={{ href: '#/catalog', label: 'Komponenty' }}
         search={{ label: 'Szukaj zamówienia', value: query, onChange: setQuery }} filters={[state]} tools={failing.control}
+        selection={{ of: list, actions: <Button label="Oznacz jako gotowe" onPress={finish} /> }}
       >
-        <DataGrid label="Zamówienia" columns={COLUMNS} parts={list} rowKey={(o) => o.id} sort={sort} onSort={setSort}
+        <DataGrid label="Zamówienia" columns={COLUMNS} parts={list} rowKey={(o) => o.id} checkable sort={sort} onSort={setSort}
           onSelect={(o) => setSaid(`To próbka: zamówienie ${o.number} nie ma tu ekranu.`)} empty={{ done: true, title: 'Nie ma zamówień' }} />
       </Workbench>
       {said && <Toast onClose={() => setSaid(undefined)}>{said}</Toast>}

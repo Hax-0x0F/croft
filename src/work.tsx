@@ -1,5 +1,5 @@
 import { ChevronLeft, X } from 'lucide-react'
-import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
 import { Handle, useWidths } from './columns'
@@ -7,17 +7,19 @@ import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, PartRo
 import { InSheet } from './controls'
 import { Cut, isLongText } from './cut'
 import { DownloadStatus, type Download } from './download'
+import { FailureDialog, type Failures } from './failures'
 import type { AnyFilter } from './filter'
 import { numberText } from './format'
 import { Still } from './moment'
 import { useNoticed, useSettlingRows } from './motion'
+import { NONE, onlyFirst, type Ticked } from './parts'
 import { GiveWay, useMedia, usePhone, useScreen } from './screen'
 import { SideFoot, SidePanel, useColumn, useRoomBelow, type SideAction } from './side'
 import { SortButton, SortFields, type Sort, type SortValue } from './sort'
 import { LangContext, useTexts } from './texts'
 import { narrowingOf, toolRow, type SearchBox } from './tools'
 import type { Action, Cell } from './types'
-import { OWN, type Parts } from './useparts'
+import { OWN, type Listed, type Parts } from './useparts'
 
 const NARROW = '(width < 1160px)'
 const useNarrow = () => useMedia(NARROW)
@@ -27,6 +29,8 @@ const SortPlace = createContext<HTMLElement | null>(null)
 const Sorts = createContext<(yes: boolean) => void>(() => {})
 /** The place in the bar of selected rows where a list without a header puts "Select all". */
 const AllPlace = createContext<HTMLElement | null>(null)
+/** The list says that the person has changed what is ticked. */
+const Touched = createContext<() => void>(() => {})
 
 /** Internal: the top of a queue and of a map. The title shares its row with the corner of the panel. What works on
  *  the list or the map has a row of its own below. */
@@ -42,20 +46,65 @@ export function BenchHead({ title, count, back, inert, children }: { title: stri
 }
 
 /** What can be done with the selected rows. The bar lies over the list, which does not move. */
-export type Selection = { count: number; onClear: () => void; actions: ReactNode }
-function SelectionBar({ count, onClear, actions, setAll }: Selection & { setAll: (el: HTMLElement | null) => void }) {
+export type Selection = { actions: ReactNode
+  /** What the last action did not do. The bar says it and offers the reasons in place of the actions, and a dialog
+   *  with them opens. It stands there until the person changes what is selected. */
+  failures?: Failures } & (
+  /** Of a list whose rows are all in the app. */
+  | { count: number; onClear: () => void; of?: never }
+  /** Of a list in parts: its `useParts`. The library counts the rows and offers all of them. */
+  | { of: Listed; count?: never; onClear?: never }
+)
+
+/** What the bar says, how many rows it stands for and what clears them. */
+function useSelected(selection: Selection | undefined) {
+  const t = useTexts()
+  const lang = useContext(LangContext)
+  const number = (n: number) => numberText(n, lang)
+  if (!selection?.of) {
+    const count = selection?.count ?? 0
+    return { count, empty: !count, text: `${t.selected}: ${number(count)}`, clear: selection?.onClear, all: undefined }
+  }
+  const total = selection.of.total
+  const { ticked, loaded, tick } = selection.of[OWN]
+  const empty = !ticked.all && ticked.keys.size === 0
+  // No bar over a list that shows no rows: nobody acts on what they do not see.
+  const count = loaded === undefined ? 0 : ticked.all ? Math.max(1, (total ?? loaded) - ticked.except.size) : ticked.keys.size
+  const first = onlyFirst(ticked, total)
+  const text = !ticked.all
+    ? first ? t.firstOf(ticked.keys.size, number(ticked.keys.size), total === undefined ? undefined : number(total)) : `${t.selected}: ${number(ticked.keys.size)}`
+    : total === undefined ? (ticked.except.size ? t.everyBut(number(ticked.except.size)) : t.everyOver(number(loaded ?? 0)))
+    : ticked.except.size ? `${t.selected}: ${number(total - ticked.except.size)} ${t.outOf} ${number(total)}`
+    : total === 1 ? `${t.selected}: 1` : t.every(number(total))
+  return {
+    count, empty, text, clear: () => tick(NONE),
+    all: first ? { label: total === undefined ? t.selectFurther : t.selectEvery(number(total)), onPress: () => tick({ all: true, except: new Set() }) } : undefined,
+  }
+}
+
+function SelectionBar({ text, all, clear, parts, setAll, children }: {
+  text: string; all?: { label: string; onPress: () => void }; clear: () => void; parts: boolean
+  setAll: (el: HTMLElement | null) => void; children: ReactNode
+}) {
   const t = useTexts()
   const bar = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   useRoomBelow(bar, '--bar')
-  const number = numberText(count, useContext(LangContext))
-  useNoticed(label, number, false)
+  useNoticed(label, text, false)
+  const touched = useContext(Touched)
+  // The pressed words leave the bar, and the focus goes on to its first button.
+  const every = () => {
+    touched()
+    all!.onPress()
+    requestAnimationFrame(() => bar.current?.querySelector<HTMLElement>('.croft-button')?.focus())
+  }
   return (
-    <div className="croft-bar" ref={bar} role="group" aria-label={`${t.selected}: ${number}`}>
-      <span className="croft-status" ref={label} data-tone="off">{t.selected}: {number}</span>
-      {actions}
+    <div className="croft-bar" ref={bar} role="group" aria-label={text}>
+      <span className="croft-status" ref={label} data-tone="off" role={parts ? 'status' : undefined}>{text}</span>
+      {all && <button type="button" className="croft-link-button" onClick={every}>{all.label}</button>}
+      {children}
       <span className="croft-bar-all" ref={setAll} />
-      <ActionButton action={{ label: t.deselect, onPress: onClear }} />
+      <ActionButton action={{ label: t.deselect, onPress: clear }} />
     </div>
   )
 }
@@ -107,7 +156,8 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
   useColumn(bench, !detail ? undefined : over ? 'over' : 'details')
   useEffect(() => { if (covered) pane.current?.focus() }, [covered])
   const list = useRef<HTMLDivElement>(null)
-  const picking = !!selection && selection.count > 0 && !covered
+  const chosen = useSelected(selection)
+  const picking = chosen.count > 0 && !covered
   // The bar can take the focused button away with it. The list is where the person was.
   useEffect(() => {
     if (!picking) return
@@ -123,6 +173,19 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
   }, [shown])
   // What hides rows of the list: the list starts from the top when it changes, and an empty one offers to clear it.
   const narrowing = narrowingOf(search, filters)
+  // What the last action did not do. It is about the rows that were left selected, so a change of them takes it away.
+  const failures = selection?.failures
+  const report = failures && JSON.stringify([failures.title, failures.items])
+  const [seen, see] = useState<{ report?: string; view?: string; open: boolean; gone: boolean }>({ open: false, gone: false })
+  if (seen.report !== report) see({ report, view: narrowing.view, open: report !== undefined, gone: false })
+  else if (report !== undefined && !seen.gone && (chosen.empty || seen.view !== narrowing.view)) see({ ...seen, gone: true })
+  const touched = useCallback(() => see((now) => (now.report === undefined || now.gone ? now : { ...now, gone: true })), [])
+  const reasons = useRef<HTMLButtonElement>(null)
+  // The dialog leaves with the report while the app tries again, and the focus must not fall out of the page.
+  const retryFailed = () => {
+    failures!.onRetry()
+    requestAnimationFrame(() => list.current?.focus({ preventScroll: true }))
+  }
   const show = fresh && { label: `${t.showNew}: ${numberText(fresh.count, lang)}`, onPress: fresh.onShow, disabled: fresh.count === 0 && t.nothing }
   const row = toolRow(phone, { search, add, tools, filters, download, show, count, sorts, setPlace })
   return (
@@ -133,11 +196,20 @@ export function Workbench({ title, count, back, search, add, tools, filters, fre
       {notice && <div className="croft-bench-notice" inert={covered}>{notice}</div>}
       <div className="croft-bench-body">
         {/* Before the list in the order of the keyboard: after it, every row would lie between a tick and its action. */}
-        {picking && <SelectionBar {...selection} setAll={setAllPlace} />}
+        {picking && (
+          <Touched value={touched}>
+            <SelectionBar text={chosen.text} all={chosen.all} clear={chosen.clear!} parts={!!selection!.of} setAll={setAllPlace}>
+              {failures && !seen.gone
+                ? <><span className="croft-bar-note">{failures.text}</span><button type="button" className="croft-button" ref={reasons} onClick={() => see({ ...seen, open: true })}>{t.showReasons}</button></>
+                : selection!.actions}
+            </SelectionBar>
+          </Touched>
+        )}
         {phone && show && fresh.count > 0 && !covered && <Fresh action={show} />}
-        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}><Narrowing value={narrowing}><Sorts value={setSorts}><SortPlace value={place}><AllPlace value={allPlace}>{children}</AllPlace></SortPlace></Sorts></Narrowing></div>
+        <div className="croft-bench-list" ref={list} tabIndex={-1} inert={covered}><Narrowing value={narrowing}><Sorts value={setSorts}><SortPlace value={place}><AllPlace value={allPlace}><Touched value={touched}>{children}</Touched></AllPlace></SortPlace></Sorts></Narrowing></div>
         {detail && <div className="croft-bench-detail" ref={pane} tabIndex={-1}>{detail}</div>}
       </div>
+      {failures && <FailureDialog failures={{ ...failures, onRetry: retryFailed }} open={seen.open} onOpenChange={(open) => see({ ...seen, open })} back={reasons} />}
     </div>
   )
 }
@@ -172,7 +244,7 @@ export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: 
  *  Arrow keys move between rows, Enter opens. The first column names the row. A long list draws its rows while the
  *  person scrolls. A person makes a column wider or narrower at its edge, and this browser remembers the widths under
  *  the `label` of the list. @beta */
-export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, failed: unread, empty, onClearFilters }: {
+export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, checkable, sort, onSort, failed: unread, empty, onClearFilters }: {
   label: string; columns: readonly GridColumn<T>[]; rowKey: (row: T) => string
   /** For a list that mixes kinds, such as folders and files. */
   rowIcon?: (row: T) => ReactNode
@@ -185,11 +257,11 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
   onClearFilters?: () => void
 } & (
   /** `failed`: the rows could not be read. It stands in place of the list. `checked` and `onCheck` together add
-   *  checkboxes, for one action on many rows. */
-  | { rows: readonly T[] | undefined; parts?: never; failed?: Failure; checked?: ReadonlySet<string>; onCheck?: (keys: ReadonlySet<string>) => void }
+   *  checkboxes, for one action on many rows. A row that leaves the list leaves `checked`. */
+  | { rows: readonly T[] | undefined; parts?: never; failed?: Failure; checked?: ReadonlySet<string>; onCheck?: (keys: ReadonlySet<string>) => void; checkable?: never }
   /** A list that the server gives in parts. The server sorts it: a column has `sort` when the server can sort by it.
-   */
-  | { parts: Parts<T>; rows?: never; failed?: never; checked?: never; onCheck?: never }
+   *  `checkable` adds the checkboxes, and `parts.picked` is what is selected. */
+  | { parts: Parts<T>; rows?: never; failed?: never; checked?: never; onCheck?: never; checkable?: boolean }
 ) & ({ sort?: undefined; onSort?: undefined } | {
   /** Both together. With `rows`, from `useSorted`, which also gives them. With `parts`, held by the app and part of the
    *  `view` of `useParts`. */
@@ -210,6 +282,25 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
   const refocus = useRefocus()
   const long = useDrawn({ rows, rowKey, view, selected, focus, parts, list: refocus.list })
   const drawn = rows?.slice(0, long.drawn)
+  // Checkboxes, and what is ticked. In a list in parts that may be all that match, also rows that have not come.
+  const boxes = own ? !!checkable : checked !== undefined
+  const ticks: ReadonlySet<string> | undefined = own ? (own.ticked.all ? own.ticked.except : own.ticked.keys) : checked
+  const isTicked = (key: string) => !!ticks && (own?.ticked.all ? !ticks.has(key) : ticks.has(key))
+  const touched = useContext(Touched)
+  const tickOnly = (keys: ReadonlySet<string>) => { if (own) own.tick(own.ticked.all ? { all: true, except: keys } : { ...own.ticked, keys }); else onCheck?.(keys) }
+  // A row that leaves the list, as under a filter, leaves the selection: nobody acts on rows that they do not see. A new
+  // view of a list in parts has nothing ticked from the start.
+  const before = useRef<{ turn?: number; rows: readonly T[] }>(undefined)
+  useLayoutEffect(() => {
+    if (!rows || failed) return
+    const was = before.current
+    before.current = { turn: own?.turn, rows }
+    if (!was || was.turn !== own?.turn || was.rows === rows || !ticks?.size) return
+    const now = new Set(rows.map(rowKey))
+    const left = new Set(was.rows.map(rowKey).filter((key) => ticks.has(key) && !now.has(key)))
+    if (left.size) tickOnly(new Set([...ticks].filter((key) => !left.has(key))))
+  // oxlint-disable-next-line react/exhaustive-deps -- only a change of the rows takes rows away
+  }, [rows])
   useSettlingRows(body, drawn?.map(rowKey) ?? [])
   // A new order or choice is read from the top.
   const shownView = useRef(view)
@@ -252,11 +343,21 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
   const order = sort && place && createPortal(<InSheet value={true}><SortFields columns={allColumns} rows={known} sort={sort} onSort={onSort} /></InSheet>, place)
   if (failed) return <div className="croft-failed"><Failed {...failed} /></div>
   if (rows?.length === 0 && !own?.more) return <>{long.status}{order}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...(typeof empty === 'string' ? { title: empty } : empty)} />}</>
-  const all = checked !== undefined && !!rows?.every((r) => checked.has(rowKey(r)))
+  const all = boxes && !!rows?.every((r) => isTicked(rowKey(r)))
   const flip = (key: string) => {
-    const next = new Set(checked)
+    touched()
+    const next = new Set(ticks)
     if (!next.delete(key)) next.add(key)
-    onCheck?.(next)
+    // A row ticked by hand is not a press of "select all" any more.
+    if (own) own.tick(own.ticked.all ? { all: true, except: next } : { all: false, keys: next })
+    else onCheck?.(next)
+  }
+  /** "Select all" takes the rows that have come, and `false` takes the ticks away. */
+  const tickAll = (on: boolean) => {
+    touched()
+    const keys = new Set(on ? rows!.map(rowKey) : [])
+    if (own) own.tick(on ? { all: false, keys, first: true } satisfies Ticked : NONE)
+    else onCheck?.(keys)
   }
   const move = (e: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
@@ -281,7 +382,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
   }
   // The name of a row is its button, at every width.
   const button = (row: T, key: string, name: string, c: GridColumn<T>, any?: boolean, value?: Cell) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c, any, value)}</span> : draw(row, c, any, value)}</button>
-  const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
+  const tick = (key: string, name: string) => boxes && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={isTicked(key)} onChange={() => flip(key)} /></label></td>
   if (phone) {
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
     const end = allColumns.find((c) => c.phone === 'end')
@@ -289,14 +390,15 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
     const selectAll = () => {
       // The button leaves, and the focus must not fall out of the page.
       if (allPlace!.contains(document.activeElement)) allPlace!.parentElement!.querySelector<HTMLElement>(':scope > :last-child')!.focus()
-      onCheck?.(new Set(rows!.map(rowKey)))
+      tickAll(true)
     }
     return (
       <>
         {long.status}
         {order}
         {long.before}
-        {allPlace && checked && rows && !all && createPortal(<ActionButton action={{ label: t.selectAll, onPress: selectAll }} />, allPlace)}
+        {/* Not beside "Select all 40", which the bar has after a press on this one. */}
+        {allPlace && boxes && rows && !all && !(own && onlyFirst(own.ticked, parts!.total)) && createPortal(<ActionButton action={{ label: t.selectAll, onPress: selectAll }} />, allPlace)}
         {/* A time in a list is text alone, as in a `DataTable`. */}
         <Still value={true}>
           <table className="croft-grid croft-lines" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.count(0)}>
@@ -316,7 +418,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
                   </tr>
                 )
               })}
-              {parts && long.waiting && <PartRows parts={parts} columns={end ? 2 : 1} lines={{ tick: false, end: !!end }} />}
+              {parts && long.waiting && <PartRows parts={parts} columns={(boxes ? 1 : 0) + (end ? 2 : 1)} lines={{ tick: boxes, end: !!end }} />}
             </tbody>
           </table>
         </Still>
@@ -332,8 +434,8 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
       {/* A time in a list is text alone, as in a `DataTable`. */}
       <Still value={true}>
         <table className="croft-grid" ref={refocus.list} tabIndex={-1} data-sized={widths.sized || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.count(1)}>
-          <colgroup>{checked && <col />}{columns.map((c) => <col key={c.header} />)}</colgroup>
-          <thead><tr aria-rowindex={long.long ? 1 : undefined}>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c, i) => {
+          <colgroup>{boxes && <col />}{columns.map((c) => <col key={c.header} />)}</colgroup>
+          <thead><tr aria-rowindex={long.long ? 1 : undefined}>{boxes && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} disabled={!rows} onChange={() => tickAll(!all)} /></th>}{columns.map((c, i) => {
             // The last column has no edge of its own: the one before it changes its width.
             const edge = !!rows && i < columns.length - 1
             return (
@@ -346,7 +448,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
             )
           })}</tr></thead>
           <tbody ref={body} onKeyDown={move} onFocus={long.near}>
-            {!rows && <BoneRows columns={columns.length + (checked ? 1 : 0)} rows={12} />}
+            {!rows && <BoneRows columns={columns.length + (boxes ? 1 : 0)} rows={12} />}
             {drawn?.map((row, y) => {
               const key = rowKey(row)
               // Not the key: a space in it would split the reference below in two.
@@ -367,7 +469,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, ro
                 </tr>
               )
             })}
-            {parts && long.waiting && <PartRows parts={parts} columns={columns.length} />}
+            {parts && long.waiting && <PartRows parts={parts} columns={columns.length + (boxes ? 1 : 0)} />}
           </tbody>
         </table>
       </Still>

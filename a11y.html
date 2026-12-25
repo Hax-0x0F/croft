@@ -230,6 +230,10 @@
       // The next part of the server fails. On a phone the choice is in the sheet of filters.
       const broken = many(open('Filtry'), select('Serwer'), options('Następna część się nie uda'), onPhone(tap('.croft-sheet [data-kind="primary"]')))
       const loading = (kind) => many(holds(750, '[aria-busy="true"]'), (d) => { d.defaultView.location.hash = `#/catalog/parts${kind}` }, must('[aria-busy="true"]'))
+      // "Select all" of the rows that have come: the box in the header, and on a phone the button of the bar.
+      const firstOnes = many(rowsIn100, onWide(tap('.croft-grid th input')), onPhone(many(tick(0), button('Zaznacz wszystkie'))))
+      const [ofKnown, ofAll] = [many(firstOnes, shows('pierwszych 100 z 268')), many(firstOnes, button('Zaznacz wszystkie 268'), shows('Zaznaczono: wszystkie 268'))]
+      const refusedRows = many(tick(0), tick(1), button('Przypisz do mnie'), must('.croft-dialog'))
       const PARTS = [
         ['/index.html#/catalog', 'części: pierwsza się wczytuje', loading('')],
         ['/index.html#/catalog', 'części: pierwsza się wczytuje, tabela', loading('/table')],
@@ -237,8 +241,18 @@
         ['/index.html#/catalog/parts', 'części: kolejna się nie udała', many(rowsIn100, broken, there('.croft-part [role="alert"]'), wholeRow)],
         ['/index.html#/catalog/parts', 'części: ostatnia i dokładna liczba', many(rowsIn100, shownText('150'), shownText('268 z 268'), shows('268'))],
         ['/index.html#/catalog/parts/cut', 'części: lista ucięta', many(rowsIn100, shownText('Pokazane: 100'), shownText('Lista kończy się po 200'))],
+        ['/index.html#/catalog/parts/total', 'zaznaczone w częściach: pierwsze z liczbą', ofKnown],
+        ['/index.html#/catalog/parts/total', 'zaznaczone w częściach: wszystkie', ofAll],
+        ['/index.html#/catalog/parts', 'zaznaczone w częściach: pierwsze bez liczby', many(firstOnes, shows('Zaznacz też dalsze'))],
+        ['/index.html#/catalog/parts', 'zaznaczone w częściach: wszystkie bez liczby', many(firstOnes, button('Zaznacz też dalsze'), shows('wszystkie, ponad 100'))],
         ['/index.html#/catalog/parts/table', 'części: tabela, kolejna się wczytuje', many(must('.croft-row-link'), holds(1350, '.croft-part'), there('.croft-part'))],
         ['/index.html#/catalog/parts/table', 'części: tabela, kolejna się nie udała', many(must('.croft-row-link'), select('Serwer'), options('Następna część się nie uda'), there('.croft-part [role="alert"]'))],
+        ['/tasks.html#/tasks', 'okno z powodami odmowy', refusedRows],
+        ['/tasks.html#/tasks', 'zaznaczone po odmowie', many(refusedRows, button('Zamknij'), none('.croft-dialog'), shows('Pokaż powody'))],
+        // A new tick takes the report away.
+        ['/tasks.html#/tasks', 'zaznaczone po odmowie i nowym wyborze', many(refusedRows, button('Zamknij'), none('.croft-dialog'), tick(2), shows('Zaznaczono: 2'), without('Pokaż powody'))],
+        // A row that the search hides leaves the selection and does not come back.
+        ['/tasks.html#/tasks', 'zaznaczone: szukanie zabiera ukryte', many(tick(0), tick(1), type('.croft-search input', 'namioty'), shows('Zaznaczono: 1'), type('.croft-search input', ''), must('.croft-grid tbody tr:nth-child(2)'), shows('Zaznaczono: 1'))],
       ]
       // An open list must stay in a low window too, so these have a height of their own.
       const LOW = [[1200, 500], [390, 600]]

@@ -400,6 +400,7 @@
   .croft-grid tr.croft-part td[colspan] { padding-block: var(--s-3); white-space: normal; }
   .croft-grid[data-measure] tr.croft-part { display: none; }
   .croft-table tr.croft-part td[colspan] { min-width: 0; font-weight: 400; text-align: left; }
+  .croft-bar-note { font-weight: 500; }
 
   /* ---- long lists: the way past one for the keyboard, and how far its rows are drawn */
   .croft-skip-rows { margin: var(--s-2); }

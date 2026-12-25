@@ -1,7 +1,7 @@
 # Lists
 
 Rules for the lists of a panel, a `DataTable` and a `DataGrid`: their columns, the widths of those, their order, their
-filters and their length. They are part of the [HIG](../HIG.md), and each says who holds it in the same way: **types**,
+filters, their length and their selected rows. They are part of the [HIG](../HIG.md), and each says who holds it in the same way: **types**,
 **test** or **person**. The library draws and runs all of it. The project gives the columns, the entries, the first
 order, and for a `DataGrid` a `label` that names the list.
 
@@ -22,9 +22,8 @@ order, and for a `DataGrid` a `label` that names the list.
   address of each link. (types for the first column, test for what a press opens)
 - **A dense list on a phone** has two lines for each entry: the name and one value, and the rest in gray below. The
   first column is the name unless another one says so. A phone list has no header, so "Select all" is in the bar of
-  selected rows, from the first tick. It selects the rows in the list as filtered now, and leaves the bar when all
-  are selected. The project gives: `phone` on a column of `DataGrid`: `'name'`, `'end'` for the value beside the name,
-  or `'hide'`. (types)
+  [selected rows](#selected-rows), from the first tick. The project gives: `phone` on a column of `DataGrid`: `'name'`,
+  `'end'` for the value beside the name, or `'hide'`. (types)
 
 ## The width of a column
 
@@ -118,8 +117,8 @@ const orders = useParts({
   load: (view, next, signal) => fetchOrders(view, next, signal), // answers { rows, next?, total?, cut? }
   failed: 'Could not load the orders',
 })
-<Workbench title="Orders" count={orders.count} search={search}>
-  <DataGrid label="Orders" columns={columns} parts={orders} rowKey={(o) => o.id}
+<Workbench title="Orders" count={orders.count} search={search} selection={{ of: orders, actions }}>
+  <DataGrid label="Orders" columns={columns} parts={orders} rowKey={(o) => o.id} checkable
     sort={sort} onSort={setSort} onSelect={open} empty="No orders" />
 </Workbench>
 ```
@@ -144,6 +143,22 @@ The project gives: `next` only when more rows are there, and a `next` that stays
 names the last row and does not count rows. The hook does not look for a row that two parts both hold.
 
 Limits: the widths of columns that nobody has set may move when a part comes. No screen reader was tried.
+
+## Selected rows
+
+`DataGrid` draws the checkboxes, and `Workbench selection` the bar with the actions.
+
+- **A selection holds only rows that the list shows.** A row that leaves the list, as under a search or a filter, leaves
+  the selection, and clearing the filter does not select it again. In a list in parts a new search, filter or order
+  empties the selection. Nobody then acts on a row that they do not see. (test)
+- **"Select all" takes the rows that have come.** In a list in parts the bar then says "first 100 of 268" and offers
+  "Select all 268". Without a number from the server it says "first 100" and offers "Select the rest too". (test)
+- **All that match** is not a set of keys: `parts.picked` is `{ all: false, keys }` or `{ all: true, except }`, and each
+  action handles both. For all that match, the app sends the view and `except` to the server. (types)
+- **When an action fails for some rows,** the app leaves those selected and no others, and gives `failures` of
+  `selection`: a sentence for the bar, a title, the rows with the reason of each and `onRetry`. A dialog lists them, and
+  "Show reasons" in the bar opens it again, in place of the actions. A change of the selection, the search or a filter takes the report away.
+  The app takes `failures` away while it tries again. (person for which rows stay selected, test for the report)
 
 ## In code
 

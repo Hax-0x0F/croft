@@ -296,3 +296,10 @@ For example (examples in code blocks are not rules):
 - **Status:** in use
 - **Is:** a list that a server gives one part at a time. The list asks for the next part while the person scrolls.
 - **Is not:** a long list whose rows are all in the app, which is only drawn in portions, or pages with numbers.
+
+### Selected row
+
+- **Status:** in use
+- **PL:** `Zaznaczone`
+- **Is:** a row whose checkbox is on, for one action on many rows.
+- **Is not:** the open entry, whose details are beside the list.
