@@ -137,7 +137,8 @@ const orders = useParts({
 - **A list that the server cuts** at a limit answers `cut: true`. It says at its end how many rows it has and asks to
   narrow it. (test)
 - **After an action** the app changes rows that came with `change`, or asks for the view again with `reload`, which starts
-  from the first part.
+  from the first part. A `reload` keeps the selection, also of rows that have not come again, so that failed rows can stay
+  selected. In every other case the app empties it with `pick`. (person)
 
 The project gives: `next` only when more rows are there, and a `next` that stays right when rows go, such as one that
 names the last row and does not count rows. The hook does not look for a row that two parts both hold.
