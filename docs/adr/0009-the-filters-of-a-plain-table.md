@@ -19,7 +19,7 @@ A row inside of the box, above the columns, was drawn too and not chosen.
 
 ## Consequences
 
-- It is not built when this record is written.
+- It is built since 2026-12-25, in `src/tools.tsx`, and `Workbench` uses the same row.
 - The same filters stand in the same place in every list, so a person learns them once.
 - On a page with several groups the row belongs a little less clearly to its table.
 - On a phone the order of a table with filters moves from above the table into the sheet.
