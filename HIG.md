@@ -258,6 +258,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   has an account. After signing in, the app returns to the address that the person came from. The project gives:
   an e-mail or a user name (`login`), whether it was refused or the server did not answer, the passkey, the way back,
   and for a code where it went, how to send a new one and the other way in. (types for the order and the errors, person for the way back)
+- **Sign-in through an outside provider** is one button in place of the password (`provider` of `SignIn`), and it says
+  when the provider refused or did not answer ([rules](docs/session.md)). The person comes back to the address they
+  came from, never to another origin (`returnAddress`). The project gives: the name of the provider, whom to ask for
+  access, and the way back. (types for one of the two ways, test for the address, person for using it)
 - **Loading** shows a gray sketch of the layout: `rows={undefined}` in a table, `Loading` elsewhere. (types)
 - An **empty list** is one of three kinds, each with an icon in the center and one sentence. **Nothing yet** has the
   first step as a button, when there is one. **Nothing matches** a filter or a search: the library says so and offers

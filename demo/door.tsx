@@ -1,10 +1,31 @@
+import { Leaf } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { SignIn } from '../src'
+import { returnAddress, SignIn } from '../src'
 import { go } from './shared'
 
 /** The sign-in screen of a demo. The password `zle` is refused, and any other asks for a code. The code `000000` is
  *  refused, and any other opens the panel, as the passkey does. `step` starts at the code, for a link to it. */
 export function Door({ name, logo, picture, step, login }: { name: string; logo: ReactNode; picture: ReactNode; step?: string; login?: 'name' }) {
+  if (step?.startsWith('provider')) return <OutsideDoor name={name} logo={logo} picture={picture} step={step} />
+  return <PasswordDoor name={name} logo={logo} picture={picture} step={step} login={login} />
+}
+
+/** A panel that signs people in through "Klon", a made-up provider. Nobody leaves the page: the button waits a moment,
+ *  as if the person went there and came back. `provider-refused` and `provider-silent` start with that problem, which the
+ *  next press clears. `?back=` is the address that the person came from, as a provider would give it back: the panel
+ *  trusts only what `returnAddress` lets through. */
+function OutsideDoor({ name, logo, picture, step }: { name: string; logo: ReactNode; picture: ReactNode; step: string }) {
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState(step === 'provider-refused' ? 'refused' as const : step === 'provider-silent' ? 'unreachable' as const : undefined)
+  const enter = () => {
+    setBusy(true)
+    setProblem(undefined)
+    setTimeout(() => { setBusy(false); location.assign(returnAddress(new URLSearchParams(location.hash.split('?')[1]).get('back'), '#/')) }, 900)
+  }
+  return <SignIn name={name} logo={logo} picture={picture} busy={busy} problem={problem} provider={{ name: 'Klon', icon: <Leaf size={16} aria-hidden />, ask: 'Anna Lis', onPress: enter }} />
+}
+
+function PasswordDoor({ name, logo, picture, step, login }: { name: string; logo: ReactNode; picture: ReactNode; step?: string; login?: 'name' }) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<'refused'>()
   const [asked, setAsked] = useState(step === 'code')

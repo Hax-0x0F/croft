@@ -5,6 +5,7 @@ import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, Crof
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
 const big = { label: 'A', value: '1' }
+const provider = { name: 'A', onPress: () => {} }
 const pane = { title: 'A', onClose: () => {}, children: null }
 const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
 const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
@@ -23,6 +24,9 @@ const { sum: _sum, ...noSum } = list
 const { check: _check, ...noCheck } = list
 const { fields: _fields, ...noFields } = list
 const { add: _add, ...noAdd } = list
+
+// Not an error: the two ways to sign in.
+export const doors = [<SignIn name="A" provider={provider} />, <SignIn name="A" onSubmit={() => {}} onPasskey={() => {}} />]
 
 // Not an error: the base of the cases below is complete.
 export const whole = <RowsField {...list} />
@@ -165,6 +169,14 @@ export const broken = [
   <SignIn name="A" onSubmit={() => {}} problem="No such email" />,
   // @ts-expect-error a person signs in with an e-mail or a user name
   <SignIn name="A" onSubmit={() => {}} login="phone" />,
+  // @ts-expect-error a panel signs people in with a password or through a provider, not a mix that nobody drew
+  <SignIn name="A" provider={provider} onSubmit={() => {}} />,
+  // @ts-expect-error the same with a passkey
+  <SignIn name="A" provider={provider} onPasskey={() => {}} />,
+  // @ts-expect-error a password form says what it does with the password
+  <SignIn name="A" />,
+  // @ts-expect-error a provider has a name, for its button and its sentences
+  <SignIn name="A" provider={{ onPress: () => {} }} />,
   // @ts-expect-error on a phone only the icon of this button stays
   <Workbench title="A" add={{ label: 'A', href: '#' }}>A</Workbench>,
   // @ts-expect-error something that failed to load can be tried again

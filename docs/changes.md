@@ -32,6 +32,7 @@ this already.
 | A link in a `DataGrid` cell | gone | put it in the details |
 | Columns that stand on their own | `columns` of a `DataTable` takes one to five, which a plain array does not say | give them the type `TableColumns<T>`, also in place of `UpTo5<Column<T>>` |
 | `SignIn` | new, optional `login`; `onSubmit` gets the e-mail or the user name | a panel with user names gives `login="name"` |
+| `SignIn` | new: `provider` in place of the password, for a panel that signs people in through an outside provider ([rules](session.md)) | give `provider`, keep the address that the person came from across the way there, and check it with `returnAddress` and again in the server |
 | A `DataTable` on a `Page` with `state` | draws five rows | give all rows and `allHref`. With more rows and no `allHref` it throws in development |
 | A list that the server gives in parts | new: `useParts`, and `parts` of `DataTable` and `DataGrid` in place of `rows` ([rules](lists.md#a-list-in-parts)) | replace its own pages or its own loading of parts. Give `sort` only to columns that the server can sort by, and hold the order in the app |
 | `selection` of a `Workbench` | with a list in parts it is `{ of: parts, actions }`. New, optional `failures`. The type `Selection` is now a union | handle both forms of `parts.picked` in each action. For an action that fails for some rows, leave those selected and give `failures`. Delete an own dialog with the reasons |

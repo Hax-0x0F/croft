@@ -1,8 +1,9 @@
 import { KeyRound, LoaderCircle } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ActionButton, Submit } from './button'
 import { Glyph } from './content'
 import { CodeField, TextField } from './controls'
+import { here, type Provider } from './provider'
 import { useScreen } from './screen'
 import { useTexts } from './texts'
 
@@ -62,18 +63,11 @@ function CodeStep({ heading, problem, busy, code: { sentTo, onSubmit, onResend, 
   )
 }
 
-/** The sign-in screen, in place of the Shell. The name stands on the accent, with room for a `picture` of what the panel
- *  is about. The library writes the errors, because an app could say which of the two was wrong and so reveal who has
- *  an account. After signing in, the app returns to the address that the person came from. @beta */
-export function SignIn({ name, logo, picture, login = 'email', problem, busy, forgotHref, onSubmit, onPasskey, code }: {
-  name: string; logo?: ReactNode
-  /** Drawn in `currentColor`. It decorates, so a screen reader skips it, and a phone has no room for it. */
-  picture?: ReactNode
+/** A password, with a passkey and a code where the panel has them. */
+type Password = {
+  provider?: never
   /** What a person signs in with, beside the password: an e-mail address or a user name of the panel. */
   login?: 'email' | 'name'
-  problem?: 'refused' | 'unreachable'
-  /** Sent, and not answered yet. */
-  busy?: boolean
   forgotHref?: string
   /** `who` is the e-mail or the user name, without the spaces around it. */
   onSubmit: (who: string, password: string) => void
@@ -81,7 +75,46 @@ export function SignIn({ name, logo, picture, login = 'email', problem, busy, fo
   onPasskey?: () => void
   /** Set when the password was right and the server asks for a code. `problem` and `busy` then speak about the code. */
   code?: OneTimeCode
-}) {
+}
+/** An outside provider and nothing else. */
+type Outside = { provider: Provider; login?: never; forgotHref?: never; onSubmit?: never; onPasskey?: never; code?: never }
+
+type Shared = { problem?: 'refused' | 'unreachable'
+  /** Sent, and not answered yet. */
+  busy?: boolean }
+
+/** The one button of a provider. After a refusal the same account would be refused again, so it offers another. */
+function OutsideStep({ heading, problem, busy, provider: { name, icon, ask, onPress } }: Shared & { heading: RefObject<HTMLHeadingElement | null>; provider: Provider }) {
+  const t = useTexts()
+  const id = useId()
+  const button = useRef<HTMLButtonElement>(null)
+  const wrong = busy ? undefined : problem === 'refused' ? t.providerRefused(ask) : problem === 'unreachable' ? t.providerSilent(name) : undefined
+  // Back from the provider with a problem: the button to press next has the focus, and the problem is read with it.
+  useEffect(() => { if (problem && !busy) button.current?.focus({ preventScroll: true }) }, [problem, busy])
+  return (
+    <div className="croft-way">
+      <h1 ref={heading} tabIndex={-1}>{t.signIn}</h1>
+      <div id={id}><Problem text={wrong} /></div>
+      <button type="button" ref={button} className="croft-button" data-kind="primary" disabled={busy} data-busy={busy || undefined} aria-describedby={wrong ? id : undefined} onClick={() => onPress({ back: here(), other: problem === 'refused' })}>
+        {busy ? <LoaderCircle className="croft-turning" size={16} aria-hidden /> : icon}{problem === 'refused' ? t.otherAccount : problem === 'unreachable' ? t.retry : t.useAccount(name)}
+      </button>
+    </div>
+  )
+}
+
+/** The sign-in screen, in place of the Shell. The name stands on the accent, with room for a `picture` of what the panel
+ *  is about. A person signs in with a password, or through an outside `provider`. The library writes the errors,
+ *  because an app could say which of the two was wrong and so reveal who has an account. After signing in, the app
+ *  returns to the address that the person came from (docs/session.md). @beta */
+export function SignIn({ name, logo, picture, login = 'email', problem, busy, forgotHref, onSubmit, onPasskey, code, provider }: {
+  name: string; logo?: ReactNode
+  /** Drawn in `currentColor`. It decorates, so a screen reader skips it. A phone has room for it only beside a
+   *  `provider`. */
+  picture?: ReactNode
+  problem?: 'refused' | 'unreachable'
+  /** Sent, and not answered yet. */
+  busy?: boolean
+} & (Password | Outside)) {
   const t = useTexts()
   const heading = useScreen(`${code ? t.code : t.signIn} – ${name}`)
   const form = useRef<HTMLFormElement>(null)
@@ -98,14 +131,14 @@ export function SignIn({ name, logo, picture, login = 'email', problem, busy, fo
   }, [code, heading])
   const submit = () => {
     setSent(true)
-    if (who.trim() && password) onSubmit(who.trim(), password)
+    if (who.trim() && password) onSubmit!(who.trim(), password)
     else requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]')?.focus())
   }
   return (
-    <div className="croft-gate">
+    <div className="croft-gate" data-provider={provider ? '' : undefined}>
       <div className="croft-gate-side"><p>{logo}{name}</p>{picture && <div aria-hidden="true">{picture}</div>}</div>
       <main>
-        {code ? <CodeStep heading={heading} problem={problem} busy={busy} code={code} /> : (
+        {provider ? <OutsideStep heading={heading} problem={problem} busy={busy} provider={provider} /> : code ? <CodeStep heading={heading} problem={problem} busy={busy} code={code} /> : (
         // A phone would start a user name with a capital and correct it. The fields take both from the form.
         <form ref={form} noValidate autoCapitalize={byName ? 'none' : undefined} spellCheck={byName ? false : undefined} onSubmit={(e) => { e.preventDefault(); if (!busy) submit() }}>
           <h1 ref={heading} tabIndex={-1}>{t.signIn}</h1>

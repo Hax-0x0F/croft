@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 // The other tests of `pnpm check`: package.json names only this file.
 import './parts.mjs'
 import './tokens.mjs'
+import './address.mjs'
 import './values.mjs'
 import './widths.mjs'
 

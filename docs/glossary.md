@@ -120,6 +120,13 @@ For example (examples in code blocks are not rules):
 - **Is:** six digits that the panel sends to a person, as the second step of signing in.
 - **Is not:** a passkey or a password, and not the `Code` component, which shows an address or a number.
 
+### Provider
+
+- **Status:** in use
+- **PL:** dostawca
+- **Is:** an outside service that signs people in, such as a company account. The panel knows no password.
+- **Is not:** a passkey, which a person signs in with in the panel itself.
+
 ### Notice
 
 - **Status:** decided

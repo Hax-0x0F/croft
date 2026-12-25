@@ -43,6 +43,8 @@ const TEXTS = {
     signIn: 'Zaloguj się', email: 'E-mail', userName: 'Nazwa użytkownika', password: 'Hasło', passkey: 'Użyj klucza dostępu', forgot: 'Nie pamiętam hasła', or: 'lub',
     noEmail: 'Wpisz e-mail.', noUserName: 'Wpisz nazwę użytkownika.', refusedName: 'Nazwa użytkownika albo hasło się nie zgadza.', noPassword: 'Wpisz hasło.', refused: 'E-mail albo hasło się nie zgadza.', unreachable: 'Serwer nie odpowiada. Spróbuj za chwilę.',
     code: 'Wpisz kod', codeLabel: 'Kod, 6 cyfr', sentTo: 'Wysłaliśmy go na', resend: 'Wyślij nowy kod', resent: 'Wysłaliśmy nowy kod.', codeShort: 'Kod ma 6 cyfr.', codeRefused: 'Kod się nie zgadza.', otherWay: 'Zaloguj się inaczej', signingIn: 'Trwa logowanie.',
+    useAccount: (name: string) => `Użyj konta ${name}`, otherAccount: 'Użyj innego konta', providerSilent: (name: string) => `${name} nie odpowiada. Spróbuj za chwilę.`,
+    providerRefused: (ask?: string) => `To konto nie ma tu dostępu. Użyj innego${ask ? ` albo poproś o dostęp: ${ask}` : ''}.`,
   },
   en: {
     skip: 'Skip to content', back: 'Back to the list', close: 'Close', cancel: 'Cancel', more: 'More', notices: 'Notices',
@@ -83,6 +85,8 @@ const TEXTS = {
     signIn: 'Sign in', email: 'Email', userName: 'User name', password: 'Password', passkey: 'Use a passkey', forgot: 'I forgot my password', or: 'or',
     noEmail: 'Enter your email.', noUserName: 'Enter your user name.', refusedName: 'The user name or the password is wrong.', noPassword: 'Enter your password.', refused: 'The email or the password is wrong.', unreachable: 'The server does not answer. Try again in a moment.',
     code: 'Enter the code', codeLabel: 'Code, 6 digits', sentTo: 'We sent it to', resend: 'Send a new code', resent: 'We sent a new code.', codeShort: 'The code has 6 digits.', codeRefused: 'The code is wrong.', otherWay: 'Sign in another way', signingIn: 'Signing in.',
+    useAccount: (name: string) => `Use your ${name} account`, otherAccount: 'Use another account', providerSilent: (name: string) => `${name} does not answer. Try again in a moment.`,
+    providerRefused: (ask?: string) => `This account has no access here. Use another one${ask ? ` or ask for access: ${ask}` : ''}.`,
   },
 }
 export const LangContext = createContext<Lang>('pl')

@@ -325,6 +325,9 @@ export function Catalog() {
           <Row label="Formularz" href="#/devices/new" />
           <Row label="Logowanie" href="#/sign-in" />
           <Row label="Logowanie z kodem" href="#/sign-in/code" />
+          <Row label="Logowanie przez dostawcę" href="#/sign-in/provider?back=%23%2Fdevices%2Flaptop" />
+          <Row label="Logowanie przez dostawcę: odmowa" href="#/sign-in/provider-refused" />
+          <Row label="Logowanie przez dostawcę: brak odpowiedzi" href="#/sign-in/provider-silent" />
           <Row label="Strona, która się nie wczytała" href="#/catalog/failed" />
           <Row label="Wpis, którego nie ma" href="#/catalog/missing" />
           <Row label="Pierwsze uruchomienie" href="#/first" />
