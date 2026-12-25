@@ -2,6 +2,7 @@ import { ChevronLeft, X } from 'lucide-react'
 import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
+import { Handle, useWidths } from './columns'
 import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, wordsOf, type EmptyState, type Failure } from './content'
 import { InSheet } from './controls'
 import { Cut, isLongText } from './cut'
@@ -155,7 +156,7 @@ export function Pane({ title, status, onClose, actions, children }: {
   )
 }
 
-export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: boolean; code?: boolean; fill?: boolean
+export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: boolean; code?: boolean
   /** Leaves the list while an entry is open, because the details repeat it. The column that sorts stays. */
   yields?: boolean
   /** Where the value goes on a phone, whose rows have two lines: the `name` of the row, the `end` of the first line, or
@@ -163,9 +164,13 @@ export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: 
   phone?: 'name' | 'end' | 'hide'
   /** What the column sorts by. A number for a rank, a size or a time: the first press puts the largest on top. */
   sort?: (row: T) => SortValue }
+  /** `fill`: the column takes what the others leave. Each other one may say its starting `width` in pixels, which the
+   *  person then changes. The least width is the library's. */
+  & ({ fill?: boolean; width?: never } | { fill?: false; width?: number })
 /** Rows for people who work in them. No column limit: each column must help to decide.
  *  Arrow keys move between rows, Enter opens. The first column names the row. A long list draws its rows while the
- *  person scrolls. @beta */
+ *  person scrolls. A person makes a column wider or narrower at its edge, and this browser remembers the widths under
+ *  the `label` of the list. @beta */
 export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, failed, empty, onClearFilters }: {
   /** The rows could not be read. It stands in place of the list. */
   failed?: Failure
@@ -227,6 +232,8 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
    *  none, and no browser gives it to the button for a press beside it. */
   const press = (row: T, tr: HTMLElement) => { tr.querySelector<HTMLElement>('[data-key]')!.focus({ preventScroll: true }); pick(row) }
   const phone = usePhone()
+  // A phone has no columns.
+  const widths = useWidths({ table: () => body.current?.closest('table'), label, columns, on: !phone && !failed && !!rows?.length, rows, drawn: drawn?.length ?? 0 })
   const place = useContext(SortPlace)
   const tellSorts = useContext(Sorts)
   const allPlace = useContext(AllPlace)
@@ -256,14 +263,14 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   }
   // `any`: cut whatever its length, where the column takes what is left. Each row opens its entry, which has the whole
   // of each text, so a cut one needs no stop of its own.
-  const draw = (row: T, c: GridColumn<T>, any?: boolean) => {
-    const value = c.cell(row)
+  // In a column with a width of its own, also a short text is cut. A number, a time and a state never are.
+  const draw = (row: T, c: GridColumn<T>, any?: boolean, value = c.cell(row)) => {
     const words = wordsOf(value)
     const shown = <CellValue value={value} code={c.code} />
     return words && (any || isLongText(words)) ? <Cut text={words}>{shown}</Cut> : shown
   }
   // The name of a row is its button, at every width.
-  const button = (row: T, key: string, name: string, c: GridColumn<T>, any?: boolean) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c, any)}</span> : draw(row, c, any)}</button>
+  const button = (row: T, key: string, name: string, c: GridColumn<T>, any?: boolean, value?: Cell) => <button type="button" id={name} data-key={key} aria-current={key === selected || undefined}>{rowIcon ? <span className="croft-named"><Tile>{rowIcon(row)}</Tile>{draw(row, c, any, value)}</span> : draw(row, c, any, value)}</button>
   const tick = (key: string, name: string) => checked && <td onClick={(e) => e.stopPropagation()}><label className="croft-tick"><input type="checkbox" aria-labelledby={name} checked={checked.has(key)} onChange={() => flip(key)} /></label></td>
   if (phone) {
     const main = allColumns.find((c) => c.phone === 'name') ?? allColumns[0]
@@ -310,14 +317,23 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
     <>
       {long.status}
       {long.before}
+      <span className="croft-only" role="status">{widths.said}</span>
       {/* A time in a list is text alone, as in a `DataTable`. */}
       <Still value={true}>
-        <table className="croft-grid" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
-          <thead><tr aria-rowindex={long.long ? 1 : undefined}>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c) => (
-            <th key={c.header} scope="col" data-end={c.numeric || undefined} data-fill={c.fill || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
-              {c.sort && sort ? <SortButton column={c} rows={rows} sort={sort} onSort={onSort} /> : c.header}
-            </th>
-          ))}</tr></thead>
+        <table className="croft-grid" ref={refocus.list} tabIndex={-1} data-sized={widths.sized || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
+          <colgroup>{checked && <col />}{columns.map((c) => <col key={c.header} />)}</colgroup>
+          <thead><tr aria-rowindex={long.long ? 1 : undefined}>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c, i) => {
+            // The last column has no edge of its own: the one before it changes its width.
+            const edge = !!rows && i < columns.length - 1
+            return (
+              // Each cell over the next one, whose start its handle reaches into. Named by its header alone, not also by
+              // the handle.
+              <th key={c.header} scope="col" aria-label={edge ? c.header : undefined} style={edge ? { zIndex: columns.length - i } : undefined} data-end={c.numeric || undefined} data-fill={c.fill || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
+                {c.sort && sort ? <SortButton column={c} rows={rows} sort={sort} onSort={onSort} /> : <span>{c.header}</span>}
+                {edge && <Handle i={i} header={c.header} widths={widths} />}
+              </th>
+            )
+          })}</tr></thead>
           <tbody ref={body} onKeyDown={move} onFocus={long.near}>
             {!rows && <BoneRows columns={columns.length + (checked ? 1 : 0)} rows={12} />}
             {drawn?.map((row, y) => {
@@ -327,11 +343,16 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
               return (
                 <tr key={key} data-selected={key === selected || undefined} aria-rowindex={long.long ? y + 2 : undefined} onClick={(e) => press(row, e.currentTarget)}>
                   {tick(key, name)}
-                  {columns.map((c, i) => (
-                    <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined}>
-                      {i === 0 ? button(row, key, name, c, c.fill) : draw(row, c, c.fill)}
-                    </td>
-                  ))}
+                  {columns.map((c, i) => {
+                    const value = c.cell(row)
+                    const whole = typeof value !== 'string' || !!c.numeric
+                    const any = c.fill || (widths.sized && !whole)
+                    return (
+                      <td key={c.header} data-end={c.numeric || undefined} data-code={c.code || undefined} data-fill={c.fill || undefined} data-whole={whole || undefined}>
+                        {i === 0 ? button(row, key, name, c, any, value) : draw(row, c, any, value)}
+                      </td>
+                    )
+                  })}
                 </tr>
               )
             })}

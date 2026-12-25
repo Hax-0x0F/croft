@@ -47,7 +47,7 @@ export function SortButton<T>({ column, rows, sort, onSort }: { column: Sortable
   const Arrow = !current ? ChevronsUpDown : sort.down ? ArrowDown : ArrowUp
   return (
     <button type="button" title={down ? t.sortDown : t.sortUp} disabled={!rows} onClick={() => onSort({ by: column.header, down })}>
-      {column.header}<Arrow size={14} strokeWidth={current ? 2.4 : 2} aria-hidden />
+      <span>{column.header}</span><Arrow size={14} strokeWidth={current ? 2.4 : 2} aria-hidden />
     </button>
   )
 }

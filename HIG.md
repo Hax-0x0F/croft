@@ -116,10 +116,6 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   (types for the look and for the answer, person for the right answer)
 - **A button that cannot be used** keeps its shape, loses its fill and fades. A button that works (`busy`) keeps its
   look and shows a spinner, so that the two never look the same. (types)
-- **Filters above a list or a map** are gray without an edge. They are quieter than a button, because they matter less.
-  `Select` looks like this in the `tools` of a `Workbench` or a `MapScreen`, and like a white field in a form, a row
-  or the sheet of filters on a phone. The place decides, and there is no setting for it. The search field stays
-  white. (types)
 - **Buttons and fields are 32 px high**, with letters of 14 px and icons of 16 px. Menu items in the sidebar, the
   corner and the account are larger, because they stand alone. On a touch screen all of them are at least 44 px. Letters
   in a field are 16 px there, so that iOS does not zoom in. (types)
@@ -271,39 +267,17 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   no button on "all done", person for the kind)
 - **On a phone** the main button stands next to the title. It goes under the title only when it does not
   fit. After a `state` sentence, it is always under the sentence. (types)
-- **A dense list on a phone** has two lines for each entry: the name and one value, and the rest in gray below. The
-  first column is the name unless another one says so. A phone list has no header, so "Select all" is in the bar of
-  selected rows, from the first tick. It selects the rows in the list as filtered now, and leaves the bar when all
-  are selected. The project gives: `phone` on a column of `DataGrid`: `'name'`, `'end'` for the value beside the name,
-  or `'hide'`. (types)
-- **Filters on a phone:** the search stays in view. A "Filters" button opens a sheet from the bottom with the `tools`,
-  the filters and the order. The button says how many values are chosen, as in "Filters: 2". The list has no pills. The
-  add button is only its icon, and so is "Download" beside a search. `Workbench` and `DataTable` do this from their
-  props. A table without filters has no sheet. (types)
 - **A queue does not move under your hand.** New entries wait behind a button (`Workbench fresh`). On a phone it lies at
   the bottom center. The project gives: the new entries, and `yields` for each column that the details repeat. (person)
-- **Sorting:** each column that can sort has a faint double arrow. The current one has a single arrow and the accent
-  color, and a press turns it. The first press puts the largest number or the letter A on top. This holds for `DataGrid`
-  and `DataTable`, and all rows are put in order, also those not drawn yet. `useSorted` gives the app the order on
-  screen, for example for the next entry. The project gives: `sort` for each column that people compare, with a number
-  for a rank or a time, and the first order. A narrow list has no headers to press. There a `DataGrid` on a phone has
-  the order and the direction in the sheet of filters, and a `DataTable` has one choice above it, or both in the sheet
-  of its filters. (types for the look, person for `sort`)
-- **A long list** draws its rows in portions while the person scrolls, without a press (`DataGrid`, `DataTable`). It
-  says how many rows are drawn and how many there are, under the last drawn row. Sorting, search, filters and "Select
-  all" work on all rows. The keyboard can skip the list, and the next rows come before the focus reaches the end. The
-  app holds all rows: a list that a server gives in parts is not covered. The project gives: the total beside the title
-  (`Workbench count`), and it puts little or nothing after a long table. (types for the drawing, person for `count`)
+- **Lists** have [rules of their own](docs/lists.md): their columns and the widths of those, sorting, filters and long
+  lists. The library draws and runs them. The project gives: the columns, what each sorts by, the filters, the first
+  order, and for a `DataGrid` a `label` that names the list. (types, test, person)
 - **The address** holds the filters, the order, the search and the open entry of a list, so that a reload, Back and a
   copied link show the same. It holds only what differs from the first view, under short names. Typing and filtering
   change the current step of the history. Opening an entry adds a step, so that Back closes it. A new path is a new
   screen: top, focus on the title, and Back returns to the place (test). A secret never goes into the address. A value
   that is not among the options is left out. The project gives: `address` on `useFilter`, `useDateFilter` and
   `useSorted`, `useAddress` for the search, `useOpenEntry` for the open entry, and what is secret. (person)
-- **A filter with several values** shows each chosen value as a pill after the filters, with its own remove button, and
-  "Clear" at the end. Nothing chosen means everything. The filter in use is darker and its name is bold. `filters` of a
-  `Workbench` or a `DataTable` draw the pills, so a filter cannot work unseen. A range of dates shows in its own field
-  and gets no pill. A phone has no pills on the list, only the number on "Filters". (types)
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its last
   row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
   lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons
@@ -320,22 +294,9 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   wide, except that a long name takes room from short ones. At 320 px five places share 312 px, and names too long
   for that make a second row, so keep them short. The project gives: which items are the main ones, the most used
   first, and their names. (types for the bar and the sheet, person for the order and the names)
-- **Columns:** up to 5 in a `DataTable`, and always an empty state. Five is our choice, nobody measured it. More goes to
-  the page of the entry, or into a `DataGrid`, which has no limit. A pale line stands between
-  two columns of a `DataTable` and a `DataGrid`, from the header to the last row, not on a phone. The project gives: the
-  columns that help a person to decide. (types)
-- **One value in a cell,** and no second line: a cell of `DataTable` and `DataGrid` is a text, a number, a time or a
-  state (`{ tone, text }`, drawn as `Status`), never markup, and a column has no note. The rest goes to the page or the details
-  of the entry. An empty cell is a dash. A state in which all is well stands there as gray text, so that a person
-  knows that it was checked. What is the same in every row, such as one server for all, does not stand in the row. The
-  project gives: the value or the state, and `''` when there is none. (types for one value and no second line, person
-  for what stays out of the row)
 - **A long text is cut** at the end in a table, a list on a phone, the menu and the value of a row, and a tip has the
   whole of it ([rules](docs/text.md#long-texts)). A title wraps. The project gives: the whole of each such text in the
   details of its entry, for touch. (types for no setting, test for the cut, person for the details)
-- **A cell of a `DataTable` may have its own link** (`href` of the column). A press on it opens that address, and a
-  press elsewhere in the row opens `rowHref`, which is also the link of the first column. The project gives: the
-  address of each link. (types for the first column, test for what a press opens)
 
 ## Motion
 

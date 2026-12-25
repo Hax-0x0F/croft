@@ -29,7 +29,7 @@ wraps as words do. (test)
 | `DataTable` with room | a long text, to one line. Its column takes what the others leave, and they stay in one line |
 | `DataTable` that is tight | a long text, to two lines |
 | `DataTable` in a narrow place | a long text, to one line |
-| `DataGrid` | a long value, at the width of about 40 letters. In the column with `fill` and in the name on a phone: any text, at the end of its room |
+| `DataGrid` | a long value, at the width of about 40 letters. In the column with `fill`, in the name on a phone and in a list with [widths of its own](lists.md#the-width-of-a-column): any text, at the end of its room |
 | Menu | any name, to one line. In the bar of a phone: a long name |
 | `Row value`, `Select` | a long text, to one line. The name of the row keeps up to half of the row |
 

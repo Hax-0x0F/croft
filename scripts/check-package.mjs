@@ -86,7 +86,7 @@ const TSCONFIG = {
   include: ['src'],
 }
 /** The pages that an app needs. A page that one of them links to is found by the check of the links. */
-const PAGES = ['skill/SKILL.md', 'README.md', 'HIG.md', 'docs/forms.md', 'docs/accessibility.md', 'docs/text.md', 'docs/moving.md', 'docs/changes.md']
+const PAGES = ['skill/SKILL.md', 'README.md', 'HIG.md', 'docs/forms.md', 'docs/lists.md', 'docs/accessibility.md', 'docs/text.md', 'docs/moving.md', 'docs/changes.md']
 
 /** Runs node in the small app and gives what it said, whether it passed or not. */
 function node(dir, ...args) {

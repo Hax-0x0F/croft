@@ -25,6 +25,7 @@ this already.
 | What | Changed | What the app does |
 |---|---|---|
 | `CroftProvider` | `lang` is required | give the language of the app's own words |
+| `GridColumn` | new, optional `width`, not on a column with `fill`. The type is now a union, so an `interface` cannot extend it | give `width` where the app knows a good start. Use `type` and `&` in place of `extends` |
 | `disabled` of `Button`, `Switch`, `ConfirmButton`, `NoteButton`, actions and menu items | takes the reason, a sentence, or `false`, and not `true` | write `disabled={offline && 'No connection.'}`. A test that looks for `:disabled` looks for `aria-disabled` |
 | `ConfirmButton` | `danger` is required | say whether the action destroys or overwrites |
 | `cell` of `DataTable` and `DataGrid` | a text, a number, a moment or `{ tone, text }`, not markup | return `{ tone, text }` for a `Status`, use `code` on the column for `Code` and `href` on a `DataTable` column for a link. `''` is an empty cell |
@@ -98,5 +99,6 @@ rest by itself.
 | Help | a sentence about one thing is now a tip on it | keep longer text in `Shell help` |
 | A long text is cut | new: a table, a list on a phone, the menu and the value of a row cut what does not fit, with the whole in a tip ([rules](text.md#long-texts)). A table with a long text did wrap it | show the whole of each long name in the details of its entry, in a title or `Facts`. A test that looks for the text still finds it |
 | Lines between columns | a `DataTable` and a `DataGrid` draw them over the whole list. A table too narrow for five columns draws them closer and wraps words and states | nothing, the library does it. Look at your widest tables beside an open column |
+| The width of a column | new: a person changes it in a `DataGrid`, and the browser keeps it under the name of the app and the `label` of the list ([rules](lists.md#the-width-of-a-column)) | give each list a `label` of its own that does not change. Give a state as `{ tone, text }`, or it is cut like a name. A test that presses `.croft-grid th button` also finds the handles |
 | Menu on a phone | at most five places, the account is in "More" | order the main items with the most used first, keep their names short |
 | A missing part | new: report it, do not work around it | tell the owner of Croft |

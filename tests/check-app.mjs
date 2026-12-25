@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 // The other tests of `pnpm check`: package.json names only this file.
 import './tokens.mjs'
 import './values.mjs'
+import './widths.mjs'
 
 const CHECK = fileURLToPath(new URL('../scripts/check-app.mjs', import.meta.url))
 function check(source, name = 'app.tsx') {

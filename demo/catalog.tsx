@@ -409,6 +409,11 @@ export function Catalog() {
       <Section title="Pusta tabela: wszystko zrobione">
         <DataTable label="Zaległe kopie" rows={NONE} rowKey={(r) => r} columns={ONE} empty={{ done: true, title: 'Wszystko zrobione', text: 'Następny termin w czwartek.' }} />
       </Section>
+      <Section title="Kolejka: szerokość kolumn">
+        {/* `width` is where a column starts. The person changes it at its edge, and this browser remembers it. */}
+        <DataGrid label="Kopie z szerokością kolumn" rows={COPIES.slice(0, 3)} rowKey={(c) => c.id} onSelect={(c) => setPicked(c.id)} empty="Nie ma jeszcze żadnej kopii"
+          columns={[{ header: 'Numer', cell: (c) => c.id, fill: true }, { header: 'Urządzenie', cell: (c) => c.device, width: 200 }, { header: 'Kiedy', cell: (c) => c.at, width: 160 }]} />
+      </Section>
       <Section title="Pusta kolejka: jeszcze nic">
         <DataGrid label="Zgłoszenia" rows={NONE} rowKey={(r) => r} columns={ONE} onSelect={() => {}}
           empty={{ title: 'Nie ma jeszcze żadnego zgłoszenia', action: { label: 'Dodaj zgłoszenie', onPress: () => setPicked('Dodaj zgłoszenie') } }} />

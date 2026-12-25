@@ -276,3 +276,18 @@ For example (examples in code blocks are not rules):
 - **Status:** in use
 - **Is:** a page that a coding agent loads before a kind of work and that gives the order of it.
 - **Is not:** the HIG, which holds the rules. A skill leads to them and repeats none.
+
+### Column handle
+
+- **Status:** not shown
+- **Is:** the line between two names in the header of a `DataGrid`, which a person drags or presses to change the width
+  of the column before it.
+- **Is not:** the line between two cells below the header, which only says where a column ends.
+
+### Least width
+
+- **Status:** in use
+- **Is:** the width under which the library does not make a column: its widest number, time or state, or else enough of
+  its text to tell the rows apart.
+- **Is not:** the starting width, which the project may give with `width`.
+

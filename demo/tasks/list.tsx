@@ -9,7 +9,7 @@ import { ADD, EditTask } from './screens'
 
 const COLUMNS: readonly GridColumn<Task>[] = [
   { header: 'Zadanie', cell: (t) => t.title, fill: true, sort: (t) => t.title }, { header: 'Projekt', cell: (t) => t.project, yields: true, sort: (t) => t.project },
-  { header: 'Osoba', cell: (t) => t.who, sort: (t) => t.who }, { header: 'Stan', cell: (t) => STATES[t.state], phone: 'hide', yields: true, sort: (t) => STATES[t.state] },
+  { header: 'Osoba', cell: (t) => t.who, sort: (t) => t.who }, { header: 'Stan', cell: (t) => ({ tone: 'off', text: STATES[t.state] }), phone: 'hide', yields: true, sort: (t) => STATES[t.state] },
   { header: 'Termin', cell: due, phone: 'end', sort: (t) => t.due?.getTime() ?? Number.MAX_SAFE_INTEGER },
 ]
 const OPEN: readonly State[] = ['todo', 'doing', 'waiting']

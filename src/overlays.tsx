@@ -2,7 +2,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog } from '@base-ui/react/dialog'
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { ChevronDown } from 'lucide-react'
-import { useState, type ReactNode, type RefObject } from 'react'
+import { Fragment, useState, type ReactNode, type RefObject } from 'react'
 import { TextField } from './controls'
 import { useTexts } from './texts'
 import { Tipped } from './tip'
@@ -10,23 +10,27 @@ import type { Action, Reason } from './types'
 
 export type MenuItem = Omit<Action, 'busy' | 'href' | 'onPress'> & { danger?: boolean } & ({ onPress: () => void; href?: never } | { href: string; onPress?: never })
 /** Internal: the open list of a menu, for every menu of the library. */
-export function MenuList({ items, head, side, align, offset = 4 }: {
-  items: readonly (MenuItem & { busy?: boolean })[]; head?: ReactNode; side?: 'top' | 'bottom' | 'right'; align: 'start' | 'end'; offset?: number
+export function MenuList({ items, head, side, align, offset = 4, anchor, finalFocus, label }: {
+  /** `stay`: the menu stays open after the press. `apart`: a line stands above the item. */
+  items: readonly (MenuItem & { busy?: boolean; stay?: boolean; apart?: boolean })[]; head?: ReactNode; side?: 'top' | 'bottom' | 'right'; align: 'start' | 'center' | 'end'; offset?: number
+  /** For a menu without a button of the library: where it stands, what gets the focus back, and its name. */
+  anchor?: RefObject<HTMLElement | null>; finalFocus?: RefObject<HTMLElement | null>; label?: string
 }) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner side={side} sideOffset={offset} align={align}>
-        <BaseMenu.Popup className="croft-popup">
+      <BaseMenu.Positioner anchor={anchor} side={side} sideOffset={offset} align={align} collisionPadding={8}>
+        <BaseMenu.Popup className="croft-popup" aria-label={label} finalFocus={finalFocus}>
           {head}
           {items.map((i) => {
             const body = <span className="croft-item-name">{i.icon}{i.label}</span>
             if (i.href !== undefined && !i.disabled) return <BaseMenu.LinkItem key={i.label} className="croft-item" href={i.href} closeOnClick data-danger={i.danger || undefined}>{body}</BaseMenu.LinkItem>
             // An item that cannot be used stays in the order of the arrows, and says why beside the menu, over no other item.
-            return (
+            const item = (
               <Tipped key={i.label} text={!i.busy && i.disabled} side="left">
-                <BaseMenu.Item className="croft-item" disabled={i.busy} aria-disabled={i.disabled || i.busy ? true : undefined} closeOnClick={!i.disabled} data-danger={i.danger || undefined} onClick={i.disabled ? undefined : i.onPress}>{body}</BaseMenu.Item>
+                <BaseMenu.Item className="croft-item" disabled={i.busy} aria-disabled={i.disabled || i.busy ? true : undefined} closeOnClick={!i.disabled && !i.stay} data-danger={i.danger || undefined} onClick={i.disabled ? undefined : i.onPress}>{body}</BaseMenu.Item>
               </Tipped>
             )
+            return i.apart ? <Fragment key={i.label}><BaseMenu.Separator className="croft-item-line" />{item}</Fragment> : item
           })}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>

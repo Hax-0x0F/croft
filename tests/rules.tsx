@@ -215,6 +215,12 @@ export const broken = [
   <FileField label="A" kinds={['.pdf']} maxMB={1} onAdd={() => {}} files={[{ id: '1', name: 'A', size: 1, onRemove: () => {}, state: 'failed', error: 'A' }]} />,
   // @ts-expect-error the app has no say on how a long text is cut
   <DataTable {...table} columns={[{ header: 'A', cell: (r) => r, wrap: true }]} empty={{ title: 'A' }} />,
+  // @ts-expect-error a starting width is a number of pixels
+  <DataGrid {...table} columns={[{ header: 'A', cell: (r: string) => r, width: '120px' }]} onSelect={() => {}} empty="A" />,
+  // @ts-expect-error the column with `fill` takes what is left, so it has no width
+  <DataGrid {...table} columns={[{ header: 'A', cell: (r: string) => r, fill: true, width: 120 }]} onSelect={() => {}} empty="A" />,
+  // @ts-expect-error the least width is the library's
+  <DataGrid {...table} columns={[{ header: 'A', cell: (r: string) => r, minWidth: 40 }]} onSelect={() => {}} empty="A" />,
   // @ts-expect-error the same for a column of a queue
   <DataGrid label="A" rows={['a']} rowKey={(r) => r} onSelect={() => {}} empty="A" columns={[{ header: 'A', cell: (r) => r, cut: false }]} />,
   // @ts-expect-error a name in the menu is text, which the library can cut and show whole

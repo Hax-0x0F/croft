@@ -15,7 +15,7 @@ done, and [ADR 0003](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0003-w
 | 2.4.1, 2.4.2 Navigation | "Skip to content", "Skip the list" before a long list, the tab title |
 | 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, a removed pill or bar passes the focus on, and Tab out of the list under the bell closes it and leaves the focus on the bell |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |
-| 2.5.7 Dragging | a zoomed map also has arrows |
+| 2.5.7 Dragging | a zoomed map also has arrows. The width of a column also changes from a menu and with the arrow keys |
 | 2.5.8 Target size | at least 24 px, on a touch screen buttons, fields and menu items are 44 px. A day in a calendar is narrower than that |
 | 3.3.1 Errors | text next to the field, focus on the first field with an error |
 | 3.3.8 Authentication | `SignIn` allows paste and password managers |
