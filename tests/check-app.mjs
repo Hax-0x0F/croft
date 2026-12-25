@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 // The other tests of `pnpm check`: package.json names only this file.
+import './parts.mjs'
 import './tokens.mjs'
 import './values.mjs'
 import './widths.mjs'

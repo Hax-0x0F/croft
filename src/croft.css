@@ -391,6 +391,16 @@
   .croft-nav :is(a, button) > svg, .croft-places a > svg { flex: none; }
   .croft-places > div { grid-template-columns: minmax(0, 1fr); }
 
+  /* ---- a list in parts: the number above a table, and why the next part did not come, after the last row. That row
+     holds a message, not an entry: nothing in it is pressed but its button. */
+  .croft-total { margin-bottom: var(--s-2); color: var(--ink-2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+  .croft-total .croft-bone { width: 80px; }
+  .croft-part .croft-notice { margin: 0; }
+  .croft-grid tbody tr.croft-part { cursor: auto; background: none; }
+  .croft-grid tr.croft-part td[colspan] { padding-block: var(--s-3); white-space: normal; }
+  .croft-grid[data-measure] tr.croft-part { display: none; }
+  .croft-table tr.croft-part td[colspan] { min-width: 0; font-weight: 400; text-align: left; }
+
   /* ---- long lists: the way past one for the keyboard, and how far its rows are drawn */
   .croft-skip-rows { margin: var(--s-2); }
   .croft-skip-rows:not(:focus) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -696,7 +706,7 @@
   .croft-grid tbody tr { cursor: pointer; }
   .croft-grid tbody tr:hover { background: var(--sunken); }
   .croft-grid tbody tr[data-selected] { background: color-mix(in oklab, var(--accent) 13%, var(--sheet)); }
-  .croft-grid td button { padding: var(--s-1) 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; scroll-margin: 40px 0; }
+  .croft-grid td button:where(:not(.croft-button)) { padding: var(--s-1) 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; scroll-margin: 40px 0; }
 
   /* The widths of columns (columns.tsx). */
   /* With widths the list is as wide as its box, and a text gives way to its column. */
@@ -1061,6 +1071,7 @@
     .croft-table tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
     .croft-table td, .croft-table td:last-child { display: flex; justify-content: space-between; gap: var(--s-4); padding: 0; border: 0; text-align: right; }
     .croft-table td:first-child { justify-content: flex-start; }
+    .croft-table tr.croft-part td[colspan] { display: block; }
     /* The lines of a row stand close, so a link for a finger takes its whole height here and overlaps no other. */
     .croft-table td:has(.croft-cell-link) { align-items: center; }
     .croft-table .croft-cell-link { margin-block: 0; }
@@ -1124,8 +1135,10 @@
     .croft-lines td:has(.croft-tick) + td { padding-left: var(--s-1); }
     /* The name of an entry is one line, so its cell takes what the others leave and no more. */
     .croft-lines td[data-main] { width: 100%; max-width: 0; }
-    .croft-lines td button { max-width: 100%; padding: 0; font-size: var(--t-m); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+    .croft-lines td button:where(:not(.croft-button)) { max-width: 100%; padding: 0; font-size: var(--t-m); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
     .croft-lines td[data-main] button .croft-cut { display: block; max-width: none; }
+    .croft-lines td[data-main] .croft-bone + .croft-bone { width: 46%; margin-top: var(--s-2); }
+    .croft-lines tr.croft-part td { width: auto; max-width: none; padding: var(--s-3); }
     .croft-lines small .croft-cut { max-width: 100%; vertical-align: bottom; }
     .croft-lines td[data-end] .croft-cut { max-width: 35vw; }
     .croft-lines small { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--t-s); }

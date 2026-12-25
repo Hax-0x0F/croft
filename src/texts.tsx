@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Lang } from './format'
+import { pluralWord, type Lang } from './format'
 
 export type { Lang }
 /** The library's own words. An app writes only its content, so the same control has the same name everywhere. */
@@ -9,6 +9,8 @@ const TEXTS = {
     help: 'Pomoc', account: 'Konto', nothing: 'Nie ma nic nowego.', fold: 'Zwiń menu', unfold: 'Rozwiń menu', loading: 'Wczytuję', expand: 'Pokaż szczegóły', collapse: 'Schowaj szczegóły',
     zoomIn: 'Przybliż', zoomOut: 'Oddal', fit: 'Cała mapa', left: 'Przesuń w lewo', right: 'Przesuń w prawo', up: 'Przesuń w górę', down: 'Przesuń w dół',
     selectAll: 'Zaznacz wszystkie', selected: 'Zaznaczono', deselect: 'Odznacz', sortUp: 'Sortuj rosnąco', sortDown: 'Sortuj malejąco',
+    loadingMore: 'Wczytuję kolejne wiersze', partFailed: 'Nie udało się wczytać dalszych wierszy.',
+    cutAt: (n: number, shown: string) => `Lista kończy się po ${shown} ${pluralWord(n, { pl: { one: 'wierszu', few: 'wierszach', many: 'wierszach', other: 'wiersza' } }, 'pl')}. Zawęź ją, żeby zobaczyć resztę.`,
     wider: 'Szersza', narrower: 'Węższa', fitColumn: 'Dopasuj do treści', startWidths: 'Wszystkie jak na początku', narrowest: 'Kolumna ma najmniejszą szerokość.', noRoom: 'Inne kolumny nie mogą być już węższe.',
     columnWidth: (name: string, px?: number) => `Szerokość kolumny ${name}${px === undefined ? '' : `: ${px} px`}`,
     skipList: 'Pomiń listę', shown: 'Pokazane', outOf: 'z', total: 'Razem', showAll: 'Pokaż wszystkie', none: 'Brak', noMatch: 'Nic nie pasuje', clearFilters: 'Wyczyść filtry', fromA: 'od A', fromZ: 'od Z',
@@ -44,6 +46,8 @@ const TEXTS = {
     help: 'Help', account: 'Account', nothing: 'Nothing new.', fold: 'Fold the menu', unfold: 'Unfold the menu', loading: 'Loading', expand: 'Show details', collapse: 'Hide details',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Whole map', left: 'Move left', right: 'Move right', up: 'Move up', down: 'Move down',
     selectAll: 'Select all', selected: 'Selected', deselect: 'Deselect', sortUp: 'Sort ascending', sortDown: 'Sort descending',
+    loadingMore: 'Loading more rows', partFailed: 'The next rows could not be loaded.',
+    cutAt: (n: number, shown: string) => `The list ends after ${shown} ${pluralWord(n, { en: { one: 'row', other: 'rows' } }, 'en')}. Narrow it to see the rest.`,
     wider: 'Wider', narrower: 'Narrower', fitColumn: 'Fit to the text', startWidths: 'All as at the start', narrowest: 'The column has its least width.', noRoom: 'The other columns cannot get narrower.',
     columnWidth: (name: string, px?: number) => `Width of column ${name}${px === undefined ? '' : `: ${px} px`}`,
     skipList: 'Skip the list', shown: 'Shown', outOf: 'of', total: 'Total', showAll: 'Show all', none: 'None', noMatch: 'Nothing matches', clearFilters: 'Clear filters', fromA: 'A to Z', fromZ: 'Z to A',

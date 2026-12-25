@@ -316,6 +316,10 @@ export function Catalog() {
           <Row label="Długie nazwy" note="Nazwy po 120 znaków, ucięte na końcu" href="#/catalog/long" />
           <Row label="Start z długą tabelą" note={`${f.count(46, { pl: { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' } })}, z czego 5 na Start`} href="#/catalog/start" />
           <Row label="Filtr ze 100 wartościami" href="#/catalog/orders" />
+          <Row label="Lista w częściach" note="Serwer daje ją po 100 wierszy i nie mówi, ile ich jest" href="#/catalog/parts" />
+          <Row label="Lista w częściach z liczbą od serwera" href="#/catalog/parts/total" />
+          <Row label="Lista ucięta przez serwer" href="#/catalog/parts/cut" />
+          <Row label="Tabela w częściach" href="#/catalog/parts/table" />
           <Row label="Formularz z długimi listami" href="#/catalog/order" />
           <Row label="Zamówienie z pozycjami" note="Wiersze, które się powtarzają" href="#/catalog/items" />
           <Row label="Formularz" href="#/devices/new" />

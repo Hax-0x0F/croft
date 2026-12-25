@@ -6,7 +6,7 @@ export { Chart, type ChartPoint } from './chart'
 export { Comments, type Comment } from './comments'
 export type { Highlight, Highlights, Share, Trend } from './charts'
 export {
-  Code, DataTable, Empty, Facts, Failed, FailedPage, MissingPage, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure, type TableColumns,
+  Code, DataTable, Empty, Facts, Failed, FailedPage, MissingPage, Loading, Message, Meter, More, Page, Raw, Row, Rows, Section, Status, Tile, type Column, type EmptyState, type Failure, type Source, type TableColumns,
 } from './content'
 export { Checkbox, CheckboxField, Segmented, Select, SelectField, Switch, TextField, type Option } from './controls'
 export { ChoiceField, type Choice } from './choices'
@@ -26,6 +26,8 @@ export { DataGrid, Pane, Toast, Workbench, type GridColumn, type Selection } fro
 export { SearchField } from './tools'
 export type { SideAction } from './side'
 export { useSorted, type Sort } from './sort'
+export { useParts, type Asked, type Parts } from './useparts'
+export type { Part } from './parts'
 export { Shell, type Account, type HelpItem, type NavGroup, type Lost, type NavItem, type Notice, type Work } from './shell'
 export type { SearchEntry } from './search'
 export { SignIn, type OneTimeCode } from './signin'

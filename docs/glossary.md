@@ -291,3 +291,8 @@ For example (examples in code blocks are not rules):
   its text to tell the rows apart.
 - **Is not:** the starting width, which the project may give with `width`.
 
+### List in parts
+
+- **Status:** in use
+- **Is:** a list that a server gives one part at a time. The list asks for the next part while the person scrolls.
+- **Is not:** a long list whose rows are all in the app, which is only drawn in portions, or pages with numbers.

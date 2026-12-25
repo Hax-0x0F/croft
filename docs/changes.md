@@ -33,6 +33,7 @@ this already.
 | Columns that stand on their own | `columns` of a `DataTable` takes one to five, which a plain array does not say | give them the type `TableColumns<T>`, also in place of `UpTo5<Column<T>>` |
 | `SignIn` | new, optional `login`; `onSubmit` gets the e-mail or the user name | a panel with user names gives `login="name"` |
 | A `DataTable` on a `Page` with `state` | draws five rows | give all rows and `allHref`. With more rows and no `allHref` it throws in development |
+| A list that the server gives in parts | new: `useParts`, and `parts` of `DataTable` and `DataGrid` in place of `rows` ([rules](lists.md#a-list-in-parts)) | replace its own pages or its own loading of parts. Give `sort` only to columns that the server can sort by, and hold the order in the app |
 | `search`, `filters`, `download` of `DataTable` | new, and the type check does not ask for them. With a search or filters the table takes no `onClearFilters`, and on a phone its order is in the sheet of filters | give the search and the filters of a plain table to it, and delete the group or the row that held them |
 | `Form` | `changed` is required | say whether the person changed something |
 | `<Highlights items>` | gone, `Highlights` is only a type | `<Page highlights={[…]}>` |

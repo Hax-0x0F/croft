@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
 import { formats } from '../src'
-import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter, useSorted, type TableColumns } from '../src'
+import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter, useParts, useSorted, type TableColumns } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -43,6 +43,32 @@ export function Sorted() {
 export const six: TableColumns<string> = [c, c, c, c, c, c]
 // @ts-expect-error the link of the first column is rowHref, also in columns that stand on their own
 export const linked: TableColumns<string> = [{ ...c, href: () => '#' }]
+
+// Not an error: a list in parts, also with an order that stays in the address.
+export function InParts() {
+  const order = useSorted(undefined, [c], { by: 'A' })
+  const list = useParts({ view: { by: order.sort.by }, failed: 'A', load: async () => ({ rows: ['a'] }) })
+  return (
+    <Workbench title="A" count={list.count}>
+      <DataGrid label="A" columns={[c]} parts={list} rowKey={table.rowKey} onSelect={() => {}} empty="A" sort={order.sort} onSort={order.onSort} />
+      <DataTable label="A" columns={[c]} parts={list} rowKey={table.rowKey} empty={{ title: 'A' }} sort={order.sort} onSort={order.onSort} />
+    </Workbench>
+  )
+}
+export function BrokenParts() {
+  const list = useParts({ view: 'a', failed: 'A', load: async () => ({ rows: ['a'] }) })
+  const sorted = useSorted(['a'], [c], { by: 'A' })
+  return [
+    // @ts-expect-error a list in parts is sorted by the server, not by `useSorted`
+    <DataGrid label="A" columns={[c]} {...sorted} parts={list} rowKey={table.rowKey} onSelect={() => {}} empty="A" />,
+    // @ts-expect-error the same for a table
+    <DataTable {...table} columns={[c]} parts={list} empty={{ title: 'A' }} />,
+    // @ts-expect-error a list in parts comes from useParts
+    <DataGrid label="A" columns={[c]} parts={{ rows: ['a'] }} rowKey={table.rowKey} onSelect={() => {}} empty="A" />,
+    // @ts-expect-error a view is made of values that can be written down
+    useParts({ view: new Set(['a']), failed: 'A', load: async () => ({ rows: ['a'] }) }),
+  ]
+}
 
 export const broken = [
   // @ts-expect-error no className

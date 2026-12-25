@@ -208,6 +208,38 @@
         ['/vacuum.html#/history', 'tabela w grupie, nic nie pasuje', type('input[aria-label="Szukaj pokoju"]', 'garaż'), tabled],
         ['/vacuum.html#/history', 'arkusz filtrów tabeli w grupie', open('Filtry'), [390, 320]],
       ]
+      // A list in parts asks for the next one when its end comes near, so this keeps going to the end until it sees what it
+      // waits for. The demo's server takes 750 ms for a first part and 1350 ms for each next one.
+      const toEnd = (test, missing) => (d) => until(() => {
+        const box = d.querySelector('.croft-bench-list') ?? d.documentElement
+        box.scrollTop = box.scrollHeight
+        return test(d)
+      }, missing)
+      const there = (sel) => toEnd((d) => d.querySelector(sel), `Brakuje: ${sel}`)
+      const shownText = (text) => toEnd((d) => d.querySelector('.croft-shown')?.textContent.includes(text), `Lista nie mówi: ${text}`)
+      // The end of a long list can leave a part of a row's button above the header of the grid, and axe takes it for a
+      // small target. The list goes on until that button is whole behind the header.
+      const wholeRow = (d) => {
+        const head = d.querySelector('.croft-grid th')
+        if (!head) return
+        const under = head.getBoundingClientRect()
+        const button = [...d.querySelectorAll('.croft-grid tbody [data-key]')].find((b) => b.getBoundingClientRect().bottom > under.top)
+        d.querySelector('.croft-bench-list').scrollTop += button.getBoundingClientRect().top - under.top - 1
+      }
+      const rowsIn100 = must('.croft-grid tbody [data-key]')
+      // The next part of the server fails. On a phone the choice is in the sheet of filters.
+      const broken = many(open('Filtry'), select('Serwer'), options('Następna część się nie uda'), onPhone(tap('.croft-sheet [data-kind="primary"]')))
+      const loading = (kind) => many(holds(750, '[aria-busy="true"]'), (d) => { d.defaultView.location.hash = `#/catalog/parts${kind}` }, must('[aria-busy="true"]'))
+      const PARTS = [
+        ['/index.html#/catalog', 'części: pierwsza się wczytuje', loading('')],
+        ['/index.html#/catalog', 'części: pierwsza się wczytuje, tabela', loading('/table')],
+        ['/index.html#/catalog/parts', 'części: kolejna się wczytuje', many(rowsIn100, holds(1350, '.croft-part'), there('.croft-part'))],
+        ['/index.html#/catalog/parts', 'części: kolejna się nie udała', many(rowsIn100, broken, there('.croft-part [role="alert"]'), wholeRow)],
+        ['/index.html#/catalog/parts', 'części: ostatnia i dokładna liczba', many(rowsIn100, shownText('150'), shownText('268 z 268'), shows('268'))],
+        ['/index.html#/catalog/parts/cut', 'części: lista ucięta', many(rowsIn100, shownText('Pokazane: 100'), shownText('Lista kończy się po 200'))],
+        ['/index.html#/catalog/parts/table', 'części: tabela, kolejna się wczytuje', many(must('.croft-row-link'), holds(1350, '.croft-part'), there('.croft-part'))],
+        ['/index.html#/catalog/parts/table', 'części: tabela, kolejna się nie udała', many(must('.croft-row-link'), select('Serwer'), options('Następna część się nie uda'), there('.croft-part [role="alert"]'))],
+      ]
       // An open list must stay in a low window too, so these have a height of their own.
       const LOW = [[1200, 500], [390, 600]]
       const S = [
@@ -293,7 +325,7 @@
         ['/index.html#/catalog/long/queue', 'dymek w kolejce', focus('.croft-grid [data-key]')], ['/index.html#/catalog/long/queue', 'szczegóły', click('.croft-grid [data-key]')],
         ...['/index.html#/settings', '/index.html#/copies', '/index.html#/catalog', '/index.html#/sign-in', '/vacuum.html#/', '/soc.html#/'].map((url) => [url, 'telefon bokiem', sideways(), SIDEWAYS]),
         ['/index.html#/copies', 'telefon bokiem, szczegóły', sideways(click('.croft-grid [data-key]', 2)), SIDEWAYS], ['/index.html#/catalog', 'telefon bokiem, komunikat', sideways(many(click('.croft-repeat .croft-change'), button('Usuń'))), SIDEWAYS],
-        ...TABLES, ...WIDTHS,
+        ...TABLES, ...WIDTHS, ...PARTS,
         ['/index.html#/catalog/long/queue', 'kolumna z długą nazwą poszerzona', many(handle(0), arrows('ArrowRight', 8), column(0, (w) => w > 340), column(1, (w) => w < 150), fitsList), [1200]],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))

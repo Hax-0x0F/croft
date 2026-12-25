@@ -10,6 +10,7 @@ import { FestOrder, OrderForm, Orders } from './orders'
 import { Faults, useFault } from './faults'
 import { Formats } from './formats'
 import { CatalogLong, PINNED } from './long'
+import { CatalogParts } from './parts'
 import { DeviceForm, DevicePage, Devices, Disk, NoDevice, Overview, Settings, type Data, type Settled } from './screens'
 import { daysTo, f, go, now, NOW, SINCE_DAYS, upper, useHash } from './shared'
 import { THEME } from './theme'
@@ -120,7 +121,7 @@ function App({ blank }: { blank: boolean }) {
       : <MissingPage text="Nie ma takiej kopii" list={{ href: '#/copies', label: 'Pokaż kopie' }} />),
     disk: () => <Disk {...data} />,
     settings: () => <Settings saved={settings} onSave={setSettings} onLook={setLook} />,
-    catalog: () => (id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : id === 'wide' ? <CatalogWide /> : id === 'long' ? <CatalogLong key={rest[0]} at={rest[0]} /> : id === 'formats' ? <Formats /> : <Catalog />),
+    catalog: () => (id === 'parts' ? <CatalogParts key={rest[0]} kind={rest[0]} /> : id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : id === 'wide' ? <CatalogWide /> : id === 'long' ? <CatalogLong key={rest[0]} at={rest[0]} /> : id === 'formats' ? <Formats /> : <Catalog />),
     faults: () => <Faults {...faults} />,
   }
   if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>

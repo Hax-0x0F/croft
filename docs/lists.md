@@ -99,10 +99,51 @@ Limits:
 ## Long lists
 
 - **A long list** draws its rows in portions while the person scrolls, without a press (`DataGrid`, `DataTable`). It
-  says how many rows are drawn and how many there are, under the last drawn row. Sorting, search, filters and "Select
-  all" work on all rows. The keyboard can skip the list, and the next rows come before the focus reaches the end. The
-  app holds all rows: a list that a server gives in parts is not covered. The project gives: the total beside the title
-  (`Workbench count`), and it puts little or nothing after a long table. (types for the drawing, person for `count`)
+  says how many rows are drawn and how many there are, under the last drawn row. Where the app holds all rows, sorting,
+  search, filters and "Select all" work on all of them. The keyboard can skip the list, and the next rows come before
+  the focus reaches the end. The project gives: the total beside the title (`Workbench count`), and it puts little or
+  nothing after a long table. (types for the drawing, person for `count`)
+
+## A list in parts
+
+A list that the server gives in parts comes from `useParts`. The app gives it a `load` function that asks the server for
+one part. The hook keeps the rows that came, and the list asks for the next part while the person scrolls and before the
+keyboard reaches the end.
+
+```tsx
+const [sort, setSort] = useState<Sort>({ by: 'Number', down: true })
+const orders = useParts({
+  view: { query, sort },
+  // `signal` aborts the request for a view that the person has left.
+  load: (view, next, signal) => fetchOrders(view, next, signal), // answers { rows, next?, total?, cut? }
+  failed: 'Could not load the orders',
+})
+<Workbench title="Orders" count={orders.count} search={search}>
+  <DataGrid label="Orders" columns={columns} parts={orders} rowKey={(o) => o.id}
+    sort={sort} onSort={setSort} onSelect={open} empty="No orders" />
+</Workbench>
+```
+
+- **The view** names all that the answer depends on: the search, the filters and the order. A new view starts from its
+  first part. The hook drops the answer and the failure of an old view, however late they come, so the app has nothing
+  to check. (types for the form of `view`, test for the late answer, person for what `view` names)
+- **The server sorts, searches and filters.** A column has `sort` only when the server can sort by it, and a column
+  without it has no arrow. The app holds the order itself: `useSorted` would put only the rows that came in order. With
+  `address`, `useSorted(undefined, columns, first, { address })` gives the order and keeps it in the address. (types for
+  no `useSorted` rows with `parts`, person for `sort`)
+- **While a part comes,** gray rows stand where it will be. A part that fails says so there, with "Try again", and the
+  rows that came stay. A first part that fails stands in place of the list, with the sentence of `failed`. (test)
+- **The number** is "100+" while nobody knows it: beside the title of a `Workbench` (`count`), and above the rows of a
+  `DataTable`. It is exact when the server gives `total` and after the last part. (test)
+- **A list that the server cuts** at a limit answers `cut: true`. It says at its end how many rows it has and asks to
+  narrow it. (test)
+- **After an action** the app changes rows that came with `change`, or asks for the view again with `reload`, which starts
+  from the first part.
+
+The project gives: `next` only when more rows are there, and a `next` that stays right when rows go, such as one that
+names the last row and does not count rows. The hook does not look for a row that two parts both hold.
+
+Limits: the widths of columns that nobody has set may move when a part comes. No screen reader was tried.
 
 ## In code
 

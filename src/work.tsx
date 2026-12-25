@@ -3,7 +3,7 @@ import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect,
 import { createPortal } from 'react-dom'
 import { ActionButton } from './button'
 import { Handle, useWidths } from './columns'
-import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, Tile, useDrawn, useRefocus, wordsOf, type EmptyState, type Failure } from './content'
+import { BoneRows, CellValue, Empty, Failed, isEmpty, Narrowing, NoMatch, PartRows, Tile, useDrawn, useRefocus, wordsOf, type EmptyState, type Failure } from './content'
 import { InSheet } from './controls'
 import { Cut, isLongText } from './cut'
 import { DownloadStatus, type Download } from './download'
@@ -17,6 +17,7 @@ import { SortButton, SortFields, type Sort, type SortValue } from './sort'
 import { LangContext, useTexts } from './texts'
 import { narrowingOf, toolRow, type SearchBox } from './tools'
 import type { Action, Cell } from './types'
+import { OWN, type Parts } from './useparts'
 
 const NARROW = '(width < 1160px)'
 const useNarrow = () => useMedia(NARROW)
@@ -171,35 +172,44 @@ export type GridColumn<T> = { header: string; cell: (row: T) => Cell; numeric?: 
  *  Arrow keys move between rows, Enter opens. The first column names the row. A long list draws its rows while the
  *  person scrolls. A person makes a column wider or narrower at its edge, and this browser remembers the widths under
  *  the `label` of the list. @beta */
-export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, failed, empty, onClearFilters }: {
-  /** The rows could not be read. It stands in place of the list. */
-  failed?: Failure
-  label: string; columns: readonly GridColumn<T>[]; rows: readonly T[] | undefined; rowKey: (row: T) => string
+export function DataGrid<T>({ label, columns: allColumns, rows: given, parts, rowKey, rowIcon, selected, onSelect, focus, checked, onCheck, sort, onSort, failed: unread, empty, onClearFilters }: {
+  label: string; columns: readonly GridColumn<T>[]; rowKey: (row: T) => string
   /** For a list that mixes kinds, such as folders and files. */
   rowIcon?: (row: T) => ReactNode
   selected?: string; onSelect: (row: T) => void
   /** Pass a new object to move the keyboard focus to a row. */
   focus?: { key: string }
-  /** Both together add checkboxes, for one action on many rows. */
-  checked?: ReadonlySet<string>; onCheck?: (keys: ReadonlySet<string>) => void
   /** What the list says when it is empty and no filter is in use. A sentence alone, or an icon and a first step too. */
   empty: string | EmptyState
   /** For a filter that the `Workbench` does not hold: give it while that filter hides rows. */
   onClearFilters?: () => void
-} & ({ sort?: undefined; onSort?: undefined } | {
-  /** Both together, from `useSorted`, which also gives `rows`. */
+} & (
+  /** `failed`: the rows could not be read. It stands in place of the list. `checked` and `onCheck` together add
+   *  checkboxes, for one action on many rows. */
+  | { rows: readonly T[] | undefined; parts?: never; failed?: Failure; checked?: ReadonlySet<string>; onCheck?: (keys: ReadonlySet<string>) => void }
+  /** A list that the server gives in parts. The server sorts it: a column has `sort` when the server can sort by it.
+   */
+  | { parts: Parts<T>; rows?: never; failed?: never; checked?: never; onCheck?: never }
+) & ({ sort?: undefined; onSort?: undefined } | {
+  /** Both together. With `rows`, from `useSorted`, which also gives them. With `parts`, held by the app and part of the
+   *  `view` of `useParts`. */
   sort: Sort; onSort: (next: Sort) => void
 })) {
+  const rows = parts ? parts.rows : given
+  const own = parts?.[OWN]
+  const failed = parts ? own!.first : unread
+  // The header and the order go on knowing what a column holds while a new view comes.
+  const known = rows ?? (own?.sample === undefined ? undefined : [own.sample as T])
   const columns = selected === undefined ? allColumns : allColumns.filter((c) => !c.yields || c.header === sort?.by)
   const t = useTexts()
   const id = useId()
   const body = useRef<HTMLTableSectionElement>(null)
   const narrowing = useContext(Narrowing)
   const clear = onClearFilters ?? narrowing.clear
-  const view = `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}`
-  const long = useDrawn({ rows, rowKey, view, selected, focus })
-  const drawn = rows?.slice(0, long.drawn)
+  const view = `${narrowing.view}\n${!!onClearFilters}\n${sort?.by}\n${!!sort?.down}\n${own?.turn}`
   const refocus = useRefocus()
+  const long = useDrawn({ rows, rowKey, view, selected, focus, parts, list: refocus.list })
+  const drawn = rows?.slice(0, long.drawn)
   useSettlingRows(body, drawn?.map(rowKey) ?? [])
   // A new order or choice is read from the top.
   const shownView = useRef(view)
@@ -239,9 +249,9 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
   const allPlace = useContext(AllPlace)
   const sorts = !!sort && allColumns.some((c) => c.sort)
   useEffect(() => { tellSorts(sorts); return () => tellSorts(false) }, [tellSorts, sorts])
-  const order = sort && place && createPortal(<InSheet value={true}><SortFields columns={allColumns} rows={rows} sort={sort} onSort={onSort} /></InSheet>, place)
+  const order = sort && place && createPortal(<InSheet value={true}><SortFields columns={allColumns} rows={known} sort={sort} onSort={onSort} /></InSheet>, place)
   if (failed) return <div className="croft-failed"><Failed {...failed} /></div>
-  if (rows?.length === 0) return <>{long.status}{order}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...(typeof empty === 'string' ? { title: empty } : empty)} />}</>
+  if (rows?.length === 0 && !own?.more) return <>{long.status}{order}{clear ? <NoMatch onClear={refocus.after(clear)} /> : <Empty {...(typeof empty === 'string' ? { title: empty } : empty)} />}</>
   const all = checked !== undefined && !!rows?.every((r) => checked.has(rowKey(r)))
   const flip = (key: string) => {
     const next = new Set(checked)
@@ -289,7 +299,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
         {allPlace && checked && rows && !all && createPortal(<ActionButton action={{ label: t.selectAll, onPress: selectAll }} />, allPlace)}
         {/* A time in a list is text alone, as in a `DataTable`. */}
         <Still value={true}>
-          <table className="croft-grid croft-lines" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length : undefined}>
+          <table className="croft-grid croft-lines" ref={refocus.list} tabIndex={-1} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.count(0)}>
             <tbody ref={body} onKeyDown={move} onFocus={long.near}>
               {!rows && <BoneRows columns={1} rows={8} />}
               {drawn?.map((row, y) => {
@@ -306,6 +316,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                   </tr>
                 )
               })}
+              {parts && long.waiting && <PartRows parts={parts} columns={end ? 2 : 1} lines={{ tick: false, end: !!end }} />}
             </tbody>
           </table>
         </Still>
@@ -320,7 +331,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
       <span className="croft-only" role="status">{widths.said}</span>
       {/* A time in a list is text alone, as in a `DataTable`. */}
       <Still value={true}>
-        <table className="croft-grid" ref={refocus.list} tabIndex={-1} data-sized={widths.sized || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.long ? rows!.length + 1 : undefined}>
+        <table className="croft-grid" ref={refocus.list} tabIndex={-1} data-sized={widths.sized || undefined} aria-label={rows ? label : `${label}: ${t.loading}`} aria-busy={!rows} aria-rowcount={long.count(1)}>
           <colgroup>{checked && <col />}{columns.map((c) => <col key={c.header} />)}</colgroup>
           <thead><tr aria-rowindex={long.long ? 1 : undefined}>{checked && <th scope="col"><input type="checkbox" aria-label={t.selectAll} checked={all} onChange={() => onCheck?.(new Set(all ? [] : rows?.map(rowKey)))} /></th>}{columns.map((c, i) => {
             // The last column has no edge of its own: the one before it changes its width.
@@ -329,7 +340,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
               // Each cell over the next one, whose start its handle reaches into. Named by its header alone, not also by
               // the handle.
               <th key={c.header} scope="col" aria-label={edge ? c.header : undefined} style={edge ? { zIndex: columns.length - i } : undefined} data-end={c.numeric || undefined} data-fill={c.fill || undefined} aria-sort={c.sort && sort?.by === c.header ? (sort.down ? 'descending' : 'ascending') : undefined}>
-                {c.sort && sort ? <SortButton column={c} rows={rows} sort={sort} onSort={onSort} /> : <span>{c.header}</span>}
+                {c.sort && sort ? <SortButton column={c} rows={known} sort={sort} onSort={onSort} /> : <span>{c.header}</span>}
                 {edge && <Handle i={i} header={c.header} widths={widths} />}
               </th>
             )
@@ -356,6 +367,7 @@ export function DataGrid<T>({ label, columns: allColumns, rows, rowKey, rowIcon,
                 </tr>
               )
             })}
+            {parts && long.waiting && <PartRows parts={parts} columns={columns.length} />}
           </tbody>
         </table>
       </Still>
