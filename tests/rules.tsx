@@ -6,6 +6,7 @@ const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
 const big = { label: 'A', value: '1' }
 const provider = { name: 'A', onPress: () => {} }
+const user = { id: 'a', name: 'A' }
 const pane = { title: 'A', onClose: () => {}, children: null }
 const note = { title: 'A', field: 'A', confirm: 'A', onConfirm: () => {} }
 const question = { title: 'A', detail: 'A', confirm: 'A', onConfirm: () => {} }
@@ -24,6 +25,10 @@ const { sum: _sum, ...noSum } = list
 const { check: _check, ...noCheck } = list
 const { fields: _fields, ...noFields } = list
 const { add: _add, ...noAdd } = list
+
+// Not an error: each thing that a session can be.
+export const sessions = [{ user }, { user, ends: new Date(), onStay: () => {} }, { user, ended: { onSubmit: () => {}, onPasskey: () => {} } }, { user, ended: { provider } }]
+  .map((session) => <Shell name="A" current="#" nav={[n]} session={session}>A</Shell>)
 
 // Not an error: the two ways to sign in.
 export const doors = [<SignIn name="A" provider={provider} />, <SignIn name="A" onSubmit={() => {}} onPasskey={() => {}} />]
@@ -177,6 +182,18 @@ export const broken = [
   <SignIn name="A" />,
   // @ts-expect-error a provider has a name, for its button and its sentences
   <SignIn name="A" provider={{ onPress: () => {} }} />,
+  // @ts-expect-error a session that is about to end can be made longer (WCAG 2.2.1)
+  <Shell name="A" current="#" nav={[n]} session={{ user, ends: new Date() }}>A</Shell>,
+  // @ts-expect-error a session is about to end or over, not both
+  <Shell name="A" current="#" nav={[n]} session={{ user, ends: new Date(), onStay: () => {}, ended: { onSubmit: () => {} } }}>A</Shell>,
+  // @ts-expect-error the library has to know who is signed in, to tell another person apart
+  <Shell name="A" current="#" nav={[n]} session={{ ended: { onSubmit: () => {} } }}>A</Shell>,
+  // @ts-expect-error after the end a person can sign in
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: {} }}>A</Shell>,
+  // @ts-expect-error with a password or through a provider, not a mix
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { provider, onSubmit: () => {} } }}>A</Shell>,
+  // @ts-expect-error the same with a passkey
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { provider, onPasskey: () => {} } }}>A</Shell>,
   // @ts-expect-error on a phone only the icon of this button stays
   <Workbench title="A" add={{ label: 'A', href: '#' }}>A</Workbench>,
   // @ts-expect-error something that failed to load can be tried again

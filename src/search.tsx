@@ -60,7 +60,7 @@ export function PanelSearch({ entries, corner, main, named, onOpen, onFollow }: 
     const key = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.defaultPrevented) return
       // A dialog or a sheet asks something first.
-      if (document.querySelector('.croft-dialog, .croft-sheet')) return
+      if (document.querySelector('.croft-dialog, .croft-sheet, .croft-signin')) return
       e.preventDefault()
       if (open) { input.current?.focus(); return }
       const at = document.activeElement

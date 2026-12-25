@@ -184,8 +184,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   button. The project gives: the actions in the order of use, to `Pane actions` or `MapScreen side`. (types for the
   row, person for the order)
 - **One main button at a time.** It has the accent as its fill. `Button` cannot be the main one. A page with a
-  form gets no `action`. A page with `save` has its main button in the bar. While fields are open in the right
-  column, their "Save" is the main button. Any other one, such as the `action` of the page or the "Save" of the bar,
+  form gets no `action`. A page with `save` has its main button in the box at the bottom. While fields are open in the right
+  column, their "Save" is the main button. Any other one, such as the `action` of the page or the "Save" of the box,
   turns gray like a usual button and still works. It has the accent again when the fields close. The project gives:
   the one action that matters most on each screen. (types for `Button`, `save` and the gray, test for the form)
 - **What cannot be used says why.** A button, a menu item or a switch that cannot be used stays in the order of the
@@ -205,9 +205,14 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - A **command to a device** changes the button at once (sending, waiting). It changes the state only after the effect.
   Words name a missing answer. Nothing is sent again by itself. The project gives: how long to wait for an answer.
   (person)
-- **A lost connection** shows one bar at the bottom center, the same on every screen: "No connection since 09:42"
-  and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
-  data on screen, how to try again, and what it switches off. (types for the bar, person for switching off)
+- **A lost connection** shows a row in the box at the bottom center, the same on every screen: "No connection since
+  09:42" and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
+  data on screen, how to try again, and what it switches off. (types for the row, person for switching off)
+- **The end of a session** is a row of the same box, with a button to stay (`Shell session`). After it the person signs
+  in within the box, over the page, which is blurred and out of reach. What was typed stays for the same person, and is
+  gone for another, which the box says before ([rules](docs/session.md#the-end-of-a-session)). The project gives: who
+  is signed in, when it ends, how to stay and how to sign in. (types for the ways, test for the box, person for the
+  time of the warning)
 - **Work that runs for minutes or longer** shows a turning mark beside the bell on every screen, only while it runs.
   The mark opens its own list, "Running", with the progress, the time left and "Stop" when the work can stop
   (`Shell work`). With motion turned off the mark stands still. When the work ends, the app takes it away and puts the
@@ -230,11 +235,11 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   mark in the center, one sentence and the way out: "Try again", or a link to the list. The mark is red for a
   failure and gray for a missing entry. The menu stays. The project gives: the sentence, how to try again and the
   way back, and the words of the link. (types for the look, person for using it)
-- **Settings are saved together.** On a page of settings nothing is in force before "Save" (`Page save`). One bar at
-  the bottom center collects the changes of the whole page and says how many wait. When a save fails, the bar keeps
-  them and gives the reason. A page with `save` takes no `action`. The look, such as the theme, may show at once as a
+- **Settings are saved together.** On a page of settings nothing is in force before "Save" (`Page save`). A row of
+  the box at the bottom center collects the changes of the whole page and says how many wait. When a save fails, the row
+  keeps them and gives the reason. A page with `save` takes no `action`. The look, such as the theme, may show at once as a
   preview. Outside a page of settings a switch acts at once. The project gives: how many values differ, and why a save
-  failed. (types for the bar and `action`, person for holding the changes back)
+  failed. (types for the row and `action`, person for holding the changes back)
 - **Leaving with unsaved changes asks first:** a link, Back or closing the tab. Cancel and
   Discard do not ask, because they say what they do. With fields in the right column, Escape and another row of the
   list ask too. Back asks only in browsers with the Navigation API (tested in Chrome only). A move that the app makes
@@ -283,9 +288,10 @@ stays as narrow as settings, so that it does not look half empty. The project gi
   that is not among the options is left out. The project gives: `address` on `useFilter`, `useDateFilter` and
   `useSorted`, `useAddress` for the search, `useOpenEntry` for the open entry, and what is secret. (person)
 - **Actions on selected rows** are in a bar at the bottom center, over the list. The list does not move, and its last
-  row scrolls clear of the bar. Boxes at the bottom stack in one order. The bar for selected rows or for saving is the
-  lowest. The lost connection is above it, then on a phone the button for new entries. A message with "Undo" is on top. Use `Workbench selection`, not buttons
-  between the tools. (types for the place, person for the use)
+  row scrolls clear of the bar. What floats at the bottom stacks in one order. The bar of selected rows is the lowest,
+  above it the one box for the session, the connection and unsaved changes, then on a phone the button for new entries,
+  and a message with "Undo" on top. Use `Workbench selection`, not buttons between the tools. (types for the place,
+  person for the use)
 - **Menu:** up to 5 main items. The rest go in named groups. On a phone the menu is a bar at the bottom that never
   scrolls and has at most five places. A panel with an account always has "More" there, as one of the five, so a
   menu of up to four entries, those of the groups counted, stands in the bar whole beside it. Without an account a

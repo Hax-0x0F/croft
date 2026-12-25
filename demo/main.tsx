@@ -13,6 +13,7 @@ import { CatalogLong, PINNED } from './long'
 import { CatalogParts } from './parts'
 import { DeviceForm, DevicePage, Devices, Disk, NoDevice, Overview, Settings, type Data, type Settled } from './screens'
 import { daysTo, f, go, now, NOW, SINCE_DAYS, upper, useHash } from './shared'
+import { useDemoSession } from './session'
 import { THEME } from './theme'
 
 export const BRANDS = {
@@ -86,6 +87,7 @@ function App({ blank }: { blank: boolean }) {
   const [changes, setChanges] = useState(blank ? [] : CHANGES)
   const [ended, setEnded] = useState<readonly Copy[]>([])
   const faults = useFault()
+  const signed = useDemoSession(!!faults.lost)
   const copying = useCopying(blank)
   // The copy of the photo server takes hours, so it is always under way here.
   const [server, setServer] = useState(!blank)
@@ -128,9 +130,9 @@ function App({ blank }: { blank: boolean }) {
   const good = ended.map((c): Notice => ({ id: `made-${c.id}`, tone: 'off', text: `Kopia gotowa: ${nameOf(c.device)}`, note: upper(f.when(c.at)), href: `#/copies/${c.id}` }))
   const item = (href: string, label: string, Icon: typeof Database) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
   return (
-    <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}>
+    <CroftProvider lang="pl" now={signed.now} theme={look.theme} brand={BRANDS[look.brand]}>
       <Shell
-        name="Kopie" notices={[...noticesOf(data, blank), ...good]} work={work} lost={faults.lost} account={{ name: YOU, items: [{ label: 'Wyloguj się', href: '#/sign-in' }] }} help={section === 'settings' ? undefined : HELP[section] ?? HELP['']} logo={<Database size={20} aria-hidden />} current={section === 'files' ? '#/copies' : section && section !== 'first' ? `#/${section}` : '#/'}
+        name="Kopie" notices={[...noticesOf(data, blank), ...good]} work={work} lost={faults.lost} session={signed.session} account={{ name: signed.user.name, items: [...signed.switches, { label: 'Wyloguj się', href: '#/sign-in' }] }} help={section === 'settings' ? undefined : HELP[section] ?? HELP['']} logo={<Database size={20} aria-hidden />} current={section === 'files' ? '#/copies' : section && section !== 'first' ? `#/${section}` : '#/'}
         nav={[item('#/', 'Stan', ShieldCheck), item('#/devices', 'Urządzenia', HardDrive), item('#/copies', 'Kopie', Layers), item('#/disk', 'Dysk', ChartColumn), item('#/settings', 'Ustawienia', Cog)]}
         more={[{ title: 'Makieta', items: [item('#/catalog', 'Komponenty', LayoutGrid), item('#/faults', 'Awarie', Unplug)] }, ...(section === 'catalog' && id === 'long' ? [{ title: 'Przypięte', items: PINNED }] : [])]}
       >{(screens[section] ?? screens[''])()}</Shell>

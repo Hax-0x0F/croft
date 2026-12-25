@@ -7,12 +7,12 @@ import { useTexts } from './texts'
 import type { Action } from './types'
 
 /** Tells the shell how much room something at the bottom takes, so that nothing else there covers it. */
-export function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' | '--toast' | '--foot' | '--lost' | '--fresh') {
+export function useRoomBelow(ref: RefObject<HTMLElement | null>, name: '--bar' | '--toast' | '--foot' | '--editfoot' | '--tray' | '--fresh') {
   useLayoutEffect(() => {
     const el = ref.current!
     const shell = el.closest<HTMLElement>('.croft-shell')
     if (!shell) return
-    const observer = new ResizeObserver(() => shell.style.setProperty(name, `${el.offsetHeight + 16}px`))
+    const observer = new ResizeObserver(() => shell.style.setProperty(name, `${el.offsetHeight && el.offsetHeight + 16}px`))
     observer.observe(el)
     return () => { observer.disconnect(); shell.style.removeProperty(name) }
   }, [ref, name])

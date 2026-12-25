@@ -151,6 +151,41 @@
         return many(type(field, 'Archiwum'), sent, must(alert), held(field, 'Archiwum'), sent, must(alert), held(field, 'Archiwum'))
       }
       const [formAlert, paneAlert] = ['.croft-form > .croft-notice[role="alert"]:has(+ .croft-actions)', '.croft-panel-foot > .croft-notice[role="alert"]:first-child']
+      // The session of the backups demo: 'warn', 'end' and 'end-provider' (demo/session.tsx). The password `zle` is wrong.
+      const session = (detail) => (d) => d.defaultView.dispatchEvent(new d.defaultView.CustomEvent('demo-session', { detail }))
+      const [pass, mail, gone] = ['.croft-signin input[type="password"]', '.croft-signin input[type="email"]', none('.croft-signin')]
+      const signedOut = (how = 'end') => many(session(how), must('.croft-signin[open]'))
+      const again = many(type(pass, 'dobre'), button('Zaloguj się'), gone)
+      const marek = many(button('To nie ja'), type(mail, 'marek@example.com'), type(pass, 'dobre'), button('Zaloguj się'), gone)
+      // What is typed before the end. The focus is there, and after signing in it is there again.
+      const device = '.croft-form .croft-field:nth-of-type(1) input'
+      const typed = (sel) => many(type(sel, 'Archiwum'), focus(sel))
+      // Nothing of the page takes the focus while the box is up.
+      const shut = (d) => { const el = d.querySelector('.croft-main input'); el.focus(); if (d.activeElement === el) throw new Error('Pole pod pudełkiem bierze fokus') }
+      const value = (sel, text) => sees((d) => d.querySelector(sel)?.value === text, `Pole nie ma wartości „${text}”: ${sel}`)
+      const offline = many(select('Połączenie'), options('Zerwane na stałe'), (d) => { d.defaultView.location.hash = '#/settings' }, click('.croft-switch'), must('.croft-save'), must('.croft-lost'))
+      const SESSION = [
+        ['/index.html#/settings', 'pudełko: ostrzeżenie o sesji', many(session('warn'), must('.croft-ending'), shows('5:00'))],
+        ['/index.html#/faults', 'pudełko: dwa wiersze', offline],
+        ['/index.html#/faults', 'pudełko: trzy wiersze', many(offline, session('warn'), must('.croft-ending button[aria-disabled]')), [1200, 390, [1200, 500], [390, 600]]],
+        ['/index.html#/devices/laptop', 'pudełko: nad przyciskami prawej kolumny', many(button('Zmień', 1), session('warn'), must('.croft-ending'))],
+        ['/index.html#/settings', 'sesja przedłużona', many(session('warn'), button('Przedłuż'), none('.croft-ending'), focused('h1'))],
+        ['/index.html#/devices/new', 'koniec sesji z hasłem', many(typed(device), signedOut(), focused(pass), shut), [1200, 390, [1200, 500], [390, 600]]],
+        ['/index.html#/devices/new', 'koniec sesji z dostawcą', many(typed(device), signedOut('end-provider'), focused('.croft-signin-ways > .croft-button'), shows('niezapisane zmiany przepadną'))],
+        ['/index.html#/faults', 'koniec sesji bez połączenia', many(offline, signedOut())],
+        ['/index.html#/devices/new', 'koniec sesji: złe hasło', many(signedOut(), type(pass, 'zle'), button('Zaloguj się'), must('.croft-signin .croft-error'), focused(pass))],
+        ['/index.html#/devices/new', 'koniec sesji: odmowa dostawcy', many(signedOut('end-refused'), shows('To konto nie ma tu dostępu.'), shows('Użyj innego konta'))],
+        ['/index.html#/faults', 'koniec sesji: dostawca nie odpowiada', many(offline, signedOut('end-provider'), button('Użyj konta Klon'), shows('Klon nie odpowiada.'))],
+        ['/index.html#/devices/new', 'koniec sesji: inna osoba przed logowaniem', many(typed(device), signedOut(), button('To nie ja'), focused(mail), shows('Przepadną niezapisane zmiany z konta: Anna Lis.')), [1200, 390, [390, 600]]],
+        ['/index.html#/devices/new', 'koniec sesji: inna osoba bez zmian', many(signedOut(), button('To nie ja'), focused(mail), without('Przepadną'))],
+        // What was typed is there after signing in again, and gone after another person signed in, on the same screen.
+        ['/index.html#/devices/new', 'po zalogowaniu wpis w formularzu zostaje', many(typed(device), signedOut(), again, value(device, 'Archiwum'), focused(device))],
+        ['/index.html#/devices/new', 'po zalogowaniu inną osobą wpis w formularzu znika', many(typed(device), signedOut(), marek, value(device, ''), focused('h1'))],
+        ['/index.html#/devices/laptop', 'po zalogowaniu wpis w prawej kolumnie zostaje', many(button('Zmień', 1), typed('.croft-edit input'), signedOut(), again, value('.croft-edit input', 'Archiwum'), focused('.croft-edit input'))],
+        ['/index.html#/devices/laptop', 'po zalogowaniu inną osobą prawa kolumna znika', many(button('Zmień', 1), typed('.croft-edit input'), signedOut(), marek, none('.croft-edit'), without('Archiwum'))],
+        ['/index.html#/settings', 'po zalogowaniu niezapisane ustawienia zostają', many(click('.croft-switch'), signedOut(), again, must('.croft-save'), shows('Niezapisane zmiany: 1'))],
+        ['/index.html#/settings', 'po zalogowaniu inną osobą zmiany ustawień znikają', many(click('.croft-switch'), signedOut(), marek, none('.croft-save'))],
+      ]
       // Rows that repeat: a new row is quiet until it is finished, and the focus goes where the person goes on.
       const [opened, field] = [click('.croft-change', 1), '.croft-band input']
       const added = many(button('Dodaj pozycję'), focused(field), none('.croft-band .croft-error'), key('Enter'), must('.croft-band .croft-error'), focused(field), escape, none('.croft-band'), focused('.croft-add button'), key('Enter'))
@@ -339,7 +374,7 @@
         ['/index.html#/catalog/long/queue', 'dymek w kolejce', focus('.croft-grid [data-key]')], ['/index.html#/catalog/long/queue', 'szczegóły', click('.croft-grid [data-key]')],
         ...['/index.html#/settings', '/index.html#/copies', '/index.html#/catalog', '/index.html#/sign-in', '/vacuum.html#/', '/soc.html#/'].map((url) => [url, 'telefon bokiem', sideways(), SIDEWAYS]),
         ['/index.html#/copies', 'telefon bokiem, szczegóły', sideways(click('.croft-grid [data-key]', 2)), SIDEWAYS], ['/index.html#/catalog', 'telefon bokiem, komunikat', sideways(many(click('.croft-repeat .croft-change'), button('Usuń'))), SIDEWAYS],
-        ...TABLES, ...WIDTHS, ...PARTS,
+        ...TABLES, ...WIDTHS, ...PARTS, ...SESSION,
         ['/index.html#/catalog/long/queue', 'kolumna z długą nazwą poszerzona', many(handle(0), arrows('ArrowRight', 8), column(0, (w) => w > 340), column(1, (w) => w < 150), fitsList), [1200]],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -393,8 +428,8 @@
         for (const v of violations) found.push({ where, rule: v.id, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')}: ${n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message ?? ''}`), count: v.nodes.length })
         // Whatever floats must lie on top of the page: each of its items answers at its own centre.
         // What an open dialog or menu covers is out of reach on purpose.
-        const top = d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
-        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-dates button, .croft-times button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-find a, .croft-places a, .croft-places button, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
+        const top = d.querySelector('.croft-signin') ? '.croft-signin' : d.querySelector('.croft-dialog') ? '.croft-dialog' : d.querySelector('.croft-popup[data-open]') ? '.croft-popup' : d.querySelector('.croft-sheet') ? '.croft-sheet' : ''
+        for (const el of d.querySelectorAll('.croft-popup .croft-item, .croft-dialog .croft-button, .croft-toast .croft-button, .croft-tray .croft-button, .croft-signin .croft-button, .croft-signin .croft-link-button, .croft-dates button, .croft-times button, .croft-sheet .croft-button, .croft-bar .croft-button, .croft-notices a, .croft-find a, .croft-places a, .croft-places button, .croft-shell > .croft-panel .croft-icon, .croft-shell:not([data-help], [data-edit]) .croft-panel-foot > .croft-button, .croft-panel[data-editing] > .croft-panel-foot > .croft-button')) {
           // A long list stays drawn, unseen, after it closes.
           if ((top && !el.closest(top)) || !el.checkVisibility()) continue
           const r = el.getBoundingClientRect()

@@ -44,6 +44,9 @@ const TEXTS = {
     noEmail: 'Wpisz e-mail.', noUserName: 'Wpisz nazwę użytkownika.', refusedName: 'Nazwa użytkownika albo hasło się nie zgadza.', noPassword: 'Wpisz hasło.', refused: 'E-mail albo hasło się nie zgadza.', unreachable: 'Serwer nie odpowiada. Spróbuj za chwilę.',
     code: 'Wpisz kod', codeLabel: 'Kod, 6 cyfr', sentTo: 'Wysłaliśmy go na', resend: 'Wyślij nowy kod', resent: 'Wysłaliśmy nowy kod.', codeShort: 'Kod ma 6 cyfr.', codeRefused: 'Kod się nie zgadza.', otherWay: 'Zaloguj się inaczej', signingIn: 'Trwa logowanie.',
     useAccount: (name: string) => `Użyj konta ${name}`, otherAccount: 'Użyj innego konta', providerSilent: (name: string) => `${name} nie odpowiada. Spróbuj za chwilę.`,
+    endsIn: 'Sesja skończy się za', endsAt: (at: string) => `Sesja skończy się o ${at}.`, stay: 'Przedłuż', stayOffline: 'Najpierw musi wrócić połączenie.',
+    signInAgain: 'Zaloguj się ponownie', signInOwn: 'Zaloguj się na swoje konto', notMe: 'To nie ja', backTo: (name: string) => `Wróć do konta: ${name}`, wrongPassword: 'Hasło się nie zgadza.',
+    willBeLost: (name: string) => `Przepadną niezapisane zmiany z konta: ${name}.`, otherLoses: 'Po zalogowaniu na inne konto niezapisane zmiany przepadną.',
     providerRefused: (ask?: string) => `To konto nie ma tu dostępu. Użyj innego${ask ? ` albo poproś o dostęp: ${ask}` : ''}.`,
   },
   en: {
@@ -86,6 +89,9 @@ const TEXTS = {
     noEmail: 'Enter your email.', noUserName: 'Enter your user name.', refusedName: 'The user name or the password is wrong.', noPassword: 'Enter your password.', refused: 'The email or the password is wrong.', unreachable: 'The server does not answer. Try again in a moment.',
     code: 'Enter the code', codeLabel: 'Code, 6 digits', sentTo: 'We sent it to', resend: 'Send a new code', resent: 'We sent a new code.', codeShort: 'The code has 6 digits.', codeRefused: 'The code is wrong.', otherWay: 'Sign in another way', signingIn: 'Signing in.',
     useAccount: (name: string) => `Use your ${name} account`, otherAccount: 'Use another account', providerSilent: (name: string) => `${name} does not answer. Try again in a moment.`,
+    endsIn: 'The session ends in', endsAt: (at: string) => `The session ends at ${at}.`, stay: 'Stay signed in', stayOffline: 'The connection has to come back first.',
+    signInAgain: 'Sign in again', signInOwn: 'Sign in to your account', notMe: 'This is not me', backTo: (name: string) => `Back to ${name}`, wrongPassword: 'The password is wrong.',
+    willBeLost: (name: string) => `Unsaved changes of ${name} will be lost.`, otherLoses: 'If you sign in to another account, the unsaved changes will be lost.',
     providerRefused: (ask?: string) => `This account has no access here. Use another one${ask ? ` or ask for access: ${ask}` : ''}.`,
   },
 }

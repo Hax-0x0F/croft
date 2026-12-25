@@ -5,6 +5,18 @@ export const AppName = createContext('')
 export const GiveWay = createContext(() => {})
 /** The element of the Shell, for a column that belongs to the whole window and not to the page that opens it. */
 export const Frame = createContext<HTMLElement | null>(null)
+/** The one box at the bottom, for a row that belongs to the page. `undefined`: no `Shell`, so the row draws a box of its
+ *  own. `null`: the box is not there yet. */
+export const Tray = createContext<HTMLElement | null | undefined>(undefined)
+/** Says that something waits to be saved, and returns how to say that it does not. The box warns that it would be lost
+ *  if another person signed in. */
+export const Unsaved = createContext<(() => () => void) | undefined>(undefined)
+/** Internal: a row of the box leaves with the button that was pressed, and the focus must not fall out of the page. */
+export function useLeft(onLeft: (() => void) | undefined) {
+  const left = useRef(onLeft)
+  useEffect(() => { left.current = onLeft })
+  useEffect(() => () => { setTimeout(() => { if (document.activeElement === document.body) left.current?.() }) }, [])
+}
 export const useMedia = (query: string) => useSyncExternalStore(
   (changed) => { const m = matchMedia(query); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed) },
   () => matchMedia(query).matches,

@@ -225,9 +225,21 @@ For example (examples in code blocks are not rules):
 ### Bar
 
 - **Status:** in use
-- **Is:** a floating box at the bottom centre that stays while something holds. It has the actions for the selected
-  rows, the unsaved changes of a page of settings, or the lost connection.
-- **Is not:** the message with "Undo", which says what just happened and lies above the bars.
+- **Is:** the floating box of actions for the selected rows, at the bottom centre of a list.
+- **Is not:** the bottom box, or the message with "Undo", which says what just happened and lies above both.
+
+### Bottom box
+
+- **Status:** in use
+- **Is:** the one floating box at the bottom centre of the panel, with a row for each thing that goes on: the end of
+  the session, the lost connection and unsaved changes. After the end of a session the person signs in in it.
+- **Is not:** a box, which holds a group on the page, or a dialog that asks something.
+
+### Session
+
+- **Status:** in use
+- **PL:** sesja
+- **Is:** the time for which the server takes a person as signed in.
 
 ### Running work
 

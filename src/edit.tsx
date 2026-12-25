@@ -2,9 +2,9 @@ import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, us
 import { createPortal } from 'react-dom'
 import { ActionButton, Submit } from './button'
 import { Sends } from './checked'
-import { Message } from './content'
+import { Glyph, Message } from './content'
 import { AskConfirm } from './overlays'
-import { Frame, GiveWay, usePhone } from './screen'
+import { Frame, GiveWay, Tray, Unsaved, useLeft, usePhone } from './screen'
 import { SidePanel, useRoomBelow } from './side'
 import { numberText } from './format'
 import { LangContext, useTexts } from './texts'
@@ -22,6 +22,8 @@ function useUnsaved(changed: boolean, entries = false) {
   const [open, setOpen] = useState(false)
   const passing = useRef(false)
   const back = useRef<HTMLElement>(null)
+  const mark = useContext(Unsaved)
+  useEffect(() => { if (changed) return mark?.() }, [changed, mark])
   const ask = useCallback((go: () => void) => { back.current = document.activeElement as HTMLElement; setAsked({ go }); setOpen(true) }, [])
   useEffect(() => {
     if (!changed) return
@@ -93,7 +95,8 @@ function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefin
       // Nowhere: the body, or what holds the form, where WebKit puts the focus on a press of a button.
       const nowhere = !at || at.contains(form.current)
       // Otherwise the person has gone on to something outside the form.
-      if (!nowhere && !form.current?.contains(at)) return
+      // The bar of a page of settings lies outside of its page, in the box at the bottom.
+      if (!nowhere && !form.current?.contains(at) && !at?.closest('.croft-save')) return
       const first = firstRefused(form.current)
       if (first) first.focus()
       else if (nowhere) from.current?.focus()
@@ -233,17 +236,24 @@ export function EditPane<T extends object>({ title, submit, busy, error, onClose
       // Not for a key that a list of a field has sent here through React.
       onKeyDown={(e) => { if (e.key !== 'Escape' || !e.currentTarget.contains(e.target as Node)) return; e.stopPropagation(); if (changed) ask(onClose); else onClose() }}
       foot={
-        <footer className="croft-panel-foot">
+        <EditFoot>
           {failed && <Message key={sends} tone="bad">{failed}</Message>}
           <Submit label={submit ?? t.save} busy={busy} form={id} />
           <ActionButton action={{ label: t.cancel, onPress: onClose }} />
-        </footer>
+        </EditFoot>
       }
     >
       <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={{ sends, busy }}>{children}</Sends.Provider></form>
       {dialog}
     </SidePanel>, frame,
   )
+}
+
+/** The buttons of the fields in the right column. On a phone the box at the bottom stands above them. */
+function EditFoot({ children }: { children: ReactNode }) {
+  const foot = useRef<HTMLElement>(null)
+  useRoomBelow(foot, '--editfoot')
+  return <footer className="croft-panel-foot" ref={foot}>{children}</footer>
 }
 
 /** What waits on a page of settings. `changes` counts the values that differ from what is saved. */
@@ -255,19 +265,21 @@ export type Save = { changes: number; onSave: () => void; onDiscard: () => void
 function Waiting({ sends, changes, busy, error, onSave, onDiscard, onLeft }: Save & { sends: number; onLeft: () => void }) {
   const t = useTexts()
   const lang = useContext(LangContext)
-  const bar = useRef<HTMLDivElement>(null)
-  useRoomBelow(bar, '--bar')
+  const slot = useContext(Tray)
   // The bar takes its pressed button away, and the focus must not fall out of the page.
-  const left = useRef(onLeft)
-  useEffect(() => { left.current = onLeft })
-  useEffect(() => () => { setTimeout(() => { if (document.activeElement === document.body) left.current() }) }, [])
-  return (
-    <div className="croft-toast croft-save" ref={bar} role="group" aria-label={t.unsaved}>
+  useLeft(onLeft)
+  const row = (
+    <div className="croft-tray-row croft-save" role="group" aria-label={t.unsaved} data-bad={error ? '' : undefined}>
+      {error && <Glyph tone="bad" />}
       <p key={error ? sends : 'count'} role={error ? 'alert' : undefined}>{error ?? `${t.unsaved}: ${numberText(changes, lang)}`}</p>
-      <ActionButton action={{ label: t.save, onPress: onSave, busy }} kind="primary" />
-      <ActionButton action={{ label: t.discard, onPress: onDiscard, disabled: busy && t.saving }} />
+      <div>
+        <ActionButton action={{ label: t.save, onPress: onSave, busy }} kind="primary" />
+        <ActionButton action={{ label: t.discard, onPress: onDiscard, disabled: busy && t.saving }} />
+      </div>
     </div>
   )
+  // In the box at the bottom of the Shell, or without one in a box of its own.
+  return slot === undefined ? <div className="croft-tray">{row}</div> : slot && createPortal(row, slot)
 }
 /** Internal: what a page needs for `Page save`. `page` is its outermost element, `around` is for its fields, and `bar`
  *  is there only while something waits. */

@@ -32,6 +32,7 @@ this already.
 | A link in a `DataGrid` cell | gone | put it in the details |
 | Columns that stand on their own | `columns` of a `DataTable` takes one to five, which a plain array does not say | give them the type `TableColumns<T>`, also in place of `UpTo5<Column<T>>` |
 | `SignIn` | new, optional `login`; `onSubmit` gets the e-mail or the user name | a panel with user names gives `login="name"` |
+| `Shell` | new, optional `session` ([rules](session.md#the-session)) | give who is signed in, when the session ends and how to sign in again. Give the new `user` in the same update that takes `ended` away, keep nothing of a person around the `Shell`, and open a provider in a new window |
 | `SignIn` | new: `provider` in place of the password, for a panel that signs people in through an outside provider ([rules](session.md)) | give `provider`, keep the address that the person came from across the way there, and check it with `returnAddress` and again in the server |
 | A `DataTable` on a `Page` with `state` | draws five rows | give all rows and `allHref`. With more rows and no `allHref` it throws in development |
 | A list that the server gives in parts | new: `useParts`, and `parts` of `DataTable` and `DataGrid` in place of `rows` ([rules](lists.md#a-list-in-parts)) | replace its own pages or its own loading of parts. Give `sort` only to columns that the server can sort by, and hold the order in the app |
@@ -96,6 +97,8 @@ rest by itself.
 | One value in a cell | new: no second line, a state that is well stays as gray text | move the rest into the details |
 | Times, numbers, sizes and counts | the library writes them | give moments and numbers, delete own formats |
 | Lost connection, failed load, empty lists | new: one bar, `Failed`, three kinds of empty | give the time of the data, a sentence, how to try again, and switch off what cannot be sent |
+| The end of a session | new: a warning with a button to stay, and signing in over the page | give `Shell session`, at least 20 seconds before the end |
+| The box at the bottom | the bars of saving and of a lost connection are rows of one box | nothing, the library does it. A test that looks for `.croft-toast` no longer finds them |
 | Running work | new | give `Shell work` for what runs for minutes, and put its result into the notices |
 | A list can be sorted, and keeps its view in the address | new | give `sort` to columns that people compare, and `address` to filters and the order |
 | A value that people carry elsewhere has a copy button | new | `Code copy` for an address, a key or an identifier. A key is `secret` |

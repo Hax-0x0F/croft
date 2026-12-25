@@ -60,7 +60,7 @@
   /* ---- page */
   /* The width follows from what is on the page, so title, main button and boxes share both edges. The first rule is for
      settings, then a form, then two columns or a table that is the page. The top leaves the row of the corner free. */
-  .croft-page { --page: 864px; max-width: calc(var(--page) + 2 * var(--s-7)); margin-inline: auto; padding: 60px var(--s-7) calc(80px + var(--bar, 0px) + var(--lost, 0px)); }
+  .croft-page { --page: 864px; max-width: calc(var(--page) + 2 * var(--s-7)); margin-inline: auto; padding: 60px var(--s-7) calc(80px + var(--bar, 0px) + var(--tray, 0px)); }
   .croft-page:has(> .croft-form) { --page: 640px; }
   .croft-page:has(> :is(.croft-columns, .croft-table, .croft-empty)) { --page: 1264px; }
   .croft-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 24px; margin-bottom: var(--s-3); color: var(--ink-2); text-decoration: none; }
@@ -625,7 +625,7 @@
   .croft-bench-head h1 { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; min-height: 64px; padding: var(--s-2) calc(var(--corner) - var(--s-1)) var(--s-2) var(--s-2); }
   .croft-bench-head:not(:has(.croft-bench-tools)) { padding-bottom: 0; }
   .croft-bench-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .croft-bench-list { grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); padding-bottom: calc(var(--bar, 0px) + var(--toast, 0px) + var(--lost, 0px) + var(--fresh, 0px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
+  .croft-bench-list { grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0 var(--s-4) var(--s-4); padding-bottom: calc(var(--bar, 0px) + var(--toast, 0px) + var(--tray, 0px) + var(--fresh, 0px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); }
   .croft-bench-head h1 { font-size: 1.5rem; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; }
   /* A way back stands above the title, as on a page, and shares its row with the corner. */
   .croft-bench-head > .croft-back { min-height: 24px; margin: var(--s-3) 0 0 var(--s-1); }
@@ -749,17 +749,54 @@
   .croft-search > [data-hint] > input, .croft-search > [data-hint]::after { grid-area: 1 / 1; }
   .croft-search > [data-hint]::after { content: attr(data-hint); visibility: hidden; height: 0; overflow: hidden; padding-right: var(--s-1); white-space: pre; font: 400 var(--t-field) / 1.3 var(--font); }
   .croft-search input::placeholder { color: var(--ink-2); opacity: 1; }
-  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - max(var(--beside), var(--safe-right))) / 2); bottom: calc(var(--s-5) + var(--under) + var(--lost, 0px) + var(--stack, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - max(var(--beside), var(--safe-right)) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
+  .croft-toast { position: fixed; z-index: 10; left: calc(50% + (var(--left) - max(var(--beside), var(--safe-right))) / 2); bottom: calc(var(--s-5) + var(--under) + var(--tray, 0px) + var(--stack, 0px)); translate: -50%; display: flex; align-items: center; gap: var(--s-4); width: max-content; max-width: calc(100vw - var(--left) - max(var(--beside), var(--safe-right)) - 32px); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
 
-  /* From the bottom: the bar of selected rows or of settings, then the lost connection, then on a phone the entries that
-     came, then what just happened. */
-  .croft-lost { z-index: 9; bottom: calc(var(--s-5) + var(--under)); gap: var(--s-2); }
-  .croft-lost .croft-button { margin-left: var(--s-2); }
-  .croft-lost > .croft-glyph { color: var(--warn); }
-  .croft-save { z-index: 8; bottom: var(--s-5); gap: var(--s-2); padding: 10px var(--s-3) 10px var(--s-4); }
-  .croft-save p { margin-right: var(--s-2); }
-  .croft-save [role="alert"] { color: var(--bad); }
-  html:has(.croft-save, .croft-lost) { scroll-padding-bottom: 140px; }
+  /* The one box at the bottom: the end of the session, the lost connection and unsaved changes, a row for each. From the
+     bottom: the bar of selected rows, this box, then on a phone the entries that came, then what just happened. While
+     it has no row it takes no room and draws nothing, and stays in the page so that a screen reader hears what comes. */
+  .croft-tray { position: fixed; z-index: 8; left: calc(50% + (var(--left, 0px) - max(var(--beside, 0px), var(--safe-right))) / 2); bottom: calc(var(--s-5) + var(--under, 0px)); translate: -50%; width: min(460px, calc(100vw - var(--left, 0px) - max(var(--beside, 0px), var(--safe-right)) - 32px)); transition: bottom var(--move) var(--ease); }
+  .croft-tray:has(.croft-tray-row) { border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); box-shadow: 0 1px 2px var(--shadow), 0 12px 32px -12px var(--shadow); }
+  .croft-tray > :has(.croft-tray-row) ~ :has(.croft-tray-row) { border-top: 1px solid var(--line); }
+  .croft-tray-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: 52px; padding: 9px var(--s-3) 9px var(--s-4); transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateY(16px); } }
+  .croft-tray-row > p { min-width: 0; overflow-wrap: anywhere; }
+  .croft-tray-row > div { display: flex; gap: var(--s-2); margin-left: auto; }
+  .croft-tray-row > .croft-glyph { flex: none; color: var(--warn); }
+  .croft-tray-row[data-bad] > .croft-glyph { color: var(--bad); }
+  .croft-countdown { font-variant-numeric: tabular-nums; font-weight: 650; }
+  html:has(.croft-tray-row) { scroll-padding-bottom: 140px; }
+  html:has(.croft-tray > :has(.croft-tray-row) ~ :has(.croft-tray-row)) { scroll-padding-bottom: 260px; }
+  /* After the end of a session the box lies behind the one that signs in. */
+  .croft-shell[data-ended] .croft-tray { visibility: hidden; }
+
+  /* ---- signing in again, over the page, which is blurred so that nobody reads it */
+  .croft-signin { position: fixed; inset: auto auto var(--s-5) 50%; translate: -50%; width: min(840px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 2 * var(--s-5)); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-float); background: var(--sheet); color: var(--ink); box-shadow: 0 24px 64px -16px var(--shadow); transition: opacity var(--move), transform var(--move) var(--ease); @starting-style { opacity: 0; transform: translateY(16px); } }
+  .croft-signin::backdrop { background: var(--backdrop); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .croft-signin > div > .croft-tray-row { border-bottom: 1px solid var(--line); }
+  .croft-signin-body { display: flex; align-items: flex-start; gap: var(--s-6); padding: var(--s-4) var(--s-5) var(--s-5); }
+  .croft-signin-head { display: grid; justify-items: start; gap: var(--s-3); }
+  .croft-signin-head h2 { font-size: var(--t-l); font-weight: 650; line-height: 1.3; }
+  .croft-signin-head > [role="status"]:empty, .croft-signin-do > [role="alert"]:empty { position: absolute; }
+  .croft-signin-who { display: flex; align-items: center; gap: var(--s-3); overflow-wrap: anywhere; }
+  .croft-signin-who small { display: block; color: var(--ink-2); font-size: var(--t-s); }
+  .croft-signin-do { display: grid; flex: 1; gap: var(--s-3); min-width: 0; }
+  .croft-signin form { display: flex; align-items: flex-start; gap: var(--s-3); }
+  .croft-signin-fields { display: grid; flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+  .croft-signin-ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+  /* Beside the field, at the height of the field and not of its name. */
+  .croft-signin form > .croft-signin-ways { padding-top: 25px; }
+  .croft-signin[data-provider] { width: max-content; max-width: calc(100vw - 32px); }
+  .croft-signin[data-provider] .croft-signin-body { align-items: flex-end; gap: var(--s-7); }
+  .croft-signin[data-provider] .croft-signin-head { max-width: 320px; }
+  /* Another person: who it is comes first, with what goes, and then their fields, one row of them. */
+  .croft-signin[data-other]:not([data-provider]) { width: min(720px, calc(100vw - 32px)); }
+  .croft-signin[data-other]:not([data-provider]) .croft-signin-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .croft-signin[data-other] form { display: grid; gap: var(--s-4); }
+  .croft-signin[data-other] form > .croft-signin-ways { padding-top: 0; }
+  .croft-signin[data-other] form .croft-link-button { margin-left: auto; }
+  @media (width >= 720px) {
+    body:has(.croft-shell[data-side="open"]) .croft-signin { left: calc(50% + 112px); max-width: calc(100vw - 256px); }
+    body:has(.croft-shell[data-side="icons"]) .croft-signin { left: calc(50% + 32px); max-width: calc(100vw - 96px); }
+  }
 
   /* ---- fields in the right column */
   .croft-edit { display: grid; gap: var(--s-4); padding: var(--s-4) 0; }
@@ -912,7 +949,7 @@
   .croft-sheet > .croft-pick-list { display: block; padding: 0 var(--s-2) max(var(--s-2), env(safe-area-inset-bottom)); }
   .croft-sheet > .croft-pick-none { display: block; padding: var(--s-2) var(--s-4); }
   .croft-sheet > .croft-pick-none:empty { display: none; }
-  .croft-fresh { grid-area: 1 / 1; place-self: end center; z-index: 2; margin-bottom: calc(var(--s-2) + var(--bar, 0px) + var(--lost, 0px)); }
+  .croft-fresh { grid-area: 1 / 1; place-self: end center; z-index: 2; margin-bottom: calc(var(--s-2) + var(--bar, 0px) + var(--tray, 0px)); }
   .croft-fresh .croft-button { box-shadow: 0 6px 18px -6px var(--shadow); }
 
   /* ---- the rest of a phone menu, in a sheet of the same kind */
@@ -1131,9 +1168,20 @@
     .croft-notices, .croft-find { max-height: calc(var(--available-height) - 60px - env(safe-area-inset-bottom)); }
     .croft-bench-list { margin: 0 var(--s-2) var(--s-2); }
     :is(.croft-bench, .croft-map) { height: calc(100dvh - 60px - env(safe-area-inset-bottom)); }
-    .croft-toast { bottom: calc(68px + var(--under) + var(--lost, 0px) + var(--fresh, 0px) + var(--stack, 0px) + env(safe-area-inset-bottom)); }
-    .croft-lost { bottom: calc(68px + var(--under) + env(safe-area-inset-bottom)); }
-    .croft-save { bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .croft-toast { bottom: calc(68px + var(--under) + var(--tray, 0px) + var(--fresh, 0px) + var(--stack, 0px) + env(safe-area-inset-bottom)); }
+    .croft-tray { bottom: calc(68px + var(--under, 0px) + env(safe-area-inset-bottom)); width: calc(100vw - 32px); }
+    /* Above the buttons of the fields, which lie over the page. */
+    .croft-shell[data-edit] { --under: var(--editfoot, 0px); }
+    .croft-tray-row > .croft-glyph + p { flex: 1 1 0; }
+    /* Signing in again comes up from the bottom. */
+    .croft-signin, .croft-signin[data-provider], .croft-signin[data-other]:not([data-provider]) { inset: auto 0 0; translate: none; width: 100%; max-width: none; max-height: calc(100dvh - 32px); border-width: 0; border-radius: 16px 16px 0 0; }
+    .croft-signin-body, .croft-signin[data-provider] .croft-signin-body, .croft-signin[data-other]:not([data-provider]) .croft-signin-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding: var(--s-5) var(--s-4) max(var(--s-5), env(safe-area-inset-bottom)); }
+    .croft-signin form { display: grid; gap: var(--s-4); }
+    .croft-signin form > .croft-signin-ways { padding-top: 0; }
+    .croft-signin-fields { grid-auto-flow: row; grid-auto-columns: auto; }
+    .croft-signin-ways, .croft-signin[data-other] form > .croft-signin-ways { display: grid; }
+    .croft-signin[data-provider] .croft-signin-head { max-width: none; }
+    .croft-signin-ways > .croft-link-button, .croft-signin[data-other] form .croft-link-button { justify-self: center; min-height: 32px; margin: 0; }
     /* Two lines for each entry: its name and one value, then the rest in grey. */
     .croft-lines :is(td, td:first-child, td:last-child) { height: auto; padding: 10px var(--s-3); white-space: normal; vertical-align: top; }
     .croft-lines td:has(.croft-tick) { width: 40px; padding: 0 0 0 var(--s-2); }
@@ -1195,7 +1243,7 @@
     .croft-grid tbody tr[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
 
     /* What floats with a shadow alone keeps an edge. */
-    .croft-dialog, .croft-tip, .croft-sheet { border: 1px solid; }
+    .croft-dialog, .croft-tip, .croft-sheet, .croft-signin, .croft-tray:has(.croft-tray-row) { border: 1px solid; }
 
     /* Meters and the bars of charts. */
     .croft-meter-track { border: 1px solid CanvasText; }
