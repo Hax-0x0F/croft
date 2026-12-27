@@ -151,12 +151,12 @@
         return many(type(field, 'Archiwum'), sent, must(alert), held(field, 'Archiwum'), sent, must(alert), held(field, 'Archiwum'))
       }
       const [formAlert, paneAlert] = ['.croft-form > .croft-notice[role="alert"]:has(+ .croft-actions)', '.croft-panel-foot > .croft-notice[role="alert"]:first-child']
-      // The session of the backups demo: 'warn', 'end' and 'end-provider' (demo/session.tsx). The password `zle` is wrong.
+      // The session of the backups demo: 'warn', 'minute', 'under', 'end', 'end-provider' and 'end-refused'
+      // (demo/session.tsx). The password `zle` is wrong.
       const session = (detail) => (d) => d.defaultView.dispatchEvent(new d.defaultView.CustomEvent('demo-session', { detail }))
-      const [pass, mail, gone] = ['.croft-signin input[type="password"]', '.croft-signin input[type="email"]', none('.croft-signin')]
+      const [pass, mail, gone] = ['.croft-signin input[type="password"]', '.croft-gate input[type="email"]', none('.croft-signin')]
       const signedOut = (how = 'end') => many(session(how), must('.croft-signin[open]'))
       const again = many(type(pass, 'dobre'), button('Zaloguj się'), gone)
-      const marek = many(button('To nie ja'), type(mail, 'marek@example.com'), type(pass, 'dobre'), button('Zaloguj się'), gone)
       // What is typed before the end. The focus is there, and after signing in it is there again.
       const device = '.croft-form .croft-field:nth-of-type(1) input'
       const typed = (sel) => many(type(sel, 'Archiwum'), focus(sel))
@@ -164,27 +164,67 @@
       const shut = (d) => { const el = d.querySelector('.croft-main input'); el.focus(); if (d.activeElement === el) throw new Error('Pole pod pudełkiem bierze fokus') }
       const value = (sel, text) => sees((d) => d.querySelector(sel)?.value === text, `Pole nie ma wartości „${text}”: ${sel}`)
       const offline = many(select('Połączenie'), options('Zerwane na stałe'), (d) => { d.defaultView.location.hash = '#/settings' }, click('.croft-switch'), must('.croft-save'), must('.croft-lost'))
+      // "To nie ja" asks nothing about what was typed, also when the app changes the address for real, which the browser
+      // would ask about through `beforeunload`. The listener on the window hears the press after the library has.
+      const asks = (d) => { const e = new d.defaultView.Event('beforeunload', { cancelable: true }); d.defaultView.dispatchEvent(e); return e.defaultPrevented }
+      const notMe = async (d) => {
+        if (!asks(d)) throw new Error('Przed „To nie ja” przeglądarka nie pyta o wpisane')
+        let asked
+        d.defaultView.addEventListener('click', () => { asked = asks(d) }, { once: true })
+        await button('To nie ja')(d)
+        if (asked !== false) throw new Error('Po „To nie ja” przeglądarka nadal pyta o wpisane')
+        await must('.croft-gate')(d)
+        await gone(d)
+        if (d.querySelector('.croft-dialog')) throw new Error('Po „To nie ja” jest pytanie o niezapisane zmiany')
+      }
+      // Whoever signs in on the sign-in screen is at the start of the panel, and the form is empty.
+      const go = (hash) => (d) => { d.defaultView.location.hash = hash }
+      const start = sees((d) => d.defaultView.location.hash === '#/' && d.querySelector('.croft-main h1'), 'Nie ma startu panelu')
+      const byPassword = many(type(mail, 'marek@example.com'), type('.croft-gate input[type="password"]', 'dobre'), button('Zaloguj'), type('.croft-otp input', '123456'), button('Zaloguj'), start)
+      const byProvider = many(button('Użyj konta Klon'), start)
+      const emptied = many(go('#/devices/new'), must(device), value(device, ''))
+      // In the last minute the button of the warning is the only one with the accent.
+      const ending = '.croft-ending[data-last]'
+      const fill = (el) => el.ownerDocument.defaultView.getComputedStyle(el).backgroundColor
+      const onlyOne = (sel) => sees((d) => {
+        const [warned, other] = [d.querySelector(`${ending} .croft-button[data-kind="primary"]`), d.querySelector(sel)]
+        return warned && other && fill(warned) !== fill(other)
+      }, `„Przedłuż” nie jest jedynym przyciskiem z akcentem obok: ${sel}`)
+      const [submit, saveButton, paneSave, pageAction] = ['.croft-form [type="submit"]', '.croft-save .croft-button[data-kind="primary"]', '.croft-panel-foot [type="submit"]', '.croft-main a.croft-button[data-kind="primary"]']
+      // Another account from the provider: nothing of the first person stays.
+      const another = many(signedOut('end-refused'), button('Użyj innego konta'), gone)
       const SESSION = [
-        ['/index.html#/settings', 'pudełko: ostrzeżenie o sesji', many(session('warn'), must('.croft-ending'), shows('5:00'))],
+        ['/index.html#/settings', 'pudełko: ostrzeżenie o sesji', many(session('warn'), must('.croft-ending'), none(ending), shows('5:00'))],
         ['/index.html#/faults', 'pudełko: dwa wiersze', offline],
         ['/index.html#/faults', 'pudełko: trzy wiersze', many(offline, session('warn'), must('.croft-ending button[aria-disabled]')), [1200, 390, [1200, 500], [390, 600]]],
         ['/index.html#/devices/laptop', 'pudełko: nad przyciskami prawej kolumny', many(button('Zmień', 1), session('warn'), must('.croft-ending'))],
         ['/index.html#/settings', 'sesja przedłużona', many(session('warn'), button('Przedłuż'), none('.croft-ending'), focused('h1'))],
+        // Less than a minute is left at the start.
+        ['/index.html#/devices/new', 'ostatnia minuta: jeden wiersz i formularz', many(typed(device), session('under'), onlyOne(submit), shows('Sesja skończy się za mniej niż minutę.'))],
+        ['/index.html#/settings', 'ostatnia minuta: dwa wiersze', many(click('.croft-switch'), session('under'), must('.croft-save'), onlyOne(saveButton)), [1200, 390, [390, 600]]],
+        ['/index.html#/devices/laptop', 'ostatnia minuta: nad przyciskami prawej kolumny', many(button('Zmień', 1), session('under'), onlyOne(paneSave)), [1200, 390, [390, 600]]],
+        ['/index.html#/devices', 'ostatnia minuta: przycisk strony', many(session('under'), onlyOne(pageAction))],
+        // Two seconds before the last minute: the row grows then, and a screen reader hears once more.
+        ['/index.html#/settings', 'sesja wchodzi w ostatnią minutę', many(click('.croft-switch'), session('minute'), must('.croft-ending'), none(ending), shows('Sesja skończy się o '), must(ending), shows('Sesja skończy się za mniej niż minutę.'), without('Sesja skończy się o '), onlyOne(saveButton))],
         ['/index.html#/devices/new', 'koniec sesji z hasłem', many(typed(device), signedOut(), focused(pass), shut), [1200, 390, [1200, 500], [390, 600]]],
-        ['/index.html#/devices/new', 'koniec sesji z dostawcą', many(typed(device), signedOut('end-provider'), focused('.croft-signin-ways > .croft-button'), shows('niezapisane zmiany przepadną'))],
+        ['/index.html#/devices/new', 'koniec sesji z dostawcą', many(typed(device), signedOut('end-provider'), focused('.croft-signin-ways > .croft-button'))],
         ['/index.html#/faults', 'koniec sesji bez połączenia', many(offline, signedOut())],
         ['/index.html#/devices/new', 'koniec sesji: złe hasło', many(signedOut(), type(pass, 'zle'), button('Zaloguj się'), must('.croft-signin .croft-error'), focused(pass))],
         ['/index.html#/devices/new', 'koniec sesji: odmowa dostawcy', many(signedOut('end-refused'), shows('To konto nie ma tu dostępu.'), shows('Użyj innego konta'))],
         ['/index.html#/faults', 'koniec sesji: dostawca nie odpowiada', many(offline, signedOut('end-provider'), button('Użyj konta Klon'), shows('Klon nie odpowiada.'))],
-        ['/index.html#/devices/new', 'koniec sesji: inna osoba przed logowaniem', many(typed(device), signedOut(), button('To nie ja'), focused(mail), shows('Przepadną niezapisane zmiany z konta: Anna Lis.')), [1200, 390, [390, 600]]],
-        ['/index.html#/devices/new', 'koniec sesji: inna osoba bez zmian', many(signedOut(), button('To nie ja'), focused(mail), without('Przepadną'))],
-        // What was typed is there after signing in again, and gone after another person signed in, on the same screen.
-        ['/index.html#/devices/new', 'po zalogowaniu wpis w formularzu zostaje', many(typed(device), signedOut(), again, value(device, 'Archiwum'), focused(device))],
-        ['/index.html#/devices/new', 'po zalogowaniu inną osobą wpis w formularzu znika', many(typed(device), signedOut(), marek, value(device, ''), focused('h1'))],
+        ['/index.html#/devices/new', '„To nie ja” z hasłem: ekran logowania', many(typed(device), signedOut(), notMe, focused('.croft-gate h1'))],
+        ['/index.html#/devices/new', '„To nie ja” z dostawcą: ekran logowania', many(typed(device), signedOut('end-provider'), notMe, must('.croft-gate[data-provider]'), focused('.croft-gate h1'))],
+        ['/index.html#/devices/new', 'po „To nie ja” i haśle wpis znika', many(typed(device), signedOut(), notMe, byPassword, emptied)],
+        ['/index.html#/devices/new', 'po „To nie ja” i dostawcy wpis znika', many(typed(device), signedOut('end-provider'), notMe, byProvider, emptied)],
+        // What was typed is there after the same person signed in again, and nothing is said.
+        ['/index.html#/devices/new', 'po zalogowaniu wpis w formularzu zostaje', many(typed(device), signedOut(), again, value(device, 'Archiwum'), focused(device), none('.croft-toast'))],
         ['/index.html#/devices/laptop', 'po zalogowaniu wpis w prawej kolumnie zostaje', many(button('Zmień', 1), typed('.croft-edit input'), signedOut(), again, value('.croft-edit input', 'Archiwum'), focused('.croft-edit input'))],
-        ['/index.html#/devices/laptop', 'po zalogowaniu inną osobą prawa kolumna znika', many(button('Zmień', 1), typed('.croft-edit input'), signedOut(), marek, none('.croft-edit'), without('Archiwum'))],
         ['/index.html#/settings', 'po zalogowaniu niezapisane ustawienia zostają', many(click('.croft-switch'), signedOut(), again, must('.croft-save'), shows('Niezapisane zmiany: 1'))],
-        ['/index.html#/settings', 'po zalogowaniu inną osobą zmiany ustawień znikają', many(click('.croft-switch'), signedOut(), marek, none('.croft-save'))],
+        ['/index.html#/devices/new', 'inne konto od dostawcy: wpis w formularzu znika', many(typed(device), another, value(device, ''), focused('h1'))],
+        ['/index.html#/devices/laptop', 'inne konto od dostawcy: prawa kolumna znika', many(button('Zmień', 1), typed('.croft-edit input'), another, none('.croft-edit'), without('Archiwum'))],
+        ['/index.html#/settings', 'inne konto od dostawcy: zmiany ustawień znikają', many(click('.croft-switch'), another, none('.croft-save'))],
+        ['/index.html#/faults', 'inne konto od dostawcy: otwarta wyszukiwarka znika', many(click(lens), type('.croft-find input', 'Laptop'), another, none('.croft-find'), click(lens), value('.croft-find input', ''))],
+        ['/index.html#/devices/new', 'inne konto od dostawcy: otwarta pomoc znika', many(click(help), must('.croft-help'), another, none('.croft-help'), focused('h1'))],
       ]
       // Rows that repeat: a new row is quiet until it is finished, and the focus goes where the person goes on.
       const [opened, field] = [click('.croft-change', 1), '.croft-band input']

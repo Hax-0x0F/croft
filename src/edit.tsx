@@ -4,7 +4,7 @@ import { ActionButton, Submit } from './button'
 import { Sends } from './checked'
 import { Glyph, Message } from './content'
 import { AskConfirm } from './overlays'
-import { Frame, GiveWay, Tray, Unsaved, useLeft, usePhone } from './screen'
+import { Frame, GiveWay, Tray, useLeft, usePhone, workDropped } from './screen'
 import { SidePanel, useRoomBelow } from './side'
 import { numberText } from './format'
 import { LangContext, useTexts } from './texts'
@@ -22,12 +22,10 @@ function useUnsaved(changed: boolean, entries = false) {
   const [open, setOpen] = useState(false)
   const passing = useRef(false)
   const back = useRef<HTMLElement>(null)
-  const mark = useContext(Unsaved)
-  useEffect(() => { if (changed) return mark?.() }, [changed, mark])
   const ask = useCallback((go: () => void) => { back.current = document.activeElement as HTMLElement; setAsked({ go }); setOpen(true) }, [])
   useEffect(() => {
     if (!changed) return
-    const passed = () => { const was = passing.current; passing.current = false; return was }
+    const passed = () => { const was = passing.current; passing.current = false; return was || workDropped() }
     const click = (e: MouseEvent) => {
       const target = e.target as HTMLElement
       const link = target.closest<HTMLAnchorElement>('a[href]')
@@ -44,7 +42,7 @@ function useUnsaved(changed: boolean, entries = false) {
       e.stopPropagation()
       ask(() => { passing.current = true; if (link.isConnected) link.click(); else location.assign(link.href) })
     }
-    const unload = (e: BeforeUnloadEvent) => e.preventDefault()
+    const unload = (e: BeforeUnloadEvent) => { if (!workDropped()) e.preventDefault() }
     const navigation = (window as { navigation?: Navigation }).navigation
     const travel = (event: Event) => {
       const e = event as Travel

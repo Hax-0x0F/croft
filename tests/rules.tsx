@@ -27,7 +27,7 @@ const { fields: _fields, ...noFields } = list
 const { add: _add, ...noAdd } = list
 
 // Not an error: each thing that a session can be.
-export const sessions = [{ user }, { user, ends: new Date(), onStay: () => {} }, { user, ended: { onSubmit: () => {}, onPasskey: () => {} } }, { user, ended: { provider } }]
+export const sessions = [{ user }, { user, ends: new Date(), onStay: () => {} }, { user, ended: { onNotMe: () => {}, onSubmit: () => {}, onPasskey: () => {} } }, { user, ended: { onNotMe: () => {}, provider } }]
   .map((session) => <Shell name="A" current="#" nav={[n]} session={session}>A</Shell>)
 
 // Not an error: the two ways to sign in.
@@ -185,15 +185,23 @@ export const broken = [
   // @ts-expect-error a session that is about to end can be made longer (WCAG 2.2.1)
   <Shell name="A" current="#" nav={[n]} session={{ user, ends: new Date() }}>A</Shell>,
   // @ts-expect-error a session is about to end or over, not both
-  <Shell name="A" current="#" nav={[n]} session={{ user, ends: new Date(), onStay: () => {}, ended: { onSubmit: () => {} } }}>A</Shell>,
+  <Shell name="A" current="#" nav={[n]} session={{ user, ends: new Date(), onStay: () => {}, ended: { onNotMe: () => {}, onSubmit: () => {} } }}>A</Shell>,
   // @ts-expect-error the library has to know who is signed in, to tell another person apart
-  <Shell name="A" current="#" nav={[n]} session={{ ended: { onSubmit: () => {} } }}>A</Shell>,
+  <Shell name="A" current="#" nav={[n]} session={{ ended: { onNotMe: () => {}, onSubmit: () => {} } }}>A</Shell>,
   // @ts-expect-error after the end a person can sign in
-  <Shell name="A" current="#" nav={[n]} session={{ user, ended: {} }}>A</Shell>,
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { onNotMe: () => {} } }}>A</Shell>,
+  // @ts-expect-error the app says what happens on "This is not me"
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { onSubmit: () => {} } }}>A</Shell>,
+  // @ts-expect-error the same with a provider
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { provider } }}>A</Shell>,
+  // @ts-expect-error the box signs in only the person of the session: no name beside the password
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { onNotMe: () => {}, onSubmit: (_password: string, _who: string) => {} } }}>A</Shell>,
+  // @ts-expect-error the same for a passkey
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { onNotMe: () => {}, onSubmit: () => {}, onPasskey: (_other: boolean) => {} } }}>A</Shell>,
   // @ts-expect-error with a password or through a provider, not a mix
-  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { provider, onSubmit: () => {} } }}>A</Shell>,
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { onNotMe: () => {}, provider, onSubmit: () => {} } }}>A</Shell>,
   // @ts-expect-error the same with a passkey
-  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { provider, onPasskey: () => {} } }}>A</Shell>,
+  <Shell name="A" current="#" nav={[n]} session={{ user, ended: { onNotMe: () => {}, provider, onPasskey: () => {} } }}>A</Shell>,
   // @ts-expect-error on a phone only the icon of this button stays
   <Workbench title="A" add={{ label: 'A', href: '#' }}>A</Workbench>,
   // @ts-expect-error something that failed to load can be tried again

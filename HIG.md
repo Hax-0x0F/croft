@@ -186,7 +186,8 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **One main button at a time.** It has the accent as its fill. `Button` cannot be the main one. A page with a
   form gets no `action`. A page with `save` has its main button in the box at the bottom. While fields are open in the right
   column, their "Save" is the main button. Any other one, such as the `action` of the page or the "Save" of the box,
-  turns gray like a usual button and still works. It has the accent again when the fields close. The project gives:
+  turns gray like a usual button and still works. It has the accent again when the fields close. In the last minute of a
+  session the button of its warning is the main one, and every other turns gray the same way. The project gives:
   the one action that matters most on each screen. (types for `Button`, `save` and the gray, test for the form)
 - **What cannot be used says why.** A button, a menu item or a switch that cannot be used stays in the order of the
   keyboard, and a tip says why on hover, on focus and on tap. When it is about permission, the tip also says who can
@@ -208,11 +209,12 @@ stays as narrow as settings, so that it does not look half empty. The project gi
 - **A lost connection** shows a row in the box at the bottom center, the same on every screen: "No connection since
   09:42" and "Connect now" (`Shell lost`). The app switches off what cannot be sent. The project gives: the time of the
   data on screen, how to try again, and what it switches off. (types for the row, person for switching off)
-- **The end of a session** is a row of the same box, with a button to stay (`Shell session`). After it the person signs
-  in within the box, over the page, which is blurred and out of reach. What was typed stays for the same person, and is
-  gone for another, which the box says before ([rules](docs/session.md#the-end-of-a-session)). The project gives: who
-  is signed in, when it ends, how to stay and how to sign in. (types for the ways, test for the box, person for the
-  time of the warning)
+- **The end of a session** is a row of the same box, with a button to stay (`Shell session`). In the last minute the row
+  grows and its button is the only main one. After the end the same person signs in within the box, over the page, which
+  is blurred and out of reach, and what was typed stays. "This is not me" leads to the sign-in screen, where whoever
+  signs in starts anew ([rules](docs/session.md#the-end-of-a-session)). The project gives: who is signed in, when it
+  ends, how to stay, how to sign in and the sign-in screen. (types for the ways and for "This is not me", test for the
+  box, person for the time of the warning)
 - **Work that runs for minutes or longer** shows a turning mark beside the bell on every screen, only while it runs.
   The mark opens its own list, "Running", with the progress, the time left and "Stop" when the work can stop
   (`Shell work`). With motion turned off the mark stands still. When the work ends, the app takes it away and puts the

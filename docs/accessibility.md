@@ -11,7 +11,7 @@ done, and [ADR 0003](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0003-w
 | 1.4.3, 1.4.11 Contrast | `pnpm check` computes all color pairs, `defineBrand` rejects an unreadable accent |
 | 1.4.10 Reflow | the layout at 390 px has no sideways page scroll, except in a map. A `DataGrid` has two lines for each entry there |
 | 1.4.13 Content on hover or focus | a tip stays while the pointer is over it, and Escape closes it |
-| 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing. Before a session ends a row says so and one press stays, and after it what was typed is kept for the same person (person for the time of the warning) |
+| 2.2.1 Timing | a message with "Undo" stays until someone closes it or does the next thing. Before a session ends a row says so and one press stays, a screen reader hears it again in the last minute, and after the end what was typed is kept for the same person (person for the time of the warning) |
 | 2.4.1, 2.4.2 Navigation | "Skip to content", "Skip the list" before a long list, the tab title |
 | 2.4.3 Focus order | focus on the title of a new screen, the bar for selected rows comes before the list, a removed pill, bar or row of the bottom box passes the focus on, signing in again takes the focus and gives it back, and Tab out of the list under the bell closes it and leaves the focus on the bell |
 | 2.4.11 Focus visible | a map element selected with the keyboard moves into view |

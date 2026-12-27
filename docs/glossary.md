@@ -232,7 +232,7 @@ For example (examples in code blocks are not rules):
 
 - **Status:** in use
 - **Is:** the one floating box at the bottom centre of the panel, with a row for each thing that goes on: the end of
-  the session, the lost connection and unsaved changes. After the end of a session the person signs in in it.
+  the session, the lost connection and unsaved changes. After the end of a session the same person signs in in it.
 - **Is not:** a box, which holds a group on the page, or a dialog that asks something.
 
 ### Session

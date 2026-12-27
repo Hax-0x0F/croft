@@ -7,28 +7,28 @@ import { TextField } from './controls'
 import { formats } from './format'
 import { NowContext } from './moment'
 import { here, type Provider } from './provider'
-import { useLeft } from './screen'
+import { dropWork, markMoved, useLeft } from './screen'
 import { LangContext, useTexts } from './texts'
 
 /** Who is signed in, as the box names them. `id` tells two people apart, and `note`, such as an e-mail, stands under the
  *  name. */
 export type SessionUser = { id: string; name: string; note?: string }
-/** How a person signs in again after the end of a session. */
+/** How the person whose session has ended signs in again. */
 export type SignInAgain = {
   problem?: 'refused' | 'unreachable'
   /** Sent, and not answered yet. */
   busy?: boolean
+  /** "This is not me": show `SignIn` in place of the `Shell`. Whoever signs in there starts anew, at the start of the
+   *  panel, and nothing asks about unsaved changes on the way. */
+  onNotMe: () => void
 } & (
   | {
     provider?: never
-    /** What another person signs in with: an e-mail address or a user name. */
-    login?: 'email' | 'name'
-    /** `other` is what another person typed for their e-mail or user name. Without it, the person of the session. */
-    onSubmit: (password: string, other?: string) => void
-    /** Leave it out when the panel has no passkeys. Without `other`, take only a passkey of the person of the session. */
-    onPasskey?: (other: boolean) => void
+    onSubmit: (password: string) => void
+    /** Leave it out when the panel has no passkeys. Take only a passkey of the person of the session. */
+    onPasskey?: () => void
   }
-  | { provider: Provider; login?: never; onSubmit?: never; onPasskey?: never }
+  | { provider: Provider; onSubmit?: never; onPasskey?: never }
 )
 /** The session of the panel, for `Shell`. `user` is who is signed in, or was when it ended. */
 export type Session = { user: SessionUser } & (
@@ -46,7 +46,8 @@ const everySecond = (changed: () => void) => {
   const timer = setInterval(changed, 1000)
   return () => clearInterval(timer)
 }
-/** Internal: the row that warns before the end (WCAG 2.2.1). A screen reader hears the hour once, not the count. */
+/** Internal: the row that warns before the end (WCAG 2.2.1). A screen reader hears the hour once, not the count, and once
+ *  more that the end is near. In the last minute the row grows and its button is the main one (croft.css). */
 export function EndingRow({ ends, onStay, staying, offline, onLeft }: { ends: Date; onStay: () => void; staying?: boolean; offline: boolean; onLeft: () => void }) {
   const t = useTexts()
   const lang = useContext(LangContext)
@@ -55,10 +56,10 @@ export function EndingRow({ ends, onStay, staying, offline, onLeft }: { ends: Da
   const left = useSyncExternalStore(everySecond, read, read)
   useLeft(onLeft)
   return (
-    <div className="croft-tray-row croft-ending">
+    <div className="croft-tray-row croft-ending" data-last={left <= 60 || undefined}>
       <Glyph tone="warn" />
-      <p role="alert"><span aria-hidden="true">{t.endsIn} <span className="croft-countdown">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span></span><span className="croft-only">{t.endsAt(formats(lang, now).clock(ends))}</span></p>
-      <div><ActionButton action={{ label: t.stay, busy: staying, disabled: offline && t.stayOffline, onPress: onStay }} /></div>
+      <p role="alert"><span aria-hidden="true">{t.endsIn} <span className="croft-countdown">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span></span><span className="croft-only">{left > 60 ? t.endsAt(formats(lang, now).clock(ends)) : t.endsSoon}</span></p>
+      <div><ActionButton action={{ label: t.stay, busy: staying, disabled: offline && t.stayOffline, onPress: onStay }} kind={left > 60 ? 'secondary' : 'primary'} /></div>
     </div>
   )
 }
@@ -73,24 +74,21 @@ function Way({ label, icon, busy, waiting, primary, onPress }: { label: string; 
 }
 
 /** Internal: signing in again, in the box, over the page. A modal dialog of the browser, so that the rest of the page is
- *  out of reach of the keyboard and of a screen reader, whatever lies on it. `dirty`: something waits to be saved, and
- *  it goes if another person signs in. `lost` is the row of the lost connection, which lies behind. */
-export function Ended({ user, way, dirty, lost, home }: {
-  user: SessionUser; way: SignInAgain; dirty: boolean; lost?: ReactNode
+ *  out of reach of the keyboard and of a screen reader, whatever lies on it. `lost` is the row of the lost connection,
+ *  which lies behind. */
+export function Ended({ user, way, lost, home }: {
+  user: SessionUser; way: SignInAgain; lost?: ReactNode
   /** Takes the focus when the place where the person was is gone. */
   home: () => void
 }) {
   const t = useTexts()
   const id = useId()
   const box = useRef<HTMLDialogElement>(null)
-  const [other, setOther] = useState(false)
-  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
   // A refusal speaks about what was sent, not about what the person types now.
   const [edited, setEdited] = useState(false)
   const { problem, busy, provider } = way
-  const byName = !provider && way.login === 'name'
   const wrong = busy || edited ? undefined : problem
   const first = () => box.current?.querySelector<HTMLElement>('input:not([hidden]), .croft-signin-ways > .croft-button')?.focus()
 
@@ -103,6 +101,7 @@ export function Ended({ user, way, dirty, lost, home }: {
     el.showModal()
     first()
     return () => {
+      dropWork(false)
       el.close()
       // After the new content is drawn: another person has another page.
       setTimeout(() => {
@@ -112,35 +111,23 @@ export function Ended({ user, way, dirty, lost, home }: {
       })
     }
   }, [])
-  const shown = useRef(other)
-  useEffect(() => {
-    if (shown.current === other) return
-    shown.current = other
-    first()
-  }, [other])
   // Back from the server: the field to correct has the focus. A button that waited let go of it.
-  useEffect(() => {
-    if (busy || !problem) return
-    const field = box.current?.querySelector<HTMLElement>(problem === 'refused' && !other ? 'input[type="password"]' : 'input:not([hidden])')
-    if (field) field.focus()
-    else first()
-  }, [problem, busy, other])
+  useEffect(() => { if (!busy && problem) first() }, [problem, busy])
 
-  const swap = () => { setOther(!other); setEmail(''); setPassword(''); setSent(false); setEdited(true) }
   const send = () => {
     setSent(true)
-    if (other && !email.trim()) return box.current?.querySelector<HTMLElement>('input:not([hidden])')?.focus()
-    if (!password) return box.current?.querySelector<HTMLElement>('input[type="password"]')?.focus()
+    if (!password) return first()
     setEdited(false)
-    way.onSubmit!(password, other ? email.trim() : undefined)
+    way.onSubmit!(password)
   }
+  // The sign-in screen takes the focus to its title, and nothing asks about what was typed.
+  const leave = () => { dropWork(true); markMoved(); way.onNotMe() }
   const status = wrong === 'unreachable' ? (provider ? t.providerSilent(provider.name) : t.unreachable)
-    : wrong === 'refused' ? (provider ? t.providerRefused(provider.ask) : other ? (byName ? t.refusedName : t.refused) : undefined)
+    : wrong === 'refused' && provider ? t.providerRefused(provider.ask)
     : undefined
-  const loses = dirty && (other ? t.willBeLost(user.name) : provider && t.otherLoses)
   return createPortal(
     <dialog
-      ref={box} className="croft-signin" data-other={other || undefined} data-provider={provider ? '' : undefined} aria-labelledby={id}
+      ref={box} className="croft-signin" data-provider={provider ? '' : undefined} aria-labelledby={id}
       // Signing in is the only way out. Escape or the back gesture of a phone would otherwise close it.
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation() } }}
       onCancel={(e) => e.preventDefault()}
@@ -149,31 +136,27 @@ export function Ended({ user, way, dirty, lost, home }: {
       {lost}
       <div className="croft-signin-body">
         <div className="croft-signin-head">
-          <h2 id={id}>{other ? t.signInOwn : t.signInAgain}</h2>
-          {!other && <div className="croft-signin-who"><span className="croft-avatar" aria-hidden="true">{initialsOf(user.name)}</span><span>{user.name}{user.note && <small>{user.note}</small>}</span></div>}
-          <div role="status">{loses && <p className="croft-status" data-tone="warn" data-form="sentence"><Glyph tone="warn" />{loses}</p>}</div>
-          {!other && <button type="button" className="croft-link-button" aria-disabled={busy || undefined} onClick={busy ? undefined : swap}>{t.notMe}</button>}
+          <h2 id={id}>{t.signInAgain}</h2>
+          <div className="croft-signin-who"><span className="croft-avatar" aria-hidden="true">{initialsOf(user.name)}</span><span>{user.name}{user.note && <small>{user.note}</small>}</span></div>
+          <button type="button" className="croft-link-button" aria-disabled={busy || undefined} onClick={busy ? undefined : leave}>{t.notMe}</button>
         </div>
         <div className="croft-signin-do">
           <div role="alert">{status && <p className="croft-status" data-tone="bad" data-form="sentence"><Glyph tone="bad" />{status}</p>}</div>
           {provider ? (
             <div className="croft-signin-ways">
-              <Way primary busy={busy} icon={provider.icon} label={wrong === 'refused' ? t.otherAccount : wrong === 'unreachable' ? t.retry : other ? t.otherAccount : t.useAccount(provider.name)}
-                onPress={() => { setEdited(false); provider.onPress({ back: here(), other: other || wrong === 'refused' }) }} />
-              {other && <button type="button" className="croft-link-button" aria-disabled={busy || undefined} onClick={busy ? undefined : swap}>{t.backTo(user.name)}</button>}
+              <Way primary busy={busy} icon={provider.icon} label={wrong === 'refused' ? t.otherAccount : wrong === 'unreachable' ? t.retry : t.useAccount(provider.name)}
+                onPress={() => provider.onPress({ back: here(), other: wrong === 'refused' })} />
             </div>
           ) : (
-            <form noValidate autoCapitalize={byName ? 'none' : undefined} spellCheck={byName ? false : undefined} onSubmit={(e) => { e.preventDefault(); if (!busy) send() }}>
-              {/* A password manager takes the name from here, when the field for it is not asked. */}
-              {!other && <input type="text" autoComplete="username" value={user.note ?? user.name} readOnly hidden />}
+            <form noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) send() }}>
+              {/* A password manager takes the name from here. */}
+              <input type="text" autoComplete="username" value={user.note ?? user.name} readOnly hidden />
               <div className="croft-signin-fields">
-                {other && <TextField key="who" label={byName ? t.userName : t.email} type={byName ? 'text' : 'email'} autoComplete="username" value={email} onChange={(v) => { setEmail(v); setEdited(true) }} error={sent && !email.trim() ? (byName ? t.noUserName : t.noEmail) : undefined} />}
-                <TextField key="password" label={t.password} type="password" autoComplete="current-password" value={password} onChange={(v) => { setPassword(v); setEdited(true) }} error={sent && !password ? t.noPassword : wrong === 'refused' && !other ? t.wrongPassword : undefined} />
+                <TextField label={t.password} type="password" autoComplete="current-password" value={password} onChange={(v) => { setPassword(v); setEdited(true) }} error={sent && !password ? t.noPassword : wrong === 'refused' ? t.wrongPassword : undefined} />
               </div>
               <div className="croft-signin-ways">
                 <Submit label={t.signIn} busy={busy} />
-                {way.onPasskey && <Way icon={<KeyRound size={16} aria-hidden />} label={t.passkey} waiting={busy} onPress={() => { setEdited(false); way.onPasskey!(other) }} />}
-                {other && <button type="button" className="croft-link-button" aria-disabled={busy || undefined} onClick={busy ? undefined : swap}>{t.backTo(user.name)}</button>}
+                {way.onPasskey && <Way icon={<KeyRound size={16} aria-hidden />} label={t.passkey} waiting={busy} onPress={() => { setEdited(false); way.onPasskey!() }} />}
               </div>
             </form>
           )}

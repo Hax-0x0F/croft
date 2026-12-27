@@ -3,7 +3,7 @@ import { Menu } from '@base-ui/react/menu'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { Bell, ChevronRight, CircleHelp, Ellipsis, LoaderCircle, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { Glyph, Meter } from './content'
 import { Cut, isLongText } from './cut'
 import { percentText } from './format'
@@ -12,7 +12,7 @@ import { MenuList, type MenuItem } from './overlays'
 import { EndingRow, Ended, initialsOf, type Session } from './session'
 import { ActionButton } from './button'
 import { Still, Time } from './moment'
-import { AppName, Frame, GiveWay, markMoved, Tray, Unsaved, useLeft, useMedia, usePhone } from './screen'
+import { AppName, Frame, GiveWay, markMoved, Tray, useLeft, useMedia, usePhone } from './screen'
 import { PanelSearch, type SearchEntry } from './search'
 import { SidePanel, useRoomBelow } from './side'
 import { LangContext, useTexts } from './texts'
@@ -220,11 +220,7 @@ function Bells({ notices, corner, bell }: { notices: readonly Notice[]; corner: 
   )
 }
 
-/** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
- *  holds what belongs to the whole app: the search, running work, notices, which open in a list under the bell, and
- *  help, which opens in the right column in the place of the details. The account is at the bottom of the sidebar, and
- *  on a phone, which has none, the last group of "More" in the bottom bar. @beta */
-export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', search, notices, work, lost, session, help, account, children }: {
+type ShellProps = {
   name: string; logo?: ReactNode; nav: UpTo5<NavItem>; more?: readonly NavGroup[]; current: string
   /** How it starts; the person's own choice is remembered. A medium-wide window starts with icons. */
   sidebar?: 'open' | 'icons'
@@ -237,21 +233,32 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
   /** Set while the panel has no connection. The app also switches off what cannot be sent. */
   lost?: Lost
   /** Who is signed in, when the session is about to end, and how to sign in again after it (docs/session.md). When
-   *  another `user.id` comes, the screen starts anew, so that nothing typed by one person is shown to another. */
+   *  another `user.id` comes, the panel starts anew, so that nothing typed or opened by one person is shown to another. */
   session?: Session
   /** About the screen in view. This is the only place for explanations. */
   help?: readonly HelpItem[]
   account?: Account; children: ReactNode
-}) {
-  const t = useTexts()
+}
+
+/** App frame. A sidebar on desktop that the person can fold to icons, a bottom bar on a phone. The top right corner
+ *  holds what belongs to the whole app: the search, running work, notices, which open in a list under the bell, and
+ *  help, which opens in the right column in the place of the details. The account is at the bottom of the sidebar, and
+ *  on a phone, which has none, the last group of "More" in the bottom bar. @beta */
+export function Shell(props: ShellProps) {
+  // Another person: the panel starts anew, so that nothing of the one before stays: not what they typed, not a search
+  // or a list that they left open, and not the help.
+  const id = props.session?.user.id
+  const [sitting, setSitting] = useState({ id, turn: 0 })
+  if (props.session && id !== sitting.id) setSitting({ id, turn: sitting.turn + (sitting.id === undefined ? 0 : 1) })
+  // Kept here, for the focus that signing in gives back to the new content.
   const main = useRef<HTMLElement>(null)
+  return <Panel key={sitting.turn} main={main} {...props} />
+}
+
+function Panel({ name, logo, nav, more = [], current, sidebar = 'open', search, notices, work, lost, session, help, account, children, main }: ShellProps & { main: RefObject<HTMLElement | null> }) {
+  const t = useTexts()
   const menu = useRef<HTMLElement>(null)
   const place = useCurrentPlace(menu, current)
-  // Another person: all that the one before typed goes, with the screen that held it.
-  const [sitting, setSitting] = useState({ id: session?.user.id, turn: 0 })
-  if (session && session.user.id !== sitting.id) setSitting({ id: session.user.id, turn: sitting.turn + (sitting.id === undefined ? 0 : 1) })
-  const [waiting, setWaiting] = useState(0)
-  const unsaved = useCallback(() => { setWaiting((n) => n + 1); return () => setWaiting((n) => n - 1) }, [])
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   const tray = useRef<HTMLDivElement>(null)
   useRoomBelow(tray, '--tray')
@@ -339,7 +346,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
           </nav>
           {!phone && accountMenu}
         </aside>
-        <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}><GiveWay value={giveWay}><Frame value={frame}><Tray value={slot}><Unsaved value={unsaved}><Fragment key={sitting.turn}>{children}</Fragment></Unsaved></Tray></Frame></GiveWay></AppName></main>
+        <main className="croft-main" ref={main} tabIndex={-1}><AppName value={name}><GiveWay value={giveWay}><Frame value={frame}><Tray value={slot}>{children}</Tray></Frame></GiveWay></AppName></main>
         {/* One box for all that holds: each row has its place, and the one for unsaved changes comes from the page. */}
         <div className="croft-tray" ref={tray}>
           <div>{session?.ends && <EndingRow ends={session.ends} onStay={session.onStay} staying={session.staying} offline={!!lost} onLeft={home} />}</div>
@@ -378,7 +385,7 @@ export function Shell({ name, logo, nav, more = [], current, sidebar = 'open', s
         )}
         {session?.ended && (
           <Ended
-            user={session.user} way={session.ended} dirty={waiting > 0} home={home}
+            user={session.user} way={session.ended} home={home}
             // Without its tip: a tip would lie under the box.
             lost={<div role="status">{lost && <Still value={true}><LostRow {...lost} /></Still>}</div>}
           />

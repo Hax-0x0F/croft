@@ -126,13 +126,15 @@ function App({ blank }: { blank: boolean }) {
     catalog: () => (id === 'parts' ? <CatalogParts key={rest[0]} kind={rest[0]} /> : id === 'orders' ? <Orders /> : id === 'order' ? <OrderForm /> : id === 'items' ? <FestOrder key={hash} count={rest[0]} /> : id === 'failed' ? <CatalogFailed /> : id === 'missing' ? <CatalogMissing /> : id === 'start' ? <CatalogStart /> : id === 'list' ? <CatalogList /> : id === 'wide' ? <CatalogWide /> : id === 'long' ? <CatalogLong key={rest[0]} at={rest[0]} /> : id === 'formats' ? <Formats /> : <Catalog />),
     faults: () => <Faults {...faults} />,
   }
-  if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>
+  if (section === 'sign-in') return <CroftProvider lang="pl" now={now} theme={look.theme} brand={BRANDS[look.brand]}><Door key={id} step={id} onIn={signed.arrive} name="Kopie" logo={<Database size={26} aria-hidden />} picture={<Shelf />} /></CroftProvider>
   const good = ended.map((c): Notice => ({ id: `made-${c.id}`, tone: 'off', text: `Kopia gotowa: ${nameOf(c.device)}`, note: upper(f.when(c.at)), href: `#/copies/${c.id}` }))
   const item = (href: string, label: string, Icon: typeof Database) => ({ href, label, icon: <Icon size={20} aria-hidden /> })
+  // Only on "Awarie", to see with the session that an open search does not pass to another person.
+  const search = section === 'faults' ? devices.map((d) => ({ kind: 'Urządzenia', name: d.name, href: `#/devices/${d.id}` })) : undefined
   return (
     <CroftProvider lang="pl" now={signed.now} theme={look.theme} brand={BRANDS[look.brand]}>
       <Shell
-        name="Kopie" notices={[...noticesOf(data, blank), ...good]} work={work} lost={faults.lost} session={signed.session} account={{ name: signed.user.name, items: [...signed.switches, { label: 'Wyloguj się', href: '#/sign-in' }] }} help={section === 'settings' ? undefined : HELP[section] ?? HELP['']} logo={<Database size={20} aria-hidden />} current={section === 'files' ? '#/copies' : section && section !== 'first' ? `#/${section}` : '#/'}
+        name="Kopie" search={search} notices={[...noticesOf(data, blank), ...good]} work={work} lost={faults.lost} session={signed.session} account={{ name: signed.user.name, items: [...signed.switches, { label: 'Wyloguj się', href: '#/sign-in' }] }} help={section === 'settings' ? undefined : HELP[section] ?? HELP['']} logo={<Database size={20} aria-hidden />} current={section === 'files' ? '#/copies' : section && section !== 'first' ? `#/${section}` : '#/'}
         nav={[item('#/', 'Stan', ShieldCheck), item('#/devices', 'Urządzenia', HardDrive), item('#/copies', 'Kopie', Layers), item('#/disk', 'Dysk', ChartColumn), item('#/settings', 'Ustawienia', Cog)]}
         more={[{ title: 'Makieta', items: [item('#/catalog', 'Komponenty', LayoutGrid), item('#/faults', 'Awarie', Unplug)] }, ...(section === 'catalog' && id === 'long' ? [{ title: 'Przypięte', items: PINNED }] : [])]}
       >{(screens[section] ?? screens[''])()}</Shell>
