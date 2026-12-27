@@ -1,0 +1,40 @@
+/* What the versions add to the library. Unlayered, so it wins over @layer croft. */
+.acts{position:fixed;z-index:20;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 12px;border-radius:8px;background:#39423f}
+.acts button{border:0;background:none;color:#fff;font:400 14px var(--font);text-decoration:underline;cursor:pointer}
+.s-fields{display:grid;gap:var(--s-4)}
+
+/* the last minute before the end of a session */
+[data-look="last-2"][data-last] .croft-ending{color:var(--bad)}
+[data-look="last-2"][data-last] .croft-ending>.croft-glyph{color:var(--bad)}
+[data-look="last-3"][data-last] .croft-ending{gap:var(--s-3);padding:var(--s-4)}
+[data-look="last-3"][data-last] .croft-ending>.croft-glyph{width:24px;height:24px}
+[data-look="last-3"][data-last] .croft-ending>p{font-size:var(--t-l);font-weight:600}
+[data-look="last-3"][data-last] .croft-ending .croft-button{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+/* One main button at a time: "Save" of the box and of a form is gray meanwhile. */
+[data-look="last-3"][data-last] :is(.croft-save,.croft-form) .croft-button[data-kind="primary"]{border-color:var(--line);background:var(--sheet);color:var(--ink)}
+@media(max-width:719px){[data-look="last-3"][data-last] .croft-ending>p{font-size:var(--t-m)}}
+
+/* "This is not me" beside the buttons */
+body:has([data-look="beside"]) .croft-signin:not([data-other]) .croft-signin-head>.croft-link-button{display:none}
+.q-beside{margin-left:auto}
+@media(max-width:719px){.q-beside{margin:0}}
+
+/* two people changed several fields */
+body .q-clash{width:min(620px,calc(100vw - 32px));max-width:none}
+.q-field{min-width:0;margin:0;padding:0;border:0}
+.q-field legend{margin-bottom:var(--s-1);padding:0;font-weight:600}
+.q-field .croft-status{margin-top:var(--s-1)}
+.q-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.q-side{display:flex;align-items:flex-start;gap:var(--s-3);min-width:0;padding:var(--s-2) var(--s-3);border:1px solid var(--edge);border-radius:var(--r-control,8px);cursor:pointer;overflow-wrap:anywhere}
+.q-side input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}
+.q-side:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+.q-side:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.q-side input:focus-visible{outline:none}
+[data-bad] .q-side{border-color:var(--bad)}
+.q-side small,.q-table thead th{color:var(--ink-2);font-size:var(--t-s);font-weight:400}
+.q-side small{display:block}
+.q-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.q-table :is(th,td){padding:var(--s-2) var(--s-3) var(--s-2) 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.q-table thead th{padding-top:0;border:0}
+.q-table tbody th{font-weight:600}
+.q-table :is(th,td):first-child{width:26%}
