@@ -34,6 +34,7 @@ People and access:
   says why. A single action that they may not use stays, faded, with its reason.
 - After the end of a session the page is blurred until somebody signs in.
 - When a different person signs in then, the unsaved changes of the first one are lost. The box says so before.
+  (Replaced by [ADR 0010](0010-another-person-signs-in-on-the-sign-in-screen.md).)
 
 Words:
 
