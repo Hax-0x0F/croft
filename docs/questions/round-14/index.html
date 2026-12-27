@@ -20,7 +20,7 @@ h1{font-size:20px;font-weight:600}
 .own.go{padding:0 22px;border-radius:22px;background:#fff;color:#17201e;text-decoration:none}
 :is(button,input,textarea,a,iframe):focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 h2:focus{outline:none}
-#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
+#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;margin:16px 0 32px}
 #steps button{min-width:0;min-height:56px;padding:7px 0 0;border:0;border-top:4px solid #77827e;background:none;color:#d5dcda;font:500 15px/1.3 var(--font);text-align:left;display:flex;flex-direction:column;cursor:pointer}
 #steps span{font-size:13px;font-weight:400}
 #steps button[aria-current]{border-color:#fff;color:#fff;font-weight:700}
@@ -68,7 +68,7 @@ h3{font-size:20px}
 #out{flex-basis:100%}
 #out textarea{max-width:900px;resize:none;margin-top:12px}
 #out[hidden]{display:none}
-@media(max-width:1000px){.frame[data-w=phone]{order:-1}#steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.frame[data-w=phone]{order:-1}#steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.page{padding-top:12px}#steps{gap:4px 10px;margin:8px 0 20px}#steps button{font-size:13px;min-height:44px}#steps span{display:none}h2{font-size:26px}.pick b{font-size:18px}.pick em{margin-left:8px}}
 @media(max-width:480px){#steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#steps button{min-height:38px;padding-top:5px}}
 </style>
@@ -87,19 +87,13 @@ h3{font-size:20px}
 // end: on a narrow screen the window starts at its right end, where the versions differ.
 // opts: name, what it is and costs, whether it is how the library works today. pick: the index of my pick.
 const Q=[
-{id:'after',phone:true,name:'Po zalogowaniu',ask:'Czy po zalogowaniu panel ma coś powiedzieć?',note:'Sesja się skończyła, a pudełko na dole prosi o zalogowanie. Zaloguj Annę przyciskiem pod próbką albo wpisz dowolne hasło. Zobacz też „Sesja zaraz się skończy” i naciśnij „Przedłuż”. W próbkach, które wybrałeś wcześniej, była wiadomość, a w zbudowanej wersji jej nie ma.',height:680,wide:1200,panels:['Ustawienia domu, hasło','Nowe zamówienie, konto firmowe'],pick:0,opts:[
+{id:'after',phone:true,name:'Po zalogowaniu',ask:'Czy po zalogowaniu panel ma coś powiedzieć?',note:'Sesja się skończyła, a pudełko na dole prosi o zalogowanie. Zaloguj Annę przyciskiem pod próbką albo wpisz dowolne hasło. Zobacz też „Sesja zaraz się skończy” i naciśnij „Przedłuż”. Działa tu już to, co powiedziałeś: „To nie ja” prowadzi na ekran logowania, a kto się tam zaloguje, zaczyna od zera.',height:680,wide:1200,panels:['Ustawienia domu, hasło','Nowe zamówienie, konto firmowe'],pick:0,opts:[
  ['Nic, praca po prostu wraca','Rozmycie znika i wszystko stoi tam, gdzie stało. Nie ma czego zamykać. Cena: po „Przedłuż” wiersz znika bez słowa i nie wiadomo, na jak długo.',true],
  ['Krótka wiadomość na dole','„Zalogowano.” albo „Sesja potrwa jeszcze godzinę.” Pewność, że się udało. Cena: wiadomość stoi, aż ją ktoś zamknie, i mówi to, co już widać.']]},
 {id:'last',phone:true,name:'Ostatnia minuta',ask:'Czy w ostatniej minucie ostrzeżenie ma mocniej wołać?',note:'Zegar w próbkach zaczyna od 1:03, więc po trzech sekundach zobaczysz ostatnią minutę. Do tej pory wszystkie wersje są takie same. „Ostatnia minuta” pod próbką puszcza to od nowa.',height:680,wide:1200,panels:['Ustawienia domu','Nowe zamówienie'],pick:2,opts:[
  ['Nie, cały czas tak samo','Spokojnie: jeden wiersz od pierwszej do ostatniej sekundy, a po końcu i tak nic nie przepada. Cena: kto pisze i patrzy na górę ekranu, może go nie zauważyć.',true],
  ['Wiersz robi się czerwony','Widać go kątem oka. Cena: czerwień znaczy u nas błąd, a tu nic się nie zepsuło.'],
  ['Wiersz rośnie, a przycisk dostaje kolor','Większe litery i „Przedłuż” jako główny przycisk. Kolor dalej mówi „uwaga”, nie „błąd”. Cena: „Zapisz” na tę minutę szarzeje, bo główny przycisk może być tylko jeden.']]},
-{id:'next',phone:true,name:'Następna osoba',ask:'Gdzie zaczyna osoba, która zaloguje się po kimś innym?',note:'Sesja Anny się skończyła, a do ekranu siada Marek. Zaloguj go przyciskiem pod próbką. W obu wersjach wpisy Anny znikają. To ma być zalecenie dla aplikacji, bo to ona wybiera ekran.',height:680,wide:1200,panels:['Ustawienia domu','Nowe zamówienie'],pick:1,opts:[
- ['Na tym samym ekranie, od nowa','Ten sam adres, puste pola. Dobre, gdy dwie osoby robią to samo przy jednym komputerze. Cena: Marek widzi, co robiła Anna, i może nie mieć tam dostępu.',true],
- ['Na ekranie startowym','Marek zaczyna jak po zwykłym logowaniu. Tak było w próbce, którą wybrałeś. Cena: jeśli miał dokończyć to samo, musi tam wrócić.']]},
-{id:'notme',phone:true,name:'„To nie ja”',ask:'Gdzie ma stać „To nie ja”?',note:'Naciśnij je w obu wersjach, a potem wróć. Zobacz też drugi przykład, z logowaniem przez konto firmowe, i telefon.',height:620,wide:1200,panels:['Hasło','Konto firmowe'],pick:0,opts:[
- ['Pod nazwiskiem','Stoi przy tym, czego dotyczy: przy Annie Lis. Cena: na telefonie jest nad hasłem, więc oczy mijają je po drodze.',true],
- ['Obok przycisków logowania','Wszystkie sposoby wejścia są razem. Tak było w próbce, którą wybrałeś. Cena: rząd przycisków jest dłuższy, a link odrywa się od nazwiska.']]},
 {id:'clash',phone:true,name:'Dwie osoby',ask:'Dwie osoby zmieniły te same pola. Jak wybrać, co zostaje?',note:'To jest nowe i jeszcze niezbudowane. Dla jednego pola wybrałeś już okno z obiema wartościami. Tu różnią się trzy pola naraz, a w drugim przykładzie dwa. Naciśnij „Zapisz” także wtedy, gdy nic nie jest wybrane.',height:720,wide:1200,panels:['Zadanie, trzy pola','Ustawienia domu, dwa pola'],pick:0,opts:[
  ['Osobno dla każdego pola, nic nie jest zaznaczone','Trzeba świadomie wybrać każde, więc nikt przypadkiem nie skasuje cudzej pracy. Cena: przy trzech polach są trzy dodatkowe naciśnięcia.'],
  ['Jeden wybór dla wszystkiego','Tabela i dwa przyciski: moje albo tamte. Najszybciej. Cena: nie da się wziąć terminu Jana i zostawić swoich uwag.'],
@@ -107,11 +101,7 @@ const Q=[
 ];
 // The last page: one proposal each, with a small live example. id, name, proposal, height of the example.
 const D=[
-{id:'note',name:'Powód wpisany w oknie też się liczy',text:'Dziś pudełko ostrzega tylko o formularzach i ustawieniach. Powód wpisany w takim oknie albo zaczęty komentarz znika po zalogowaniu innej osoby bez słowa. Proponuję ostrzegać też o nich. Naciśnij „Sesja się skończyła” i zobacz zdanie z trójkątem.',height:600,wide:1000},
-{id:'sentence',name:'Ostrzeżenie przy koncie firmowym',text:'Przy koncie firmowym zdanie o utracie zmian stoi od razu, jeszcze przed „To nie ja”. Dostawca może sam zalogować inne konto, a wtedy na ostrzeżenie jest za późno.',height:560,wide:1000},
 {id:'lost',name:'Brak połączenia przy logowaniu',text:'Gdy nie ma połączenia, jego wiersz stoi też w pudełku do logowania. Od razu wiadomo, czemu logowanie się nie udaje.',height:560,wide:1000},
-{id:'key',name:'Klucz dostępu dla innej osoby',text:'„Użyj klucza dostępu” jest także wtedy, gdy loguje się ktoś inny. W próbce, którą wybrałeś, tego przycisku tam nie było.',height:560,wide:1000},
-{id:'names',sample:'key',name:'Nazwisko po dwukropku',text:'Biblioteka nie umie odmieniać nazwisk, więc pisze „z konta: Anna Lis” i „Wróć do konta: Anna Lis” zamiast „Anny Lis”. Trochę sztywno, ale nigdy z błędem.',height:560,wide:1000},
 ];
 const PHONE=390,PART='part',KEY='answers-14',LAST=Q.length-1+(D.length?1:0),$=(s)=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
 let state={},at=0,panel='a',dark=false;
@@ -121,7 +111,7 @@ const theme=()=>dark?'dark':'light';
 const src=(id,v)=>`sample.html#${id}/${v}/${panel}/${theme()}`;
 const nameOf=(q)=>{const c=state[q.id]?.choice;return c==='none'?'Żadna z tych':q.opts[c-1]?.[0]??''};
 const yesOf=(d)=>({yes:'Tak',no:'Nie'})[state['d-'+d.id]?.choice]??'';
-$('#steps').innerHTML=[...Q.map((q)=>q.name),...(D.length?['Krótkie decyzje']:[])].map((n,i)=>`<button type="button" data-at="${i}">${n}<span></span></button>`).join('');
+$('#steps').innerHTML=[...Q.map((q)=>q.name),...(D.length?['Krótka decyzja']:[])].map((n,i)=>`<button type="button" data-at="${i}">${n}<span></span></button>`).join('');
 const steps=()=>{for(const b of $('#steps').children){const i=+b.dataset.at;if(i===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   b.lastChild.textContent=Q[i]?nameOf(Q[i]):`${D.filter(yesOf).length} z ${D.length}`}
  $('#next').textContent=at===LAST?'Kopiuj odpowiedzi':'Dalej';$('#back').disabled=at===0};
@@ -138,7 +128,7 @@ const under=(n)=>`<p class="hint">Okno jest szersze niż ekran. Przesuń je w bo
 const radios=(name,label,items,on)=>`<div class="panels" role="radiogroup" aria-label="${label}">${items.map(([v,n])=>`<label><input type="radio" name="${name}" value="${v}" ${v===on?'checked':''}>${n}</label>`).join('')}</div>`;
 const question=()=>{const q=Q[at],{id,ask,note,height,wide,phone,opts,pick}=q,mine=state[id]??{};
  return `<h2 id="ask" tabindex="-1">${ask}</h2><p id="note">${note}</p>${radios('panel','Przykład',q.panels.map((n,i)=>['ab'[i],n]),panel)}<div class="set" role="radiogroup" aria-labelledby="ask">${opts.map(([n,d,now],i)=>`<div class="v"><label class="pick"><input type="radio" name="choice" value="${i+1}" ${mine.choice===String(i+1)?'checked':''}><b>${n}${now?'<em>Tak jest dziś</em>':''}</b><small>${d}${i===pick?' <strong>Mój typ.</strong>':''}</small></label><div class="frames">${frame(n,src(id,i+1),wide,height)}${phone?frame(`${n}, telefon`,src(id,i+1),'phone',height):''}</div>${under(n)}</div>`).join('')}</div><label class="none"><input type="radio" name="choice" value="none" ${mine.choice==='none'?'checked':''}>Żadna z tych</label>${area(ask,id)}`};
-const short=()=>`<h2 id="ask" tabindex="-1">Krótkie decyzje</h2><p id="note">To moje propozycje. Przy każdej jest mały przykład, który działa, oraz „Tak” albo „Nie”.</p><div class="short">${D.map(({id,sample,name,text,height,wide})=>`<section class="v d"><h3 id="h-${id}">${name}</h3><p>${text}</p><div class="yes" role="radiogroup" aria-labelledby="h-${id}">${[['yes','Tak'],['no','Nie']].map(([v,l])=>`<label><input type="radio" name="d-${id}" value="${v}" ${state['d-'+id]?.choice===v?'checked':''}>${l}</label>`).join('')}</div><div class="frames">${frame(name,src('d-'+(sample??id),1),PART,height,wide)}</div>${under(name)}${area(name,'d-'+id)}</section>`).join('')}</div>`;
+const short=()=>`<h2 id="ask" tabindex="-1">Krótka decyzja</h2><p id="note">To moja propozycja. Jest przy niej mały przykład, który działa, oraz „Tak” albo „Nie”.</p><div class="short">${D.map(({id,sample,name,text,height,wide})=>`<section class="v d"><h3 id="h-${id}">${name}</h3><p>${text}</p><div class="yes" role="radiogroup" aria-labelledby="h-${id}">${[['yes','Tak'],['no','Nie']].map(([v,l])=>`<label><input type="radio" name="d-${id}" value="${v}" ${state['d-'+id]?.choice===v?'checked':''}>${l}</label>`).join('')}</div><div class="frames">${frame(name,src('d-'+(sample??id),1),PART,height,wide)}</div>${under(name)}${area(name,'d-'+id)}</section>`).join('')}</div>`;
 const show=()=>{$('#here').innerHTML=Q[at]?question():short();
  for(const t of all('#here textarea'))t.value=state[t.dataset.for]?.note??'';fit();steps()};
 // The hash of a frame changes and its page stays. The sample listens to it.

@@ -1,8 +1,8 @@
 // What the samples of round 14 use: the window of a panel and the buttons under a sample.
 import { ClipboardList, House, LayoutGrid, Lightbulb, ListTodo, Package, Settings as Cog, ShieldCheck, Users } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Shell, Toast, type Lost, type NavItem, type Session, type UpTo5 } from '../../../src'
+import { Shell, SignIn, Toast, type Lost, type NavItem, type Session, type UpTo5 } from '../../../src'
 
 export type Props = { v: number; p: 'a' | 'b' }
 export type Act = readonly [id: string, label: string]
@@ -22,19 +22,6 @@ export function useActs(acts: readonly Act[], run: (id: string) => void) {
     ? createPortal(<div className="acts">{acts.map(([id, label]) => <button type="button" key={id} onClick={() => run(id)}>{label}</button>)}</div>, document.body)
     : null
 }
-/** A place that the library draws and gives no way into, such as the buttons for signing in again. */
-export function useSlot(selector: string) {
-  const [slot, setSlot] = useState<Element | null>(null)
-  useEffect(() => {
-    const look = () => setSlot(document.querySelector(selector))
-    look()
-    const watch = new MutationObserver(look)
-    watch.observe(document.body, { childList: true, subtree: true })
-    return () => watch.disconnect()
-  }, [selector])
-  return slot
-}
-
 const NAV = {
   home: { name: 'Mój dom', logo: <House size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Urządzenia', Lightbulb], ['Pokoje', LayoutGrid], ['Ustawienia', Cog]] },
   orders: { name: 'Zamówienia', logo: <Package size={20} aria-hidden />, items: [['Stan', ShieldCheck], ['Zamówienia', ClipboardList], ['Magazyn', Package], ['Ustawienia', Cog]] },
@@ -64,3 +51,9 @@ export function Win({ kind, here, who = 'Anna Lis', session, lost, said, onSaid,
     </div>
   )
 }
+
+/** The ordinary sign-in screen of the same panel. */
+export function Door({ kind, ...rest }: { kind: Kind } & DistributiveOmit<ComponentProps<typeof SignIn>, 'name' | 'logo'>) {
+  return <SignIn name={NAV[kind].name} logo={NAV[kind].logo} {...rest} />
+}
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never

@@ -14,10 +14,8 @@
 [data-look="last-3"][data-last] :is(.croft-save,.croft-form) .croft-button[data-kind="primary"]{border-color:var(--line);background:var(--sheet);color:var(--ink)}
 @media(max-width:719px){[data-look="last-3"][data-last] .croft-ending>p{font-size:var(--t-m)}}
 
-/* "This is not me" beside the buttons */
-body:has([data-look="beside"]) .croft-signin:not([data-other]) .croft-signin-head>.croft-link-button{display:none}
-.q-beside{margin-left:auto}
-@media(max-width:719px){.q-beside{margin:0}}
+/* Decided: no word about another person in the box. */
+body .croft-signin-head>[role="status"]{display:none}
 
 /* two people changed several fields */
 body .q-clash{width:min(620px,calc(100vw - 32px));max-width:none}

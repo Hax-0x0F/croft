@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CroftProvider } from '../../../src'
 import { Clash } from './clash'
-import { After, Last, Next, NotMe, SHORT } from './session'
+import { After, Last, SHORT } from './session'
 import type { Props } from './shared'
 
 // "Od nowa" loads the sample again and must not ask about its made-up changes.
@@ -21,7 +21,7 @@ HTMLElement.prototype.focus = function (options) { if (awake) focus.call(this, o
 const { showModal } = HTMLDialogElement.prototype
 HTMLDialogElement.prototype.showModal = function () { const quiet = !awake && !this.inert; if (quiet) this.inert = true; showModal.call(this); if (quiet) this.inert = false }
 
-const ALL: Record<string, (props: Props) => ReactNode> = { after: After, last: Last, next: Next, notme: NotMe, clash: Clash, ...SHORT }
+const ALL: Record<string, (props: Props) => ReactNode> = { after: After, last: Last, clash: Clash, ...SHORT }
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => { const f = () => { if (location.hash.includes('/')) setHash(location.hash) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
