@@ -17,6 +17,25 @@ same.
 - Confidence: confirmed for the order (2026-12-24). That a busy spell of this kind caused the CI failure on Linux is
   likely: the log does not say what kept the message.
 
+## WebKit resolves a relative address against the page that presses
+
+`/a11y.html` presses a button of a frame from the page around it. When that press runs `location.assign`,
+`location.replace` or `location.href =` with a relative address, such as `#/sign-in`, WebKit resolves the address
+against `/a11y.html`, and the frame loads the test page in place of its own screen. Chromium and Firefox stay on the
+address of the frame. A press inside the page stays there in all three, so people are not affected.
+
+So a demo or a state does not give these calls a relative address in code that a press runs. It uses `go` of
+`demo/shared.ts`, which sets `location.hash`, or an absolute address made from `location.href`, as `demo/soc/data.ts`
+does.
+
+- Evidence: CI run 52182104972 on commit 2b5c474: the four states of „To nie ja” failed in WebKit in all 16 layouts
+  with `Brakuje: .croft-gate`, and passed in Chromium and Firefox. In headless WebKit of Playwright 1.66.1 on macOS
+  they failed again, and passed with `location.hash` in place of `location.assign`. A press inside the page worked in
+  10 of 10 variants, by a real click and by script, in a frame and without one. A button in a frame, pressed by a
+  script of the outer page, was tried with each call in the three engines: only WebKit left the address of the frame,
+  and not with `location.hash` or an absolute address.
+- Confidence: confirmed (2026-12-27)
+
 ## The engine does not refuse a copy for the test
 
 A press made by script is not one of a person, yet headless WebKit and Firefox accept `navigator.clipboard.writeText`

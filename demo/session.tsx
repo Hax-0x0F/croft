@@ -6,7 +6,7 @@ import { Leaf } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Session, SignInAgain } from '../src'
 import { YOU } from './backups'
-import { NOW } from './shared'
+import { go, NOW } from './shared'
 
 const ANNA = { id: 'anna', name: YOU, note: 'anna@example.com' }
 const MAREK = { id: 'marek', name: 'Marek Wrona', note: 'marek@example.com' }
@@ -51,7 +51,7 @@ export function useDemoSession(lost: boolean) {
   const refuse = (why: 'refused' | 'unreachable') => later('enter', () => setProblem(why))
   // The sign-in screen has an address of its own here, so the panel goes there. The session stays ended until somebody
   // has signed in, so Back shows the box again.
-  const way = (door: string): Pick<SignInAgain, 'busy' | 'problem' | 'onNotMe'> => ({ busy: busy === 'enter', problem, onNotMe: () => location.assign(door) })
+  const way = (door: string): Pick<SignInAgain, 'busy' | 'problem' | 'onNotMe'> => ({ busy: busy === 'enter', problem, onNotMe: () => go(door) })
   const session: Session = mode === 'end' ? {
     user, ended: {
       ...way('#/sign-in'),
