@@ -4,7 +4,7 @@
 Usage:
   check_repo.py             # every check
   check_repo.py --managed   # only that the managed files are unchanged
-  check_repo.py --staged    # content checks on staged files only (pre-commit)
+  check_repo.py --staged    # content checks on staged files only, as they are in the index (pre-commit)
   check_repo.py --term WORD # print the glossary entries that name WORD
   check_repo.py --skips LOG # compare the skips in a test log with config.skips
 """
@@ -55,43 +55,79 @@ def check_managed(manifest):
         return [".baseline.json: missing; apply the baseline"]
     for rel, want in sorted(manifest.get("managed", {}).items()):
         if rel == "AGENTS.md#block":
-            text = common.read_text(ROOT / "AGENTS.md") or ""
+            text = (common.read_text(ROOT / "AGENTS.md") or "").replace("\r\n", "\n")
             block = common.agents_block(text)
             if block is None:
                 out.append("AGENTS.md: the baseline block markers are missing")
             elif common.sha256_bytes(block.encode("utf-8")) != want:
-                out.append("AGENTS.md: the baseline block was edited; put project rules above it")
+                out.append("AGENTS.md: the baseline block was edited; put project rules above it. `apply.py update --force` restores the block")
             continue
         path = ROOT / rel
-        if not path.exists():
+        if not common.exists(path):
             out.append(f"{rel}: managed file is missing")
-        elif common.sha256_file(path) != want:
-            out.append(f"{rel}: managed file was edited; change it in the baseline and re-apply")
-    settings = ROOT / ".claude" / "settings.json"
-    if manifest.get("claude_settings"):
-        try:
-            data = json.loads(settings.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            data = None
-        if not data:
-            out.append(".claude/settings.json: missing or not valid JSON")
-        else:
-            attr = data.get("attribution", {})
-            if attr.get("commit") != "" or attr.get("pr") != "":
-                out.append(".claude/settings.json: attribution.commit and attribution.pr must be empty")
-            if ".baseline/agent_hook.py" not in json.dumps(data.get("hooks", {})):
-                out.append(".claude/settings.json: the baseline hooks are missing")
-            elif "agent_hook.py pre-bash" not in json.dumps(data["hooks"].get("PreToolUse", [])):
-                out.append(".claude/settings.json: the baseline PreToolUse hook is missing; re-apply the baseline")
+        elif not common.same_as(common.read_bytes(path), want):
+            out.append(f"{rel}: managed file was edited; change it in the baseline, then `apply.py update --force` replaces this copy")
+    return out + (check_settings(manifest) if manifest.get("claude_settings") else [])
+
+
+# The hooks that apply.py writes into .claude/settings.json: (event, matcher, call of agent_hook.py), for each module.
+HOOKS = {
+    "core": [("SessionStart", None, "session-start --agent claude"), ("UserPromptSubmit", None, "prompt"),
+             ("PreToolUse", "Edit|Write|MultiEdit", "pre-edit"), ("PreToolUse", "Bash", "pre-bash"),
+             ("PostToolUse", "Edit|Write|MultiEdit", "post-edit"), ("PostToolUse", "Bash", "post-bash")],
+    "ops": [("PreToolUse", "Read|Grep|Glob", "pre-read")],
+}
+HOOK_COMMAND = 'python3 -I "$CLAUDE_PROJECT_DIR"/.baseline/agent_hook.py '
+
+
+def settings_hooks(data):
+    """{(event, matcher, command)} of a settings file. Entries of another shape are not ours, so they are left out."""
+    found, events = set(), data.get("hooks")
+    for event, entries in events.items() if isinstance(events, dict) else ():
+        for entry in entries if isinstance(entries, list) else ():
+            handlers = entry.get("hooks") if isinstance(entry, dict) else None
+            for handler in handlers if isinstance(handlers, list) else ():
+                # Any other key, such as async, timeout or if, can keep the hook from stopping a call.
+                if isinstance(handler, dict) and set(handler) == {"type", "command"} and handler["type"] == "command":
+                    found.add((event, str(entry.get("matcher") or ""), str(handler.get("command"))))
+    return found
+
+
+def check_settings(manifest):
+    """The keys of .claude/settings.json that the baseline owns. Every other hook and setting is the project's."""
+    rel = ".claude/settings.json"
+    try:
+        data = json.loads(common.read_bytes(ROOT / rel).decode("utf-8"))
+    except (OSError, ValueError):
+        data = None
+    if not data or not isinstance(data, dict):
+        return [f"{rel}: missing or not valid JSON"]
+    out, attr = [], data.get("attribution")
+    try:
+        local = json.loads((ROOT / ".claude" / "settings.local.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        local = None
+    for name, found in ((rel, data), (".claude/settings.local.json", local)):
+        if isinstance(found, dict) and found.get("disableAllHooks"):
+            out.append(f"{name}: disableAllHooks turns off the baseline hooks. Remove that key")
+    if not isinstance(attr, dict) or attr.get("commit") != "" or attr.get("pr") != "":
+        out.append(f"{rel}: attribution.commit and attribution.pr must be empty")
+    found = settings_hooks(data)
+    for module, hooks in HOOKS.items():
+        for event, matcher, call in hooks if module in manifest.get("modules", {}) else ():
+            if (event, matcher or "", HOOK_COMMAND + call) not in found:
+                where = f"{event}, {matcher}" if matcher else event
+                out.append(f"{rel}: the baseline hook `{call}` ({where}) is missing or changed. Run `apply.py update` on "
+                           "this repo to restore it. Put a hook of the project in an entry of its own")
     return out
 
 
 def check_layout(tracked):
     out = []
     claude = ROOT / "CLAUDE.md"
-    if not (ROOT / "AGENTS.md").exists():
+    if not common.exists(ROOT / "AGENTS.md"):
         out.append("AGENTS.md: missing")
-    if not claude.exists():
+    if not common.exists(claude):
         out.append("CLAUDE.md: missing; it holds only '@AGENTS.md'")
     else:
         first = next((l.strip() for l in (common.read_text(claude) or "").splitlines() if l.strip()), "")
@@ -110,6 +146,43 @@ def check_layout(tracked):
     return out
 
 
+PACKAGE = re.compile(r"-full\.(tar\.\w+|zip|7z|tgz|dmg|pkg|iso|img|bin|hex|uf2|rom|app|ipa|apk|aab|exe|msi|msix|deb|rpm|appimage|flatpak)\Z", re.I)
+
+
+def check_packages(tracked):
+    """port profile: a full package holds data of the original, wherever it lies."""
+    return [f"{rel}: a full package holds data of the original; remove it from Git (git rm --cached) and build it in dist/"
+            for rel in tracked if any(PACKAGE.search(part) for part in rel.split("/"))]
+
+
+def check_gradle(tracked):
+    """android stack: the Gradle wrapper and the dependencies are pinned by checksum."""
+    out = []
+    for rel in tracked:
+        if not rel.endswith("gradle/wrapper/gradle-wrapper.properties"):
+            continue
+        if not re.search(r"^distributionSha256Sum=[0-9a-f]{64}\s*$", common.read_text(ROOT / rel) or "", re.M):
+            out.append(f"{rel}: no distributionSha256Sum. Take it from gradle.org/release-checksums for this version")
+        meta = rel.replace("wrapper/gradle-wrapper.properties", "verification-metadata.xml")
+        text = common.read_text(ROOT / meta) if (ROOT / meta).is_file() else None
+        if "<sha256 " not in (text or ""):
+            out.append(f"{meta}: missing, or without sha256. Run ./gradlew --write-verification-metadata sha256 assembleDebug")
+    return out
+
+
+def check_verify(tracked):
+    """The verify skill is the definition of done, so it cannot stay a template once the app has code."""
+    skill = ROOT / ".claude" / "skills" / "verify" / "SKILL.md"
+    text = common.read_text(skill) if skill.is_file() else None
+    if "TODO" not in (text or ""):
+        return []
+    support = (".baseline/", ".claude/", ".pi/", ".agents/", "scripts/", "tools/", "docs/")
+    if not any(common.matches(p, common.CODE) and not p.startswith(support) for p in tracked):
+        return []
+    return [".claude/skills/verify/SKILL.md: still has TODOs, and the app has code. Replace each TODO with the command "
+            "that starts the app and with what shows that it is ready, then run the skill once"]
+
+
 def original_hashes():
     sums = ROOT / "original" / "SHA256SUMS"
     if not sums.exists():
@@ -122,26 +195,69 @@ def original_hashes():
     return known
 
 
+MIN_EXTRACTED = 64  # bytes; a shorter file can be equal by chance
+
+
+def extracted_sizes():
+    """{size: [paths]} of the unpacked original files in the main checkout: extracted/ and folders in original/."""
+    try:
+        main = Path(common.git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=ROOT).strip()).parent
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    tops, sizes = [main / "extracted"], {}
+    if (main / "original").is_dir():
+        tops += [p for p in (main / "original").iterdir() if p.is_dir()]
+    for top in tops:
+        for folder, _, names in os.walk(top):
+            for name in names:
+                path = os.path.join(folder, name)
+                try:
+                    sizes.setdefault(os.stat(path).st_size, []).append(path)
+                except OSError:
+                    continue
+    return sizes
+
+
+def extracted_copy(path, size, sizes, hashes):
+    """The unpacked original file that has the same bytes as path, or None. Only files of equal size are read."""
+    if size < MIN_EXTRACTED or size not in sizes:
+        return None
+    want = common.sha256_file(path)
+    for other in sizes[size]:
+        if other not in hashes:
+            try:
+                hashes[other] = common.sha256_file(Path(other))
+            except OSError:
+                hashes[other] = ""
+        if hashes[other] == want:
+            return Path(other).name
+    return None
+
+
 def check_content(files, cfg, tracked=None):
     out = []
     tracked = None if tracked is None else set(tracked)
     level = cfg["neutral"]
     terms = common.denylist()
     originals = original_hashes()
+    unpacked, hashes = extracted_sizes(), {}
     limit = cfg["max_file_kb"] * 1024
     for rel in files:
-        if rel.startswith(common.MANAGED_DIRS) or rel == ".baseline.json":
+        if common.in_managed_dir(rel) or rel == ".baseline.json":
             continue
         path = ROOT / rel
         if common.matches(rel, cfg["scan_ignore"]):
             continue
         if tracked is not None and rel not in tracked and BUILD_DIRS.intersection(rel.split("/")[:-1]):
             continue
-        size = path.stat().st_size
+        size = common.file_size(path)
         if limit and size > limit and not common.matches(rel, cfg["large_files"]):
             out.append(f"{rel}: {size // 1024} KB (limit {cfg['max_file_kb']} KB); add it to config.large_files with a reason, or keep it out of Git")
         if originals and size and common.sha256_file(path) in originals:
             out.append(f"{rel}: this is the original file {originals[common.sha256_file(path)]}; never commit it")
+        elif not common.matches(rel, cfg["originals_ok"]) and (name := extracted_copy(path, size, unpacked, hashes)):
+            out.append(f"{rel}: the same bytes as the unpacked original file {name}; never commit it. If the file is not "
+                       "the original's, name it in config.originals_ok with the reason in the project section")
         text = common.read_text(path)
         if text is None:
             continue
@@ -205,7 +321,7 @@ def check_device(files, cfg):
     """device profile: no hardware addresses in the repo, and an untouched copy of the research spec."""
     out = []
     for rel in files:
-        if rel.startswith(common.MANAGED_DIRS) or common.matches(rel, cfg.get("identifier_ok")):
+        if common.in_managed_dir(rel) or common.matches(rel, cfg.get("identifier_ok")):
             continue
         for n, line in enumerate((common.read_text(ROOT / rel) or "").splitlines(), 1):
             for m in MAC.finditer(line):
@@ -403,7 +519,7 @@ def check_glossary(files, cfg):
         return []
     out = []
     for rel in files:
-        if is_glossary(rel) or rel.startswith(common.MANAGED_DIRS):
+        if is_glossary(rel) or common.in_managed_dir(rel):
             continue
         path = ROOT / rel
         if common.vendored(path):
@@ -451,6 +567,8 @@ def glossary_lookup(word):
 
 
 # A name that adds only a version or a copy marker to a sibling's name: nand-root2, fixes2, qt8fix, data.old.
+RUNS = {"captures", "recordings", "frames", "screens", "shots"}
+NUMBERED = re.compile(r"\d+(?:[-_.x]\d+)*")  # 12, 0412, 2026-12-05: pages, frames and dates, not versions
 VERSION_SUFFIX = re.compile(r"[-_.]?(?:v?\d+|fix(?:es)?|old|bak|backup|copy|new|final|prev|tmp)\d*", re.I)
 
 
@@ -520,7 +638,9 @@ def check_artifacts(cfg, files):
             if not any(c == d or c in d.parents for c in copies):
                 by_parent.setdefault(d.parent, []).append(d.name)
         for parent, kids in sorted(by_parent.items()):
-            for stem in sorted(kids):
+            if RUNS.intersection(parent.relative_to(base).parts):
+                continue  # each folder holds another capture or screenshot run
+            for stem in sorted(k for k in kids if not NUMBERED.fullmatch(k)):
                 series = [k for k in kids if k == stem or (k.startswith(stem) and VERSION_SUFFIX.fullmatch(k[len(stem):]))]
                 loose = [k for k in series if not kept(parent / k)]
                 if len(series) > 1 and len(loose) > 1 and not any(stem.startswith(s) and s != stem and s in kids and
@@ -566,26 +686,33 @@ def check_skips(log, cfg):
 def main(argv):
     if argv[:1] == ["--term"] and len(argv) == 2:
         return glossary_lookup(argv[1])
-    manifest, cfg = common.load()
+    staged = common.use_index() if "--staged" in argv else []
+    try:
+        manifest, cfg = common.load()
+    except common.BadManifest as e:
+        print(e)
+        return 1
+    problems = common.config_problems(manifest)
     if argv[:1] == ["--skips"] and len(argv) == 2:
-        problems = check_skips(argv[1], cfg)
+        problems = problems or check_skips(argv[1], cfg)
     else:
-        problems = check_managed(manifest)
+        problems += check_managed(manifest)
     if "--managed" not in argv and "--skips" not in argv:
         tracked = common.repo_files(tracked_only=True)
-        if "--staged" in argv:
-            out = common.git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", cwd=ROOT)
-            files = [p for p in out.split("\0") if p and (ROOT / p).is_file()]
-        else:
-            files = common.repo_files()
+        files = staged if "--staged" in argv else common.repo_files()
         problems += check_layout(tracked) + check_content(files, cfg, tracked) + check_glossary(files, cfg)
         if "ops" in manifest.get("modules", {}):
             problems += check_ops(files, cfg)
         if "device" in manifest.get("modules", {}):
             problems += check_device(files, cfg)
+        if "port" in manifest.get("modules", {}):
+            import coverage  # .baseline/coverage.py, which only this profile has
+            problems += coverage.problems() + check_packages(tracked)
+        if "android" in manifest.get("modules", {}):
+            problems += check_gradle(tracked)
         problems += check_append_only(files, cfg, "--staged" in argv)
         if "--staged" not in argv:
-            problems += check_artifacts(cfg, files)
+            problems += check_artifacts(cfg, files) + check_verify(tracked)
     for p in problems:
         print(p)
     if problems:

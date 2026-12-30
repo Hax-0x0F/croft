@@ -39,11 +39,12 @@ skill/      the skill for agents in an app that installs croft, packed with the 
 - Ask the owner about looks with pictures of one area in several versions, not with words ([ADR 0002](docs/adr/0002-the-look-is-chosen-with-pictures.md)).
 - A change that gives an app work adds its line to `docs/changes.md`, in the same commit.
 - All data in the demos is made up.
+- herdr prefix: `croft-`
 
 <!-- baseline:begin (managed: do not edit; see .baseline.json) -->
 ## Baseline rules
 
-Shared rules from `.baseline.json`, checked by `.baseline/`. A project rule that differs goes in the project section above and links its ADR.
+Shared rules from `.baseline.json`, checked by `.baseline/`. A project rule that differs goes in the project section above and links its ADR. A profile below may name its full rules in `.baseline/rules/`: read them before that work.
 
 ### Reading order
 
@@ -59,9 +60,9 @@ Look a term up with `python3 -I .baseline/check_repo.py --term <word>`.
 |---|---|
 | What comes next, and whether it is done | the tracker |
 | Direction, current themes, non-goals | `docs/roadmap.md`, at most 40 lines, no task lists |
-| A decision | `docs/adr/NNNN-title.md` with Status and Date; superseded, never deleted |
+| A decision | `docs/adr/NNNN-title.md` with Status and Date. Supersede it, never delete it |
 | What a component does, how to run it, its limits | the component's `README.md` |
-| A finding about an area | `docs/findings/<area>.md`: one heading per finding, with evidence and confidence |
+| A finding about an area | `docs/findings/<area>.md`, or `<area>/<topic>.md` when one page is not enough: one heading per finding, with evidence and confidence |
 | A procedure an agent repeats | a skill in `.claude/skills/` |
 
 - A change updates its docs in the same commit. Delete a doc that stops being true. Git keeps the history.
@@ -77,7 +78,7 @@ Look a term up with `python3 -I .baseline/check_repo.py --term <word>`.
 
 ### Glossary and sources
 
-- `docs/glossary.md`, or the pages it links, names each idea once. Use its terms in docs, code and interface text, and add a term there, on the page for its area if there are pages, before you use a new one. A term marked undecided waits for the user, and so does removing an Avoid word.
+- `docs/glossary.md`, or the pages it links, names each idea once. Use its terms in docs, code and interface text. Add a new term there before you use it, on the page for its area if there are pages. A term marked undecided waits for the user, and so does removing an Avoid word.
 - Facts about tools come from current vendor docs (Markdown or `llms.txt` first), tested on the version in use. Record page, date and version.
 
 ### Git
@@ -85,11 +86,11 @@ Look a term up with `python3 -I .baseline/check_repo.py --term <word>`.
 - Conventional Commits, imperative, at most 72 characters. The commit-msg hook checks them.
 - No AI attribution in commits, pull requests or files: no co-author trailers, footers or session links. The hooks check it.
 - Trunk-based: `main` is always green. Short branches `feat/…`, `fix/…`, `docs/…`. Squash or rebase, no merge commits.
-- Commit only on your task's branch. Push, merge, tag or release only when the user asks.
+- Commit only on your task's branch. The coordinator also commits docs and releases on `main`. Push, merge, tag or release only when the user asks.
 
 ### Checks
 
-- `scripts/check.sh` runs every check, locally and in CI. Run narrow tests while you work, `--fast` before each commit and the full check before your last commit.
+- `scripts/check.sh` runs every check, locally and in CI. Run narrow tests while you work, `--fast` before each commit and the full check before your last commit. For docs that no build or test reads, `--fast` is enough.
 - Fix what a check finds. Do not turn a rule off. An exception carries its reason next to it.
 - After three failed attempts to fix the same check, stop and report what you tried: the approach is probably wrong.
 - Build warnings are bugs: fix them in the change that adds them. Never skip a flaky test, slow it with sleeps or retry it until it passes. Find the cause, or delete the test and say why in the commit body.
@@ -98,14 +99,15 @@ Look a term up with `python3 -I .baseline/check_repo.py --term <word>`.
 
 - Work whose output you need only as a summary goes to a subagent: `Explore` (haiku) for searches, logs and test output.
 
-`handoff/` in the main checkout holds private notes between sessions. Git ignores it. `HANDOFF.md` holds state, agreements and next steps, `lab.md` local test data and hosts. Older entries move to `log-YYYY-MM-DD.md`. Check live state before acting on a note. No secrets, even here.
+`handoff/` in the main checkout holds private notes between sessions. Git ignores it. `HANDOFF.md` holds state, agreements and next steps, `lab.md` local test data and hosts. Agreements with the user that outlive a task go in `agreements.md`. Older entries move to `log-YYYY-MM-DD.md`. Check live state before acting on a note. No secrets, even here.
 
 ### Parallel work
 
 Each task runs in its own Git worktree, with its own agent and branch. Load the `repo-herdr` skill before you drive herdr, wait for an agent or merge its branch.
 
-- **Coordinator:** the session in the main checkout. It plans with the user, writes briefs, starts agents after the user agrees, reviews their branches, merges when the user agrees and keeps the tracker and handoff current. It writes no code: it edits only docs, handoff and ADR status, and makes release commits, rebases and merges.
-- **Task agent:** a session in a linked worktree, where `git rev-parse --git-dir` differs from `--git-common-dir`. It follows its brief, changes only the files the brief allows and commits on its branch. Its report ends with the HEAD hash on which `scripts/check.sh` passed. It never pushes, merges, starts agents or edits the tracker.
+- **Coordinator:** the session in the main checkout. It plans with the user, writes briefs and reviews branches. It starts herdr agents, and merges, only when the user agrees. Subagents need no consent. It keeps the tracker and handoff current. It edits docs, handoff and ADR status, and makes release commits, rebases and merges. The only code it writes is a small, clear bug fix in a linked worktree. That is one problem, a known cause, a few lines and a test. The main checkout stays on `main`.
+- **Task agent:** a session in a linked worktree, where `git rev-parse --git-dir` differs from `--git-common-dir`. It follows its brief, changes only the files the brief allows and commits on its branch. Its report ends with the HEAD hash on which `scripts/check.sh` passed. It never pushes, merges, starts herdr agents or edits the tracker. It can use subagents of its own.
+- **Review by risk:** the coordinator reviews an ordinary change. A subagent that did not write it reviews a change to the project's core code, a migration, stored data, security or code of the coordinator.
 - Worktree labels and agent names are `<prefix>-<task>`. Touch only this project's workspaces and agents.
 - New work gets a new agent and brief, not a prompt to a finished session.
 - Without herdr the roles stay the same: the user starts a separate session in a new `git worktree`.

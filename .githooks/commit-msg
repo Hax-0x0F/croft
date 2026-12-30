@@ -1,3 +1,9 @@
 #!/bin/sh
 # Baseline: check the commit message (AGENTS.md, Git). Enable: git config core.hooksPath .githooks
-exec python3 -I "$(git rev-parse --show-toplevel)/.baseline/commit_lint.py" --file "$1"
+root=$(git rev-parse --show-toplevel)
+status=0
+python3 -I "$root/.baseline/commit_lint.py" --file "$1" || status=1
+if [ -x "$root/.githooks/commit-msg.local" ]; then
+    "$root/.githooks/commit-msg.local" "$1" || status=1
+fi
+exit "$status"

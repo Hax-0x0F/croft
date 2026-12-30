@@ -6,13 +6,17 @@
   agent_hook.py post-edit [PATH]   # after an edit: managed files, AGENTS.md block, Markdown lint, glossary, briefs
   agent_hook.py post-bash          # after Bash: the same for files the command changed
   agent_hook.py prompt [--tokens N]  # before a prompt: warn when the context is large
-  agent_hook.py pre-bash           # before Bash: the checks of the repo's profiles (apple, ops, device, herdr)
+  agent_hook.py pre-bash           # before Bash: the checks of the repo's profiles, hook_<module>.py
+  agent_hook.py pre-read           # before Read, Grep and Glob: files a profile keeps from this session (ops)
 
-PATH is the edited file. Without it the hook reads the agent's JSON on stdin: Claude Code's
+After an edit without problems, post-edit and post-bash print the full rules of the profile that owns the file
+(.baseline/rules/<module>.md), once per session. PATH is the edited file. Without it the hook reads the agent's JSON on stdin: Claude Code's
 tool_input.file_path or pi's input.path. pre-bash and post-bash read {"tool_input": {"command": ...}} on stdin
 from both agents. prompt reads Claude Code's transcript_path on stdin; pi passes its context size as --tokens.
-Exit code 2 sends stderr back to the agent.
+Exit code 2 sends stderr back to the agent. A pre-* check that cannot run refuses too: the agents block a call
+only on 2. The file .baseline.json stays open for repair with the edit tool.
 """
+import importlib
 import json
 import os
 import re
@@ -24,25 +28,104 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-import common  # noqa: E402
+# When the hook does not load, a merge conflict in its own files can be the cause. These whole commands stay open.
+WAY_OUT = ("git status", "git diff", "git merge --abort", "git rebase --abort", "git cherry-pick --abort")
+WAY_OUT_TEXT = "Only these exact commands still run: " + ", ".join(WAY_OUT) + "."
+
+
+def way_out(argv, text):
+    """The call is one of the commands that show or undo a failed merge, and nothing else."""
+    try:
+        return argv[:1] == ["pre-bash"] and json.loads(text)["tool_input"]["command"].strip() in WAY_OUT
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+try:
+    import common  # noqa: E402
+    import docs_lint  # noqa: E402
+except Exception as e:  # a broken file of the baseline: refuse before a call, say so after it
+    before = sys.argv[1:2] and sys.argv[1].startswith("pre-")
+    if way_out(sys.argv[1:], sys.stdin.read() if sys.argv[1:2] == ["pre-bash"] else ""):
+        sys.exit(0)
+    print(f"Baseline: the checks do not start ({type(e).__name__}: {e}). A merge conflict in .baseline/ can be the cause. "
+          f"{WAY_OUT_TEXT if before else ''} Otherwise tell the user to re-apply the baseline (apply.py update --force).", file=sys.stderr)
+    sys.exit(2 if before else 1)
 
 ROOT = common.ROOT
 
 
 def session_start(agent="claude"):
-    try:
-        hooks = common.git("config", "--get", "core.hooksPath", cwd=ROOT).strip()
-    except subprocess.CalledProcessError:
-        hooks = ""
-    if hooks != ".githooks":
+    data = read_input()
+    if data.get("source") == "compact":  # the summary drops the rules this session was given
+        forget_rules(session_key(data))
+    if not common.hooks_on(ROOT):
         print("Baseline: Git hooks are off in this clone. Ask the user to run: git config core.hooksPath .githooks")
     missing = missing_requirements(agent)
     if missing:
         print("Baseline: required but not installed: " + "; ".join(missing) + ". Tell the user once.")
     if not is_task_agent():
-        for line in update_hints():
+        for line in update_hints() + handoff_problems():
             print(line)
     return 0
+
+
+def handoff_problems():
+    """HANDOFF.md over its size limit. Git ignores the file, so scripts/check.sh never sees it."""
+    rel = "handoff/HANDOFF.md"
+    text = common.read_text(ROOT / rel) if (ROOT / rel).is_file() else None
+    if not text:
+        return []
+    return [f"{rel}: {msg}" for _, msg in docs_lint.size_problems(rel, text, common.load()[1])]
+
+
+def session_key(data):
+    """Names the reader of the rules: a session, or a subagent of it. Pi passes BASELINE_SESSION."""
+    session = os.environ.get("BASELINE_SESSION") or data.get("session_id") or ""
+    return f"{session}/{data['agent_id']}" if session and data.get("agent_id") else session
+
+
+def rules_state():
+    """(file, {session: [modules whose rules it was given]}) in this worktree's Git dir."""
+    path = Path(common.git("rev-parse", "--absolute-git-dir", cwd=ROOT).strip()) / "baseline-rules-seen.json"
+    try:
+        return path, json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return path, {}
+
+
+def forget_rules(session):
+    try:
+        path, seen = rules_state()
+        if seen.pop(session, None) is not None:
+            path.write_text(json.dumps(seen), encoding="utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        pass
+
+
+def give_rules(paths, data):
+    """Print the full rules of each profile that owns one of the edited paths, once per session."""
+    session = session_key(data)
+    if not session or not paths:
+        return
+    manifest, cfg = common.load()
+    globs = {**common.RULES_PATHS, **(cfg.get("rules_paths") or {})}
+    try:
+        state, seen = rules_state()
+        had = seen.get(session, [])
+        new = [m for m in manifest.get("modules", {}) if m in globs and m not in had
+               and (HERE / "rules" / f"{m}.md").is_file() and any(common.matches(p, globs[m]) for p in paths)]
+        if not new:
+            return
+        seen.pop(session, None)
+        seen[session] = had + new
+        state.write_text(json.dumps(dict(list(seen.items())[-50:])), encoding="utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        return
+    text = "\n\n".join((HERE / "rules" / f"{m}.md").read_text(encoding="utf-8").strip() for m in new)
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PostToolUse",
+        "additionalContext": "Baseline: these rules apply to the file you changed. Check your change against them.\n\n" + text}}))
 
 
 WATCHED = ("modules", "managed", "template", "tools")  # what reaches a repo; tests and docs of the baseline do not
@@ -125,10 +208,35 @@ def missing_requirements(agent="claude"):
 
 
 def read_input():
-    try:
-        return json.load(sys.stdin)
-    except ValueError:
+    if sys.stdin is None or sys.stdin.isatty():
         return {}
+    global CALL
+    text = CALL = sys.stdin.read()
+    try:
+        data = json.loads(text) if text.strip() else {}
+        folder = data.get("cwd") or ""
+        if os.path.isabs(folder) and os.path.isdir(folder):
+            common.CWD = Path(folder)
+        return data
+    except (ValueError, AttributeError):
+        if STRICT:
+            raise ValueError("the call on stdin is not a JSON object") from None
+        return {}
+
+
+STRICT = False  # a pre-* check: input that cannot be read is refused
+CALL = ""  # what came on stdin
+
+
+def is_managed(rel):
+    """The baseline wrote the file: a folder of its own, or a skill or agent that the manifest lists."""
+    return common.in_managed_dir(rel) or rel in common.read_manifest().get("managed", {})
+
+
+def refuse(text):
+    """Send the reason to the agent. Exit code 2 blocks the call, or marks its result as an error."""
+    print(text if text.startswith("Baseline") else f"Baseline: {text}", file=sys.stderr)
+    return 2
 
 
 def protected_problem(rel, command=None):
@@ -142,6 +250,11 @@ def protected_problem(rel, command=None):
     return None
 
 
+def ignored(rel):
+    """Git ignores the file: a report in a build folder or a private note, not a doc of the repo."""
+    return subprocess.run(["git", "check-ignore", "-q", "--", rel], cwd=ROOT, capture_output=True).returncode == 0
+
+
 def problems_for(rel, path, command=None):
     """Problems with one changed file, for the agent that changed it."""
     if rel == ".baseline.json":
@@ -149,17 +262,19 @@ def problems_for(rel, path, command=None):
     why = protected_problem(rel, command)
     if why:
         return [why]
-    if rel.startswith(common.MANAGED_DIRS):
+    if is_managed(rel):
         return [f"{rel} is managed by the baseline. Revert this edit; project rules go in AGENTS.md above the baseline block."]
     problems = []
     if rel == "AGENTS.md":
         run = subprocess.run([sys.executable, "-I", str(HERE / "check_repo.py"), "--managed"],
                              capture_output=True, text=True, cwd=ROOT)
         problems += [l for l in run.stdout.splitlines() if l.startswith("AGENTS.md")]
-    if rel.endswith(".md") and path.exists():
+    if rel.endswith(".md") and path.exists() and not ignored(rel):
         run = subprocess.run([sys.executable, "-I", str(HERE / "docs_lint.py"), str(path)],
                              capture_output=True, text=True, cwd=ROOT)
         problems += run.stdout.splitlines()
+    if rel == "handoff/HANDOFF.md":
+        problems += handoff_problems()
     problems += avoid_removed(rel, path) + brief_model(rel, path)
     return problems
 
@@ -167,9 +282,11 @@ def problems_for(rel, path, command=None):
 def manifest_edit(path):
     """The project owns the "config" section of .baseline.json; the rest is written by apply.py."""
     try:
-        now = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return [".baseline.json: not valid JSON; fix it"]
+        now = common.read_manifest()
+    except common.BadManifest as e:
+        return [str(e)]
+    if problems := common.config_problems(now):
+        return problems
     try:
         before = json.loads(common.git("show", "HEAD:.baseline.json", cwd=ROOT))
     except (subprocess.CalledProcessError, ValueError):
@@ -230,10 +347,10 @@ def brief_model(rel, path):
     return []
 
 
-def edited_path(args):
+def edited_path(args, data=None):
     if args:
         return args[0]
-    data = read_input()
+    data = read_input() if data is None else data
     return (data.get("tool_input") or {}).get("file_path") or (data.get("input") or {}).get("path") or ""
 
 
@@ -241,35 +358,36 @@ def relative(file_path):
     """The path relative to the repo root, or None when it is outside the repo."""
     if not file_path:
         return None
-    path = Path(file_path).expanduser().resolve()
+    path = (common.CWD / Path(file_path).expanduser()).resolve()
     if not path.is_relative_to(ROOT):
         return None
     return path.relative_to(ROOT).as_posix()
 
 
 def pre_edit(args):
-    """Refuse an edit before it happens. .baseline.json is checked after the edit: its "config" is the project's."""
+    """Refuse an edit before it happens. .baseline.json is checked after the edit: its "config" is the project's,
+    and a fault in it must not block its own repair."""
     rel = relative(edited_path(args))
-    if rel is None:
+    if rel is None or rel == ".baseline.json":
         return 0
-    if rel.startswith(common.MANAGED_DIRS):
+    if is_managed(rel):
         problem = f"{rel} is managed by the baseline. Do not edit it; project rules go in AGENTS.md above the baseline block."
     else:
         problem = protected_problem(rel)
     if problem:
-        print(problem.replace("Revert this edit and run", "Do not edit it; run"), file=sys.stderr)
-        return 2
+        return refuse(problem.replace("Revert this edit and run", "Do not edit it; run"))
     return 0
 
 
 def post_edit(args):
-    rel = relative(edited_path(args))
+    data = {} if args else read_input()
+    rel = relative(edited_path(args, data))
     if rel is None:
         return 0
     problems = problems_for(rel, ROOT / rel)
     if problems:
-        print("\n".join(problems), file=sys.stderr)
-        return 2
+        return refuse("\n".join(problems))
+    give_rules([rel], data)
     return 0
 
 
@@ -290,7 +408,8 @@ def changed_files():
 
 def post_bash():
     """Files changed through the shell (sed, heredocs, scripts) get the same checks as Edit and Write."""
-    command = (read_input().get("tool_input") or {}).get("command") or ""
+    data = read_input()
+    command = (data.get("tool_input") or {}).get("command") or ""
     try:
         stamp = Path(common.git("rev-parse", "--absolute-git-dir", cwd=ROOT).strip()) / "baseline-hook-stamp"
         paths = changed_files()
@@ -300,19 +419,20 @@ def post_bash():
     stamp.touch()
     if last is None:
         return 0
-    problems = []
+    problems, changed = [], []
     for rel in paths:
         path = ROOT / rel
         try:
             if path.is_file() and path.stat().st_mtime_ns > last:
-                if "apply.py" in command and (rel.startswith(common.MANAGED_DIRS) or rel == ".baseline.json"):
+                if "apply.py" in command and (rel == ".baseline.json" or is_managed(rel)):
                     continue  # the maintainer re-applying the baseline
                 problems += problems_for(rel, path, command)
+                changed.append(rel)
         except OSError:
             continue
     if problems:
-        print("\n".join(problems), file=sys.stderr)
-        return 2
+        return refuse("\n".join(problems))
+    give_rules(changed, data)
     return 0
 
 
@@ -333,6 +453,10 @@ def context_tokens(transcript):
         except ValueError:
             continue
         if usage:
+            # A turn with several model calls (an advisor, for example) records their sum. The last call to
+            # the main model has the size of the context.
+            calls = [i for i in usage.get("iterations") or [] if isinstance(i, dict) and i.get("type") == "message"]
+            usage = calls[-1] if calls else usage
             return sum(usage.get(k) or 0 for k in
                        ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
     return 0
@@ -382,214 +506,54 @@ def prompt(tokens=None):
     return 0
 
 
-# ops profile. Pattern matching is a speed bump, not a boundary: the real limit is what each credential can do.
-READERS = {"cat", "less", "more", "head", "tail", "sed", "awk", "grep", "egrep", "fgrep", "rg", "bat", "strings",
-           "xxd", "od", "hexdump", "base64", "nl", "tac", "cut", "sort", "uniq", "diff", "vi", "vim", "nvim", "nano"}
-PRINTERS = READERS | {"tee", "jq", "yq", "echo", "printf", "column", "xargs"}
-SEGMENT = re.compile(r"&&|\|\||;|\n")  # commands; a pipeline stays together
-STAGE = re.compile(r"&&|\|\||;|\n|\|")  # every single command
-WORD = re.compile(r"[^\s;|&()<>'\"`]+")
-# Commands that print a secret value unless their output goes to a consumer.
-REVEAL = re.compile(r"\bsops\b(?!.*\bexec-(?:env|file)\b).*(?:\s-d\b|\s--decrypt\b|\sdecrypt\b)|\bage\b.*\s(?:-d|--decrypt)\b"
-                    r"|\bop\s+read\b|\bsecurity\s+find-(?:generic|internet)-password\b.*\s-w\b"
-                    r"|\bkeepassxc-cli\s+show\b.*\s(?:-s|--show-protected)\b")
-ECHO_SECRET = re.compile(r"\b(?:echo|printf)\b[^|;&]*\$\{?\w*(?:token|key|secret|pass|credential)", re.I)
-DUMP_ENV = re.compile(r"(?:^|[;&|(]\s*)(?:printenv|env|export\s+-p)\s*(?:$|[;&|)])|\bprintenv\s+\w*(?:token|key|secret|pass)",
-                      re.I | re.M)
-APPLY = re.compile(r"\b(?:tofu|terraform)\b(?:\s+-chdir=\S+)?\s+(apply|destroy)\b(.*)")
-LIVE_WRITES = [
-    r"\b(?:tofu|terraform)\b(?:\s+-chdir=\S+)?\s+(?:apply|destroy|import|taint|untaint|state\s+(?:rm|mv|push))\b",
-    r"\bcurl\b.*(?:-X\s*|--request\s+)(?:POST|PUT|PATCH|DELETE)\b",
-    r"\bcurl\b.*\s(?:-d|--data(?:-\w+)?|-F|--form|-T|--upload-file)\s",
-    r"\bansible-playbook\b(?!.*(?:\s--check\b|\s-C\b))",
-    r"\bssh\b.*\b(?:systemctl\s+(?:restart|stop|start|reload|enable|disable)|reboot|shutdown|rm\s|mv\s|tee\s"
-    r"|sed\s+-i|apt(?:-get)?\s+(?:install|remove|upgrade)|pip\s+install|qm\s+(?:set|stop|start|destroy|create)"
-    r"|pct\s+(?:set|stop|start|destroy|create)|zfs\s+(?:set|destroy|create|rollback)|midclt\s+call)",
-]
+HOOK_MODULES = ("apple", "ops", "device", "herdr", "android")
 
 
-
-def unquote(text):
-    return re.sub(r"['\"`\\]", " ", text)
-
-
-def secret_read(command, cfg):
-    """A secret file named in the same command segment as a program that shows or edits files."""
-    for segment in STAGE.split(unquote(command)):
-        words = WORD.findall(segment)
-        for i, word in enumerate(words):
-            if not common.is_secret_path(word, cfg) or not READERS.intersection(w.rsplit("/", 1)[-1] for w in words[:i]):
-                continue
-            local = Path(word) if word.startswith("/") else ROOT / word
-            if not common.encrypted(local):
-                return word
-    return None
-
-
-def reveals(command, pattern=REVEAL):
-    """A command that decrypts or prints a secret and lets the value reach the screen or a plain file."""
-    for segment in SEGMENT.split(command):
-        stages = re.split(r"(?<!\|)\|(?!\|)", segment)
-        for i, stage in enumerate(stages):
-            if not pattern.search(stage):
-                continue
-            if re.search(r"\s(?:-i|--in-place)\b", stage) or re.search(r"(?<![0-9&])>", stage):
-                return "it writes the plain value to a file"
-            if i == len(stages) - 1:
-                return "the value reaches the screen"
-            nxt = (WORD.findall(unquote(stages[i + 1])) or [""])[0].rsplit("/", 1)[-1]
-            if nxt in PRINTERS:
-                return f"`{nxt}` prints what it gets"
-    return None
-
-
-def ops_problem(command, cfg, task):
-    """Why the ops hook refuses a shell command, or None."""
-    name = secret_read(command, cfg)
-    if name:
-        return (f"{name} holds secret values; showing or editing it puts them in the context. List its keys without "
-                "values, pass values to their consumer by stdin or exec-env, or give the user the command to run with `!`.")
-    why = reveals(command)
-    if why:
-        return (f"This decrypts a secret and {why}. Pipe it into its consumer (sops exec-env, --value-stdin, pbcopy), "
-                "or list keys only: --output-type json | python3 -I -c 'import json,sys; print(list(json.load(sys.stdin)))'.")
-    if reveals(command, ECHO_SECRET) or DUMP_ENV.search(command):
-        return "This prints environment values that may be secrets. Check that a variable is set with [ -n \"$NAME\" ] instead."
-    if re.search(r"\bsops\s+set\b", command) and not re.search(r"--value-(?:stdin|file)\b", command):
-        return "sops set with the value in argv shows it in the transcript and in ps. Use --value-stdin."
-    for m in (APPLY.search(stage) for stage in STAGE.split(command)):
-        if not m:
-            continue
-        args = m.group(2).split()
-        if m.group(1) == "destroy" or "-destroy" in args:
-            return "destroy removes live resources. Show the plan (plan -destroy -out=FILE) and give the user the apply to run with `!`."
-        if not [a for a in args if not a.startswith("-")]:
-            return "apply without a saved plan changes whatever is live now. Run plan -out=FILE, show it, then apply FILE once approved."
-    for rule in cfg.get("ops_block") or []:
-        if re.search(rule.get("pattern", "(?!)"), command):
-            return rule.get("reason") or "the project refuses this command (config.ops_block)"
-    if task:
-        for pattern in LIVE_WRITES + list(cfg.get("ops_write") or []):
-            if re.search(pattern, command):
-                return ("Task agents only read live systems. Write the change and the exact command into your report; "
-                        "the coordinator applies it.")
-    return None
-
-
-# apple stack: commands that take the user's screen, mouse or keyboard. The program is the first word of each
-# command; quoted text is masked first, so a commit message or a grep pattern that says "open Xcode" passes.
-QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
-SEPARATOR = re.compile(r"&&|\|\||[;|\n]|\$\(|`|\bthen\b|\bdo\b|\belse\b")
-PREFIXES = {"sudo", "env", "time", "exec", "nohup", "command", "builtin"}
-GUI_APPS = re.compile(r"DeviceHub|Device Hub|Simulator|Xcode", re.I)
-
-
-def commands(command):
-    """(program, words outside quotes, the command as written) for each simple command."""
-    masked = QUOTED.sub(lambda m: m.group(0)[0] + "_" * (len(m.group(0)) - 2) + m.group(0)[-1], command)
-    start = 0
-    for m in list(SEPARATOR.finditer(masked)) + [None]:
-        end = m.start() if m else len(masked)
-        words = masked[start:end].split()
-        while words and (words[0] in PREFIXES or re.match(r"\w+=", words[0])):
-            words = words[1:]
-        if words:
-            yield words[0].rsplit("/", 1)[-1], words, command[start:end]
-        start = m.end() if m else end
-
-
-def gui_problem(command):
-    """Why the apple hook refuses a shell command, or None."""
-    for prog, words, raw in commands(command):
-        if prog == "osascript":
-            if re.search(r"\b(?:keystroke|key code)\b", raw):
-                return "keystroke and key code go to whatever window is in front, often the user's. Use .baseline/mac.py set or press."
-            if re.search(r"\b(?:activate|set frontmost)\b", raw):
-                return "This brings an app to the front and takes the user's keyboard. Drive it in the background with .baseline/mac.py."
-        elif prog == "open":
-            if GUI_APPS.search(raw):
-                return "Simulators need no window: drive them with the xcode plugin, .baseline/sim.py or xcrun simctl."
-            if not any(re.fullmatch(r"-[a-zA-Z]*[gR][a-zA-Z]*|--background", w) for w in words[1:]):
-                return "open brings what it opens to the front. Use open -g, or .baseline/mac.py launch for an app."
-        elif prog == "cliclick":
-            return "cliclick moves the user's mouse. Use .baseline/mac.py press."
-        elif prog == "screencapture" and not re.search(r"\s-l\s*[\"']?[\d$]", raw):
-            return "A screenshot of the whole screen shows the user's windows. Use .baseline/mac.py shot or screencapture -l WINDOW_ID."
-    return None
-
-
-# device profile: writes to flash, NAND or the bootloader environment are typed by the user with `!`.
-DEVICE_WRITES = [
-    r"\bdd\b[^|;&]*\bof=/dev/",
-    r"\bflashrom\b[^|;&]*\s(?:-w|--write|-E|--erase)\b",
-    r"\b(?:nandwrite|flash_erase|flash_eraseall|flashcp|ubiformat)\b",
-    r"\b(?:mtd|mtd_debug)\s+(?:write|erase)\b",
-    r"\b(?:fw_setenv|saveenv)\b",
-    r"\bfastboot\s+(?:flash|erase|format|oem|flashing)\b",
-    r"\besptool(?:\.py)?\b[^|;&]*\b(?:write_flash|erase_flash|erase_region)\b",
-    r"\bopenocd\b[^|;&]*\b(?:program|flash\s+write)",
-]
-QUIET = {"git", "gh", "tea", "echo", "printf", "grep", "egrep", "rg", "cat", "less", "head", "tail", "sed", "awk"}
-
-
-def device_problem(command, cfg):
-    """Why the device hook refuses a shell command, or None. Text that only mentions a write passes."""
-    patterns = DEVICE_WRITES + list(cfg.get("device_write") or [])
-    for prog, _, raw in commands(command):
-        if prog in QUIET:
-            continue
-        if any(re.search(p, raw) for p in patterns):
-            return ("This writes to the device. Prepare it, show the user the exact command and the backup it relies "
-                    "on, and let the user run it with `!`; then read the result back from the device.")
-    return None
-
-
-# herdr profile: removing a worktree deletes its ignored files, and evidence lives there.
-WORKTREE_REMOVE = re.compile(r"\bgit\b(?:\s+-C\s+\S+)?\s+worktree\s+remove\b(?P<args>[^;&|\n]*)")
-
-
-def worktree_problem(command, cfg):
-    for m in WORKTREE_REMOVE.finditer(command):
-        paths = [a for a in m.group("args").split() if not a.startswith("-")]
-        if not paths:
-            continue
-        path = Path(os.path.expanduser(paths[-1].strip("'\"")))
-        path = path if path.is_absolute() else ROOT / path
-        try:
-            out = common.git("status", "--ignored", "--porcelain=v1", "-z", cwd=path)
-        except (subprocess.CalledProcessError, FileNotFoundError, NotADirectoryError):
-            continue
-        keep = list(cfg.get("keep_on_remove") or [])
-        left = [e[3:] for e in out.split("\0") if e.startswith("!! ") and common.matches(e[3:], keep)]
-        if left:
-            shown = ", ".join(left[:5]) + (f" and {len(left) - 5} more" if len(left) > 5 else "")
-            return (f"{path.name} still holds ignored evidence ({shown}). Move what notes cite to the main checkout, "
-                    "replacing the older copy there, check it, then remove the worktree; never archive the worktree.")
-    return None
+def profile_hook(module):
+    """The profile's own checks, hook_<module>.py next to this file, or None."""
+    return importlib.import_module(f"hook_{module}") if (HERE / f"hook_{module}.py").is_file() else None
 
 
 def bash_problem(command, manifest, cfg):
     """The first reason any enabled profile refuses a shell command, with its profile, or None."""
-    modules = manifest.get("modules", {})
-    checks = [("apple", lambda: gui_problem(command)),
-              ("ops", lambda: ops_problem(command, cfg, is_task_agent())),
-              ("device", lambda: device_problem(command, cfg)),
-              ("herdr", lambda: worktree_problem(command, cfg))]
-    for module, check in checks:
-        if module in modules:
-            why = check()
-            if why:
-                return module, why
+    task = is_task_agent()
+    for module in HOOK_MODULES:
+        hook = profile_hook(module) if module in manifest.get("modules", {}) else None
+        why = hook.problem(command, cfg, task) if hook else None
+        if why:
+            return module, why
     return None
 
 
 def pre_bash():
     """Before Bash: the checks of the repo's profiles, in one process."""
+    data = read_input()  # first: a check that fails later still knows the command
     manifest, cfg = common.load()
-    found = bash_problem((read_input().get("tool_input") or {}).get("command") or "", manifest, cfg)
-    if found:
-        print(f"Baseline ({found[0]}): {found[1]} If only the user can do it, ask them.", file=sys.stderr)
-        return 2
+    if broken := common.regex_problems({k: v for k, v in cfg.items() if k != "skips"}):
+        raise common.BadManifest(broken[0])
+    found = bash_problem((data.get("tool_input") or {}).get("command") or "", manifest, cfg)
+    return refuse(f"Baseline ({found[0]}): {found[1]} If only the user can do it, ask them.") if found else 0
+
+
+def pre_read():
+    """Before Read, Grep and Glob: files that a profile keeps from this session, and files that hold secret values."""
+    call = read_input()
+    data = call.get("tool_input") or {}
+    base = data.get("file_path") or data.get("path") or ""
+    if data.get("file_path") and relative(base) == ".baseline.json":
+        return 0  # an agent reads the file before it repairs it
+    manifest, cfg = common.load()
+    tool = call.get("tool_name") or "Read"
+    # A Glob pattern and the glob of Grep name files too. The pattern of Grep is text to find.
+    globs = [data.get("glob"), data.get("pattern") if tool == "Glob" else None]
+    paths = [p for p in [base, *(os.path.join(base, g) for g in globs if g)] if p]
+    for module in HOOK_MODULES:
+        hook = profile_hook(module) if paths and module in manifest.get("modules", {}) else None
+        guards = hasattr(hook, "read_problem") and tool in getattr(hook, "READ_TOOLS", (tool,))
+        checks = (hook.read_problem(p, cfg, is_task_agent()) for p in paths) if guards else ()
+        why = next((w for w in checks if w), None)
+        if why:
+            return refuse(f"Baseline ({module}): {why}")
     return 0
 
 
@@ -606,11 +570,32 @@ def main(argv):
         return prompt()
     if argv[:2] == ["prompt", "--tokens"] and len(argv) == 3 and re.fullmatch(r"[0-9]+", argv[2]):
         return prompt(int(argv[2]))
+    if argv == ["pre-read"]:
+        return pre_read()
     if argv in (["pre-bash"], ["pre-tool"], ["pre-gui"]):  # the last two: settings written before 2026-12
         return pre_bash()
     print(__doc__.strip(), file=sys.stderr)
     return 0
 
 
+def guarded(argv):
+    """Run a check. One that fails with an error refuses the call when it stands before it."""
+    global STRICT
+    STRICT = argv[:1] != [] and argv[0].startswith("pre-")
+    try:
+        return main(argv)
+    except Exception as e:
+        if not STRICT and not isinstance(e, common.BadManifest):
+            raise
+        if argv[:1] in (["prompt"], ["session-start"]):  # exit code 2 would drop the user's prompt
+            print(f"Baseline: {e}. Until then the hooks refuse Bash and edits. Repair it with the edit tool.")
+            return 0
+        what = str(e) if isinstance(e, common.BadManifest) else f"the {argv[0]} check failed ({type(e).__name__}: {e})"
+        if way_out(argv, CALL):
+            return 0
+        return refuse(f"{what}. Until then the baseline refuses this call. The edit tool may repair .baseline.json. {WAY_OUT_TEXT}"
+                      if STRICT else what)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(guarded(sys.argv[1:]))

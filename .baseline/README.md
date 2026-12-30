@@ -5,10 +5,20 @@ Managed files: do not edit them here. The maintainer changes the baseline and re
 
 | File | Runs from | Checks |
 |---|---|---|
-| `check_repo.py` | `scripts/check.sh`, `pre-commit` | managed files, `CLAUDE.md`, forbidden files, handoff, originals, local paths, neutrality, file size; in a full run, ignored output in `config.artifacts` (20 GB, version series, repo copies without `.git`); with `--skips LOG`, the test skips against `config.skips` |
+| `check_repo.py` | `scripts/check.sh`, `pre-commit` | managed files, the baseline hooks and attribution in `.claude/settings.json`, config keys and regexes, `CLAUDE.md`, forbidden files, handoff, originals, local paths, private keys, team IDs, AI attribution, neutrality, file size, glossary Avoid words, append-only files |
+| the same, by profile | the same | `ops`: plain secret files, values in example files. `device`: MAC addresses, the copy of `spec/`. `port`: `docs/coverage.tsv`. `android`: checksums of Gradle and its dependencies. `ops` and `device`: their section in `AGENTS.md` |
+| the same, in a full run | `scripts/check.sh` | ignored output in `config.artifacts` (20 GB, version series, repo copies without `.git`), TODOs in the `verify` skill once the app has code |
+| `check_repo.py --skips LOG` | a test step in `scripts/check.sh` | the test skips in a log against `config.skips` |
+| `check_cache.py` | `scripts/check.sh` | nothing itself: it remembers the full steps that passed, by a hash of the files and tools, for all worktrees and 7 days. It does not see files that Git ignores: use `--force` after such a change |
 | `docs_lint.py` | `scripts/check.sh`, `pre-commit`, agent hooks | Markdown size limits, tone, links and anchors, ADR and findings format |
 | `commit_lint.py` | `commit-msg`, CI on pull requests | Conventional Commits, subject length, AI attribution |
-| `agent_hook.py` | Claude Code hooks, the pi extension in `.pi/extensions/baseline/` | protects managed files and lints Markdown after each edit, also through Bash; guards glossary Avoid words and the brief's model; warns when the context is large; names missing setup at session start |
+| `test_run.py` | a test step in `scripts/check.sh`: `test_run.py swift <folder>` or `test_run.py cargo <folder> <arguments>` | a `swift test` or `cargo test` run that ends early with exit code 0, so later tests never start |
+| `rules/<module>.md` | read before the work `AGENTS.md` names; the hooks give it with the first matching edit | the full rules of a profile |
+| `hook_<module>.py`, `shell.py` | `agent_hook.py pre-bash` | the shell commands a profile refuses |
+| `agent_hook.py` | Claude Code hooks, the pi extension in `.pi/extensions/baseline/` | protects managed files and lints Markdown after each edit, also through Bash; refuses when a check before a call cannot run; guards glossary Avoid words and the brief's model; warns when the context is large; names missing setup at session start |
+
+The project may add its own steps in `.githooks/pre-commit.local` and `.githooks/commit-msg.local`, which run after the
+baseline's check and are not managed. Make them executable.
 
 Project settings go in the `config` object of `.baseline.json`, which re-applying keeps. The keys and their
 defaults are in `common.py` (`DEFAULTS`, `DEFAULT_BUDGETS`).

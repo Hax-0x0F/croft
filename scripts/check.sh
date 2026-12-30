@@ -41,7 +41,8 @@ step() {
 }
 
 shell_scripts() {
-    scripts=$(git ls-files --cached --others --exclude-standard -- '*.sh' .githooks)
+    scripts=$(git ls-files --cached --others --exclude-standard -- '*.sh' .githooks |
+        while IFS= read -r f; do if [ -f "$f" ]; then echo "$f"; fi; done)
     if [ -z "$scripts" ]; then
         echo "no shell scripts"
     elif command -v shellcheck >/dev/null 2>&1; then

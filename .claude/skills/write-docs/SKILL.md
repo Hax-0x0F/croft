@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Use when writing or reworking prose for people in the repo: a README, ADR, finding, roadmap or page in docs/. Covers the reader's question, answer first, the humanizer or asd-ste100 pass and a fresh-reader test. Not for AGENTS.md rules or text sent as the user.
+description: Use when writing or reworking prose for people in the repo, such as a README, ADR, finding, roadmap or page in docs/. Covers the reader's question, answer first, the humanizer or asd-ste100 pass and a fresh-reader test. Not for AGENTS.md rules or text sent as the user.
 ---
 
 # Writing docs people can read
@@ -69,7 +69,7 @@ Do this for a new README, a new ADR, and any page that people other than its aut
 
 1. Write 3 to 5 questions the reader from step 1 would ask, in their words. Add one question the document
    does not answer.
-2. Start a subagent with no repo context. Give it only the document and the questions, and tell it to answer
+2. Start a subagent with no repo context. Give it only the document and the questions. Tell it to answer
    from the document alone, to quote the passage it used, and to say "not in the document" when it cannot answer.
 3. Read the answers:
    - A wrong answer means the text is ambiguous. Rewrite the passage it quoted.

@@ -4,7 +4,7 @@
 Usage:
   docs_lint.py                 # every Markdown file in the repo
   docs_lint.py FILE...         # the given files
-  docs_lint.py --staged        # files staged for commit
+  docs_lint.py --staged        # files staged for commit, as they are in the index
   docs_lint.py --exclude GLOB  # skip files (repeatable)
 
 Settings come from the "config" of .baseline.json. Standard library only.
@@ -56,7 +56,7 @@ HTML_COMMENT = re.compile(r"<!--.*?-->")
 ADR_FILE = re.compile(r"^docs/adr/\d{4}-[^/]+\.md$")
 ADR_STATUS = re.compile(r"^- Status: (proposed|accepted|rejected|deprecated|superseded( by .+)?)\s*$", re.M)
 ADR_DATE = re.compile(r"^- Date: \d{4}-\d{2}-\d{2}\s*$", re.M)
-FINDINGS_FILE = re.compile(r"^docs/findings/[^/]+\.md$")
+FINDINGS_FILE = re.compile(r"^docs/findings/.+\.md$")
 CONFIDENCE = re.compile(r"^- Confidence: (confirmed|likely|unknown)\b", re.M)
 EVIDENCE = re.compile(r"^- Evidence: \S", re.M)
 
@@ -104,6 +104,24 @@ def budget_for(rel, cfg):
     return 0, 0
 
 
+def size_problems(rel, text, cfg):
+    """(line, message) for each size limit the file is over."""
+    out, lines = [], len(text.splitlines())
+    max_lines, max_bytes = budget_for(rel, cfg)
+    if max_lines and lines > max_lines:
+        if FINDINGS_FILE.match(rel) and not rel.endswith("README.md"):
+            how = "split it by topic into docs/findings/<area>/<topic>.md. Do not shorten the evidence to fit"
+        elif rel == "handoff/HANDOFF.md":
+            how = "move agreements to handoff/agreements.md and finished work to handoff/log-YYYY-MM-DD.md"
+        else:
+            how = "split it, link instead of repeating, or delete what is stale"
+        out.append((lines, f"{lines} lines (limit {max_lines}); {how}"))
+    size = len(text.encode("utf-8"))
+    if max_bytes and size > max_bytes:
+        out.append((1, f"{size} bytes (limit {max_bytes}); move text to a page of its own and link it. Do not drop facts to fit"))
+    return out
+
+
 def lint(path, cfg, fluff_re, linked_from_index):
     rel = path.relative_to(ROOT).as_posix()
     text = common.read_text(path)
@@ -115,12 +133,8 @@ def lint(path, cfg, fluff_re, linked_from_index):
     def err(n, msg):
         out.append(f"{rel}:{n}: {msg}")
 
-    max_lines, max_bytes = budget_for(rel, cfg)
-    if max_lines and len(lines) > max_lines:
-        err(len(lines), f"{len(lines)} lines (limit {max_lines}); split it, link instead of repeating, or delete what is stale")
-    size = len(text.encode("utf-8"))
-    if max_bytes and size > max_bytes:
-        err(1, f"{size} bytes (limit {max_bytes})")
+    for n, msg in size_problems(rel, text, cfg):
+        err(n, msg)
 
     if common.selected(rel, cfg.get("require_updated")):
         head = text.split("\n---\n", 1)[0] if text.startswith("---\n") else ""
@@ -200,7 +214,7 @@ def lint(path, cfg, fluff_re, linked_from_index):
                 err(n, f"absolute link; use a relative one: {target}")
                 continue
             dest = (path.parent / file_part.replace("%20", " ")).resolve() if file_part else path
-            if not dest.exists():
+            if not common.exists(dest):
                 err(n, f"broken link: {target}")
             elif frag and dest.suffix == ".md" and frag not in anchors(dest):
                 err(n, f"missing anchor: {target}")
@@ -213,7 +227,7 @@ def index_map(cfg, files):
     for index, rule in (cfg.get("index") or {}).items():
         ipath = ROOT / index
         linked = set()
-        if ipath.exists():
+        if common.exists(ipath):
             for target in LINK.findall(common.read_text(ipath) or ""):
                 dest = (ipath.parent / target.partition("#")[0]).resolve()
                 if dest.is_relative_to(ROOT):
@@ -225,7 +239,12 @@ def index_map(cfg, files):
 
 
 def main(argv):
-    _, cfg = common.load()
+    in_index = common.use_index() if "--staged" in argv else []
+    try:
+        _, cfg = common.load()
+    except common.BadManifest as e:
+        print(e)
+        return 1
     exclude, args, staged = [], [], False
     it = iter(argv)
     for a in it:
@@ -236,11 +255,12 @@ def main(argv):
         else:
             args.append(a)
     if staged:
-        out = common.git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", cwd=ROOT)
-        args = [str(ROOT / p) for p in out.split("\0") if p]
+        args = [str(ROOT / p) for p in in_index if p.endswith(".md")]
+        if not args:
+            return 0
     every = [p for p in common.repo_files() if p.endswith(".md")]
     if args:
-        paths = [Path(a).resolve() for a in args]
+        paths = [Path(a) if staged else Path(a).resolve() for a in args]
     else:
         paths = [ROOT / p for p in every]
     skip = list(cfg["docs_ignore"]) + exclude
@@ -249,7 +269,7 @@ def main(argv):
     indexed = index_map(cfg, every)
     problems = []
     for path in paths:
-        if path.suffix != ".md" or not path.exists() or not path.is_relative_to(ROOT):
+        if path.suffix != ".md" or not common.exists(path) or not path.is_relative_to(ROOT):
             continue
         rel = path.relative_to(ROOT).as_posix()
         if common.matches(rel, skip) or common.vendored(path):
