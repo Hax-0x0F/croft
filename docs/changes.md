@@ -26,7 +26,7 @@ this already.
 |---|---|---|
 | `CroftProvider` | `lang` is required | give the language of the app's own words |
 | Two people change one field | new: `Conflict` among the fields of an `EditPane`, a `Form` or a page with `save` asks which value stays ([in code](forms.md#two-people)) | add it where others change the same things, with `useEdit` for those fields, and have the server refuse a save over a newer version |
-| `useEdit` | `Edit` has new `clashes` and `settle`. `changes` and `changed` leave out what the saved thing holds already, and lists and plain objects are compared by what they hold | a test or a wrapper that makes an `Edit` by hand adds both. Give `useEdit` what the server holds |
+| `useEdit` | `Edit` has new `clashes`, `settle` and `discard`. `changes` and `changed` leave out what the saved thing holds already, lists and plain objects are compared by what they hold, and `null` is the same as a missing value | a test or a wrapper that makes an `Edit` by hand adds all three. Discard with `edit.discard`. Give `useEdit` what the server holds, and no optimistic update: one that is rolled back loses what was typed |
 | `GridColumn` | new, optional `width`, not on a column with `fill`. The type is now a union, so an `interface` cannot extend it | give `width` where the app knows a good start. Use `type` and `&` in place of `extends` |
 | `disabled` of `Button`, `Switch`, `ConfirmButton`, `NoteButton`, actions and menu items | takes the reason, a sentence, or `false`, and not `true` | write `disabled={offline && 'No connection.'}`. A test that looks for `:disabled` looks for `aria-disabled` |
 | `ConfirmButton` | `danger` is required | say whether the action destroys or overwrites |

@@ -360,7 +360,55 @@
       const afterSave = many(who, save, sent('Osoba: Kasia Sowa'), jan, note, save, sent('Uwagi: Jeden mały na kasę.'), calm)
       const otherField = many(who, button('Jan Kos: sam termin'), save, sent('Osoba: Kasia Sowa'), calm)
       const older = many(two, radio(1), radio(3), ticked(2), jan, ticked(0), inDialog('Zapisz'), shows('Wybierz jedną.'), none('[data-sent]'))
+      // The next save waits: "slow" with `busy` and "silent" without, until the server stores it or refuses it.
+      const [slow, silent, stores, refuses] = ['Serwer zwleka', 'Serwer milczy', 'Serwer zapisuje', 'Serwer odmawia'].map((text) => button(text))
+      const [theirs, mine] = [inDialog('Weź tę drugą'), inDialog('Zapisz moją')]
+      // Nothing at all was sent, also not an empty change.
+      const uncalled = many(() => wait(300), none('[data-calls]'))
+      const calledOnce = many(() => wait(300), must('[data-calls="1"]'))
+      // The test takes transitions away, and then a dialog is gone at once. A person's fades, and where the focus goes and
+      // what a press does meanwhile count.
+      const fades = (d) => d.querySelector('style:not([data-vite-dev-id])').remove()
+      // The second press comes after React drew the first one, while the dialog is still there.
+      const pressBoth = (first, second) => async (d) => {
+        const [a, b] = await Promise.all([first, second].map((text) => until(() => [...d.querySelectorAll('.croft-dialog button')].find((x) => x.textContent.trim() === text), `Brakuje w oknie przycisku: ${text}`)))
+        a.click()
+        await null
+        if (!b.isConnected) throw new Error('Okno zniknęło przed drugim naciśnięciem')
+        b.click()
+      }
+      const inField = (label) => sees((d) => d.activeElement?.closest('.croft-field')?.querySelector('.croft-label')?.textContent === label, `Fokus nie jest w polu „${label}”`)
+      const allTheirs = many(two, radio(1), radio(3), inDialog('Zapisz'), none('.croft-dialog'), uncalled)
+      // The note that Jan saves the second time, so that it stops clashing while the dialog is open.
+      const oneLeft = many(who, write('Cztery duże.'), jan, save, asked, must('.croft-clash + .croft-clash'), jan, must('.croft-dialog[data-clash="one"]'), () => wait(300),
+        sees((d) => d.querySelector('.croft-dialog').contains(d.activeElement), 'Fokus wyszedł z okna'))
+      const ownInFlight = many(write('Jeden'), slow, save, write('Jeden i pół'), stores, save, calm, sent('Uwagi: Jeden i pół'))
+      // Marek Wrona is what Jan saves.
+      const marek = choose('Osoba', 'Marek Wrona')
+      const sameAsSent = many(marek, slow, save, choose('Osoba', 'Ewa Zima'), jan, calm, refuses, save, calm, sent('Osoba: Ewa Zima'))
+      const refusedNotSent = many(marek, slow, save, refuses, choose('Osoba', 'Ewa Zima'), jan, save, asked)
+      const discarded = many(who, jan, button('Odrzuć'), none('.croft-save'), holding('Osoba', 'Marek Wrona'), choose('Osoba', 'Ewa Zima'), holding('Osoba', 'Ewa Zima'), save, calm, sent('Osoba: Ewa Zima'))
+      const backAgain = many(who, jan, choose('Osoba', 'Anna Lis'), holding('Osoba', 'Anna Lis'), save, asked)
       const TOGETHER = [
+        [form, 'konflikt: własny zapis w drodze nie pyta', ownInFlight],
+        [page, 'konflikt: własny zapis w drodze nie pyta', ownInFlight],
+        [form, 'konflikt: cudza wartość równa wysłanej nie pyta', sameAsSent],
+        [form, 'konflikt: odmówiony zapis nie liczy się jako wysłany', refusedNotSent],
+        [page, 'konflikt: po „Odrzuć” nowy wybór nie pyta', discarded],
+        [page, 'konflikt: powrót do pierwszej wartości to zmiana jak każda', backAgain],
+        [form, 'konflikt: puste pole wraca jako null i nie pyta', many(write(''), save, sent('Uwagi: '), calm)],
+        [page, 'konflikt: po „Weź tę drugą” fokus na tytule', many(fades, who, jan, reach('Zapisz'), asked, theirs, none('.croft-dialog'), () => wait(600), focused('h1'))],
+        [page, 'konflikt: po wszystkich drugich fokus na tytule', many(fades, who, note, jan, reach('Zapisz'), asked, radio(1), radio(3), inDialog('Zapisz'), none('.croft-dialog'), uncalled, () => wait(300), focused('h1'))],
+        [page, 'konflikt: po anulowaniu fokus wraca na „Zapisz” w pasku', many(fades, who, jan, reach('Zapisz'), asked, inDialog('Anuluj'), none('.croft-dialog'), () => wait(600), focused('.croft-save .croft-button[data-kind="primary"]'))],
+        [form, 'konflikt: po „Zapisz moją” fokus na błędzie z aplikacji', many(fades, who, jan, button('Termin zajęty'), reach('Zapisz'), asked, mine, none('.croft-dialog'), () => wait(600), inField('Termin'))],
+        [pane, 'konflikt: z dwóch pól zostaje jedno, fokus w oknie', opened2(oneLeft)],
+        [form, 'konflikt: dwa naciśnięcia „Zapisz moją” wysyłają raz', many(fades, conflict, silent, pressBoth('Zapisz moją', 'Zapisz moją'), calledOnce)],
+        [form, 'konflikt: „Zapisz moją” po „Weź tę drugą” nic nie wysyła', many(fades, choose('Termin', 'Jutro'), note, button('Jan Kos: sam termin'), save, asked, pressBoth('Weź tę drugą', 'Zapisz moją'), uncalled)],
+        [pane, 'konflikt: wszystkie drugie nic nie wysyłają', opened2(allTheirs)],
+        [form, 'konflikt: wszystkie drugie nic nie wysyłają', allTheirs],
+        [page, 'konflikt: odmowa bez „busy”, „Weź tę drugą” i nic nie jest „zapisane”', many(silent, who, save, jan, asked, theirs, none('.croft-save'), () => wait(300), said(''))],
+        [page, 'konflikt: nie pyta, gdy zapis jest w drodze', many(slow, who, save, jan, calm, refuses, asked)],
+        [page, 'konflikt: nie pyta, gdy ktoś pisze dalej', many(slow, who, save, note, jan, refuses, calm, save, asked)],
         ...DIALOGS.map(([state, act, sizes]) => [pane, `okno konfliktu w kolumnie: ${state}`, opened2(act), sizes]),
         ...DIALOGS.map(([state, act, sizes]) => [page, `okno konfliktu na stronie: ${state}`, act, sizes]),
         [form, 'okno konfliktu w formularzu', conflict],

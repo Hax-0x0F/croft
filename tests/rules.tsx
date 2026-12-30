@@ -14,7 +14,7 @@ const save = { changes: 1, onSave: () => {}, onDiscard: () => {} }
 const search = { label: 'A', value: '', onChange: () => {} }
 const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
-const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {}, clashes: {}, settle: () => {} }
+const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {}, clashes: {}, settle: () => {}, discard: () => {} }
 /** A thing with a field that may be missing, and the names that `Conflict` needs for it. */
 declare const both: Edit<{ a: string; due?: Date }>
 const by = { who: 'A', at: new Date() }

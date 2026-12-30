@@ -6,8 +6,8 @@ export type Around = {
   sends: number
   /** What was sent is not answered yet. */
   busy?: boolean
-  /** Presses "Save" for the person, and `from` is where they were at the last press: for `Conflict`. */
-  send?: () => void
+  /** Presses "Save" for the person, and `from` is where they were at their own last press: for `Conflict`. */
+  send?: (again: true) => void
   from?: RefObject<HTMLElement | null>
   /** Of a page of settings only: how many times "Discard" was pressed, and where a field says that it holds typed text
    *  that cannot be read. The app has no change to count then, and the bar has to be there all the same. */

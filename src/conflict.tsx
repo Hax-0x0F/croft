@@ -2,11 +2,11 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { useContext, useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { ActionButton } from './button'
 import { Sends } from './checked'
 import { Facts, Glyph } from './content'
-import { unchanged, type Edit } from './edit'
+import { firstRefused, unchanged, type Edit } from './edit'
 import { sinceText, whenText } from './format'
 import { NowContext } from './moment'
 import { LangContext, useTexts } from './texts'
@@ -17,7 +17,6 @@ declare const process: { env: { NODE_ENV?: string } }
 type Named<T> = { [K in keyof T]-?: { label: string; text: (value: T[K]) => string } }
 /** One field that both changed, ready to show. */
 type Row = { key: string; label: string; mine: string; theirs: string; value: unknown }
-type Settle = (keep: readonly string[]) => void
 
 /** Stands among the fields of a `Form`, an `EditPane` or a `Page` with `save`, with the fields kept by `useEdit`. When
  *  the person and somebody else changed the same field, "Save" opens a dialog with both values, and sends nothing
@@ -35,8 +34,15 @@ export function Conflict<T extends object>({ edit, by, fields }: { edit: Edit<T>
   const seen = useRef(around?.sends ?? 0)
   /** What the last "Save" was for, while it may still turn out that somebody else was first. */
   const waiting = useRef<Partial<T>>(undefined)
+  /** What the person's own "Save" took with it, while it is on its way. A saved value that equals it is no conflict. */
+  const onWay = useRef<Partial<T>>({})
   /** Chosen, and to be sent when the fields show the answer. */
   const answered = useRef(false)
+  /** The choice was sent, so an error of it gets the focus, as after "Save". */
+  const resent = useRef(false)
+  const box = useRef<HTMLElement>(null)
+  const popup = useRef<HTMLDivElement>(null)
+  const count = useRef(0)
   // What the dialog shows stays while it fades out.
   const view = useRef(edit)
   if (clashing) view.current = edit
@@ -46,13 +52,20 @@ export function Conflict<T extends object>({ edit, by, fields }: { edit: Edit<T>
     if (!around?.send) return
     if (answered.current) {
       answered.current = false
-      // Where the person was, so that a failed send gives the focus back there.
-      around.from?.current?.focus()
-      around.send()
+      // "Theirs" for every field may leave nothing to send.
+      if (Object.keys(edit.changes).length) { resent.current = true; around.send(true) }
       return
     }
-    if (around.sends > seen.current) waiting.current = edit.changes
+    const pressed = around.sends > seen.current
     seen.current = around.sends
+    if (pressed) waiting.current = edit.changes
+    // Only a "Save" that `busy` follows: without it a refused one cannot be told from one that is on its way.
+    if (pressed && around.busy) onWay.current = edit.changes
+    const own = Object.entries(edit.clashes).filter(([key, value]) => key in onWay.current && unchanged(onWay.current[key as keyof T], value))
+    // It has ended. What it brought is taken up right here, and what it did not was refused and was never saved.
+    if (!around.busy) onWay.current = {}
+    // The person typed on while it was on its way. Their newer value stands on what they sent themselves.
+    if (own.length) return edit.settle(Object.fromEntries(own) as Partial<T>, own.map(([key]) => key as keyof T))
     if (open && !clashing) setOpen(false)
     const sent = waiting.current
     if (!sent) return
@@ -62,10 +75,15 @@ export function Conflict<T extends object>({ edit, by, fields }: { edit: Edit<T>
     else if (clashing && !around.busy) {
       waiting.current = undefined
       const form = mark.current!.closest<HTMLElement>('.croft-form, .croft-edit, .croft-page[data-save]')
+      box.current = form
       // After "Save" gave the focus to a wrong field, so that the dialog takes it from there. Text that cannot be read is
       // not in the value yet, so the person corrects it first. An error of the app does not wait: it may stay until the
       // next send, and then nothing would ever be sent.
-      requestAnimationFrame(() => { if (!form?.querySelector('[data-unreadable]')) setOpen(true) })
+      requestAnimationFrame(() => {
+        if (form?.querySelector('[data-unreadable]')) return
+        resent.current = false
+        setOpen(true)
+      })
     }
   })
 
@@ -75,9 +93,28 @@ export function Conflict<T extends object>({ edit, by, fields }: { edit: Edit<T>
     const { label, text } = fields[key as keyof T] as { label: string; text: (value: unknown) => string }
     return { key, label, value, mine: text(draft[key]) || t.none, theirs: text(value) || t.none }
   })
-  const settle: Settle = (keep) => {
+  /** The open dialog takes one answer. While it fades out, its buttons still take a press. */
+  const takes = useRef(false)
+  takes.current = open && clashing
+  const settle = (keep: readonly string[], send: boolean) => {
+    if (!takes.current) return
+    takes.current = false
     edit.settle(Object.fromEntries(rows.map((r) => [r.key, r.value])) as Partial<T>, keep as (keyof T)[])
     setOpen(false)
+    answered.current = send
+  }
+  // A newer value can change what the open dialog holds, and the control with the focus leaves with the old content.
+  useLayoutEffect(() => {
+    const was = count.current
+    count.current = rows.length
+    if (open && clashing && was !== rows.length && !popup.current?.contains(document.activeElement)) popup.current?.focus()
+  })
+  const focusAfter = () => {
+    const form = box.current
+    const at = around?.from?.current
+    const refused = resent.current && firstRefused(form)
+    // `from` leaves with the bar of a page of settings, and holds the form when a press gave no focus, as in Safari.
+    return refused || (at?.isConnected && !at.contains(form) ? at : form?.querySelector('h1') ?? true)
   }
   return (
     <>
@@ -86,11 +123,11 @@ export function Conflict<T extends object>({ edit, by, fields }: { edit: Edit<T>
       <AlertDialog.Root open={open && clashing} onOpenChange={setOpen}>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop className="croft-backdrop" />
-          <AlertDialog.Popup className="croft-dialog" data-clash={rows.length > 1 ? 'several' : 'one'} finalFocus={around?.from}>
+          <AlertDialog.Popup ref={popup} className="croft-dialog" data-clash={rows.length > 1 ? 'several' : 'one'} finalFocus={focusAfter}>
             <AlertDialog.Title>{t.clashTitle}</AlertDialog.Title>
             {rows.length === 1
-              ? <One row={rows[0]} by={by} onTheirs={() => settle([])} onMine={() => { settle([rows[0].key]); answered.current = true }} />
-              : <Several rows={rows} by={by} onSave={(keep) => { settle(keep); answered.current = true }} />}
+              ? <One row={rows[0]} by={by} onTheirs={() => settle([], false)} onMine={() => settle([rows[0].key], true)} />
+              : <Several rows={rows} by={by} onSave={(keep) => settle(keep, true)} />}
           </AlertDialog.Popup>
         </AlertDialog.Portal>
       </AlertDialog.Root>

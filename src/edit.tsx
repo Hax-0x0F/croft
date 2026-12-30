@@ -100,9 +100,10 @@ function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefin
       else if (nowhere) from.current?.focus()
     })
   }, [busy, form])
-  const send = () => {
+  // `again`: "Save" once more, pressed by `Conflict`. `from` stays where the person was at their own press.
+  const send = (again?: boolean) => {
     if (busy) return
-    from.current = document.activeElement as HTMLElement | null
+    if (!again) from.current = document.activeElement as HTMLElement | null
     setSends((n) => n + 1)
     // The app would send without it, and the person would not know.
     const held = !!form.current?.querySelector('[data-unreadable], [data-unsendable]')
@@ -152,12 +153,16 @@ export function Form({ submit, cancelHref, cancelLabel, changed, busy, error, on
 export type Edit<T> = { draft: T; changes: Partial<T>; changed: boolean; set: (change: Partial<T>) => void
   clashes: Partial<T>
   /** `seen` are the other values that the person saw, and `keep` names the fields where theirs stays. */
-  settle: (seen: Partial<T>, keep: readonly (keyof T)[]) => void }
+  settle: (seen: Partial<T>, keep: readonly (keyof T)[]) => void
+  /** Forgets every change, for "Discard": each field follows the saved value again. */
+  discard: () => void }
 
 const isPlain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null)
-/** Internal: the same value. Lists and plain objects by what they hold, because a server gives new ones each time. */
+/** Internal: the same value. Lists and plain objects by what they hold, because a server gives new ones each time, and
+ *  `null` as `undefined`, because an emptied field comes back from a server as either. */
 export const unchanged = (a: unknown, b: unknown): boolean =>
   Object.is(a, b)
+  || (a == null && b == null)
   || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime())
   || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => unchanged(x, b[i])))
   || (isPlain(a) && isPlain(b) && Object.keys({ ...a, ...b }).every((key) => unchanged(a[key], b[key])))
@@ -179,8 +184,8 @@ export function useEdit<T extends object>(saved: T): Edit<T> {
     const next = { ...before }
     for (const [key, now] of Object.entries(change)) {
       const was = key in next ? next[key].was : is(key)
-      // Back to what it was: nothing to send, and the field follows the saved value again.
-      if (unchanged(now, was)) delete next[key]
+      // Back to what it was, and nobody has saved another value: nothing to send, and the field follows the saved one.
+      if (unchanged(now, was) && unchanged(is(key), was)) delete next[key]
       else next[key] = { was, now, same: unchanged(is(key), now) }
     }
     return next
@@ -199,7 +204,7 @@ export function useEdit<T extends object>(saved: T): Edit<T> {
   const changes = Object.fromEntries(ahead.map(([key, field]) => [key, field.now])) as Partial<T>
   const clashes = Object.fromEntries(ahead.filter(([key, field]) => !unchanged(is(key), field.was)).map(([key]) => [key, is(key)])) as Partial<T>
   const draft = { ...saved, ...Object.fromEntries(Object.entries(touched).map(([key, field]) => [key, field.now])) }
-  return { draft, changes, changed: ahead.length > 0, set, clashes, settle }
+  return { draft, changes, changed: ahead.length > 0, set, clashes, settle, discard: () => setTouched({}) }
 }
 
 /** Changes a few values of the thing on screen, or adds a thing with up to six fields, in the right column, while the
@@ -330,7 +335,7 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
   // For `Conflict`, which may answer when nothing is left to save.
   const latest = useRef({ changes, send })
   useLayoutEffect(() => { latest.current = { changes, send } })
-  const again = useCallback(() => { if (latest.current.changes) latest.current.send() }, [])
+  const again = useCallback(() => { if (latest.current.changes) latest.current.send(true) }, [])
   // The bar is gone, after "Discard" or a save: every field begins again.
   if (!changes && sends) reset()
   const settings = !!save
@@ -351,7 +356,7 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
   const bar = save && (
     <>
       <span className="croft-only" role="status">{saving === 'saved' && changes === 0 ? t.saved : ''}</span>
-      {changes > 0 && <Waiting {...save} sends={sends} changes={changes} error={reason(save.error)} onLeft={onLeft} onSave={send}
+      {changes > 0 && <Waiting {...save} sends={sends} changes={changes} error={reason(save.error)} onLeft={onLeft} onSave={() => send()}
         onDiscard={() => { setSaving(undefined); setDiscards((n) => n + 1); save.onDiscard() }} />}
       {dialog}
     </>

@@ -102,18 +102,25 @@ gives: the thing as it is now. (types for what `onSave` gets with `edit`, person
 - **A save over somebody else's newer value asks first.** When the person and somebody else both changed a field since
   the person began to change it, "Save" opens a dialog and sends nothing. With one field, the dialog shows both values
   and who saved and when, with "Cancel", "Take the other one" and "Save mine". "Take the other one" puts that value
-  into the field and sends nothing: the person's other changes wait for the next "Save". With several fields each has its own choice, nothing is chosen at first, and "Save"
-  with a choice missing says so at that field
+  into the field and sends nothing: the person's other changes wait for the next "Save". With several fields each has
+  its own choice, nothing is chosen at first, and "Save" with a choice missing says so at that field. When the person
+  takes the other value of every field and has no other change, nothing is sent
   ([ADR 0011](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0011-a-choice-for-each-field-that-two-people-changed.md)).
   The project gives: `Conflict` among the fields, who saved last and when, and the name and text of each field. (types
   for the names and texts, person for placing `Conflict`)
 - **Some changes are not a conflict:** a field that only one person changed, and one where both ended at the same
-  value. A list, such as the rows of a `RowsField`, is one value. (test)
+  value. A list, such as the rows of a `RowsField`, is one value, and `null` is the same as a missing value. A value
+  that the person's own "Save" sent with `busy` asks nothing either, also when they typed on while it was on its way.
+  A save that was refused does not count. A person who goes back to what they started from, after somebody else saved
+  another value, has changed the field. (test)
 - **Closing the dialog keeps what was typed and sends nothing**, and the next "Save" asks again. A choice counts for
   the value it was made against: a still newer one has none. (test)
 - **The server has to refuse a save over a newer version.** The library only compares what the app holds. After a
   refusal the app gives the newer value, and the dialog opens by itself unless the person has typed since. (test for
   the dialog, person for the refusal)
+- **A refusal is never silent.** When only the other person changed the field that the server refused it over, there
+  is nothing to ask, and `edit.clashes` is empty. So the server compares only the fields that were sent. Otherwise the
+  app gives `error`, or sends again when `edit.clashes` has nothing in it. (person)
 
 ## A key
 
@@ -228,17 +235,21 @@ const edit = useEdit(task)
 
 A `Form` and a page with `save` take the same fields and the same `Conflict`. A `Form` gets `changed={edit.changed}` and
 sends `edit.changes` in `onSubmit`. `Page save` gets `changes: Object.keys(edit.changes).length`, sends `edit.changes`,
-and discards with `edit.set(task)`.
+and takes `onDiscard: edit.discard`.
 
 - `fields` names every field of the type of `useEdit`. When the thing holds more than the fields change, give the type
   of what they change: `useEdit<Pick<Task, 'title' | 'due'>>(task)`. An empty text shows as "None".
-- Give `useEdit` what the server holds, not what was just sent. A refused save would otherwise lose what was typed.
+- Give `useEdit` what the server holds, not what was just sent. A refused save would otherwise lose what was typed,
+  and so would an optimistic update that is rolled back.
+- Give `busy` until `useEdit` has the saved value. A value that comes after it, or a save without `busy`, asks about
+  the person's own value when they typed on.
 - When the server changes a value as it saves it, such as a trimmed name, give the saved value to `edit.set` in the same
   update. Otherwise the dialog asks about the person's own save.
 
 Limits: the dialog names whoever saved the thing last, also when somebody else changed the field before that. A field
-that the person has not touched yet just shows a newer value, and changing it after that asks nothing. Checked in the
-Chromium and WebKit of Playwright: not in Safari, on no phone and with no screen reader.
+that the person has not touched yet just shows a newer value, and changing it after that asks nothing. A field that the
+person puts back to what it was while their save is on its way shows what was saved. Checked in the Chromium and WebKit
+of Playwright: not in Safari, on no phone and with no screen reader.
 
 ### File field
 

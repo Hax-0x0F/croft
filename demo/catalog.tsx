@@ -100,41 +100,61 @@ function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string
 
 /** What two people change at once. */
 type Due = 'today' | 'tomorrow' | 'friday'
-type Tents = { who: string; due: Due; note: string }
+type Tents = { who: string; due: Due; note: string | null }
 const DUE: Record<Due, string> = { today: 'Dziś', tomorrow: 'Jutro', friday: 'W piątek' }
 const PEOPLE = ['Anna Lis', 'Kasia Sowa', 'Marek Wrona', 'Ewa Zima'].map((x) => ({ value: x, label: x }))
 const DUES = (Object.keys(DUE) as Due[]).map((value) => ({ value, label: DUE[value] }))
 const TENT_FIELDS = {
   who: { label: 'Osoba', text: (who: string) => who },
   due: { label: 'Termin', text: (due: Due) => DUE[due] },
-  note: { label: 'Uwagi', text: (note: string) => note },
+  note: { label: 'Uwagi', text: (note: string | null) => note ?? '' },
 }
 const START: Tents = { who: 'Anna Lis', due: 'friday', note: 'Dwa duże namioty.' }
 /** What Jan Kos saves, and what he saves the next time. */
 const THEIRS: Tents = { who: 'Marek Wrona', due: 'today', note: 'Trzy duże. Mały odpada, bo kasa stanie w budynku. Wypożyczalnia przywiezie je w piątek po 14:00 i odbierze w poniedziałek rano. Potwierdzić trzeba do środy, inaczej rezerwacja przepada.' }
 const AGAIN: Tents = { who: 'Ewa Zima', due: 'tomorrow', note: 'Cztery duże.' }
 
-/** A made-up server with a second person. "Panel nie wie": the server holds their value, refuses the save, and only then
- *  does the panel get it. */
+/** A made-up server with a second person. "Jan Kos po cichu": the server holds their value, refuses the save, and only
+ *  then does the panel get it. "Serwer zwleka" and "Serwer milczy": the next save waits until one of the two buttons
+ *  answers it, the second without `busy`. Like a real one, the server gives `null` for an emptied note. */
 function useShared() {
   const [saved, setSaved] = useState(START)
   const [by, setBy] = useState({ who: 'Kasia Sowa', at: at(-1, 14, 5) })
   const [hidden, setHidden] = useState<Tents>()
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState<string>()
+  const [calls, setCalls] = useState(0)
+  const [slow, setSlow] = useState<'busy' | 'quiet'>()
+  const [waiting, setWaiting] = useState<{ changes: Partial<Tents>; done?: () => void }>()
+  const [taken, setTaken] = useState(false)
   const answer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(answer.current), [])
   const theirs = (value: Partial<Tents>) => { setSaved((now) => ({ ...now, ...value })); setBy({ who: 'Jan Kos', at: at(0, 9, 52) }) }
+  const store = (changes: Partial<Tents>, done?: () => void) => {
+    setSaved((now) => ({ ...now, ...changes, ...('note' in changes && { note: changes.note ?? null }) }))
+    setBy({ who: 'Anna Lis', at: NOW })
+    setSent(Object.entries(changes).map(([key, value]) => `${TENT_FIELDS[key as keyof Tents].label}: ${(TENT_FIELDS[key as keyof Tents].text as (v: unknown) => string)(value)}`).join(', ') || 'nic')
+    done?.()
+  }
   const save = (changes: Partial<Tents>, done?: () => void) => {
+    setCalls((n) => n + 1)
+    if (slow) {
+      setWaiting({ changes, done })
+      setBusy(slow === 'busy')
+      return
+    }
     if (hidden) {
       setBusy(true)
       answer.current = setTimeout(() => { setBusy(false); theirs(hidden); setHidden(undefined) }, 600)
       return
     }
-    setSaved({ ...saved, ...changes })
-    setBy({ who: 'Anna Lis', at: NOW })
-    setSent(Object.entries(changes).map(([key, value]) => `${TENT_FIELDS[key as keyof Tents].label}: ${(TENT_FIELDS[key as keyof Tents].text as (v: unknown) => string)(value)}`).join(', ') || 'nic')
-    done?.()
+    store(changes, done)
+  }
+  const answerWaiting = (stored: boolean) => {
+    setBusy(false)
+    setSlow(undefined)
+    setWaiting(undefined)
+    if (stored && waiting) store(waiting.changes, waiting.done)
   }
   // Buttons of the demo, among the fields, so that they are in reach also where the fields cover the screen.
   const others = (
@@ -142,17 +162,27 @@ function useShared() {
       <Button label="Zapisuje Jan Kos" onPress={() => theirs(saved.who === THEIRS.who ? AGAIN : THEIRS)} />
       <Button label="Jan Kos: sam termin" onPress={() => theirs({ due: THEIRS.due })} />
       <Button label="Jan Kos po cichu" onPress={() => setHidden(THEIRS)} />
+      <Button label="Serwer zwleka" onPress={() => setSlow('busy')} />
+      <Button label="Serwer milczy" onPress={() => setSlow('quiet')} />
+      <Button label="Serwer zapisuje" onPress={() => answerWaiting(true)} />
+      <Button label="Serwer odmawia" onPress={() => answerWaiting(false)} />
+      <Button label="Termin zajęty" onPress={() => setTaken(true)} />
     </Actions>
   )
-  const last = sent && <p data-sent="">Wysłane: {sent}</p>
-  return { saved, by, busy, save, others, last }
+  const last = (
+    <>
+      {calls > 0 && <p data-calls={calls}>Wywołania zapisu: {calls}</p>}
+      {sent && <p data-sent="">Wysłane: {sent}</p>}
+    </>
+  )
+  return { saved, by, busy, save, others, last, taken }
 }
-function TentFields({ edit, by }: { edit: Edit<Tents>; by: { who: string; at: Date } }) {
+function TentFields({ edit, shared: { by, taken } }: { edit: Edit<Tents>; shared: ReturnType<typeof useShared> }) {
   return (
     <>
       <SelectField label="Osoba" value={edit.draft.who} onChange={(who) => edit.set({ who })} options={PEOPLE} />
-      <SelectField label="Termin" value={edit.draft.due} onChange={(due) => edit.set({ due })} options={DUES} />
-      <TextField label="Uwagi" long value={edit.draft.note} onChange={(note) => edit.set({ note })} />
+      <SelectField label="Termin" value={edit.draft.due} onChange={(due) => edit.set({ due })} options={DUES} error={taken ? 'Ten termin jest zajęty.' : undefined} />
+      <TextField label="Uwagi" long optional value={edit.draft.note ?? ''} onChange={(note) => edit.set({ note: note || undefined })} />
       <Conflict edit={edit} by={by} fields={TENT_FIELDS} />
     </>
   )
@@ -161,7 +191,7 @@ function TentPane({ shared, onClose }: { shared: ReturnType<typeof useShared>; o
   const edit = useEdit(shared.saved)
   return (
     <EditPane title="Zamówić namioty" edit={edit} busy={shared.busy} onSave={(changes) => shared.save(changes, onClose)} onClose={onClose}>
-      <TentFields edit={edit} by={shared.by} />
+      <TentFields edit={edit} shared={shared} />
       {shared.others}
     </EditPane>
   )
@@ -175,7 +205,7 @@ export function CatalogTogether({ kind }: { kind?: string }) {
     return (
       <Page title="Dwie osoby: prawa kolumna" back={BACK}>
         {shared.last}
-        <Section title="Zamówienie"><Facts items={[['Osoba', shared.saved.who], ['Termin', DUE[shared.saved.due]], ['Uwagi', shared.saved.note]]} /></Section>
+        <Section title="Zamówienie"><Facts items={[['Osoba', shared.saved.who], ['Termin', DUE[shared.saved.due]], ['Uwagi', shared.saved.note ?? 'Brak']]} /></Section>
         <Button label="Zmień" onPress={() => setEditing(true)} />
         {editing && <TentPane shared={shared} onClose={() => setEditing(false)} />}
       </Page>
@@ -186,16 +216,16 @@ export function CatalogTogether({ kind }: { kind?: string }) {
       <Page title="Dwie osoby: formularz" back={BACK}>
         {shared.last}
         <Form submit="Zapisz" cancelHref={BACK.href} changed={edit.changed} busy={shared.busy} onSubmit={() => shared.save(edit.changes)}>
-          <TentFields edit={edit} by={shared.by} />
+          <TentFields edit={edit} shared={shared} />
         </Form>
         {shared.others}
       </Page>
     )
   }
   return (
-    <Page title="Dwie osoby: ustawienia" back={BACK} save={{ changes: Object.keys(edit.changes).length, busy: shared.busy, onSave: () => shared.save(edit.changes), onDiscard: () => edit.set(shared.saved) }}>
+    <Page title="Dwie osoby: ustawienia" back={BACK} save={{ changes: Object.keys(edit.changes).length, busy: shared.busy, onSave: () => shared.save(edit.changes), onDiscard: edit.discard }}>
       {shared.last}
-      <Section title="Zamówienie"><TentFields edit={edit} by={shared.by} /></Section>
+      <Section title="Zamówienie"><TentFields edit={edit} shared={shared} /></Section>
       {shared.others}
     </Page>
   )
