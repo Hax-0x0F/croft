@@ -329,6 +329,61 @@
         // A row that the search hides leaves the selection and does not come back.
         ['/tasks.html#/tasks', 'zaznaczone: szukanie zabiera ukryte', many(tick(0), tick(1), type('.croft-search input', 'namioty'), shows('Zaznaczono: 1'), type('.croft-search input', ''), must('.croft-grid tbody tr:nth-child(2)'), shows('Zaznaczono: 1'))],
       ]
+      // Two people change the same order (demo/catalog.tsx). Jan Kos changes all three fields with one press. The dialog's
+      // buttons are found in the dialog, because "Zapisz moją" also begins with "Zapisz".
+      const inDialog = (text) => async (d) => (await until(() => [...d.querySelectorAll('.croft-dialog button')].find((b) => b.textContent.trim() === text), `Brakuje w oknie przycisku: ${text}`)).click()
+      const choose = (label, name) => many(pick(label), options(name))
+      const write = (value) => async (d) => { const el = await find(d, 'textarea'); Object.getOwnPropertyDescriptor(d.defaultView.HTMLTextAreaElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new d.defaultView.Event('input', { bubbles: true })) }
+      const holding = (label, text) => sees((d) => [...d.querySelectorAll('.croft-field')].find((f) => f.querySelector('.croft-label')?.textContent === label)?.querySelector('[role="combobox"]')?.textContent === text, `Pole „${label}” nie pokazuje „${text}”`)
+      const sent = (text) => sees((d) => d.querySelector('[data-sent]')?.textContent === `Wysłane: ${text}`, `Nie wysłano: ${text}`)
+      const asked = must('.croft-dialog')
+      const calm = many(() => wait(300), none('.croft-dialog'))
+      const [who, note] = [choose('Osoba', 'Kasia Sowa'), write('Jeden mały na kasę.')]
+      const [jan, save] = [button('Zapisuje Jan Kos'), button('Zapisz')]
+      const conflict = many(who, jan, save, asked)
+      const longOne = many(write('Dwa duże i jeden mały na kasę, bo przy wejściu nie ma dachu. Odbierze je Marek w czwartek po pracy, a jeśli nie zdąży, to w piątek rano przed rozstawieniem stoisk.'), jan, save, asked)
+      const two = many(who, note, jan, save, asked, must('.croft-clash + .croft-clash'))
+      const unchosen = many(two, inDialog('Zapisz'), shows('Wybierz jedną.'), sees((d) => d.activeElement === d.querySelector('.croft-clash [role="radio"]'), 'Fokus nie jest na pierwszym wyborze'), none('[data-sent]'))
+      const radio = (i) => async (d) => (await find(d, '.croft-clash [role="radio"]', i)).click()
+      // As a person who reaches a button: it has the focus when it is pressed. A press by script gives none.
+      const reach = (text) => async (d) => { const b = await until(() => named(d, text), `Brakuje przycisku: ${text}`); b.focus(); b.click() }
+      const ticked = (n) => sees((d) => d.querySelectorAll('.croft-clash [role="radio"][aria-checked="true"]').length === n, `Zaznaczonych wyborów nie jest ${n}`)
+      const DIALOGS = [['jedno pole', conflict], ['jedno długie pole', longOne], ['dwa pola', two, [1200, 390, [1200, 500], [390, 600]]], ['brak wyboru', unchosen]]
+      const [page, pane, form] = ['/index.html#/catalog/together', '/index.html#/catalog/together/pane', '/index.html#/catalog/together/form']
+      const opened2 = (act) => many(button('Zmień'), must('.croft-edit'), act)
+      const theirsNotSent = many(conflict, inDialog('Weź tę drugą'), none('.croft-dialog'), holding('Osoba', 'Marek Wrona'), () => wait(300), none('[data-sent]'))
+      const reask = (close) => many(conflict, close, none('.croft-dialog'), holding('Osoba', 'Kasia Sowa'), none('[data-sent]'), save, asked)
+      const mineSent = many(conflict, inDialog('Zapisz moją'), none('.croft-dialog'), sent('Osoba: Kasia Sowa'))
+      const eachOwn = many(two, radio(1), radio(2), inDialog('Zapisz'), none('.croft-dialog'), sent('Uwagi: Jeden mały na kasę.'))
+      const refusedFirst = many(who, button('Jan Kos po cichu'), save, asked, none('[data-sent]'), inDialog('Zapisz moją'), sent('Osoba: Kasia Sowa'), calm)
+      // After a save that worked, a new value of the other person in the same field is no conflict.
+      const afterSave = many(who, save, sent('Osoba: Kasia Sowa'), jan, note, save, sent('Uwagi: Jeden mały na kasę.'), calm)
+      const otherField = many(who, button('Jan Kos: sam termin'), save, sent('Osoba: Kasia Sowa'), calm)
+      const older = many(two, radio(1), radio(3), ticked(2), jan, ticked(0), inDialog('Zapisz'), shows('Wybierz jedną.'), none('[data-sent]'))
+      const TOGETHER = [
+        ...DIALOGS.map(([state, act, sizes]) => [pane, `okno konfliktu w kolumnie: ${state}`, opened2(act), sizes]),
+        ...DIALOGS.map(([state, act, sizes]) => [page, `okno konfliktu na stronie: ${state}`, act, sizes]),
+        [form, 'okno konfliktu w formularzu', conflict],
+        [pane, 'konflikt: moja wysyła wpisane i kolumna się zamyka', many(reach('Zmień'), who, jan, reach('Zapisz'), asked, inDialog('Zapisz moją'), none('.croft-dialog'), sent('Osoba: Kasia Sowa'), none('.croft-edit'), sees((d) => d.activeElement?.textContent === 'Zmień', 'Fokus nie wrócił na „Zmień”'))],
+        [pane, 'konflikt: po anulowaniu fokus wraca na „Zapisz”', many(reach('Zmień'), who, jan, reach('Zapisz'), asked, inDialog('Anuluj'), none('.croft-dialog'), sees((d) => d.activeElement?.textContent === 'Zapisz', 'Fokus nie wrócił na „Zapisz”'))],
+        [pane, 'konflikt: tamta nie jest wysyłana', opened2(theirsNotSent)],
+        [pane, 'konflikt: po anulowaniu „Zapisz” pyta znowu', opened2(reask(inDialog('Anuluj')))],
+        [pane, 'konflikt: po Escape „Zapisz” pyta znowu', opened2(reask(escape))],
+        [pane, 'konflikt: wybór dla każdego pola', opened2(many(eachOwn, shows('Osoba')))],
+        [pane, 'konflikt: nowsza wartość zdejmuje wybór', opened2(older)],
+        [pane, 'konflikt: serwer odmawia, potem pyta', opened2(refusedFirst)],
+        [pane, 'konflikt: inne pole nie pyta', opened2(otherField)],
+        [pane, 'konflikt: ta sama wartość nie pyta', opened2(many(choose('Osoba', 'Marek Wrona'), jan, save, sent('nic'), calm))],
+        [pane, 'konflikt: ta sama wartość wybrana po czasie nie pyta', opened2(many(who, jan, choose('Osoba', 'Marek Wrona'), save, sent('nic'), calm))],
+        // Passing through the other value on the way to one's own does not count as having agreed.
+        [pane, 'konflikt: przejście przez cudzą wartość nadal pyta', opened2(many(choose('Termin', 'Jutro'), button('Jan Kos: sam termin'), choose('Termin', 'Dziś'), choose('Termin', 'Jutro'), save, asked))],
+        [page, 'konflikt: moja wysyła wpisane', mineSent],
+        [page, 'konflikt: tamta nie jest wysyłana i nic nie jest „zapisane”', many(theirsNotSent, none('.croft-save'), said(''))],
+        [page, 'konflikt: serwer odmawia, potem pyta', refusedFirst],
+        [page, 'konflikt: po udanym zapisie nie pyta', afterSave],
+        [form, 'konflikt: moja wysyła wpisane', mineSent],
+        [form, 'konflikt: po udanym zapisie nie pyta', afterSave],
+      ]
       // An open list must stay in a low window too, so these have a height of their own.
       const LOW = [[1200, 500], [390, 600]]
       const S = [
@@ -414,7 +469,7 @@
         ['/index.html#/catalog/long/queue', 'dymek w kolejce', focus('.croft-grid [data-key]')], ['/index.html#/catalog/long/queue', 'szczegóły', click('.croft-grid [data-key]')],
         ...['/index.html#/settings', '/index.html#/copies', '/index.html#/catalog', '/index.html#/sign-in', '/vacuum.html#/', '/soc.html#/'].map((url) => [url, 'telefon bokiem', sideways(), SIDEWAYS]),
         ['/index.html#/copies', 'telefon bokiem, szczegóły', sideways(click('.croft-grid [data-key]', 2)), SIDEWAYS], ['/index.html#/catalog', 'telefon bokiem, komunikat', sideways(many(click('.croft-repeat .croft-change'), button('Usuń'))), SIDEWAYS],
-        ...TABLES, ...WIDTHS, ...PARTS, ...SESSION,
+        ...TABLES, ...WIDTHS, ...PARTS, ...SESSION, ...TOGETHER,
         ['/index.html#/catalog/long/queue', 'kolumna z długą nazwą poszerzona', many(handle(0), arrows('ArrowRight', 8), column(0, (w) => w > 340), column(1, (w) => w < 150), fitsList), [1200]],
       ]
       const wait = (ms) => new Promise((r) => setTimeout(r, ms))

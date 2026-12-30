@@ -111,7 +111,7 @@ function useSending(form: RefObject<HTMLElement | null>, busy: boolean | undefin
     toFirstError(form)
   }
   const reason = (error: string | undefined) => (busy || stopped ? undefined : error)
-  return { sends, send, reason, reset: () => { setSends(0); setStopped(false) } }
+  return { sends, send, from, reason, reset: () => { setSends(0); setStopped(false) } }
 }
 
 /** A form with one submit, on a page of its own. The page around it has no `action`. `changed` says that something was
@@ -129,11 +129,11 @@ export function Form({ submit, cancelHref, cancelLabel, changed, busy, error, on
   const t = useTexts()
   const form = useRef<HTMLFormElement>(null)
   const { dialog } = useUnsaved(changed)
-  const { sends, send, reason } = useSending(form, busy, onSubmit)
+  const { sends, send, from, reason } = useSending(form, busy, onSubmit)
   const failed = reason(error)
   return (
     <form ref={form} className="croft-form" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
-      <Sends.Provider value={{ sends, busy }}>{children}</Sends.Provider>
+      <Sends.Provider value={{ sends, busy, send, from }}>{children}</Sends.Provider>
       {/* A new one for each press, so that a screen reader reads the same sentence again. */}
       {failed && <Message key={sends} tone="bad">{failed}</Message>}
       <div className="croft-actions" data-leave>
@@ -147,29 +147,59 @@ export function Form({ submit, cancelHref, cancelLabel, changed, busy, error, on
 
 /** The fields of one thing while a person changes them. `draft` is what the fields show: the saved thing with the
  *  person's changes over it, so a field they did not touch follows what somebody else saves meanwhile. `changes` holds
- *  only what the person changed. */
-export type Edit<T> = { draft: T; changes: Partial<T>; changed: boolean; set: (change: Partial<T>) => void }
-const unchanged = (a: unknown, b: unknown): boolean =>
+ *  only what the person changed and the saved thing does not hold yet. `clashes` holds the saved value of each of
+ *  those that somebody else changed too: `Conflict` asks the person about them, and `settle` takes the answer. */
+export type Edit<T> = { draft: T; changes: Partial<T>; changed: boolean; set: (change: Partial<T>) => void
+  clashes: Partial<T>
+  /** `seen` are the other values that the person saw, and `keep` names the fields where theirs stays. */
+  settle: (seen: Partial<T>, keep: readonly (keyof T)[]) => void }
+
+const isPlain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null)
+/** Internal: the same value. Lists and plain objects by what they hold, because a server gives new ones each time. */
+export const unchanged = (a: unknown, b: unknown): boolean =>
   Object.is(a, b)
   || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime())
   || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => unchanged(x, b[i])))
-/** For `EditPane`. `saved` is the thing as it is now. Give the component a `key` for each thing, so that the changes of
- *  one do not pass to the next. @beta */
+  || (isPlain(a) && isPlain(b) && Object.keys({ ...a, ...b }).every((key) => unchanged(a[key], b[key])))
+
+/** A field the person touched: what it held when they first did, what it holds now, and whether the saved value was
+ *  the same as `now` when they last typed. */
+type Touched = Readonly<Record<string, { was: unknown; now: unknown; same: boolean }>>
+
+/** For `EditPane`, and for the fields of a `Form` or of a page of settings. `saved` is the thing as it is now. Give the
+ *  component a `key` for each thing, so that the changes of one do not pass to the next. @beta */
 export function useEdit<T extends object>(saved: T): Edit<T> {
-  // Each field the person touched, with what it held when they first did.
-  const [touched, setTouched] = useState<Readonly<Record<string, { was: unknown; now: unknown }>>>({})
-  const changes = Object.fromEntries(Object.entries(touched).map(([key, field]) => [key, field.now])) as Partial<T>
+  const [touched, setTouched] = useState<Touched>({})
+  const is = (key: string) => saved[key as keyof T] as unknown
+  // The saved value came to what the person holds, or left it: the save worked, or both ended alike. From here the
+  // field follows the saved value. Typing through the other value does not do this.
+  const over = Object.keys(touched).filter((key) => unchanged(is(key), touched[key].now) !== touched[key].same)
+  if (over.length) setTouched((before) => Object.fromEntries(Object.entries(before).filter(([key]) => !over.includes(key))))
   const set = (change: Partial<T>) => setTouched((before) => {
     const next = { ...before }
     for (const [key, now] of Object.entries(change)) {
-      const was = key in next ? next[key].was : saved[key as keyof T]
+      const was = key in next ? next[key].was : is(key)
       // Back to what it was: nothing to send, and the field follows the saved value again.
       if (unchanged(now, was)) delete next[key]
-      else next[key] = { was, now }
+      else next[key] = { was, now, same: unchanged(is(key), now) }
     }
     return next
   })
-  return { draft: { ...saved, ...changes }, changes, changed: Object.keys(touched).length > 0, set }
+  const settle = (seen: Partial<T>, keep: readonly (keyof T)[]) => setTouched((before) => {
+    const next = { ...before }
+    for (const [key, value] of Object.entries(seen)) {
+      if (!(key in next)) continue
+      // Theirs is now what the person started from, so a still newer value asks again.
+      if (keep.includes(key as keyof T)) next[key] = { ...next[key], was: value }
+      else delete next[key]
+    }
+    return next
+  })
+  const ahead = Object.entries(touched).filter(([key, field]) => !unchanged(is(key), field.now))
+  const changes = Object.fromEntries(ahead.map(([key, field]) => [key, field.now])) as Partial<T>
+  const clashes = Object.fromEntries(ahead.filter(([key, field]) => !unchanged(is(key), field.was)).map(([key]) => [key, is(key)])) as Partial<T>
+  const draft = { ...saved, ...Object.fromEntries(Object.entries(touched).map(([key, field]) => [key, field.now])) }
+  return { draft, changes, changed: ahead.length > 0, set, clashes, settle }
 }
 
 /** Changes a few values of the thing on screen, or adds a thing with up to six fields, in the right column, while the
@@ -202,7 +232,7 @@ export function EditPane<T extends object>({ title, submit, busy, error, onClose
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
   const { ask, dialog } = useUnsaved(changed, true)
-  const { sends, send, reason } = useSending(form, busy, save)
+  const { sends, send, from, reason } = useSending(form, busy, save)
   const failed = reason(error)
   const ready = !!frame
   const opener = useRef<HTMLElement>(null)
@@ -241,7 +271,7 @@ export function EditPane<T extends object>({ title, submit, busy, error, onClose
         </EditFoot>
       }
     >
-      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={{ sends, busy }}>{children}</Sends.Provider></form>
+      <form id={id} ref={form} className="croft-edit" noValidate onSubmit={(e) => { e.preventDefault(); send() }}><Sends.Provider value={{ sends, busy, send, from }}>{children}</Sends.Provider></form>
       {dialog}
     </SidePanel>, frame,
   )
@@ -296,7 +326,11 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
     return next
   }), [])
   const changes = save ? save.changes || held.size : 0
-  const { sends, send, reason, reset } = useSending(page, save?.busy, () => { setSaving('sent'); save!.onSave() })
+  const { sends, send, from, reason, reset } = useSending(page, save?.busy, () => { setSaving('sent'); save!.onSave() })
+  // For `Conflict`, which may answer when nothing is left to save.
+  const latest = useRef({ changes, send })
+  useLayoutEffect(() => { latest.current = { changes, send } })
+  const again = useCallback(() => { if (latest.current.changes) latest.current.send() }, [])
   // The bar is gone, after "Discard" or a save: every field begins again.
   if (!changes && sends) reset()
   const settings = !!save
@@ -310,9 +344,9 @@ export function useSettings(save: Save | undefined, onLeft: () => void) {
     else if (busy) setSaving('busy')
     // Nothing waits also when the person took the change back while it was on its way, and then it was refused.
     else if (!changes && !(saving === 'busy' && error)) setSaving('saved')
-    else if (saving === 'busy' || error || firstRefused(page.current)) setSaving(undefined)
+    else if (saving === 'busy' || error || firstRefused(page.current) || page.current?.querySelector('[data-unsendable]')) setSaving(undefined)
   })
-  const around = useMemo(() => (settings ? { sends, busy, discards, hold } : undefined), [settings, sends, busy, discards, hold])
+  const around = useMemo(() => (settings ? { sends, busy, discards, hold, send: again, from } : undefined), [settings, sends, busy, discards, hold, again, from])
   const { dialog } = useUnsaved(changes > 0)
   const bar = save && (
     <>

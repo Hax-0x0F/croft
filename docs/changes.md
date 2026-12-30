@@ -25,6 +25,8 @@ this already.
 | What | Changed | What the app does |
 |---|---|---|
 | `CroftProvider` | `lang` is required | give the language of the app's own words |
+| Two people change one field | new: `Conflict` among the fields of an `EditPane`, a `Form` or a page with `save` asks which value stays ([in code](forms.md#two-people)) | add it where others change the same things, with `useEdit` for those fields, and have the server refuse a save over a newer version |
+| `useEdit` | `Edit` has new `clashes` and `settle`. `changes` and `changed` leave out what the saved thing holds already, and lists and plain objects are compared by what they hold | a test or a wrapper that makes an `Edit` by hand adds both. Give `useEdit` what the server holds |
 | `GridColumn` | new, optional `width`, not on a column with `fill`. The type is now a union, so an `interface` cannot extend it | give `width` where the app knows a good start. Use `type` and `&` in place of `extends` |
 | `disabled` of `Button`, `Switch`, `ConfirmButton`, `NoteButton`, actions and menu items | takes the reason, a sentence, or `false`, and not `true` | write `disabled={offline && 'No connection.'}`. A test that looks for `:disabled` looks for `aria-disabled` |
 | `ConfirmButton` | `danger` is required | say whether the action destroys or overwrites |
@@ -91,6 +93,7 @@ rest by itself.
 | Fields are checked on "Save" | new | give `error` whenever a value is wrong, also before a press |
 | Optional fields are marked | new | give `optional` |
 | A form is not sent twice, and a failed send says why | new | give `busy` and `error` |
+| A save over somebody else's newer value asks first | new ([rules](forms.md#two-people-and-the-same-field)) | give `Conflict` who saved last and when |
 | One main button at a time | was one for each screen | pick the one action that matters most |
 | Red is only for what destroys | new | give `danger` only to what destroys or overwrites |
 | What cannot be used says why | new | write the reason, and who can |

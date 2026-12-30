@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, FileField, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
-  useSorted, type CellState, type Range,
+  Actions, Button, Chart, Checkbox, CheckboxField, ChoiceField, Code, Comments, Conflict, ConfirmButton, DataGrid, DataTable, DateField, DateTimeField, DateTimeRangeField, EditPane, Facts, Failed, FailedPage, FileField, Form, Menu, Message, Meter, MissingPage, NumberField, Page, Row, Rows, RowsField, Section, Segmented, Select, SelectField, Status, Switch, TextField, TimeField, Timeline, Tip,
+  useEdit, useSorted, type CellState, type Edit, type Range,
 } from '../src'
 import { COPIES, DEVICES, gb as size, STATES, type Copy } from './backups'
 import { CUSTOMERS, PRODUCTS } from './orders'
@@ -96,6 +96,109 @@ function Rename({ name, onSave, onClose }: { name: string; onSave: (name: string
     answer.current = setTimeout(() => { setBusy(false); setError(NO_ANSWER) }, 1200)
   }
   return <EditPane title="Zmień nazwę" changed={draft !== name} busy={busy} error={error} onSave={save} onClose={onClose}><TextField label="Nazwa" value={draft} onChange={setDraft} error={draft ? undefined : 'Wpisz nazwę.'} /></EditPane>
+}
+
+/** What two people change at once. */
+type Due = 'today' | 'tomorrow' | 'friday'
+type Tents = { who: string; due: Due; note: string }
+const DUE: Record<Due, string> = { today: 'Dziś', tomorrow: 'Jutro', friday: 'W piątek' }
+const PEOPLE = ['Anna Lis', 'Kasia Sowa', 'Marek Wrona', 'Ewa Zima'].map((x) => ({ value: x, label: x }))
+const DUES = (Object.keys(DUE) as Due[]).map((value) => ({ value, label: DUE[value] }))
+const TENT_FIELDS = {
+  who: { label: 'Osoba', text: (who: string) => who },
+  due: { label: 'Termin', text: (due: Due) => DUE[due] },
+  note: { label: 'Uwagi', text: (note: string) => note },
+}
+const START: Tents = { who: 'Anna Lis', due: 'friday', note: 'Dwa duże namioty.' }
+/** What Jan Kos saves, and what he saves the next time. */
+const THEIRS: Tents = { who: 'Marek Wrona', due: 'today', note: 'Trzy duże. Mały odpada, bo kasa stanie w budynku. Wypożyczalnia przywiezie je w piątek po 14:00 i odbierze w poniedziałek rano. Potwierdzić trzeba do środy, inaczej rezerwacja przepada.' }
+const AGAIN: Tents = { who: 'Ewa Zima', due: 'tomorrow', note: 'Cztery duże.' }
+
+/** A made-up server with a second person. "Panel nie wie": the server holds their value, refuses the save, and only then
+ *  does the panel get it. */
+function useShared() {
+  const [saved, setSaved] = useState(START)
+  const [by, setBy] = useState({ who: 'Kasia Sowa', at: at(-1, 14, 5) })
+  const [hidden, setHidden] = useState<Tents>()
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState<string>()
+  const answer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(answer.current), [])
+  const theirs = (value: Partial<Tents>) => { setSaved((now) => ({ ...now, ...value })); setBy({ who: 'Jan Kos', at: at(0, 9, 52) }) }
+  const save = (changes: Partial<Tents>, done?: () => void) => {
+    if (hidden) {
+      setBusy(true)
+      answer.current = setTimeout(() => { setBusy(false); theirs(hidden); setHidden(undefined) }, 600)
+      return
+    }
+    setSaved({ ...saved, ...changes })
+    setBy({ who: 'Anna Lis', at: NOW })
+    setSent(Object.entries(changes).map(([key, value]) => `${TENT_FIELDS[key as keyof Tents].label}: ${(TENT_FIELDS[key as keyof Tents].text as (v: unknown) => string)(value)}`).join(', ') || 'nic')
+    done?.()
+  }
+  // Buttons of the demo, among the fields, so that they are in reach also where the fields cover the screen.
+  const others = (
+    <Actions>
+      <Button label="Zapisuje Jan Kos" onPress={() => theirs(saved.who === THEIRS.who ? AGAIN : THEIRS)} />
+      <Button label="Jan Kos: sam termin" onPress={() => theirs({ due: THEIRS.due })} />
+      <Button label="Jan Kos po cichu" onPress={() => setHidden(THEIRS)} />
+    </Actions>
+  )
+  const last = sent && <p data-sent="">Wysłane: {sent}</p>
+  return { saved, by, busy, save, others, last }
+}
+function TentFields({ edit, by }: { edit: Edit<Tents>; by: { who: string; at: Date } }) {
+  return (
+    <>
+      <SelectField label="Osoba" value={edit.draft.who} onChange={(who) => edit.set({ who })} options={PEOPLE} />
+      <SelectField label="Termin" value={edit.draft.due} onChange={(due) => edit.set({ due })} options={DUES} />
+      <TextField label="Uwagi" long value={edit.draft.note} onChange={(note) => edit.set({ note })} />
+      <Conflict edit={edit} by={by} fields={TENT_FIELDS} />
+    </>
+  )
+}
+function TentPane({ shared, onClose }: { shared: ReturnType<typeof useShared>; onClose: () => void }) {
+  const edit = useEdit(shared.saved)
+  return (
+    <EditPane title="Zamówić namioty" edit={edit} busy={shared.busy} onSave={(changes) => shared.save(changes, onClose)} onClose={onClose}>
+      <TentFields edit={edit} by={shared.by} />
+      {shared.others}
+    </EditPane>
+  )
+}
+/** Two people change the same order: on a page of settings, in the right column (`pane`) and in a form (`form`). */
+export function CatalogTogether({ kind }: { kind?: string }) {
+  const shared = useShared()
+  const edit = useEdit(shared.saved)
+  const [editing, setEditing] = useState(false)
+  if (kind === 'pane') {
+    return (
+      <Page title="Dwie osoby: prawa kolumna" back={BACK}>
+        {shared.last}
+        <Section title="Zamówienie"><Facts items={[['Osoba', shared.saved.who], ['Termin', DUE[shared.saved.due]], ['Uwagi', shared.saved.note]]} /></Section>
+        <Button label="Zmień" onPress={() => setEditing(true)} />
+        {editing && <TentPane shared={shared} onClose={() => setEditing(false)} />}
+      </Page>
+    )
+  }
+  if (kind === 'form') {
+    return (
+      <Page title="Dwie osoby: formularz" back={BACK}>
+        {shared.last}
+        <Form submit="Zapisz" cancelHref={BACK.href} changed={edit.changed} busy={shared.busy} onSubmit={() => shared.save(edit.changes)}>
+          <TentFields edit={edit} by={shared.by} />
+        </Form>
+        {shared.others}
+      </Page>
+    )
+  }
+  return (
+    <Page title="Dwie osoby: ustawienia" back={BACK} save={{ changes: Object.keys(edit.changes).length, busy: shared.busy, onSave: () => shared.save(edit.changes), onDiscard: () => edit.set(shared.saved) }}>
+      {shared.last}
+      <Section title="Zamówienie"><TentFields edit={edit} by={shared.by} /></Section>
+      {shared.others}
+    </Page>
+  )
 }
 
 /** Each field of time: empty, filled and with an error. */
@@ -323,6 +426,9 @@ export function Catalog() {
           <Row label="Formularz z długimi listami" href="#/catalog/order" />
           <Row label="Zamówienie z pozycjami" note="Wiersze, które się powtarzają" href="#/catalog/items" />
           <Row label="Formularz" href="#/devices/new" />
+          <Row label="Dwie osoby: ustawienia" note="Ktoś zapisał to samo pole w międzyczasie" href="#/catalog/together" />
+          <Row label="Dwie osoby: prawa kolumna" href="#/catalog/together/pane" />
+          <Row label="Dwie osoby: formularz" href="#/catalog/together/form" />
           <Row label="Logowanie" href="#/sign-in" />
           <Row label="Logowanie z kodem" href="#/sign-in/code" />
           <Row label="Logowanie przez dostawcę" href="#/sign-in/provider?back=%23%2Fdevices%2Flaptop" />

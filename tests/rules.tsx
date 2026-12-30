@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run: each line below must stay a type error.
 import { formats } from '../src'
-import { Button, CheckboxField, ChoiceField, Code, Comments, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter, useParts, useSorted, type TableColumns } from '../src'
+import { Button, CheckboxField, ChoiceField, Code, Comments, Conflict, ConfirmButton, CroftProvider, DataGrid, DataTable, DateTimeField, DateTimeRangeField, EditPane, Empty, FileField, Form, MapDevice, MapLink, MapNode, Message, Meter, NumberField, Page, Pane, Row, RowsField, Select, SelectField, Shell, SignIn, Switch, TimeField, Timeline, Workbench, useFilter, useParts, useSorted, type Edit, type TableColumns } from '../src'
 
 const c = { header: 'A', cell: (r: string) => r }
 const n = { href: '#', label: 'A', icon: null }
@@ -14,7 +14,12 @@ const save = { changes: 1, onSave: () => {}, onDiscard: () => {} }
 const search = { label: 'A', value: '', onChange: () => {} }
 const node = { at: [0, 0], label: 'A', icon: null, state: 'A', selected: false, onSelect: () => {} } as const
 const table = { label: 'T', rows: ['a'], rowKey: (r: string) => r }
-const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {} }
+const fields = { draft: { a: '', b: '' }, changes: {}, changed: false, set: () => {}, clashes: {}, settle: () => {} }
+/** A thing with a field that may be missing, and the names that `Conflict` needs for it. */
+declare const both: Edit<{ a: string; due?: Date }>
+const by = { who: 'A', at: new Date() }
+const name = { label: 'A', text: (a: string) => a }
+const day = { label: 'B', text: (due: Date | undefined) => String(due) }
 /** All that a list of rows needs. Each case below leaves one of them out or gets it wrong. */
 const list = {
   label: 'A', add: 'A', rows: [{ id: 'a', name: 'A' }], onChange: () => {}, rowKey: (r: { id: string }) => r.id, blank: () => ({ id: 'b', name: '' }),
@@ -29,6 +34,9 @@ const { add: _add, ...noAdd } = list
 // Not an error: each thing that a session can be.
 export const sessions = [{ user }, { user, ends: new Date(), onStay: () => {} }, { user, ended: { onNotMe: () => {}, onSubmit: () => {}, onPasskey: () => {} } }, { user, ended: { onNotMe: () => {}, provider } }]
   .map((session) => <Shell name="A" current="#" nav={[n]} session={session}>A</Shell>)
+
+// Not an error: every field has a name and writes its value, also one that may be missing.
+export const clash = <Conflict edit={both} by={by} fields={{ a: name, due: day }} />
 
 // Not an error: the two ways to sign in.
 export const doors = [<SignIn name="A" provider={provider} />, <SignIn name="A" onSubmit={() => {}} onPasskey={() => {}} />]
@@ -88,6 +96,18 @@ export function BrokenParts() {
 }
 
 export const broken = [
+  // @ts-expect-error every field that a person can change has a name, or the dialog could not ask about it
+  <Conflict edit={both} by={by} fields={{ a: name }} />,
+  // @ts-expect-error the text of a value of a field that may be missing handles that
+  <Conflict edit={both} by={by} fields={{ a: name, due: { label: 'B', text: (due: Date) => due.toISOString() } }} />,
+  // @ts-expect-error a value is written by the app, and not guessed from a key such as "c2"
+  <Conflict edit={both} by={by} fields={{ a: { label: 'A' }, due: day }} />,
+  // @ts-expect-error a field that the thing does not have
+  <Conflict edit={both} by={by} fields={{ a: name, due: day, b: name }} />,
+  // @ts-expect-error the dialog says when the other person saved
+  <Conflict edit={both} by={{ who: 'A' }} fields={{ a: name, due: day }} />,
+  // @ts-expect-error and who
+  <Conflict edit={both} fields={{ a: name, due: day }} />,
   // @ts-expect-error no className
   <Button label="A" onPress={() => {}} className="x" />,
   // @ts-expect-error a button cannot claim to be primary

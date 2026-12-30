@@ -235,6 +235,13 @@ For example (examples in code blocks are not rules):
   the session, the lost connection and unsaved changes. After the end of a session the same person signs in in it.
 - **Is not:** a box, which holds a group on the page, or a dialog that asks something.
 
+### Conflict
+
+- **Status:** in use
+- **Is:** a field that the person and somebody else both changed, with two different values, so that "Save" asks which
+  one stays.
+- **Is not:** a send that failed for another reason, or a change by somebody else of a field that the person left alone.
+
 ### Session
 
 - **Status:** in use

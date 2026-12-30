@@ -151,8 +151,8 @@ another language but not the order. The scroll position is not in the address.
 ## Saving a few fields
 
 `const edit = useEdit(thing)` keeps the fields of an `EditPane`: show `edit.draft`, call `edit.set`, and pass `edit`.
-`onSave` then gets only what the person changed. Send that, not the whole thing. Give the component a `key` for each
-thing. A field that the person emptied is there as `undefined`, which JSON leaves out, so send `null` for it.
+`onSave` gets only what changed: send that. Key the component by the thing. An emptied field is `undefined`, which JSON
+leaves out, so send `null`. For a field that two people change, add `Conflict` ([in code](docs/forms.md#two-people)).
 
 ## Forms
 

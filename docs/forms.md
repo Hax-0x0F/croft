@@ -94,8 +94,26 @@ row. The project gives: the same words for the row and the field. (test for the 
 
 **"Save" in the right column sends only the fields that the person changed** (`useEdit`), so that it does not undo
 what somebody else changed in the others. A field that the person did not touch follows the saved value while the
-fields are open. Two people who change the same field are not settled. The project gives: the thing as it is now.
-(types for what `onSave` gets with `edit`, person for using `edit`)
+fields are open. A field that both changed is asked about ([Two people](#two-people-and-the-same-field)). The project
+gives: the thing as it is now. (types for what `onSave` gets with `edit`, person for using `edit`)
+
+## Two people and the same field
+
+- **A save over somebody else's newer value asks first.** When the person and somebody else both changed a field since
+  the person began to change it, "Save" opens a dialog and sends nothing. With one field, the dialog shows both values
+  and who saved and when, with "Cancel", "Take the other one" and "Save mine". "Take the other one" puts that value
+  into the field and sends nothing: the person's other changes wait for the next "Save". With several fields each has its own choice, nothing is chosen at first, and "Save"
+  with a choice missing says so at that field
+  ([ADR 0011](https://github.com/Hax-0x0F/croft/blob/main/docs/adr/0011-a-choice-for-each-field-that-two-people-changed.md)).
+  The project gives: `Conflict` among the fields, who saved last and when, and the name and text of each field. (types
+  for the names and texts, person for placing `Conflict`)
+- **Some changes are not a conflict:** a field that only one person changed, and one where both ended at the same
+  value. A list, such as the rows of a `RowsField`, is one value. (test)
+- **Closing the dialog keeps what was typed and sends nothing**, and the next "Save" asks again. A choice counts for
+  the value it was made against: a still newer one has none. (test)
+- **The server has to refuse a save over a newer version.** The library only compares what the app holds. After a
+  refusal the app gives the newer value, and the dialog opens by itself unless the person has typed since. (test for
+  the dialog, person for the refusal)
 
 ## A key
 
@@ -192,6 +210,35 @@ without showing it. `secret="once"` shows it at once, with a sentence that it ca
 that was just made, and remove the component when the person is done. The rules are in [A key](#a-key). Hiding keeps
 the value off the screen and away from a screen reader. It does not protect it from the browser: the app holds it, so
 send it to the page only to a person who may read it.
+
+### Two people
+
+```tsx
+const edit = useEdit(task)
+
+<EditPane title="Change the task" edit={edit} busy={busy} onSave={save} onClose={close}>
+  <TextField label="Name" value={edit.draft.title} onChange={(title) => edit.set({ title })} />
+  <DateField label="Due" optional value={edit.draft.due} onChange={(due) => edit.set({ due })} today={today} />
+  <Conflict edit={edit} by={{ who: task.changedBy, at: task.changedAt }} fields={{
+    title: { label: 'Name', text: (title) => title },
+    due: { label: 'Due', text: (due) => (due ? f.day(due) : '') },
+  }} />
+</EditPane>
+```
+
+A `Form` and a page with `save` take the same fields and the same `Conflict`. A `Form` gets `changed={edit.changed}` and
+sends `edit.changes` in `onSubmit`. `Page save` gets `changes: Object.keys(edit.changes).length`, sends `edit.changes`,
+and discards with `edit.set(task)`.
+
+- `fields` names every field of the type of `useEdit`. When the thing holds more than the fields change, give the type
+  of what they change: `useEdit<Pick<Task, 'title' | 'due'>>(task)`. An empty text shows as "None".
+- Give `useEdit` what the server holds, not what was just sent. A refused save would otherwise lose what was typed.
+- When the server changes a value as it saves it, such as a trimmed name, give the saved value to `edit.set` in the same
+  update. Otherwise the dialog asks about the person's own save.
+
+Limits: the dialog names whoever saved the thing last, also when somebody else changed the field before that. A field
+that the person has not touched yet just shows a newer value, and changing it after that asks nothing. Checked in the
+Chromium and WebKit of Playwright: not in Safari, on no phone and with no screen reader.
 
 ### File field
 

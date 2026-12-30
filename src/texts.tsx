@@ -47,6 +47,7 @@ const TEXTS = {
     endsIn: 'Sesja skończy się za', endsAt: (at: string) => `Sesja skończy się o ${at}.`, endsSoon: 'Sesja skończy się za mniej niż minutę.', stay: 'Przedłuż', stayOffline: 'Najpierw musi wrócić połączenie.',
     signInAgain: 'Zaloguj się ponownie', notMe: 'To nie ja', wrongPassword: 'Hasło się nie zgadza.',
     providerRefused: (ask?: string) => `To konto nie ma tu dostępu. Użyj innego${ask ? ` albo poproś o dostęp: ${ask}` : ''}.`,
+    clashTitle: 'Ktoś zmienił to w międzyczasie', clashField: 'Pole', clashMine: 'Twoje', clashYou: 'Ty', clashTheirs: 'Weź tę drugą', clashKeep: 'Zapisz moją', clashPick: 'Wybierz, co ma zostać.', clashOne: 'Wybierz jedną.',
   },
   en: {
     skip: 'Skip to content', back: 'Back to the list', close: 'Close', cancel: 'Cancel', more: 'More', notices: 'Notices',
@@ -91,6 +92,7 @@ const TEXTS = {
     endsIn: 'The session ends in', endsAt: (at: string) => `The session ends at ${at}.`, endsSoon: 'The session ends in less than a minute.', stay: 'Stay signed in', stayOffline: 'The connection has to come back first.',
     signInAgain: 'Sign in again', notMe: 'This is not me', wrongPassword: 'The password is wrong.',
     providerRefused: (ask?: string) => `This account has no access here. Use another one${ask ? ` or ask for access: ${ask}` : ''}.`,
+    clashTitle: 'Somebody changed this meanwhile', clashField: 'Field', clashMine: 'Yours', clashYou: 'You', clashTheirs: 'Take the other one', clashKeep: 'Save mine', clashPick: 'Choose what stays.', clashOne: 'Choose one.',
   },
 }
 export const LangContext = createContext<Lang>('pl')
