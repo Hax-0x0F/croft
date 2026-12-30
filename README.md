@@ -225,15 +225,15 @@ and its states, light and dark, at 1200 and 390 px, open long lists at 1200 × 5
 390 × 600: axe (WCAG 2.2 AA), sideways scrolling, what covers floating
 parts, the phone menu and a few more. A step of a state waits up to 5 s for what it needs and names what did not come,
 because [a pause of a fixed length is not enough](https://github.com/Hax-0x0F/croft/blob/main/docs/findings/screen-test.md#webkit-runs-a-due-timer-before-a-waiting-message).
-A finding names the rule, the screen, the theme and the width.
+A finding names the rule, the screen, the theme and the width. One browser draws at most 100 layouts (`--layouts`), and
+`--parts` says how many run at once. Each part prints the free memory when it ends.
 
 [`scripts/check.sh`](https://github.com/Hax-0x0F/croft/blob/main/scripts/check.sh) runs it in Chromium, and CI runs `check.sh` once for
 each of Chromium, Firefox and WebKit. To do the same here, install that browser and set `SCREENS=webkit` for
-`check.sh`, or run `pnpm check:screens webkit`.
-Without the browser, the step of `check.sh` says `SKIP` on your machine and fails in CI.
+`check.sh`, or run `pnpm check:screens webkit`. Without the browser the step says `SKIP` here and fails in CI.
 
-Limits: the WebKit of Playwright is not Safari, so a pass says nothing sure about Safari or an iPhone. CI runs on
-Linux, whose fonts differ from those of a Mac, so a layout can pass in one place and fail in the other.
+Limits: the WebKit of Playwright is not Safari, so a pass says nothing sure about Safari or an iPhone. CI runs on Linux,
+whose fonts differ from those of a Mac, so a layout can pass in one place and fail in the other.
 
 ## Changing the library
 

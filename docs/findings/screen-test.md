@@ -87,23 +87,40 @@ step. The other short states are not held: their steps check what happens, and t
 - Confidence: confirmed that a busy spell gives these messages (2026-12-25). That one caused them on Linux is likely:
   the log does not say what kept the test.
 
-## Firefox once stopped giving its page in CI, and the cause is unknown
+## Firefox twice stopped giving its page in CI, and the cause is unknown
 
-In CI run 51690568995 on commit b81ea24 the job `check (firefox)` failed with `locator.textContent: Timeout 30000ms
-exceeded`, waiting for `#sum`. Chromium and WebKit passed on that commit. The error named neither the part nor the
-layout. For a part that stops, the runner now prints the reason, the last progress line with its layout, the state of
-the page, every address it had and its errors. The other parts go on and print their findings.
+A part of the test in Firefox stopped in two CI runs, and Chromium and WebKit passed on both commits. In run
+51690568995 on commit b81ea24 the runner waited for `#sum` for 30 s, and the error named no layout. In run 52674599446
+on commit f7b1be4, which does not touch the state named, part 3 of 4 did not answer for 30 s after 242 of 314 layouts,
+at `części: ostatnia i dokładna liczba`, dark, 1200 px. The page was open and had no errors. 944 layouts of the other
+three parts ran in 1216 s with no finding.
 
-The stop did not come back in headless Firefox of Playwright 1.66.1 on macOS: about 1200 layouts ran, two parts at most
-at a time, with no problem and no stop. They were the states of `TABLES` alone, the last 130 layouts of each of 4 parts,
-one whole part of 228, and tails again with 12 busy processes on 10 cores or with the frame's thread blocked for 1.5 s
-after each press.
+Memory may be the cause, but nothing shows that it was. One page drew every layout of a part, and in one whole part the
+processes of a single Firefox grew from 2.2 GB to a peak of 4.3 GB, then stayed near 3.5 GB. CI ran four such parts at
+once on a runner with 16 GB. The sizes are sums of resident memory on macOS, which counts shared pages more than once,
+so Linux may differ a lot.
 
-Memory may be the cause, but nothing shows that it was. In one whole part the processes of a single Firefox grew from
-2.2 GB to a peak of 4.3 GB, then stayed near 3.5 GB. CI runs four such parts at once on a runner with 16 GB. The sizes
-are sums of resident memory on macOS, which counts shared pages more than once, so Linux may differ a lot.
+Since 2026-12-30 one browser draws at most 100 layouts, and as many browsers run at once as before. The runner prints a
+line for each finished or stopped part with the free memory of the machine, and on Linux the resident memory of that
+browser. A stopped part also says how long its browser lived. It is not tried again. So the next stop says whether
+memory was short. That smaller parts keep Firefox from stopping is a hypothesis.
 
-- Evidence: the log of the CI run. `ps` every 15 s over the browser and its children during part 1 of 4. The runner's
-  size is from GitHub's [reference of hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
-  (read 2026-12-25): 4 CPUs and 16 GB for `ubuntu-latest` in a public repository.
-- Confidence: confirmed for the failure and the local runs (2026-12-25). The cause is unknown.
+- Evidence: the logs of the two CI runs. `ps` every 15 s over the browser and its children during part 1 of 4, on
+  macOS. The runner's size is from GitHub's [reference of hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+  (read 2026-12-25): 4 CPUs and 16 GB for `ubuntu-latest` in a public repository. The stop did not come back on macOS
+  in about 1200 layouts of headless Firefox, also with a busy machine (2026-12-25).
+- Confidence: confirmed for the two failures. The cause is unknown.
+
+## Firefox reports an address of the page when a frame leaves the history
+
+The second log listed 13 equal addresses of the test page. They do not say that the page was loaded again. When a frame
+that added an entry to the history is removed, by a new `#` or by `pushState`, Playwright's Firefox reports
+`framenavigated` for the top frame, with the same address and in the same document. `/a11y.html` removes its frame
+after each layout. Nothing shows that this can stop the page, and nothing shows that it cannot.
+
+- Evidence: headless Firefox and Chromium of Playwright 1.66.1 on macOS, a page with one frame. Removing it after
+  `location.hash` or `pushState` gave one event in Firefox and none in Chromium. Removing it after nothing,
+  `replaceState` or `location.replace` gave none. The load event came once and a mark on `window` stayed. In
+  `/a11y.html`, the state `wczytywanie` of `/soc.html#/` gave more addresses and no request for the top page, and
+  `performance.timeOrigin` stayed the same. The 12 addresses of CI after the first were not matched to layouts.
+- Confidence: confirmed (2026-12-30)
